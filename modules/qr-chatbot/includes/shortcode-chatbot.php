@@ -113,6 +113,7 @@ if ( ! function_exists( 'qmo_chatbot_html_uret' ) ) {
 		$sorular      = function_exists( 'qmo_chatbot_sorulari_aktif' ) ? qmo_chatbot_sorulari_aktif() : array();
 		$konum        = function_exists( 'qmo_chatbot_ayar' ) ? qmo_chatbot_ayar( 'qmo_chatbot_position' ) : 'right';
 		$hareket      = function_exists( 'qmo_chatbot_ayar' ) ? qmo_chatbot_ayar( 'qmo_chatbot_attention' ) : 'breath';
+		$tam_ekran    = function_exists( 'qmo_chatbot_ayar' ) && 'full' === qmo_chatbot_ayar( 'qmo_chatbot_window_width' );
 		$cihaz_sinif  = 'gm-device-' . sanitize_html_class( $cihaz );
 		$konum_sinif  = 'left' === $konum ? 'gm-pos-left' : 'gm-pos-right';
 		$attn_map     = array(
@@ -158,7 +159,7 @@ if ( ! function_exists( 'qmo_chatbot_html_uret' ) ) {
 				<?php endif; ?>
 			</div>
 
-			<div class="gemini-chat-overlay <?php echo esc_attr( $cihaz_sinif . ' ' . $konum_sinif ); ?>">
+			<div class="gemini-chat-overlay <?php echo esc_attr( $cihaz_sinif . ' ' . $konum_sinif . ( $tam_ekran ? ' gm-width-full' : '' ) ); ?>">
 				<div class="gemini-chat-header">
 					<div class="gemini-chat-header-left">
 						<div class="gemini-icon-wrapper">

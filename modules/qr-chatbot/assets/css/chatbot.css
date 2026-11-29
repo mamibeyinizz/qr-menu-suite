@@ -1000,3 +1000,33 @@
 	0% { transform: scale(1); opacity: 0.45; }
 	100% { transform: scale(1.3); opacity: 0; }
 }
+
+/* Masaüstü "Tam ekran" seçeneği (Görünüm → Pencere genişliği). */
+.gm-scroll-kilit-tam { overflow: hidden !important; }
+@media (min-width: 769px) {
+	.gemini-chat-overlay.gm-width-full,
+	.gemini-chat-overlay.gm-width-full.gm-pos-left,
+	.gemini-chat-overlay.gm-width-full.gm-pos-right {
+		inset: 0;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		height: 100vh;
+		height: 100dvh;
+		min-height: 0;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+	}
+	.gemini-chat-overlay.gm-width-full .gemini-chat-log,
+	.gemini-chat-overlay.gm-width-full .gemini-quick-replies,
+	.gemini-chat-overlay.gm-width-full .gemini-chat-input-area {
+		max-width: 720px;
+	}
+	/* Header içeriği mesaj sütunuyla aynı hizada. */
+	.gemini-chat-overlay.gm-width-full .gemini-chat-header {
+		padding-inline: max(18px, calc((100% - 720px) / 2 + 16px));
+	}
+}

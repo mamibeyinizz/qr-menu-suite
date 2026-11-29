@@ -160,6 +160,8 @@ function qmo_chatbot_genislik_haritasi() {
 		'narrow' => 340,
 		'normal' => 380,
 		'wide'   => 440,
+		// 'full': masaüstünde tam ekran. Piksel değeri yalnızca yönetim önizlemesi içindir.
+		'full'   => 440,
 	);
 }
 

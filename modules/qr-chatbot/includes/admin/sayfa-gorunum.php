@@ -280,7 +280,7 @@ function qmo_chatbot_sayfa_gorunum() {
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Pencere genişliği', 'qrms' ); ?></th>
 						<td>
-							<?php qmo_chatbot_secenek_grup( 'qmo_chatbot_window_width', $genislik, array( 'narrow' => __( 'Dar', 'qrms' ), 'normal' => __( 'Normal', 'qrms' ), 'wide' => __( 'Geniş', 'qrms' ) ) ); ?>
+							<?php qmo_chatbot_secenek_grup( 'qmo_chatbot_window_width', $genislik, array( 'narrow' => __( 'Dar', 'qrms' ), 'normal' => __( 'Normal', 'qrms' ), 'wide' => __( 'Geniş', 'qrms' ), 'full' => __( 'Tam ekran', 'qrms' ) ) ); ?>
 						</td>
 					</tr>
 				</table>

@@ -134,6 +134,10 @@
 		kayitliY = window.scrollY;
 		document.documentElement.classList.add( 'gm-scroll-kilit' );
 		document.body.classList.add( 'gm-scroll-kilit' );
+		if ( overlay.classList.contains( 'gm-width-full' ) ) {
+			document.documentElement.classList.add( 'gm-scroll-kilit-tam' );
+			document.body.classList.add( 'gm-scroll-kilit-tam' );
+		}
 		document.body.style.top = '-' + kayitliY + 'px';
 	}
 
@@ -194,8 +198,8 @@
 	function kapat() {
 		overlay.classList.remove( 'gemini-acik' );
 		kok.classList.remove( 'gm-open' );
-		document.documentElement.classList.remove( 'gm-scroll-kilit' );
-		document.body.classList.remove( 'gm-scroll-kilit' );
+		document.documentElement.classList.remove( 'gm-scroll-kilit', 'gm-scroll-kilit-tam' );
+		document.body.classList.remove( 'gm-scroll-kilit', 'gm-scroll-kilit-tam' );
 		document.body.style.top = '';
 		window.scrollTo( 0, kayitliY );
 	}
