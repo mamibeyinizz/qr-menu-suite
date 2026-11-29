@@ -168,6 +168,11 @@
 		}
 	} );
 
+	function ikonSecici( i ) {
+		var sablon = document.getElementById( 'qmo-cb-ikon-sablon' );
+		return sablon ? sablon.innerHTML.replace( /__I__/g, String( i ) ) : '';
+	}
+
 	if ( ekle ) {
 		ekle.addEventListener( 'click', function () {
 			var i = list.querySelectorAll( '.qmo-cb-question-card' ).length;
@@ -194,6 +199,7 @@
 					'<button type="button" class="qmo-cb-question-delete" aria-label="Soruyu sil">&times;</button>' +
 				'</div>' +
 				'<div class="qmo-cb-question-advanced" hidden>' +
+					ikonSecici( i ) +
 					'<label class="qmo-cb-inline-check">' +
 						'<input type="checkbox" class="qmo-cb-same-question" checked>' +
 						' Asistana aynı soruyu gönder' +

@@ -918,38 +918,6 @@
 }
 .gemini-header-status { font-size: 12px; }
 
-/* Karşılama kartları */
-.gemini-welcome-cards {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 10px;
-	width: 100%;
-	max-width: 420px;
-	margin-top: 14px;
-}
-.gemini-chat-overlay .gemini-welcome-card {
-	padding: 14px 12px;
-	border: 1px solid var(--gm-border, #e8e4f0);
-	border-radius: var(--gm-radius, 16px);
-	background: var(--gm-input-bg, #fff);
-	color: var(--gm-text);
-	font-size: 13px;
-	font-weight: 700;
-	line-height: 1.35;
-	text-align: left;
-	text-transform: none;
-	box-shadow: none;
-	cursor: pointer;
-	min-height: 64px;
-}
-.gemini-chat-overlay .gemini-welcome-card:hover,
-.gemini-chat-overlay .gemini-welcome-card:focus-visible {
-	border-color: var(--gm-header-bg, #6b21a8);
-	background: color-mix(in srgb, var(--gm-header-bg) 8%, var(--gm-input-bg, #fff));
-	color: var(--gm-text);
-}
-.gemini-welcome-cards + .gemini-welcome-start { margin-top: 16px; }
-
 /* Mobil: yüzen buton ürün kartlarına daha az binsin. */
 @media (max-width: 768px) {
 	.gemini-chat-toggle-btn,
@@ -1041,9 +1009,149 @@
 		-webkit-mask-image: none;
 		mask-image: none;
 	}
-	.gemini-chat-overlay.gm-width-full .gemini-welcome-cards {
-		grid-template-columns: repeat(4, 1fr);
-		max-width: 960px;
-	}
 }
+
+
+/* -------------------------------------------------------------------------
+ * Karşılama balonu + başlangıç kartları
+ * ---------------------------------------------------------------------- */
+.gemini-karsilama-baslik {
+	display: block;
+	margin-bottom: 2px;
+	font-size: 17px;
+	font-weight: 800;
+	line-height: 1.35;
 }
+.gemini-baslangic {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: min(100%, 380px);
+}
+.gemini-chat-overlay .gemini-baslangic-kart,
+.gemini-chat-overlay .gemini-baslangic-kart:focus {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	padding: 11px 14px;
+	border: 1px solid var(--gm-border, #e8e4f0);
+	border-radius: var(--gm-radius, 16px);
+	background: var(--gm-input-bg, #fff);
+	color: var(--gm-text);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: left;
+	text-transform: none;
+	box-shadow: none;
+	cursor: pointer;
+	animation: gm-kart-giris 0.3s ease both;
+}
+.gemini-baslangic-kart:nth-child(2) { animation-delay: 0.06s; }
+.gemini-baslangic-kart:nth-child(3) { animation-delay: 0.12s; }
+.gemini-chat-overlay .gemini-baslangic-kart:hover,
+.gemini-chat-overlay .gemini-baslangic-kart:active,
+.gemini-chat-overlay .gemini-baslangic-kart:focus-visible {
+	border-color: var(--gm-header-bg, #6b21a8);
+	background: var(--gm-input-bg, #fff);
+	background: color-mix(in srgb, var(--gm-header-bg) 7%, var(--gm-input-bg, #fff));
+	color: var(--gm-text);
+}
+.gemini-baslangic-ikon {
+	flex: 0 0 36px;
+	width: 36px;
+	height: 36px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	color: var(--gm-header-bg, #6b21a8);
+	background: rgba(0, 0, 0, 0.06);
+	background: color-mix(in srgb, var(--gm-header-bg) 12%, transparent);
+}
+.gemini-baslangic-ikon svg { width: 20px; height: 20px; }
+.gemini-baslangic-metin { flex: 1; min-width: 0; }
+.gemini-baslangic-ok { flex: 0 0 16px; width: 16px; height: 16px; opacity: 0.4; }
+@keyframes gm-kart-giris {
+	from { opacity: 0; transform: translateY(6px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gemini-chat-overlay .gemini-baslangic-kart { animation: none; }
+}
+
+/* -------------------------------------------------------------------------
+ * Dil seçici (header sağ üst: bayrak → liste)
+ * ---------------------------------------------------------------------- */
+.gemini-chat-header { overflow: visible; }
+.gemini-dil {
+	position: relative;
+	margin-left: auto;
+	flex-shrink: 0;
+}
+.gemini-chat-overlay .gemini-dil-btn,
+.gemini-chat-overlay .gemini-dil-btn:focus {
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.16);
+	color: inherit;
+	font-size: 19px;
+	line-height: 1;
+	text-transform: none;
+	box-shadow: none;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+.gemini-chat-overlay .gemini-dil-btn:hover { background: rgba(255, 255, 255, 0.28); color: inherit; }
+.gemini-chat-overlay .gemini-dil-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.gemini-dil-panel {
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	z-index: 5;
+	min-width: 180px;
+	max-height: min(60vh, 340px);
+	overflow-y: auto;
+	padding: 6px;
+	background: var(--gm-chat-bg, #fff);
+	color: var(--gm-text);
+	border: 1px solid var(--gm-border, #e8e4f0);
+	border-radius: 14px;
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+.gemini-dil-panel[hidden] { display: none !important; }
+.gemini-chat-overlay .gemini-dil-secenek,
+.gemini-chat-overlay .gemini-dil-secenek:focus {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 9px 10px;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	color: var(--gm-text);
+	font-size: 14px;
+	font-weight: 600;
+	text-align: left;
+	text-transform: none;
+	box-shadow: none;
+	cursor: pointer;
+}
+.gemini-chat-overlay .gemini-dil-secenek:hover,
+.gemini-chat-overlay .gemini-dil-secenek:focus-visible {
+	background: rgba(0, 0, 0, 0.06);
+	background: color-mix(in srgb, var(--gm-header-bg) 10%, transparent);
+	color: var(--gm-text);
+}
+.gemini-chat-overlay .gemini-dil-secenek[aria-selected="true"] {
+	background: rgba(0, 0, 0, 0.1);
+	background: color-mix(in srgb, var(--gm-header-bg) 16%, transparent);
+}
+.gemini-dil-secenek .gemini-dil-bayrak { font-size: 20px; line-height: 1; }
+.gemini-chat-header .gemini-chat-close { margin-left: 6px; }

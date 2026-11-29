@@ -98,7 +98,14 @@ if ( ! function_exists( 'qmo_chatbot_ayarlarini_kaydet' ) ) {
 			}
 			update_option( 'gemini_show_toggle_text', 'yes' === sanitize_key( $toggle_metin ) ? 'yes' : 'no' );
 		}
-		if ( isset( $_POST['gemini_welcome_text'] ) ) {
+		if ( isset( $_POST['qmo_chatbot_greet_title'] ) || isset( $_POST['qmo_chatbot_greet_sub'] ) ) {
+			$gbaslik = isset( $_POST['qmo_chatbot_greet_title'] ) ? sanitize_text_field( wp_unslash( $_POST['qmo_chatbot_greet_title'] ) ) : '';
+			$galt    = isset( $_POST['qmo_chatbot_greet_sub'] ) ? sanitize_text_field( wp_unslash( $_POST['qmo_chatbot_greet_sub'] ) ) : '';
+			update_option( 'qmo_chatbot_greet_title', $gbaslik );
+			update_option( 'qmo_chatbot_greet_sub', $galt );
+			// Eski tüketiciler (önizleme, kurulum durumu) için birleşik metin.
+			update_option( 'gemini_welcome_text', trim( $gbaslik . ' ' . $galt ) );
+		} elseif ( isset( $_POST['gemini_welcome_text'] ) ) {
 			update_option( 'gemini_welcome_text', sanitize_textarea_field( wp_unslash( $_POST['gemini_welcome_text'] ) ) );
 		}
 		if ( isset( $_POST['gemini_placeholder_text'] ) ) {
@@ -158,6 +165,7 @@ function qmo_chatbot_yeni_alanlari_kaydet() {
 		'qmo_chatbot_radius_preset'    => 'sanitize_key',
 		'qmo_chatbot_window_width'     => 'sanitize_key',
 		'qmo_chatbot_welcome_screen'   => 'sanitize_key',
+		'qmo_chatbot_lang_switch'      => 'sanitize_key',
 		'qmo_chatbot_welcome_btn'      => 'sanitize_text_field',
 		'qmo_chatbot_teaser'           => 'sanitize_key',
 		'qmo_chatbot_teaser_text'      => 'sanitize_text_field',
@@ -249,6 +257,7 @@ function qmo_chatbot_yeni_alanlari_kaydet() {
 				'label'    => '' !== $etiket ? $etiket : $soru,
 				'question' => '' !== $soru ? $soru : $etiket,
 				'enabled'  => empty( $satir['enabled'] ) ? 0 : 1,
+				'icon'     => isset( $satir['icon'] ) ? qmo_chatbot_soru_ikon_temizle( $satir['icon'] ) : '',
 			);
 		}
 		update_option( 'qmo_chatbot_quick_replies', $liste );
@@ -558,7 +567,9 @@ if ( ! function_exists( 'qmo_chatbot_kurulum_adimlari' ) ) {
 			array(
 				'label' => __( 'Asistan profili', 'qrms' ),
 				'done'  => '' !== trim( (string) get_option( 'gemini_bot_name', '' ) )
-					&& '' !== trim( (string) get_option( 'gemini_welcome_text', '' ) ),
+					&& ( '' !== trim( (string) get_option( 'gemini_welcome_text', '' ) )
+						|| '' !== trim( (string) get_option( 'qmo_chatbot_greet_title', '' ) )
+						|| '' !== trim( (string) get_option( 'qmo_chatbot_greet_sub', '' ) ) ),
 				'url'   => admin_url( 'admin.php?page=qrms-chatbot-bot-identity' ),
 			),
 			array(
@@ -1053,7 +1064,8 @@ if ( ! function_exists( 'qmo_chatbot_i18n_wrap_kapat' ) ) {
 if ( ! function_exists( 'qmo_chatbot_onizleme_blogu' ) ) {
 	function qmo_chatbot_onizleme_blogu() {
 		$bot_adi      = get_option( 'gemini_bot_name', 'Asistan' );
-		$karsilama    = get_option( 'gemini_welcome_text', 'Merhaba! Size nasıl yardımcı olabilirim?' );
+		$greet_on     = qmo_chatbot_karsilama_parcalari();
+		$karsilama    = trim( $greet_on['title'] . ' ' . $greet_on['sub'] );
 		$ipucu        = get_option( 'gemini_placeholder_text', 'Bir şeyler sorun...' );
 		$ikon_url     = get_option( 'gemini_bot_icon', '' );
 		$preset       = (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_preset' );
@@ -1168,6 +1180,7 @@ if ( ! function_exists( 'qmo_chatbot_sayfa_bot_kimligi' ) ) {
 
 		$bot_adi     = get_option( 'gemini_bot_name', 'Asistan' );
 		$karsilama   = get_option( 'gemini_welcome_text', 'Merhaba! Size nasıl yardımcı olabilirim?' );
+		$greet       = qmo_chatbot_karsilama_parcalari();
 		$placeholder = get_option( 'gemini_placeholder_text', 'Bir şeyler sorun...' );
 		$ikon_url    = get_option( 'gemini_bot_icon', '' );
 		$preset      = (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_preset' );
@@ -1193,12 +1206,23 @@ if ( ! function_exists( 'qmo_chatbot_sayfa_bot_kimligi' ) ) {
 					</div>
 
 					<div class="qmo-cb-field">
-						<label for="gemini_welcome_text"><?php esc_html_e( 'Karşılama Mesajı', 'qrms' ); ?></label>
-						<p class="qmo-cb-field-desc"><?php esc_html_e( 'Müşteriler sohbeti açtığında göreceği ilk mesajı yazın.', 'qrms' ); ?></p>
-						<?php qmo_chatbot_i18n_wrap_ac( $karsilama ); ?>
-						<textarea id="gemini_welcome_text" name="gemini_welcome_text" rows="3" class="large-text"
-							placeholder="<?php esc_attr_e( 'Merhaba! 👋 Menümüz hakkında size nasıl yardımcı olabilirim?', 'qrms' ); ?>"><?php echo esc_textarea( $karsilama ); ?></textarea>
-						<?php qmo_chatbot_i18n_wrap_kapat( 'gemini_welcome_text' ); ?>
+						<label for="qmo_chatbot_greet_title"><?php esc_html_e( 'Karşılama Başlığı', 'qrms' ); ?></label>
+						<p class="qmo-cb-field-desc"><?php esc_html_e( 'Sohbet açıldığında ilk mesajın kalın yazılan ilk satırı. Boş bırakabilirsiniz.', 'qrms' ); ?></p>
+						<?php qmo_chatbot_i18n_wrap_ac( $greet['title'] ); ?>
+						<input type="text" id="qmo_chatbot_greet_title" name="qmo_chatbot_greet_title" class="regular-text"
+							placeholder="<?php esc_attr_e( 'Merhaba! 👋', 'qrms' ); ?>"
+							value="<?php echo esc_attr( $greet['title'] ); ?>">
+						<?php qmo_chatbot_i18n_wrap_kapat( 'qmo_chatbot_greet_title' ); ?>
+					</div>
+
+					<div class="qmo-cb-field">
+						<label for="qmo_chatbot_greet_sub"><?php esc_html_e( 'Karşılama Alt Metni', 'qrms' ); ?></label>
+						<p class="qmo-cb-field-desc"><?php esc_html_e( 'Başlığın altındaki ikinci satır. Müşteriyi ilk hazır soruya yönlendiren kısa bir cümle yazın.', 'qrms' ); ?></p>
+						<?php qmo_chatbot_i18n_wrap_ac( $greet['sub'] ); ?>
+						<input type="text" id="qmo_chatbot_greet_sub" name="qmo_chatbot_greet_sub" class="regular-text"
+							placeholder="<?php esc_attr_e( 'Bugün ne yemek istersiniz?', 'qrms' ); ?>"
+							value="<?php echo esc_attr( $greet['sub'] ); ?>">
+						<?php qmo_chatbot_i18n_wrap_kapat( 'qmo_chatbot_greet_sub' ); ?>
 					</div>
 
 					<div class="qmo-cb-field">

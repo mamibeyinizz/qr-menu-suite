@@ -1538,3 +1538,49 @@
 	font-size: 22px;
 	line-height: 1.2;
 }
+
+
+/* Hazır soru ikon seçici */
+.qmo-cb-icon-picker {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 12px;
+}
+.qmo-cb-icon-picker-label {
+	font-size: 12px;
+	font-weight: 600;
+	margin-right: 4px;
+}
+.qmo-cb-icon-opt {
+	position: relative;
+	cursor: pointer;
+}
+.qmo-cb-icon-opt input {
+	position: absolute;
+	opacity: 0;
+	inset: 0;
+	margin: 0;
+	cursor: pointer;
+}
+.qmo-cb-icon-opt-ui {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border: 1px solid #d9d4c7;
+	border-radius: 50%;
+	background: #fff;
+	color: #50463a;
+}
+.qmo-cb-icon-opt-ui svg { width: 18px; height: 18px; }
+.qmo-cb-icon-opt input:checked + .qmo-cb-icon-opt-ui {
+	border-color: #1d2327;
+	background: #1d2327;
+	color: #fff;
+}
+.qmo-cb-icon-opt input:focus-visible + .qmo-cb-icon-opt-ui {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}

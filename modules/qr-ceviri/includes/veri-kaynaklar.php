@@ -133,6 +133,18 @@ if ( ! function_exists( 'rma_ceviri_option_defteri' ) ) {
 				'anahtar'    => null,
 				'varsayilan' => 'Merhaba! Size nasıl yardımcı olabilirim?',
 			),
+			'qmo_chatbot_greet_title'  => array(
+				'etiket'     => 'Chatbot: karşılama başlığı',
+				'option'     => 'qmo_chatbot_greet_title',
+				'anahtar'    => null,
+				'varsayilan' => 'Merhaba! 👋',
+			),
+			'qmo_chatbot_greet_sub'    => array(
+				'etiket'     => 'Chatbot: karşılama alt metni',
+				'option'     => 'qmo_chatbot_greet_sub',
+				'anahtar'    => null,
+				'varsayilan' => 'Bugün ne yemek istersiniz?',
+			),
 			'qmo_chatbot_teaser_text'  => array(
 				'etiket'     => 'Chatbot: teaser metni',
 				'option'     => 'qmo_chatbot_teaser_text',

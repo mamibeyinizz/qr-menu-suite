@@ -312,6 +312,8 @@ function qrms_module_qr_chatbot_admin_assets() {
 			'initial'     => array(
 				'botName'       => get_option( 'gemini_bot_name', 'Asistan' ),
 				'welcome'       => get_option( 'gemini_welcome_text', 'Merhaba! Size nasıl yardımcı olabilirim?' ),
+				'greetTitle'    => qmo_chatbot_karsilama_parcalari()['title'],
+				'greetSub'      => qmo_chatbot_karsilama_parcalari()['sub'],
 				'placeholder'   => get_option( 'gemini_placeholder_text', 'Bir şeyler sorun...' ),
 				'iconUrl'       => get_option( 'gemini_bot_icon', '' ),
 				'iconPreset'    => (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_preset' ),

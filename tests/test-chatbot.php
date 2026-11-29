@@ -443,6 +443,8 @@ qrms_test(
 			'qmo_gemini_model',
 			'gemini_bot_name',
 			'gemini_welcome_text',
+			'qmo_chatbot_greet_title',
+			'qmo_chatbot_greet_sub',
 			'gemini_placeholder_text',
 			'gemini_show_toggle_text',
 			'gemini_bot_icon',
@@ -482,7 +484,8 @@ qrms_test(
 		qrms_assert_contains( 'qrms-back-link', $html, 'geri bağlantısı' );
 		qrms_assert_contains( 'AI Menü Asistanı', $html, 'geri metni' );
 		qrms_assert_contains( 'name="gemini_bot_name"', $html, 'bot adı alanı' );
-		qrms_assert_contains( 'name="gemini_welcome_text"', $html, 'karşılama' );
+		qrms_assert_contains( 'name="qmo_chatbot_greet_title"', $html, 'karşılama başlığı' );
+		qrms_assert_contains( 'name="qmo_chatbot_greet_sub"', $html, 'karşılama alt metni' );
 		qrms_assert_contains( 'name="gemini_placeholder_text"', $html, 'placeholder' );
 		qrms_assert_contains( 'name="gemini_show_toggle_text"', $html, 'toggle' );
 		qrms_assert_contains( 'name="gemini_bot_icon"', $html, 'ikon' );
@@ -788,7 +791,8 @@ qrms_test(
 		qrms_assert_contains( "qmo_ceviri_chat( __( 'Gönder', 'qrms' ) )", $bot, 'Gönder' );
 		qrms_assert_contains( "rma_ceviri_option( 'gemini_bot_name'", $bot, 'bot adı option' );
 		qrms_assert_contains( "rma_ceviri_option( 'gemini_placeholder_text'", $bot, 'placeholder option' );
-		qrms_assert_contains( "rma_ceviri_option( 'gemini_welcome_text'", $bot, 'karşılama option' );
+		qrms_assert_contains( "rma_ceviri_option( 'qmo_chatbot_greet_title'", $bot, 'karşılama başlık option' );
+		qrms_assert_contains( "rma_ceviri_option( 'qmo_chatbot_greet_sub'", $bot, 'karşılama alt metin option' );
 		qrms_assert_contains( "qmo_ceviri_chat( __( 'Garson Çağır', 'qrms' ) )", $btn, 'shortcode Garson' );
 		qrms_assert_contains( "qmo_ceviri_chat( __( 'Hesap İste', 'qrms' ) )", $btn, 'shortcode Hesap' );
 		qrms_assert_contains( "qmo_ceviri_chat( \$garson_yedek )", $hfb, 'HFB aynı köprü' );

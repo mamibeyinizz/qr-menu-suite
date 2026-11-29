@@ -111,6 +111,20 @@ if ( ! function_exists( 'qmo_chatbot_html_uret' ) ) {
 		$teaser       = function_exists( 'qmo_chatbot_ayar' ) && 'yes' === qmo_chatbot_ayar( 'qmo_chatbot_teaser' );
 		$ekran        = function_exists( 'qmo_chatbot_ayar' ) && 'yes' === qmo_chatbot_ayar( 'qmo_chatbot_welcome_screen' );
 		$sorular      = function_exists( 'qmo_chatbot_sorulari_aktif' ) ? qmo_chatbot_sorulari_aktif() : array();
+		$kartlar      = $sorular ? array_slice( $sorular, 0, 3 ) : array();
+		$greet        = function_exists( 'qmo_chatbot_karsilama_parcalari' )
+			? qmo_chatbot_karsilama_parcalari()
+			: array( 'title' => '', 'sub' => $karsilama, 'kaynak' => 'eski' );
+		if ( 'yeni' === $greet['kaynak'] && function_exists( 'rma_ceviri_option' ) ) {
+			$greet['title'] = rma_ceviri_option( 'qmo_chatbot_greet_title', $greet['title'] );
+			$greet['sub']   = rma_ceviri_option( 'qmo_chatbot_greet_sub', $greet['sub'] );
+		} elseif ( 'varsayilan' === $greet['kaynak'] ) {
+			$greet['title'] = qmo_ceviri_chat( $greet['title'] );
+			$greet['sub']   = qmo_ceviri_chat( $greet['sub'] );
+		} elseif ( 'eski' === $greet['kaynak'] ) {
+			$greet['sub'] = $karsilama;
+		}
+		$diller       = function_exists( 'qmo_chatbot_dil_listesi' ) ? qmo_chatbot_dil_listesi() : array();
 		$konum        = function_exists( 'qmo_chatbot_ayar' ) ? qmo_chatbot_ayar( 'qmo_chatbot_position' ) : 'right';
 		$hareket      = function_exists( 'qmo_chatbot_ayar' ) ? qmo_chatbot_ayar( 'qmo_chatbot_attention' ) : 'breath';
 		$tam_ekran    = function_exists( 'qmo_chatbot_ayar' ) && 'full' === qmo_chatbot_ayar( 'qmo_chatbot_window_width' );
@@ -170,6 +184,21 @@ if ( ! function_exists( 'qmo_chatbot_html_uret' ) ) {
 							<span class="gemini-header-status"><?php echo esc_html( qmo_ceviri_chat( __( 'Çevrimiçi', 'qrms' ) ) ); ?></span>
 						</div>
 					</div>
+					<?php if ( $diller ) : ?>
+						<div class="gemini-dil">
+							<button type="button" class="gemini-dil-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="<?php echo esc_attr( qmo_ceviri_chat( __( 'Dil seç', 'qrms' ) ) ); ?>">
+								<span class="gemini-dil-bayrak" aria-hidden="true"><?php echo esc_html( $diller['mevcut']['flag'] ); ?></span>
+							</button>
+							<div class="gemini-dil-panel" role="listbox" hidden>
+								<?php foreach ( $diller['liste'] as $kod => $dil ) : ?>
+									<button type="button" role="option" class="gemini-dil-secenek" data-lang="<?php echo esc_attr( $kod ); ?>" data-flag="<?php echo esc_attr( $dil['flag'] ); ?>" data-name="<?php echo esc_attr( $dil['name'] ); ?>" aria-selected="<?php echo $kod === $diller['aktif'] ? 'true' : 'false'; ?>">
+										<span class="gemini-dil-bayrak" aria-hidden="true"><?php echo esc_html( $dil['flag'] ); ?></span>
+										<span><?php echo esc_html( $dil['name'] ); ?></span>
+									</button>
+								<?php endforeach; ?>
+							</div>
+						</div>
+					<?php endif; ?>
 					<button type="button" class="gemini-chat-close" aria-label="<?php echo esc_attr( qmo_ceviri_chat( __( 'Kapat', 'qrms' ) ) ); ?>">&times;</button>
 				</div>
 
@@ -184,23 +213,6 @@ if ( ! function_exists( 'qmo_chatbot_html_uret' ) ) {
 							}
 							echo esc_html( $welcome_intro );
 						?></p>
-						<?php if ( $sorular ) : ?>
-							<div class="gemini-welcome-cards">
-								<?php foreach ( array_slice( $sorular, 0, 4 ) as $soru ) : ?>
-									<?php
-									$kart_etiket = $soru['label'];
-									$kart_metin  = $soru['question'];
-									if ( function_exists( 'rma_ceviri_option' ) && ! empty( $soru['id'] ) ) {
-										$kart_etiket = rma_ceviri_option( 'qmo_chatbot_qr.' . $soru['id'] . '.label', $kart_etiket );
-										$kart_metin  = rma_ceviri_option( 'qmo_chatbot_qr.' . $soru['id'] . '.question', $kart_metin );
-									}
-									?>
-									<button type="button" class="gemini-welcome-card" data-question="<?php echo esc_attr( $kart_metin ); ?>">
-										<?php echo esc_html( $kart_etiket ); ?>
-									</button>
-								<?php endforeach; ?>
-							</div>
-						<?php endif; ?>
 						<button type="button" class="gemini-welcome-start"><?php
 							$welcome_btn = qmo_chatbot_ayar( 'qmo_chatbot_welcome_btn' );
 							if ( function_exists( 'rma_ceviri_option' ) ) {
@@ -212,11 +224,37 @@ if ( ! function_exists( 'qmo_chatbot_html_uret' ) ) {
 				<?php endif; ?>
 
 				<div class="gemini-chat-log" aria-live="polite" aria-relevant="additions">
-					<div class="gemini-msg-bubble gemini-msg-bot"><?php echo esc_html( $karsilama ); ?></div>
+					<div class="gemini-msg-grup gemini-msg-ilk">
+						<div class="gemini-msg-bubble gemini-msg-bot">
+							<?php if ( '' !== trim( (string) $greet['title'] ) ) : ?>
+								<strong class="gemini-karsilama-baslik"><?php echo esc_html( $greet['title'] ); ?></strong>
+							<?php endif; ?>
+							<?php echo esc_html( $greet['sub'] ); ?>
+						</div>
+						<?php if ( $kartlar ) : ?>
+							<div class="gemini-baslangic">
+								<?php foreach ( $kartlar as $kart ) : ?>
+									<?php
+									$kart_etiket = $kart['label'];
+									$kart_metin  = $kart['question'];
+									if ( function_exists( 'rma_ceviri_option' ) && ! empty( $kart['id'] ) ) {
+										$kart_etiket = rma_ceviri_option( 'qmo_chatbot_qr.' . $kart['id'] . '.label', $kart_etiket );
+										$kart_metin  = rma_ceviri_option( 'qmo_chatbot_qr.' . $kart['id'] . '.question', $kart_metin );
+									}
+									?>
+									<button type="button" class="gemini-baslangic-kart" data-question="<?php echo esc_attr( $kart_metin ); ?>">
+										<span class="gemini-baslangic-ikon"><?php echo qmo_chatbot_soru_ikon_svg( isset( $kart['icon'] ) ? $kart['icon'] : 'sparkle' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sabit galeri. ?></span>
+										<span class="gemini-baslangic-metin"><?php echo esc_html( $kart_etiket ); ?></span>
+										<svg class="gemini-baslangic-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+									</button>
+								<?php endforeach; ?>
+							</div>
+						<?php endif; ?>
+					</div>
 				</div>
 
 				<?php if ( $sorular ) : ?>
-					<div class="gemini-quick-replies">
+					<div class="gemini-quick-replies"<?php echo $kartlar ? ' hidden' : ''; ?>>
 						<?php foreach ( $sorular as $soru ) : ?>
 							<?php
 							$soru_etiket = $soru['label'];
@@ -426,6 +464,46 @@ if ( ! function_exists( 'qmo_svg_kses' ) ) {
 				'y2'    => true,
 				'stroke' => true,
 			),
+		);
+	}
+}
+
+/**
+ * Sohbet penceresindeki dil seçici verisi.
+ *
+ * Çeviri modülü kapalıysa, ayar kapalıysa veya tek dil açıksa boş döner.
+ *
+ * @return array{aktif:string,mevcut:array{name:string,flag:string},liste:array<string,array{name:string,flag:string}>}|array{}
+ */
+if ( ! function_exists( 'qmo_chatbot_dil_listesi' ) ) {
+	function qmo_chatbot_dil_listesi() {
+		if ( function_exists( 'qmo_chatbot_ayar' ) && 'yes' !== qmo_chatbot_ayar( 'qmo_chatbot_lang_switch' ) ) {
+			return array();
+		}
+		if ( ! function_exists( 'qrmenu_get_langs' ) || ! function_exists( 'rma_ceviri_aktif_diller' ) || ! function_exists( 'rma_get_current_lang' ) ) {
+			return array();
+		}
+
+		$tumu  = qrmenu_get_langs();
+		$liste = array();
+		foreach ( rma_ceviri_aktif_diller() as $kod ) {
+			if ( isset( $tumu[ $kod ] ) ) {
+				$liste[ $kod ] = $tumu[ $kod ];
+			}
+		}
+		if ( count( $liste ) < 2 ) {
+			return array();
+		}
+
+		$aktif = rma_get_current_lang();
+		if ( ! isset( $liste[ $aktif ] ) ) {
+			$aktif = key( $liste );
+		}
+
+		return array(
+			'aktif'  => $aktif,
+			'mevcut' => $liste[ $aktif ],
+			'liste'  => $liste,
 		);
 	}
 }

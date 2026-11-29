@@ -35,6 +35,10 @@
 	var hazirlar = overlay.querySelectorAll( '.gemini-quick-reply' );
 	var hazirKutu = overlay.querySelector( '.gemini-quick-replies' );
 	var inputBar = overlay.querySelector( '.gemini-chat-input-area' );
+	var baslangic = overlay.querySelector( '.gemini-baslangic' );
+	var dilBtn   = overlay.querySelector( '.gemini-dil-btn' );
+	var dilPanel = overlay.querySelector( '.gemini-dil-panel' );
+	var YENIDEN_AC_ANAHTAR = 'qmo_cb_yeniden_ac';
 
 	var gecmis = [];
 	var ekranKaydi = [];
@@ -106,6 +110,20 @@
 		hazirKutu.classList.toggle( 'gm-fade-sag', tasma && ! sonda );
 	}
 
+	/* İlk mesajdan sonra başlangıç kartları kalkar, hazır soru butonları gelir. */
+	function baslangicKapat() {
+		if ( baslangic ) {
+			if ( baslangic.parentNode ) {
+				baslangic.parentNode.removeChild( baslangic );
+			}
+			baslangic = null;
+		}
+		if ( hazirKutu && ( ! welcome || welcome.hidden ) ) {
+			hazirKutu.hidden = false;
+			window.requestAnimationFrame( fadeGuncelle );
+		}
+	}
+
 	function sohbetHazir() {
 		if ( welcome ) {
 			welcome.hidden = true;
@@ -114,7 +132,8 @@
 			log.hidden = false;
 		}
 		if ( hazirKutu ) {
-			hazirKutu.hidden = false;
+			// Başlangıç kartları görünürken alttaki hazır soru butonları gizli kalır.
+			hazirKutu.hidden = !! ( baslangic && baslangic.isConnected );
 		}
 		if ( inputBar ) {
 			inputBar.hidden = false;
@@ -195,7 +214,17 @@
 		}
 	}
 
+	function dilPaneliKapat() {
+		if ( dilPanel && ! dilPanel.hidden ) {
+			dilPanel.hidden = true;
+			if ( dilBtn ) {
+				dilBtn.setAttribute( 'aria-expanded', 'false' );
+			}
+		}
+	}
+
 	function kapat() {
+		dilPaneliKapat();
 		overlay.classList.remove( 'gemini-acik' );
 		kok.classList.remove( 'gm-open' );
 		document.documentElement.classList.remove( 'gm-scroll-kilit', 'gm-scroll-kilit-tam' );
@@ -698,6 +727,7 @@
 			}
 			if ( v && Array.isArray( v.ekran ) && v.ekran.length ) {
 				ekranKaydi = v.ekran.slice( -20 );
+				baslangicKapat();
 				sohbetHazir();
 				ekranKaydi.forEach( function ( satir ) {
 					if ( satir && satir.metin ) {
@@ -1182,6 +1212,7 @@
 			return;
 		}
 
+		baslangicKapat();
 		sohbetHazir();
 		balon( mesaj, 'user' );
 		ekranaKaydet( 'user', mesaj );
@@ -1230,12 +1261,58 @@
 		window.addEventListener( 'resize', fadeGuncelle );
 	}
 
-	overlay.querySelectorAll( '.gemini-welcome-card' ).forEach( function ( kart ) {
+	overlay.querySelectorAll( '.gemini-baslangic-kart' ).forEach( function ( kart ) {
 		kart.addEventListener( 'click', function () {
-			sohbetHazir();
 			mesajGonder( kart.getAttribute( 'data-question' ) || kart.textContent );
 		} );
 	} );
+
+	/* Dil seçici: bayrak → liste → mevcut çeviri altyapısı (?lang + çerez, sayfa yeniden yüklenir).
+	   Yeniden yüklemeden sonra sohbet kendiliğinden açılır; geçmiş sessionStorage'dan gelir. */
+	function dilDegistir( kod, bayrak, ad ) {
+		try {
+			window.sessionStorage.setItem( YENIDEN_AC_ANAHTAR, '1' );
+		} catch ( err ) {
+			// depolama yok
+		}
+		if ( 'function' === typeof window.qrmenuTranslate ) {
+			window.qrmenuTranslate( kod, bayrak, ad );
+			return;
+		}
+		var cerez = ( window.rmaCeviri && window.rmaCeviri.cookie ) || 'rma_lang';
+		document.cookie = cerez + '=' + encodeURIComponent( kod ) + ';path=/;max-age=31536000;samesite=lax';
+		var url = new URL( window.location.href );
+		url.searchParams.set( 'lang', kod );
+		window.location.href = url.toString();
+	}
+
+	if ( dilBtn && dilPanel ) {
+		dilBtn.addEventListener( 'click', function ( e ) {
+			e.stopPropagation();
+			var acik = dilPanel.hidden;
+			dilPanel.hidden = ! acik;
+			dilBtn.setAttribute( 'aria-expanded', acik ? 'true' : 'false' );
+		} );
+		dilPanel.querySelectorAll( '.gemini-dil-secenek' ).forEach( function ( sec ) {
+			sec.addEventListener( 'click', function () {
+				dilPaneliKapat();
+				if ( 'true' === sec.getAttribute( 'aria-selected' ) ) {
+					return;
+				}
+				dilDegistir( sec.getAttribute( 'data-lang' ), sec.getAttribute( 'data-flag' ), sec.getAttribute( 'data-name' ) );
+			} );
+		} );
+		overlay.addEventListener( 'click', function ( e ) {
+			if ( ! e.target.closest || ! e.target.closest( '.gemini-dil' ) ) {
+				dilPaneliKapat();
+			}
+		} );
+		document.addEventListener( 'keydown', function ( e ) {
+			if ( 'Escape' === e.key ) {
+				dilPaneliKapat();
+			}
+		} );
+	}
 
 	hazirlar.forEach( function ( btn ) {
 		btn.addEventListener( 'click', function () {
@@ -1289,4 +1366,14 @@
 	// Karşılama ekranı gizleme kararından SONRA çalışır: restore edilecek
 	// bir geçmiş varsa sohbetHazir() burada log/input'u tekrar açar.
 	gecmisYukle();
+
+	// Dil değişimi sonrası sohbeti kaldığı yerden aç.
+	try {
+		if ( '1' === window.sessionStorage.getItem( YENIDEN_AC_ANAHTAR ) ) {
+			window.sessionStorage.removeItem( YENIDEN_AC_ANAHTAR );
+			ac();
+		}
+	} catch ( err ) {
+		// depolama yok
+	}
 }() );

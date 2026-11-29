@@ -36,11 +36,14 @@ function qmo_chatbot_sayfa_sorular() {
 				</div>
 			</section>
 
+			<p class="qmo-cb-field-desc"><?php esc_html_e( 'İlk 3 aktif soru, sohbet açıldığında karşılama mesajının altında ikonlu kart olarak gösterilir; diğerleri ilk mesajdan sonra alttaki butonlarda çıkar. İkonu "Düzenle" ile seçebilirsiniz.', 'qrms' ); ?></p>
 			<div class="qmo-cb-question-list" id="qmo-cb-soru-listesi" role="list" aria-label="<?php esc_attr_e( 'Hazır sorular', 'qrms' ); ?>">
 				<?php foreach ( $sorular as $i => $satir ) : ?>
 					<?php qmo_chatbot_soru_karti( $i, $satir ); ?>
 				<?php endforeach; ?>
 			</div>
+
+			<template id="qmo-cb-ikon-sablon"><?php qmo_chatbot_ikon_secici( '__I__', 'sparkle' ); ?></template>
 
 			<p>
 				<button type="button" class="button button-primary" id="qmo-cb-soru-ekle">+ <?php esc_html_e( 'Yeni Soru', 'qrms' ); ?></button>
@@ -100,6 +103,7 @@ function qmo_chatbot_soru_karti( $i, $satir ) {
 		</div>
 
 		<div class="qmo-cb-question-advanced" <?php echo $ayni ? 'hidden' : ''; ?>>
+			<?php qmo_chatbot_ikon_secici( $i, isset( $satir['icon'] ) ? $satir['icon'] : 'sparkle' ); ?>
 			<label class="qmo-cb-inline-check">
 				<input type="checkbox" class="qmo-cb-same-question" <?php checked( $ayni ); ?>>
 				<?php esc_html_e( 'Asistana aynı soruyu gönder', 'qrms' ); ?>
@@ -110,6 +114,31 @@ function qmo_chatbot_soru_karti( $i, $satir ) {
 					class="qmo-cb-question-question regular-text" value="<?php echo esc_attr( $satir['question'] ); ?>">
 			</div>
 		</div>
+	</div>
+	<?php
+}
+
+/**
+ * Hazır soru ikon seçici (radyo grubu). Yeni satır şablonunda $i = '__I__'.
+ *
+ * @param int|string $i     Satır index'i.
+ * @param string     $secili Seçili ikon anahtarı.
+ * @return void
+ */
+function qmo_chatbot_ikon_secici( $i, $secili ) {
+	$galeri = qmo_chatbot_soru_ikonlari();
+	if ( ! isset( $galeri[ $secili ] ) ) {
+		$secili = 'sparkle';
+	}
+	?>
+	<div class="qmo-cb-icon-picker" role="radiogroup" aria-label="<?php esc_attr_e( 'Kart ikonu', 'qrms' ); ?>">
+		<span class="qmo-cb-icon-picker-label"><?php esc_html_e( 'Kart ikonu', 'qrms' ); ?></span>
+		<?php foreach ( $galeri as $anahtar => $ikon ) : ?>
+			<label class="qmo-cb-icon-opt" title="<?php echo esc_attr( $ikon['label'] ); ?>">
+				<input type="radio" name="qmo_chatbot_quick_replies[<?php echo esc_attr( (string) $i ); ?>][icon]" value="<?php echo esc_attr( $anahtar ); ?>" <?php checked( $anahtar, $secili ); ?>>
+				<span class="qmo-cb-icon-opt-ui"><?php echo qmo_chatbot_soru_ikon_svg( $anahtar ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sabit galeri. ?></span>
+			</label>
+		<?php endforeach; ?>
 	</div>
 	<?php
 }

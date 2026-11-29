@@ -297,6 +297,12 @@ function qmo_chatbot_sayfa_gorunum() {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><?php esc_html_e( 'Dil seçici', 'qrms' ); ?></th>
+						<td>
+							<?php qmo_chatbot_ac_kapa( 'qmo_chatbot_lang_switch', qmo_chatbot_ayar( 'qmo_chatbot_lang_switch' ), __( 'Sohbet penceresinin sağ üstünde bayrak ile dil seçimi gösterilsin (birden fazla dil açıksa).', 'qrms' ) ); ?>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><label for="qmo_chatbot_welcome_intro"><?php esc_html_e( 'Tanıtım metni', 'qrms' ); ?></label></th>
 						<td>
 							<?php qmo_chatbot_i18n_wrap_ac( $giris_metin ); ?>

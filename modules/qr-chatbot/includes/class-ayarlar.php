@@ -46,7 +46,8 @@ function qmo_chatbot_yeni_varsayilanlar() {
 		'qmo_chatbot_color_overrides'      => array(),
 		'qmo_chatbot_radius_preset'        => 'soft',
 		'qmo_chatbot_window_width'         => 'normal',
-		'qmo_chatbot_welcome_screen'       => 'yes',
+		'qmo_chatbot_welcome_screen'       => 'no',
+		'qmo_chatbot_lang_switch'          => 'yes',
 		'qmo_chatbot_welcome_intro'        => 'Menü, öneriler ve sipariş için buradayım.',
 		'qmo_chatbot_welcome_btn'          => 'Sohbete Başla',
 		'qmo_chatbot_teaser'               => 'no',
@@ -250,10 +251,111 @@ function qmo_chatbot_varsayilan_sorular() {
 			'label'    => $satir[0],
 			'question' => $satir[1],
 			'enabled'  => 1,
+			'icon'     => qmo_chatbot_soru_varsayilan_ikon( 'd' . ( $i + 1 ) ),
 		);
 	}
 
 	return $liste;
+}
+
+/**
+ * Hazır soru ikon galerisi (24x24 çizgi ikonlar). Anahtar → etiket + path.
+ *
+ * @return array<string,array{label:string,path:string}>
+ */
+function qmo_chatbot_soru_ikonlari() {
+	return array(
+		'sparkle' => array( 'label' => __( 'Parıltı', 'qrms' ), 'path' => '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>' ),
+		'food'    => array( 'label' => __( 'Çatal-bıçak', 'qrms' ), 'path' => '<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>' ),
+		'dessert' => array( 'label' => __( 'Tatlı', 'qrms' ), 'path' => '<path d="M4 20h16M5 20v-6h14v6M5 14c0-3 3-4 7-4s7 1 7 4M12 10V6M12 6c-1-1-1-2 0-3 1 1 1 2 0 3"/>' ),
+		'coffee'  => array( 'label' => __( 'Kahve', 'qrms' ), 'path' => '<path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 9h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/>' ),
+		'star'    => array( 'label' => __( 'Yıldız', 'qrms' ), 'path' => '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>' ),
+		'fire'    => array( 'label' => __( 'Popüler', 'qrms' ), 'path' => '<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/>' ),
+		'tag'     => array( 'label' => __( 'Kampanya', 'qrms' ), 'path' => '<path d="M3 12V4h8l10 10-8 8zM7.5 7.5h.01"/>' ),
+		'list'    => array( 'label' => __( 'Menü', 'qrms' ), 'path' => '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>' ),
+		'bell'    => array( 'label' => __( 'Garson', 'qrms' ), 'path' => '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>' ),
+		'receipt' => array( 'label' => __( 'Hesap', 'qrms' ), 'path' => '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>' ),
+		'heart'   => array( 'label' => __( 'Favori', 'qrms' ), 'path' => '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>' ),
+	);
+}
+
+/**
+ * Hazır soru ikon anahtarı geçerli mi; değilse varsayılan.
+ *
+ * @param string $anahtar İkon anahtarı.
+ * @return string
+ */
+function qmo_chatbot_soru_ikon_temizle( $anahtar ) {
+	$anahtar = sanitize_key( (string) $anahtar );
+	$galeri  = qmo_chatbot_soru_ikonlari();
+	return isset( $galeri[ $anahtar ] ) ? $anahtar : '';
+}
+
+/**
+ * Varsayılan hazır soruların (d1..d7) ikonu; diğerleri 'sparkle'.
+ *
+ * @param string $id Soru kimliği.
+ * @return string
+ */
+function qmo_chatbot_soru_varsayilan_ikon( $id ) {
+	$harita = array(
+		'd1' => 'food',
+		'd2' => 'dessert',
+		'd3' => 'coffee',
+		'd4' => 'tag',
+		'd5' => 'list',
+		'd6' => 'bell',
+		'd7' => 'receipt',
+	);
+	return isset( $harita[ $id ] ) ? $harita[ $id ] : 'sparkle';
+}
+
+/**
+ * İkon için tam SVG işaretlemesi (yalnızca sabit galeri; kullanıcı girdisi içermez).
+ *
+ * @param string $anahtar İkon anahtarı.
+ * @return string
+ */
+function qmo_chatbot_soru_ikon_svg( $anahtar ) {
+	$galeri  = qmo_chatbot_soru_ikonlari();
+	$anahtar = isset( $galeri[ $anahtar ] ) ? $anahtar : 'sparkle';
+	return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $galeri[ $anahtar ]['path'] . '</svg>';
+}
+
+/**
+ * Karşılama balonu: başlık + alt metin.
+ *
+ * Kaynak sırası: (1) yeni alanlar kaydedilmişse onlar; (2) eski tek
+ * "Karşılama Mesajı" özelleştirilmişse o (alt metin olarak, başlıksız);
+ * (3) varsayılan başlık + alt metin. Böylece mevcut özel metinler ezilmez.
+ *
+ * @return array{title:string,sub:string,kaynak:string}
+ */
+function qmo_chatbot_karsilama_parcalari() {
+	$baslik = get_option( 'qmo_chatbot_greet_title', null );
+	$alt    = get_option( 'qmo_chatbot_greet_sub', null );
+	if ( null !== $baslik || null !== $alt ) {
+		return array(
+			'title'  => (string) $baslik,
+			'sub'    => (string) $alt,
+			'kaynak' => 'yeni',
+		);
+	}
+
+	$eski = trim( (string) get_option( 'gemini_welcome_text', '' ) );
+	if ( '' !== $eski && 'Merhaba! Size nasıl yardımcı olabilirim?' !== $eski ) {
+		return array(
+			'title'  => '',
+			'sub'    => $eski,
+			'kaynak' => 'eski',
+		);
+	}
+
+	return array(
+		'title'  => 'Merhaba! 👋',
+		'sub'    => 'Bugün ne yemek istersiniz?',
+		'kaynak' => 'varsayilan',
+	);
 }
 
 /**
@@ -277,11 +379,14 @@ function qmo_chatbot_sorulari_oku() {
 		if ( '' === $etiket && '' === $soru ) {
 			continue;
 		}
+		$id_temiz = isset( $satir['id'] ) ? sanitize_key( $satir['id'] ) : uniqid( 'q', false );
+		$ikon     = isset( $satir['icon'] ) ? qmo_chatbot_soru_ikon_temizle( $satir['icon'] ) : '';
 		$temiz[] = array(
-			'id'       => isset( $satir['id'] ) ? sanitize_key( $satir['id'] ) : uniqid( 'q', false ),
+			'id'       => $id_temiz,
 			'label'    => '' !== $etiket ? $etiket : $soru,
 			'question' => '' !== $soru ? $soru : $etiket,
 			'enabled'  => empty( $satir['enabled'] ) ? 0 : 1,
+			'icon'     => '' !== $ikon ? $ikon : qmo_chatbot_soru_varsayilan_ikon( $id_temiz ),
 		);
 	}
 

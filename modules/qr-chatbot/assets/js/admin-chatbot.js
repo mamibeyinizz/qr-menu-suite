@@ -380,7 +380,9 @@
 			welcomeBtn.textContent = deger( 'qmo_chatbot_welcome_btn', initial.welcomeBtn || 'Sohbete Başla' );
 		}
 		if ( botBubble ) {
-			botBubble.textContent = deger( 'gemini_welcome_text', initial.welcome || 'Merhaba!' );
+			var gBaslik = deger( 'qmo_chatbot_greet_title', initial.greetTitle || '' );
+			var gAlt = deger( 'qmo_chatbot_greet_sub', initial.greetSub || '' );
+			botBubble.textContent = ( gBaslik + ' ' + gAlt ).trim() || deger( 'gemini_welcome_text', initial.welcome || 'Merhaba!' );
 		}
 		if ( input ) {
 			input.value = deger( 'gemini_placeholder_text', initial.placeholder || 'Bir şeyler sorun...' );
