@@ -77,7 +77,9 @@ if ( ! function_exists( 'qmo_chatbot_buton_varliklarini_kaydet' ) ) {
 			wp_register_script( 'qmo-chatbot-shared', $url . 'js/qmo-chatbot-shared.js', array(), $shared, true );
 		}
 
-		wp_register_style( 'qmo-buttons', $url . 'css/buttons.css', array(), $css );
+		$toast_css = QRMS_Helpers::asset_version( 'modules/qr-chatbot/assets/css/cagri-toast.css' );
+		wp_register_style( 'qmo-cagri-toast', $url . 'css/cagri-toast.css', array(), $toast_css );
+		wp_register_style( 'qmo-buttons', $url . 'css/buttons.css', array( 'qmo-cagri-toast' ), $css );
 		wp_register_script( 'qmo-buttons', $url . 'js/buttons.js', array( 'qmo-chatbot-shared' ), $js, true );
 
 		// [qr_garson_hesap] / [ikili_buton] aynı dosyaları kullanır; ayrı bir

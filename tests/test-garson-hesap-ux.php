@@ -290,7 +290,10 @@ qrms_test(
 
 		qrms_assert_contains( 'function durumUygula(', $js, 'tek merkezi state fonksiyonu' );
 		qrms_assert_contains( "btn.setAttribute( 'aria-busy', 'true' )", $js, 'loading aria-busy=true' );
-		qrms_assert_contains( "btn.classList.add( 'is-disabled' )", $js, 'loading mevcut is-disabled sınıfını kullanır (yeni paralel sınıf yok)' );
+		qrms_assert_true(
+			(bool) preg_match( "/btn\\.classList\\.add\\(\\s*'is-disabled'/", $js ),
+			'loading mevcut is-disabled sınıfını kullanır (yeni paralel sınıf yok; is-loading yalnızca spinner için eklenir)'
+		);
 	}
 );
 

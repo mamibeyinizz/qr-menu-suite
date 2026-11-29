@@ -39,6 +39,21 @@
 	var TOAST_SURE_MS = 2400;
 	var TOAST_HATA_SURE_MS = 4200;
 
+	/**
+	 * Sabit SVG sabitinden DOM düğümü üretir (HTML ayrıştırması / innerHTML yok).
+	 *
+	 * @param {string} svg Sabit SVG metni.
+	 * @return {Node}
+	 */
+	function svgDugumu( svg ) {
+		// image/svg+xml ayrıştırması SVG ad alanı ister; sabitlerde xmlns yok.
+		if ( -1 === svg.indexOf( 'xmlns=' ) ) {
+			svg = svg.replace( '<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ' );
+		}
+		var doc = new DOMParser().parseFromString( svg, 'image/svg+xml' );
+		return document.importNode( doc.documentElement, true );
+	}
+
 	var toastKok = null;
 	var toastZamanlayici = null;
 
@@ -52,7 +67,15 @@
 			toastKok = document.createElement( 'div' );
 			toastKok.className = 'qmo-cagri-toast';
 			toastKok.setAttribute( 'aria-hidden', 'true' );
-			toastKok.innerHTML = '<div class="qmo-cagri-toast__kutu"><span class="qmo-cagri-toast__ikon"></span><span class="qmo-cagri-toast__metin"></span></div>';
+			var kutu = document.createElement( 'div' );
+			kutu.className = 'qmo-cagri-toast__kutu';
+			var ikonEl = document.createElement( 'span' );
+			ikonEl.className = 'qmo-cagri-toast__ikon';
+			var metinEl = document.createElement( 'span' );
+			metinEl.className = 'qmo-cagri-toast__metin';
+			kutu.appendChild( ikonEl );
+			kutu.appendChild( metinEl );
+			toastKok.appendChild( kutu );
 			document.body.appendChild( toastKok );
 		}
 
@@ -62,7 +85,9 @@
 		toastKok.style.bottom = Math.max( 0, window.innerHeight - r.top ) + 12 + 'px';
 
 		toastKok.classList.toggle( 'is-hata', !! hataMi );
-		toastKok.querySelector( '.qmo-cagri-toast__ikon' ).innerHTML = hataMi ? IKON_UNLEM : IKON_TIK;
+		var toastIkon = toastKok.querySelector( '.qmo-cagri-toast__ikon' );
+		toastIkon.textContent = '';
+		toastIkon.appendChild( svgDugumu( hataMi ? IKON_UNLEM : IKON_TIK ) );
 		toastKok.querySelector( '.qmo-cagri-toast__metin' ).textContent = mesaj;
 
 		// Animasyonu baştan başlat (art arda gösterimde de oynasın).

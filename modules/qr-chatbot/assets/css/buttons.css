@@ -135,67 +135,6 @@
 	animation: qmo-cagri-tik 0.4s 0.12s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 
-/* Bildirim kutusu: butonların hemen üstünde, 2.4 sn. */
-.qmo-cagri-toast {
-	position: fixed;
-	left: 0;
-	right: 0;
-	z-index: 10000;
-	display: flex;
-	justify-content: center;
-	padding: 0 16px;
-	pointer-events: none;
-	opacity: 0;
-	transform: translateY(12px) scale(0.96);
-	transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.qmo-cagri-toast.is-acik {
-	opacity: 1;
-	transform: none;
-}
-
-.qmo-cagri-toast__kutu {
-	display: inline-flex;
-	align-items: center;
-	gap: 10px;
-	max-width: 420px;
-	padding: 10px 16px 10px 10px;
-	border-radius: 999px;
-	background: rgba(22, 22, 26, 0.96);
-	border: 1px solid rgba(201, 168, 76, 0.35);
-	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-	color: #f5f0e8;
-	font-size: 14px;
-	font-weight: 500;
-	line-height: 1.3;
-}
-
-.qmo-cagri-toast__ikon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
-	width: 28px;
-	height: 28px;
-	border-radius: 50%;
-	background: #c9a84c;
-	color: #0a0a0c;
-}
-
-.qmo-cagri-toast__ikon svg {
-	width: 16px;
-	height: 16px;
-}
-
-.qmo-cagri-toast.is-hata .qmo-cagri-toast__ikon {
-	background: #c0392b;
-}
-
-.qmo-cagri-toast.is-hata .qmo-cagri-toast__kutu {
-	border-color: rgba(192, 57, 43, 0.5);
-}
-
 @keyframes qmo-cagri-pop {
 	0% { transform: scale(0.96); }
 	60% { transform: scale(1.03); }
@@ -219,10 +158,5 @@
 
 	.qmo-cagri-spin {
 		animation-duration: 1.6s;
-	}
-
-	.qmo-cagri-toast {
-		transform: none;
-		transition: opacity 0.15s linear;
 	}
 }
