@@ -137,6 +137,8 @@ if ( ! function_exists( 'rma_ceviri_varsayilan_ui_metinleri' ) ) {
 
 			/* Dil seçici aria — qr-ceviri/includes/shortcodes.php */
 			'Dil seç',
+			/* Tema anahtarı — header-footer-builder */
+			'Koyu mod',
 
 			/* Fiyat biçimi — includes/fiyat.php; {n} tutarın yer tutucusu */
 			'{n} ₺',

@@ -279,3 +279,45 @@
 
   window.qrmsHfbBoot = boot;
 })();
+
+/* Tema anahtarı (Koyu ↔ Açık). Tercih localStorage'da; <head> betiği ilk
+   boyamadan önce uygular, burası yalnızca tıklamayı ve aria durumunu yönetir. */
+(function () {
+  'use strict';
+  var KEY = 'qrms_tema';
+  var html = document.documentElement;
+
+  function acikMi() {
+    return html.getAttribute('data-qrms-tema') === 'light';
+  }
+
+  function senkron() {
+    var koyu = !acikMi();
+    var btns = document.querySelectorAll('.hfb-tema-switch');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-checked', koyu ? 'true' : 'false');
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.hfb-tema-switch') : null;
+    if (!btn) {
+      return;
+    }
+    if (acikMi()) {
+      html.removeAttribute('data-qrms-tema');
+    } else {
+      html.setAttribute('data-qrms-tema', 'light');
+    }
+    try {
+      localStorage.setItem(KEY, acikMi() ? 'light' : 'dark');
+    } catch (err) {}
+    senkron();
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', senkron);
+  } else {
+    senkron();
+  }
+})();

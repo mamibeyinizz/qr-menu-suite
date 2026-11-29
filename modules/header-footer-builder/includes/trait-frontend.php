@@ -71,7 +71,52 @@ trait QRMS_HFB_Frontend {
 
 		if ( $needs_header ) {
 			$this->enqueue_header_script();
+			$this->enqueue_tema_assets();
 		}
+	}
+
+	/**
+	 * Tema anahtarı (Koyu ↔ Açık) stili ve ilk boyamadan önce temayı uygulayan betik.
+	 *
+	 * Betik <head> içinde çalışır: kayıtlı tercih "light" ise <html>'e
+	 * data-qrms-tema="light" eklenir, sayfa koyu açılıp sonra açığa dönmez.
+	 *
+	 * @return void
+	 */
+	public function enqueue_tema_assets() {
+		$base = 'modules/header-footer-builder/assets/';
+		wp_enqueue_style(
+			'hfb-tema',
+			QRMS_PLUGIN_URL . $base . 'css/tema.css',
+			array( 'hfb-frontend' ),
+			QRMS_Helpers::asset_version( $base . 'css/tema.css' )
+		);
+		if ( ! has_action( 'wp_head', array( $this, 'print_tema_head_script' ) ) ) {
+			add_action( 'wp_head', array( $this, 'print_tema_head_script' ), 2 );
+		}
+	}
+
+	/**
+	 * Kayıtlı tema tercihini ilk boyamadan önce uygular.
+	 *
+	 * @return void
+	 */
+	public function print_tema_head_script() {
+		echo "<script>try{if(localStorage.getItem('qrms_tema')==='light'){document.documentElement.setAttribute('data-qrms-tema','light');}}catch(e){}</script>\n";
+	}
+
+	/**
+	 * Header sağ üst tema anahtarı. Açık (aria-checked=true) = koyu mod.
+	 *
+	 * @return string
+	 */
+	public function render_tema_switch() {
+		$etiket = $this->hfb_cevir_ui( __( 'Koyu mod', 'qrms' ) );
+		return '<button type="button" class="hfb-tema-switch" role="switch" aria-checked="true" aria-label="' . esc_attr( $etiket ) . '" title="' . esc_attr( $etiket ) . '">'
+			. '<span class="hfb-tema-switch__iz" aria-hidden="true"><span class="hfb-tema-switch__top">'
+			. '<svg class="hfb-tema-switch__ay" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>'
+			. '<svg class="hfb-tema-switch__gunes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+			. '</span></span></button>';
 	}
 
 	/**
@@ -298,11 +343,14 @@ trait QRMS_HFB_Frontend {
 						<?php echo $lang; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</div>
 
-					<button type="button" class="hfb-header__toggle" aria-expanded="false" aria-controls="hfb-mobile-panel" aria-label="<?php echo esc_attr( $this->hfb_cevir_ui( __( 'Menüyü aç', 'qrms' ) ) ); ?>">
-						<span class="hfb-header__toggle-bar"></span>
-						<span class="hfb-header__toggle-bar"></span>
-						<span class="hfb-header__toggle-bar"></span>
-					</button>
+					<div class="hfb-header__end">
+						<?php echo $this->render_tema_switch(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_* içeride. ?>
+						<button type="button" class="hfb-header__toggle" aria-expanded="false" aria-controls="hfb-mobile-panel" aria-label="<?php echo esc_attr( $this->hfb_cevir_ui( __( 'Menüyü aç', 'qrms' ) ) ); ?>">
+							<span class="hfb-header__toggle-bar"></span>
+							<span class="hfb-header__toggle-bar"></span>
+							<span class="hfb-header__toggle-bar"></span>
+						</button>
+					</div>
 				</div>
 			</header>
 			<?php echo $this->render_mobile_panel( $opts, $hamburger, $panel_nav, $brand, $social, $lang ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

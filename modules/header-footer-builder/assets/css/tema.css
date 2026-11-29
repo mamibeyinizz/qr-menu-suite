@@ -1,0 +1,216 @@
+/**
+ * Tema anahtarı (Koyu ↔ Açık) — header sağ üst.
+ *
+ * Varsayılan görünüm sitenin kendi (koyu) paletidir; anahtar kapatılınca
+ * <html data-qrms-tema="light"> eklenir ve aşağıdaki açık palet devreye
+ * girer. Yalnızca CSS değişkenleri ezilir: menü, header/footer ve çalışma
+ * saatleri kendi bileşen kurallarını değiştirmeden yeni renkleri okur.
+ * Satır içi basılan değişkenleri (ör. kayıtlı renk ayarları) ezebilmek için
+ * değişken atamalarında !important kullanılır.
+ */
+
+/* ---------------------------------------------------------------------------
+   Anahtar
+   ------------------------------------------------------------------------ */
+.hfb-header__end {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  margin-left: 0.85rem;
+}
+
+.hfb-header-wrap .hfb-tema-switch {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hfb-tema-switch__iz {
+  background: #1d1c19;
+  border: 1px solid rgba(201, 168, 76, 0.45);
+  border-radius: 999px;
+  display: block;
+  height: 28px;
+  position: relative;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+  width: 52px;
+}
+
+.hfb-tema-switch__top {
+  align-items: center;
+  background: #c9a84c;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  color: #0a0a0c;
+  display: flex;
+  height: 22px;
+  justify-content: center;
+  left: 3px;
+  position: absolute;
+  top: 2px;
+  transform: translateX(24px);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+  width: 22px;
+}
+
+.hfb-tema-switch__top svg {
+  height: 13px;
+  width: 13px;
+}
+
+.hfb-tema-switch__gunes { display: none; }
+
+.hfb-header-wrap .hfb-tema-switch:focus-visible .hfb-tema-switch__iz {
+  outline: 2px solid #c9a84c;
+  outline-offset: 2px;
+}
+
+/* Açık tema: topuz sola, güneş ikonu. */
+html[data-qrms-tema="light"] .hfb-tema-switch__iz {
+  background: #efe9dc;
+  border-color: #d8cfbd;
+}
+html[data-qrms-tema="light"] .hfb-tema-switch__top {
+  background: #ffffff;
+  color: #a9822b;
+  transform: translateX(0);
+}
+html[data-qrms-tema="light"] .hfb-tema-switch__ay { display: none; }
+html[data-qrms-tema="light"] .hfb-tema-switch__gunes { display: block; }
+
+@container hfb-header (max-width: 768px) {
+  /* Logo tam ortada kalsın: iki yan sütun eşit genişlikte. */
+  .hfb-header__inner:has(.hfb-header__lang-mobile):has(.hfb-header__end) {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .hfb-header__inner:has(.hfb-header__lang-mobile) .hfb-header__end {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    margin-left: 0;
+  }
+  .hfb-header__end { gap: 0.25rem; margin-left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hfb-tema-switch__iz,
+  .hfb-tema-switch__top { transition: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   Açık palet
+   ------------------------------------------------------------------------ */
+html[data-qrms-tema="light"] {
+  color-scheme: light;
+
+  /* Restoran menüsü */
+  --rma-bg: #f6f3ec;
+  --rma-card: #ffffff;
+  --rma-text: #1c1a16;
+  --rma-border: #e4ded2;
+  --rma-accent: #a9822b;
+  --rma-accent-dim: rgba(169, 130, 43, 0.4);
+  --rma-desc: #6e685d;
+  --rma-toolbar-bg: #f6f3ec;
+  --rma-modal-bg: #ffffff;
+  --rma-filter-btn-border: #e4ded2;
+  --rma-filter-btn-text: #6e685d;
+  --rma-section-title: #1c1a16;
+  --rma-gold-glow: none;
+  --rma-shadow: 0 8px 24px rgba(28, 26, 22, 0.08);
+  --rma-nav-bg: #f6f3ec;
+  --rma-nav-text: #5a554b;
+  --rma-nav-active: #a9822b;
+  --rma-nav-border: #e4ded2;
+  --rma-heading-color: #1c1a16;
+  --rma-body-color: #1c1a16;
+  --rma-desc-color: #6e685d;
+  --rma-price-color: #9a7424;
+}
+
+html[data-qrms-tema="light"] body {
+  background-color: #f6f3ec !important;
+  color: #1c1a16;
+}
+
+/* Header + hamburger paneli */
+html[data-qrms-tema="light"] .hfb-header-wrap {
+  --hfb-header-bg: #ffffff !important;
+  --hfb-icon-color: #a9822b !important;
+  --hfb-hamburger-icon: #1c1a16 !important;
+  --hfb-panel-bg: #ffffff !important;
+  --hfb-panel-font-color: #1c1a16 !important;
+  --hfb-close-color: #1c1a16 !important;
+  --hfb-text: #1c1a16;
+  --hfb-border: #e4ded2;
+}
+
+/* Footer */
+html[data-qrms-tema="light"] .hfb-footer-wrap {
+  --hfb-footer-bg: #ffffff !important;
+  --hfb-text: #1c1a16;
+  --hfb-muted: #6e685d;
+  --hfb-border: #e4ded2;
+}
+
+/* Çalışma saatleri */
+html[data-qrms-tema="light"] .qrms-cs-card {
+  --qrms-cs-bg: #ffffff !important;
+  --qrms-cs-border: #e4ded2 !important;
+  --qrms-cs-text: #1c1a16 !important;
+  --qrms-cs-day: #1c1a16 !important;
+  --qrms-cs-hours: #1c1a16 !important;
+  --qrms-cs-divider: #ece6da !important;
+  --qrms-cs-today: #9a7424 !important;
+  --qrms-cs-today-bg: #f7f0de !important;
+  --qrms-cs-closed: #8a857c !important;
+}
+html[data-qrms-tema="light"] .qrms-cs-status.is-open { background: #e8f6ef; border-color: #9fd8bc; color: #1f7a52; }
+html[data-qrms-tema="light"] .qrms-cs-status.is-open .qrms-cs-status-dot { background: #1f9a62; }
+html[data-qrms-tema="light"] .qrms-cs-status.is-closing { background: #fbf1de; border-color: #e6c489; color: #9a6512; }
+html[data-qrms-tema="light"] .qrms-cs-status.is-shut { background: #f1efea; border-color: #ddd8ce; color: #6e685d; }
+
+/* Footer + sabit garson/hesap çubuğu: zemin --hfb-ink'ten gelir. */
+html[data-qrms-tema="light"] .hfb-footer-wrap {
+  --hfb-ink: #ffffff;
+}
+/* Altın butonun yazısı ink'i okuyordu; koyu kalsın. */
+html[data-qrms-tema="light"] .hfb-footer-wrap .hfb-footer__call-btn--primary {
+  color: var(--hfb-btn-color, #1c1a16) !important;
+}
+/* iOS esneme alanı (html/body) da açık zemine eşlenir. */
+html[data-qrms-tema="light"],
+html[data-qrms-tema="light"]:has(.hfb-footer__call-wrap .qmo-cagri-bar) {
+  background-color: #f6f3ec !important;
+}
+
+/* Kampanya bandı alt şeridi */
+html[data-qrms-tema="light"] .qmo-banner-root {
+  --qmo-ink: #f6f3ec;
+}
+
+/* Sepet çekmecesi */
+html[data-qrms-tema="light"] .qmo-sepet-root {
+  --qmo-bg: #ffffff;
+  --qmo-card: #f6f3ec;
+  --qmo-txt: #1c1a16;
+  --qmo-mut: #6e685d;
+}
+
+/* Elementor sayfa konteynerlerinin düz renk zeminleri (görsel zeminler korunur). */
+html[data-qrms-tema="light"] .elementor .e-con,
+html[data-qrms-tema="light"] .elementor .elementor-section {
+  background-color: transparent !important;
+}
+/* İkincil buton yazısı açık zeminde okunur kalsın (altın #c9a84c beyazda düşük kontrast). */
+html[data-qrms-tema="light"] .hfb-footer-wrap .hfb-footer__call-btn--secondary {
+  color: #8a6a1f !important;
+}
