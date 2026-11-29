@@ -1377,3 +1377,9 @@
 @media (max-width: 768px) {
 	.gemini-chat-toggle-btn.has-halka { --gm-halka-kalin: 2.5px; --gm-halka-bosluk: 2.5px; }
 }
+
+/* "Parıltı" ikonu butonun tamamını doldurur (ikonun kendi iç boşluğu zaten var). */
+.gemini-chat-toggle-btn.gm-ikon-tam .gemini-icon-wrapper {
+	width: 100%;
+	height: 100%;
+}

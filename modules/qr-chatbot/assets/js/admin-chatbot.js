@@ -389,10 +389,11 @@
 		}
 
 		if ( toggle ) {
-			var sekilDeger = secili( 'qmo_chatbot_icon_shape', 'iconShape' ) || 'squircle';
+			var sekilDeger = secili( 'qmo_chatbot_icon_shape', 'iconShape' ) || 'circle';
 			var halkaAcik = acikMi( 'qmo_chatbot_icon_ring', 'iconRing' );
 			var halkaTon = secili( 'qmo_chatbot_ring_tone', 'ringTone' ) || 'copper';
-			toggle.classList.remove( 'gm-sekil-kare', 'gm-sekil-daire', 'has-halka', 'gm-halka-copper', 'gm-halka-gold' );
+			toggle.classList.remove( 'gm-sekil-kare', 'gm-sekil-daire', 'has-halka', 'gm-halka-copper', 'gm-halka-gold', 'gm-ikon-tam' );
+			toggle.classList.toggle( 'gm-ikon-tam', 'glint' === deger( 'qmo_chatbot_icon_preset', initial.iconPreset || 'glint' ) );
 			toggle.classList.add( 'circle' === sekilDeger ? 'gm-sekil-daire' : 'gm-sekil-kare' );
 			if ( halkaAcik ) {
 				toggle.classList.add( 'has-halka', 'gm-halka-' + ( 'gold' === halkaTon ? 'gold' : 'copper' ) );
@@ -703,7 +704,7 @@
 
 	/* Hazır stil kutucukları: ikon rengi, şekil, halka ve ikon seçimini tek tıkla uygular. */
 	var stiller = {
-		'gold-copper': { preset: 'glint', color: '#0B0E0C', bg: '#D4B04C', shape: 'squircle', ring: true, tone: 'copper' },
+		'gold-copper': { preset: 'glint', color: '#0B0E0C', bg: '#D4B04C', shape: 'circle', ring: true, tone: 'copper' },
 		'black-gold': { preset: 'spark', color: '#E8C766', bg: '#0B0E0C', shape: 'circle', ring: false, tone: 'gold' }
 	};
 

@@ -1617,13 +1617,14 @@
 	height: 52px;
 	margin: 6px 6px 8px;
 }
-.qmo-cb-style-demo.is-gold { background: #d4b04c; color: #0b0e0c; border-radius: 30%; box-shadow: 0 0 0 3px #0b0e0c; }
+.qmo-cb-style-demo.is-gold { background: #d4b04c; color: #0b0e0c; border-radius: 50%; box-shadow: 0 0 0 3px #0b0e0c; }
 .qmo-cb-style-demo.is-black { background: #0b0e0c; color: #e8c766; border-radius: 50%; }
 .qmo-cb-style-glyph svg { width: 26px; height: 26px; display: block; }
+.qmo-cb-style-demo.is-gold .qmo-cb-style-glyph svg { width: 52px; height: 52px; }
 .qmo-cb-style-ring {
 	position: absolute;
 	inset: -6px;
-	border-radius: calc(30% + 2px);
+	border-radius: 50%;
 	padding: 3px;
 	overflow: hidden;
 	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);

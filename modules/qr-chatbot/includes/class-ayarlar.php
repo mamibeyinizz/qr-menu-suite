@@ -37,7 +37,7 @@ function qmo_chatbot_yeni_varsayilanlar() {
 		'qmo_chatbot_icon_preset'          => 'glint',
 		'qmo_chatbot_icon_color'           => '#0B0E0C',
 		'qmo_chatbot_icon_bg_color'        => '#D4B04C',
-		'qmo_chatbot_icon_shape'           => 'squircle',
+		'qmo_chatbot_icon_shape'           => 'circle',
 		'qmo_chatbot_icon_ring'            => 'yes',
 		'qmo_chatbot_ring_tone'            => 'copper',
 		'qmo_chatbot_icon_size_preset'     => 'medium',
@@ -895,7 +895,7 @@ function qmo_chatbot_bilemedi_mi( $cevap ) {
  */
 function qmo_chatbot_ikon_sekli() {
 	$v = (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_shape' );
-	return in_array( $v, array( 'circle', 'squircle' ), true ) ? $v : 'squircle';
+	return in_array( $v, array( 'circle', 'squircle' ), true ) ? $v : 'circle';
 }
 
 /**
@@ -916,6 +916,9 @@ function qmo_chatbot_halka_tonu() {
 function qmo_chatbot_toggle_siniflari() {
 	$sinif   = array();
 	$sinif[] = 'circle' === qmo_chatbot_ikon_sekli() ? 'gm-sekil-daire' : 'gm-sekil-kare';
+	if ( 'glint' === (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_preset' ) ) {
+		$sinif[] = 'gm-ikon-tam';
+	}
 	if ( 'no' !== (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_ring' ) ) {
 		$sinif[] = 'has-halka';
 		$sinif[] = 'gm-halka-' . qmo_chatbot_halka_tonu();

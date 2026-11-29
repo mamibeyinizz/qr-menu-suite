@@ -90,7 +90,7 @@ function qmo_chatbot_sayfa_gorunum() {
 				<div class="qmo-cb-style-grid" id="qmo-cb-style-grid">
 					<button type="button" class="qmo-cb-style-tile" data-style="gold-copper">
 						<span class="qmo-cb-style-demo is-gold"><span class="qmo-cb-style-ring"></span><span class="qmo-cb-style-glyph"><?php echo wp_kses( qmo_chatbot_hazir_ikonlar()['glint']['svg'], qmo_svg_kses() ); ?></span></span>
-						<strong><?php esc_html_e( 'Altın kare + bakır halka', 'qrms' ); ?></strong>
+						<strong><?php esc_html_e( 'Altın daire + bakır halka', 'qrms' ); ?></strong>
 						<span><?php esc_html_e( 'Önerilen · menüde en çok dikkat çeken', 'qrms' ); ?></span>
 					</button>
 					<button type="button" class="qmo-cb-style-tile" data-style="black-gold">
@@ -145,7 +145,7 @@ function qmo_chatbot_sayfa_gorunum() {
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Şekil', 'qrms' ); ?></th>
 						<td>
-							<?php qmo_chatbot_secenek_grup( 'qmo_chatbot_icon_shape', qmo_chatbot_ikon_sekli(), array( 'squircle' => __( 'Yumuşak kare', 'qrms' ), 'circle' => __( 'Daire', 'qrms' ) ) ); ?>
+							<?php qmo_chatbot_secenek_grup( 'qmo_chatbot_icon_shape', qmo_chatbot_ikon_sekli(), array( 'circle' => __( 'Daire', 'qrms' ), 'squircle' => __( 'Yumuşak kare', 'qrms' ) ) ); ?>
 						</td>
 					</tr>
 					<tr>
