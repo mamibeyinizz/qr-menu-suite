@@ -35,9 +35,9 @@ function qmo_chatbot_yeni_varsayilanlar() {
 	return array(
 		QMO_CHATBOT_OPT_AKTIF              => 'yes',
 		'qmo_chatbot_icon_preset'          => 'glint',
-		'qmo_chatbot_icon_color'           => '#0B0E0C',
-		'qmo_chatbot_icon_bg_color'        => '#D4B04C',
-		'qmo_chatbot_icon_bg_mode'         => 'clear',
+		'qmo_chatbot_icon_color'           => '#E8C766',
+		'qmo_chatbot_icon_bg_color'        => '#0B0E0C',
+		'qmo_chatbot_icon_bg_mode'         => 'solid',
 		'qmo_chatbot_icon_color_mode'      => 'foil',
 		'qmo_chatbot_icon_shape'           => 'circle',
 		'qmo_chatbot_icon_ring'            => 'yes',
@@ -182,7 +182,8 @@ function qmo_chatbot_hazir_ikonlar() {
 	return array(
 		'glint'    => array(
 			'label' => __( 'Parıltı', 'qrms' ),
-			'svg'   => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 8Q11.2 12.8 16 13.5 11.2 14.2 10.5 19 9.8 14.2 5 13.5 9.8 12.8 10.5 8z"/><circle cx="18" cy="6.2" r="1.6"/></svg>',
+			// Dolgun, yuvarlak uçlu dört köşeli yıldız; ortada küçük elmas boşluk (iç yol ters yönlü → fill-rule gerekmez).
+			'svg'   => '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.2Q13.6 10.4 18.8 12Q13.6 13.6 12 18.8Q10.4 13.6 5.2 12Q10.4 10.4 12 5.2ZM12 8.6Q11.3 11.3 8.6 12Q11.3 12.7 12 15.4Q12.7 12.7 15.4 12Q12.7 11.3 12 8.6Z"/></svg>',
 		),
 		'spark'    => array(
 			'label' => __( 'Kıvılcımlı sohbet', 'qrms' ),

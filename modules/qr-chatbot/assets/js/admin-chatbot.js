@@ -707,7 +707,8 @@
 
 	/* Hazır stil kutucukları: ikon rengi, şekil, halka ve ikon seçimini tek tıkla uygular. */
 	var stiller = {
-		'foil-copper': { preset: 'glint', color: '#E8C766', bg: '#0B0E0C', bgMode: 'clear', colorMode: 'foil', shape: 'circle', ring: true, tone: 'copper' },
+		'foil-copper': { preset: 'glint', color: '#E8C766', bg: '#0B0E0C', bgMode: 'solid', colorMode: 'foil', shape: 'circle', ring: true, tone: 'copper' },
+		'foil-clear': { preset: 'glint', color: '#E8C766', bg: '#0B0E0C', bgMode: 'clear', colorMode: 'foil', shape: 'circle', ring: true, tone: 'copper' },
 		'gold-copper': { preset: 'glint', color: '#0B0E0C', bg: '#D4B04C', bgMode: 'solid', colorMode: 'solid', shape: 'circle', ring: true, tone: 'copper' },
 		'black-gold': { preset: 'spark', color: '#E8C766', bg: '#0B0E0C', bgMode: 'solid', colorMode: 'solid', shape: 'circle', ring: false, tone: 'gold' }
 	};

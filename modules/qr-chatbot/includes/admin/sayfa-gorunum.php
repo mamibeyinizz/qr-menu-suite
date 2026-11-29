@@ -89,9 +89,14 @@ function qmo_chatbot_sayfa_gorunum() {
 				<p class="qmo-cb-field-desc"><?php esc_html_e( 'Tek tıkla ikonun rengini, şeklini ve halkasını ayarlayın. Sonra aşağıdan ince ayar yapabilirsiniz.', 'qrms' ); ?></p>
 				<div class="qmo-cb-style-grid" id="qmo-cb-style-grid">
 					<button type="button" class="qmo-cb-style-tile" data-style="foil-copper">
+						<span class="qmo-cb-style-demo is-medal"><span class="qmo-cb-style-ring"></span><span class="qmo-cb-style-glyph"><?php echo wp_kses( qmo_chatbot_hazir_ikonlar()['glint']['svg'], qmo_svg_kses() ); ?></span></span>
+						<strong><?php esc_html_e( 'Siyah madalyon + altın yıldız + bakır halka', 'qrms' ); ?></strong>
+						<span><?php esc_html_e( 'Önerilen · parıltılı, premium görünüm', 'qrms' ); ?></span>
+					</button>
+					<button type="button" class="qmo-cb-style-tile" data-style="foil-clear">
 						<span class="qmo-cb-style-demo is-foil"><span class="qmo-cb-style-ring"></span><span class="qmo-cb-style-glyph"><?php echo wp_kses( qmo_chatbot_hazir_ikonlar()['glint']['svg'], qmo_svg_kses() ); ?></span></span>
-						<strong><?php esc_html_e( 'Şeffaf + altın yaldız + bakır halka', 'qrms' ); ?></strong>
-						<span><?php esc_html_e( 'Önerilen · menüye karışan, premium görünüm', 'qrms' ); ?></span>
+						<strong><?php esc_html_e( 'Şeffaf + altın yıldız + bakır halka', 'qrms' ); ?></strong>
+						<span><?php esc_html_e( 'Yalnızca koyu menü arka planlarında okunur', 'qrms' ); ?></span>
 					</button>
 					<button type="button" class="qmo-cb-style-tile" data-style="gold-copper">
 						<span class="qmo-cb-style-demo is-gold"><span class="qmo-cb-style-ring"></span><span class="qmo-cb-style-glyph"><?php echo wp_kses( qmo_chatbot_hazir_ikonlar()['glint']['svg'], qmo_svg_kses() ); ?></span></span>

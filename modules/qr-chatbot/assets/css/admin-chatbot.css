@@ -1642,3 +1642,6 @@
 @media (prefers-reduced-motion: reduce) { .qmo-cb-style-ring::before { animation: none; } }
 .qmo-cb-style-demo.is-foil { background: #1a1a1a; border-radius: 50%; box-shadow: 0 0 0 3px #0b0e0c; color: #e8c766; }
 .qmo-cb-style-demo.is-foil .qmo-cb-style-glyph svg { width: 52px; height: 52px; }
+.qmo-cb-style-demo.is-medal { background: #0b0e0c; border-radius: 50%; box-shadow: 0 0 0 1px #e8c766; color: #e8c766; }
+.qmo-cb-style-demo.is-medal .qmo-cb-style-glyph svg { width: 52px; height: 52px; }
+.qmo-cb-style-demo.is-foil { box-shadow: none; }

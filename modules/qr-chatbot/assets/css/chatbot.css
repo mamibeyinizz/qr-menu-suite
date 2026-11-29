@@ -1407,3 +1407,56 @@
 /* Vurgu rengi: koyu temalarda header koyu olabilir; ikon/hover/odak için gönder butonu rengi esas. */
 .gemini-chat-overlay { --gm-accent: var(--gm-send-bg, var(--gm-header-bg, #6b21a8)); }
 .gemini-chat-overlay .gemini-composer .gemini-chat-input { text-overflow: ellipsis; }
+
+/* -------------------------------------------------------------------------
+ * Madalyon: siyah disk + ince altın çizgi + kalın bakır halka + gezen ışık + parıltı
+ * ---------------------------------------------------------------------- */
+.gemini-chat-toggle-btn.has-halka {
+	--gm-halka-kalin: 4px;
+	--gm-halka-bosluk: 1px;
+	box-shadow: 0 0 0 1px rgba(232, 199, 102, 0.95), 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+.gemini-chat-toggle-btn.has-halka:hover {
+	box-shadow: 0 0 0 1px rgba(255, 233, 160, 1), 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+.gemini-chat-toggle-btn.has-halka.gm-halka-copper {
+	--gm-halka-taban: linear-gradient(135deg, #6e3714 0%, #c97b3c 28%, #f1b583 48%, #c97b3c 66%, #7a3f1a 100%);
+	--gm-halka-parilti: 232, 160, 90;
+}
+.gemini-chat-toggle-btn.has-halka.gm-halka-gold {
+	--gm-halka-taban: linear-gradient(135deg, #7c5d10 0%, #e8c766 28%, #fff3c4 48%, #e8c766 66%, #8a6a14 100%);
+	--gm-halka-parilti: 232, 199, 102;
+}
+/* Halka sabit ve cilalı; üzerinde yalnızca dar bir ışık huzmesi gezer. */
+.gemini-chat-toggle-btn.has-halka .gm-halka { background: var(--gm-halka-taban); }
+.gemini-chat-toggle-btn.has-halka .gm-halka::before {
+	background: conic-gradient(from 0deg, transparent 0 60%, rgba(255, 246, 222, 0) 62%, rgba(255, 246, 222, 0.95) 79%, rgba(255, 246, 222, 0) 93%, transparent 95% 100%);
+	animation-duration: 4.2s;
+}
+/* Parıltı: halkanın arkasında yumuşak hale; yalnızca opaklık canlanır (ucuz). */
+.gemini-chat-toggle-btn.has-halka::after {
+	content: "";
+	position: absolute;
+	inset: -14px;
+	border-radius: 50%;
+	background: radial-gradient(circle closest-side, transparent 68%, rgba(var(--gm-halka-parilti, 232, 160, 90), 0.42) 80%, transparent 100%);
+	pointer-events: none;
+	z-index: -1;
+	opacity: 0.85;
+	animation: gm-parilti-nefes 4.5s ease-in-out infinite;
+}
+@keyframes gm-parilti-nefes {
+	0%, 100% { opacity: 0.55; }
+	50% { opacity: 1; }
+}
+/* Yıldız: dolgu + kenar aynı yaldız degradesi; ince altın ışıma. */
+.gemini-chat-toggle-btn.gm-ikon-yaldiz .gemini-icon-wrapper svg path {
+	fill: url(#gm-yaldiz);
+	stroke: url(#gm-yaldiz);
+}
+.gemini-chat-toggle-btn.gm-ikon-tam:not(.gm-bg-seffaf) .gemini-icon-wrapper svg {
+	filter: drop-shadow(0 0 3px rgba(232, 199, 102, 0.55));
+}
+@media (prefers-reduced-motion: reduce) {
+	.gemini-chat-toggle-btn.has-halka::after { animation: none; opacity: 0.8; }
+}
