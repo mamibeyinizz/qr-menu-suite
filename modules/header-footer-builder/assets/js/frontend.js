@@ -280,22 +280,77 @@
   window.qrmsHfbBoot = boot;
 })();
 
-/* Tema anahtarı (Koyu ↔ Açık). Tercih localStorage'da; <head> betiği ilk
-   boyamadan önce uygular, burası yalnızca tıklamayı ve aria durumunu yönetir. */
+/* Tema anahtarı (Koyu ↔ Açık) — iki yönlü.
+   Sitenin kendi teması (koyu ya da açık) hiçbir öznitelik yokken geçerlidir ve
+   açılışta zemin parlaklığından belirlenir. Tercih localStorage'da "light" |
+   "dark" olarak tutulur; <head> betiği ilk boyamadan önce uygular. Tercih sitenin
+   kendi temasıyla aynıysa öznitelik kaldırılır (kayıtlı renk ayarları aynen geçerli). */
 (function () {
   'use strict';
   var KEY = 'qrms_tema';
   var html = document.documentElement;
+  var native = 'dark';
 
-  function acikMi() {
-    return html.getAttribute('data-qrms-tema') === 'light';
+  function parseRgb(c) {
+    var m = String(c || '').match(/[\d.]+/g);
+    return m && m.length >= 3 ? { r: +m[0], g: +m[1], b: +m[2], a: m[3] === undefined ? 1 : +m[3] } : null;
   }
 
-  function senkron() {
-    var koyu = !acikMi();
+  function parlaklik(c) {
+    var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  }
+
+  /* Sitenin kendi zemini: önce menü zemin belirteci, sonra body/html. */
+  function dogalTema() {
+    var onceki = html.getAttribute('data-qrms-tema');
+    html.removeAttribute('data-qrms-tema');
+    var renk = null;
+    var v = getComputedStyle(html).getPropertyValue('--rma-bg').trim();
+    if (v) {
+      var probe = document.createElement('i');
+      probe.style.cssText = 'position:absolute;width:0;height:0;background:' + v;
+      document.body.appendChild(probe);
+      renk = parseRgb(getComputedStyle(probe).backgroundColor);
+      document.body.removeChild(probe);
+    }
+    if (!renk || renk.a < 0.5) { renk = parseRgb(getComputedStyle(document.body).backgroundColor); }
+    if (!renk || renk.a < 0.5) { renk = parseRgb(getComputedStyle(html).backgroundColor); }
+    if (onceki) { html.setAttribute('data-qrms-tema', onceki); }
+    if (!renk || renk.a < 0.5) { return 'light'; }
+    return parlaklik(renk) < 0.3 ? 'dark' : 'light';
+  }
+
+  function etkin() {
+    return html.getAttribute('data-qrms-tema') || native;
+  }
+
+  function guncelle() {
+    var m = etkin();
+    html.setAttribute('data-qrms-eff', m);
     var btns = document.querySelectorAll('.hfb-tema-switch');
     for (var i = 0; i < btns.length; i++) {
-      btns[i].setAttribute('aria-checked', koyu ? 'true' : 'false');
+      btns[i].setAttribute('aria-checked', m === 'dark' ? 'true' : 'false');
+    }
+  }
+
+  function uygula(mod) {
+    if (mod === native) {
+      html.removeAttribute('data-qrms-tema');
+    } else {
+      html.setAttribute('data-qrms-tema', mod);
+    }
+    guncelle();
+  }
+
+  function baslat() {
+    native = dogalTema();
+    var kayit = null;
+    try { kayit = localStorage.getItem(KEY); } catch (err) {}
+    if (kayit === 'light' || kayit === 'dark') {
+      uygula(kayit);
+    } else {
+      uygula(native);
     }
   }
 
@@ -304,20 +359,14 @@
     if (!btn) {
       return;
     }
-    if (acikMi()) {
-      html.removeAttribute('data-qrms-tema');
-    } else {
-      html.setAttribute('data-qrms-tema', 'light');
-    }
-    try {
-      localStorage.setItem(KEY, acikMi() ? 'light' : 'dark');
-    } catch (err) {}
-    senkron();
+    var hedef = etkin() === 'dark' ? 'light' : 'dark';
+    uygula(hedef);
+    try { localStorage.setItem(KEY, hedef); } catch (err) {}
   });
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', senkron);
+    document.addEventListener('DOMContentLoaded', baslat);
   } else {
-    senkron();
+    baslat();
   }
 })();

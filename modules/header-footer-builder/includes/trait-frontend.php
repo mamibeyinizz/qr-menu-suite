@@ -104,7 +104,7 @@ trait QRMS_HFB_Frontend {
 		if ( is_admin() ) {
 			return;
 		}
-		echo "<script>try{if(localStorage.getItem('qrms_tema')==='light'){document.documentElement.setAttribute('data-qrms-tema','light');}}catch(e){}</script>\n";
+		echo "<script>try{var t=localStorage.getItem('qrms_tema');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-qrms-tema',t);}}catch(e){}</script>\n";
 	}
 
 	/**

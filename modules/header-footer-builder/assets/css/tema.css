@@ -1,11 +1,12 @@
 /**
  * Tema anahtarı (Koyu ↔ Açık) — header sağ üst.
  *
- * Varsayılan görünüm sitenin kendi (koyu) paletidir; anahtar kapatılınca
- * <html data-qrms-tema="light"> eklenir ve aşağıdaki açık palet devreye
- * girer. Yalnızca CSS değişkenleri ezilir: menü, header/footer ve çalışma
- * saatleri kendi bileşen kurallarını değiştirmeden yeni renkleri okur.
- * Satır içi basılan değişkenleri (ör. kayıtlı renk ayarları) ezebilmek için
+ * İKİ YÖNLÜ: sitenin kendi teması (koyu ya da açık) hiçbir öznitelik yokken
+ * geçerlidir; anahtar ters moda geçince <html data-qrms-tema="light|dark">
+ * eklenir. Paletler zemin VE yazı renklerini BİRLİKTE belirler — yalnızca
+ * zemini çevirip kayıtlı açık/koyu yazı renklerini bırakmak okunmaz metin
+ * üretir (beyaz üstüne beyaz). Tüm renkler tek bir belirteç kümesinden
+ * (--qrms-t-*) okunur; yönetimde kayıtlı renk ayarlarını ezebilmek için
  * değişken atamalarında !important kullanılır.
  */
 
@@ -74,17 +75,17 @@
 }
 
 /* Açık tema: topuz sola, güneş ikonu. */
-html[data-qrms-tema="light"] .hfb-tema-switch__iz {
+html[data-qrms-eff="light"] .hfb-tema-switch__iz {
   background: #efe9dc;
   border-color: #d8cfbd;
 }
-html[data-qrms-tema="light"] .hfb-tema-switch__top {
+html[data-qrms-eff="light"] .hfb-tema-switch__top {
   background: #ffffff;
   color: #a9822b;
   transform: translateX(0);
 }
-html[data-qrms-tema="light"] .hfb-tema-switch__ay { display: none; }
-html[data-qrms-tema="light"] .hfb-tema-switch__gunes { display: block; }
+html[data-qrms-eff="light"] .hfb-tema-switch__ay { display: none; }
+html[data-qrms-eff="light"] .hfb-tema-switch__gunes { display: block; }
 
 @container hfb-header (max-width: 768px) {
   /* Logo tam ortada kalsın: iki yan sütun eşit genişlikte. */
@@ -106,111 +107,159 @@ html[data-qrms-tema="light"] .hfb-tema-switch__gunes { display: block; }
 }
 
 /* ---------------------------------------------------------------------------
-   Açık palet
+   Paletler (tek belirteç kümesi)
    ------------------------------------------------------------------------ */
 html[data-qrms-tema="light"] {
   color-scheme: light;
-
-  /* Restoran menüsü */
-  --rma-bg: #f6f3ec;
-  --rma-card: #ffffff;
-  --rma-text: #1c1a16;
-  --rma-border: #e4ded2;
-  --rma-accent: #a9822b;
-  --rma-accent-dim: rgba(169, 130, 43, 0.4);
-  --rma-desc: #6e685d;
-  --rma-toolbar-bg: #f6f3ec;
-  --rma-modal-bg: #ffffff;
-  --rma-filter-btn-border: #e4ded2;
-  --rma-filter-btn-text: #6e685d;
-  --rma-section-title: #1c1a16;
-  --rma-gold-glow: none;
-  --rma-shadow: 0 8px 24px rgba(28, 26, 22, 0.08);
-  --rma-nav-bg: #f6f3ec;
-  --rma-nav-text: #5a554b;
-  --rma-nav-active: #a9822b;
-  --rma-nav-border: #e4ded2;
-  --rma-heading-color: #1c1a16;
-  --rma-body-color: #1c1a16;
-  --rma-desc-color: #6e685d;
-  --rma-price-color: #9a7424;
+  --qrms-t-bg: #f6f3ec;
+  --qrms-t-surface: #ffffff;
+  --qrms-t-surface-2: #f6f3ec;
+  --qrms-t-text: #1c1a16;
+  --qrms-t-muted: #6a645a;
+  --qrms-t-border: #e4ded2;
+  --qrms-t-line: #ece6da;
+  --qrms-t-accent: #7d5f19;
+  --qrms-t-accent-bg: #f7f0de;
+  --qrms-t-accent-text-on-fill: #ffffff;
+  --qrms-t-on-accent: #1c1a16;
+}
+html[data-qrms-tema="dark"] {
+  color-scheme: dark;
+  --qrms-t-bg: #0a0a0a;
+  --qrms-t-surface: #111111;
+  --qrms-t-surface-2: #0a0a0a;
+  --qrms-t-text: #f5f0e8;
+  --qrms-t-muted: #9a958c;
+  --qrms-t-border: #2a2a2a;
+  --qrms-t-line: #292929;
+  --qrms-t-accent: #c9a84c;
+  --qrms-t-accent-bg: #191712;
+  --qrms-t-on-accent: #0a0a0c;
 }
 
-html[data-qrms-tema="light"] body {
-  background-color: #f6f3ec !important;
-  color: #1c1a16;
+html[data-qrms-tema] {
+  /* Restoran menüsü */
+  --rma-bg: var(--qrms-t-bg) !important;
+  --rma-card: var(--qrms-t-surface) !important;
+  --rma-text: var(--qrms-t-text) !important;
+  --rma-border: var(--qrms-t-border) !important;
+  --rma-accent: var(--qrms-t-accent) !important;
+  --rma-accent-dim: color-mix(in srgb, var(--qrms-t-accent) 40%, transparent) !important;
+  --rma-desc: var(--qrms-t-muted) !important;
+  --rma-toolbar-bg: var(--qrms-t-bg) !important;
+  --rma-modal-bg: var(--qrms-t-surface) !important;
+  --rma-filter-btn-border: var(--qrms-t-border) !important;
+  --rma-filter-btn-text: var(--qrms-t-muted) !important;
+  --rma-section-title: var(--qrms-t-text) !important;
+  --rma-nav-bg: var(--qrms-t-bg) !important;
+  --rma-nav-text: var(--qrms-t-muted) !important;
+  --rma-nav-active: var(--qrms-t-accent) !important;
+  --rma-nav-border: var(--qrms-t-border) !important;
+  --rma-heading-color: var(--qrms-t-text) !important;
+  --rma-body-color: var(--qrms-t-text) !important;
+  --rma-desc-color: var(--qrms-t-muted) !important;
+  --rma-price-color: var(--qrms-t-accent) !important;
+}
+html[data-qrms-tema="light"] {
+  --rma-gold-glow: none !important;
+  --rma-shadow: 0 8px 24px rgba(28, 26, 22, 0.08) !important;
+}
+
+html[data-qrms-tema],
+html[data-qrms-tema]:has(.hfb-footer__call-wrap .qmo-cagri-bar) {
+  background-color: var(--qrms-t-bg) !important;
+}
+html[data-qrms-tema] body {
+  background-color: var(--qrms-t-bg) !important;
+  color: var(--qrms-t-text);
 }
 
 /* Header + hamburger paneli */
-html[data-qrms-tema="light"] .hfb-header-wrap {
-  --hfb-header-bg: #ffffff !important;
-  --hfb-icon-color: #a9822b !important;
-  --hfb-hamburger-icon: #1c1a16 !important;
-  --hfb-panel-bg: #ffffff !important;
-  --hfb-panel-font-color: #1c1a16 !important;
-  --hfb-close-color: #1c1a16 !important;
-  --hfb-text: #1c1a16;
-  --hfb-border: #e4ded2;
+html[data-qrms-tema] .hfb-header-wrap {
+  --hfb-ink: var(--qrms-t-surface) !important;
+  --hfb-header-bg: var(--qrms-t-surface) !important;
+  --hfb-icon-color: var(--qrms-t-accent) !important;
+  --hfb-hamburger-icon: var(--qrms-t-text) !important;
+  --hfb-panel-bg: var(--qrms-t-surface) !important;
+  --hfb-panel-font-color: var(--qrms-t-text) !important;
+  --hfb-close-color: var(--qrms-t-text) !important;
+  --hfb-text: var(--qrms-t-text) !important;
+  --hfb-muted: var(--qrms-t-muted) !important;
+  --hfb-border: var(--qrms-t-border) !important;
+  --hfb-gold: var(--qrms-t-accent) !important;
 }
 
-/* Footer */
-html[data-qrms-tema="light"] .hfb-footer-wrap {
-  --hfb-footer-bg: #ffffff !important;
-  --hfb-text: #1c1a16;
-  --hfb-muted: #6e685d;
-  --hfb-border: #e4ded2;
+/* Footer: zemin + TÜM kayıtlı yazı renkleri (kayıtlı ayarlar satır içi gelir). */
+html[data-qrms-tema] .hfb-footer-wrap {
+  --hfb-ink: var(--qrms-t-surface) !important;
+  --hfb-footer-bg: var(--qrms-t-surface) !important;
+  --hfb-text: var(--qrms-t-text) !important;
+  --hfb-muted: var(--qrms-t-muted) !important;
+  --hfb-border: var(--qrms-t-border) !important;
+  --hfb-gold: var(--qrms-t-accent) !important;
+  --hfb-footer-brand-color: var(--qrms-t-text) !important;
+  --hfb-footer-menu-title-color: var(--qrms-t-accent) !important;
+  --hfb-footer-menu-item-color: var(--qrms-t-text) !important;
+  --hfb-footer-menu-item-hover: var(--qrms-t-accent) !important;
+  --hfb-footer-text-body-color: var(--qrms-t-text) !important;
+  --hfb-footer-text-small-color: var(--qrms-t-muted) !important;
+  --hfb-footer-hours-title-color: var(--qrms-t-accent) !important;
+  --hfb-footer-hours-item-color: var(--qrms-t-text) !important;
+  --hfb-footer-contact-title-color: var(--qrms-t-accent) !important;
+  --hfb-footer-contact-item-color: var(--qrms-t-text) !important;
+  --hfb-footer-copyright-color: var(--qrms-t-muted) !important;
+}
+/* Sabit garson/hesap çubuğu: altın buton + okunur yazı, ikincil buton vurgu renginde. */
+html[data-qrms-tema] .hfb-footer-wrap .hfb-footer__call-btn--primary {
+  color: var(--qrms-t-on-accent) !important;
+}
+html[data-qrms-tema] .hfb-footer-wrap .hfb-footer__call-btn--secondary {
+  background-color: var(--qrms-t-surface) !important;
+  color: var(--qrms-t-accent) !important;
 }
 
 /* Çalışma saatleri */
-html[data-qrms-tema="light"] .qrms-cs-card {
-  --qrms-cs-bg: #ffffff !important;
-  --qrms-cs-border: #e4ded2 !important;
-  --qrms-cs-text: #1c1a16 !important;
-  --qrms-cs-day: #1c1a16 !important;
-  --qrms-cs-hours: #1c1a16 !important;
-  --qrms-cs-divider: #ece6da !important;
-  --qrms-cs-today: #9a7424 !important;
-  --qrms-cs-today-bg: #f7f0de !important;
-  --qrms-cs-closed: #8a857c !important;
+html[data-qrms-tema] .qrms-cs-card {
+  --qrms-cs-bg: var(--qrms-t-surface) !important;
+  --qrms-cs-border: var(--qrms-t-border) !important;
+  --qrms-cs-text: var(--qrms-t-text) !important;
+  --qrms-cs-day: var(--qrms-t-text) !important;
+  --qrms-cs-hours: var(--qrms-t-text) !important;
+  --qrms-cs-divider: var(--qrms-t-line) !important;
+  --qrms-cs-today: var(--qrms-t-accent) !important;
+  --qrms-cs-today-bg: var(--qrms-t-accent-bg) !important;
+  --qrms-cs-closed: var(--qrms-t-muted) !important;
 }
 html[data-qrms-tema="light"] .qrms-cs-status.is-open { background: #e8f6ef; border-color: #9fd8bc; color: #1f7a52; }
 html[data-qrms-tema="light"] .qrms-cs-status.is-open .qrms-cs-status-dot { background: #1f9a62; }
-html[data-qrms-tema="light"] .qrms-cs-status.is-closing { background: #fbf1de; border-color: #e6c489; color: #9a6512; }
-html[data-qrms-tema="light"] .qrms-cs-status.is-shut { background: #f1efea; border-color: #ddd8ce; color: #6e685d; }
-
-/* Footer + sabit garson/hesap çubuğu: zemin --hfb-ink'ten gelir. */
-html[data-qrms-tema="light"] .hfb-footer-wrap {
-  --hfb-ink: #ffffff;
-}
-/* Altın butonun yazısı ink'i okuyordu; koyu kalsın. */
-html[data-qrms-tema="light"] .hfb-footer-wrap .hfb-footer__call-btn--primary {
-  color: var(--hfb-btn-color, #1c1a16) !important;
-}
-/* iOS esneme alanı (html/body) da açık zemine eşlenir. */
-html[data-qrms-tema="light"],
-html[data-qrms-tema="light"]:has(.hfb-footer__call-wrap .qmo-cagri-bar) {
-  background-color: #f6f3ec !important;
-}
+html[data-qrms-tema="light"] .qrms-cs-status.is-closing { background: #fbf1de; border-color: #e6c489; color: #8a5a0e; }
+html[data-qrms-tema="light"] .qrms-cs-status.is-shut { background: #f1efea; border-color: #ddd8ce; color: #6a645a; }
+html[data-qrms-tema="dark"] .qrms-cs-status.is-open { background: #10271E; border-color: #286B50; color: #55C994; }
+html[data-qrms-tema="dark"] .qrms-cs-status.is-open .qrms-cs-status-dot { background: #55C994; }
+html[data-qrms-tema="dark"] .qrms-cs-status.is-closing { background: #251C0B; border-color: #6B4F1A; color: #E2A84A; }
+html[data-qrms-tema="dark"] .qrms-cs-status.is-shut { background: #141414; border-color: #333333; color: #A3A3A3; }
 
 /* Kampanya bandı alt şeridi */
-html[data-qrms-tema="light"] .qmo-banner-root {
-  --qmo-ink: #f6f3ec;
-}
+html[data-qrms-tema] .qmo-banner-root { --qmo-ink: var(--qrms-t-bg); }
 
 /* Sepet çekmecesi */
-html[data-qrms-tema="light"] .qmo-sepet-root {
-  --qmo-bg: #ffffff;
-  --qmo-card: #f6f3ec;
-  --qmo-txt: #1c1a16;
-  --qmo-mut: #6e685d;
+html[data-qrms-tema] .qmo-sepet-root {
+  --qmo-bg: var(--qrms-t-surface);
+  --qmo-card: var(--qrms-t-surface-2);
+  --qmo-txt: var(--qrms-t-text);
+  --qmo-mut: var(--qrms-t-muted);
+  --qmo-gold: var(--qrms-t-accent);
+  --qmo-gold2: var(--qrms-t-accent);
 }
 
 /* Elementor sayfa konteynerlerinin düz renk zeminleri (görsel zeminler korunur). */
-html[data-qrms-tema="light"] .elementor .e-con,
-html[data-qrms-tema="light"] .elementor .elementor-section {
+html[data-qrms-tema] .elementor .e-con,
+html[data-qrms-tema] .elementor .elementor-section {
   background-color: transparent !important;
 }
-/* İkincil buton yazısı açık zeminde okunur kalsın (altın #c9a84c beyazda düşük kontrast). */
-html[data-qrms-tema="light"] .hfb-footer-wrap .hfb-footer__call-btn--secondary {
-  color: #8a6a1f !important;
+
+/* Açık temada vurgu rengi dolgu olarak kullanılan yerlerde (aktif kategori, rozet) yazı beyaz. */
+html[data-qrms-tema="light"] .rma-nav-btn.active,
+html[data-qrms-tema="light"] .rma-badge.popular {
+  color: var(--qrms-t-accent-text-on-fill) !important;
 }
