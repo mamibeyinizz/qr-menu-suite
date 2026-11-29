@@ -1020,13 +1020,30 @@
 		border-radius: 0;
 		box-shadow: none;
 	}
+	/* İçerik de kenardan kenara: header, mesajlar, hazır sorular, input aynı iç boşlukla. */
 	.gemini-chat-overlay.gm-width-full .gemini-chat-log,
 	.gemini-chat-overlay.gm-width-full .gemini-quick-replies,
 	.gemini-chat-overlay.gm-width-full .gemini-chat-input-area {
-		max-width: 720px;
+		max-width: none;
+		margin-inline: 0;
+		padding-inline: clamp(20px, 3vw, 48px);
 	}
-	/* Header içeriği mesaj sütunuyla aynı hizada. */
 	.gemini-chat-overlay.gm-width-full .gemini-chat-header {
-		padding-inline: max(18px, calc((100% - 720px) / 2 + 16px));
+		padding-inline: clamp(20px, 3vw, 48px);
 	}
+	.gemini-chat-overlay.gm-width-full .gemini-msg-bubble { max-width: 62%; }
+	.gemini-chat-overlay.gm-width-full .gemini-msg-grup { max-width: 70%; }
+	/* Geniş alanda chip'ler kaydırılmaz, sarılır. */
+	.gemini-chat-overlay.gm-width-full .gemini-quick-replies {
+		display: flex;
+		flex-wrap: wrap;
+		overflow: visible;
+		-webkit-mask-image: none;
+		mask-image: none;
+	}
+	.gemini-chat-overlay.gm-width-full .gemini-welcome-cards {
+		grid-template-columns: repeat(4, 1fr);
+		max-width: 960px;
+	}
+}
 }
