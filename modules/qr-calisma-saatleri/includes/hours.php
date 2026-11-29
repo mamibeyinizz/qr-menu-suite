@@ -260,6 +260,104 @@ function qrms_cs_day_covers_minutes( $day, $now ) {
 }
 
 /**
+ * "Kapanmak üzere" eşiği (dakika). Sistemde ayrı bir ayar yok; varsayılan 30.
+ *
+ * @return int
+ */
+function qrms_cs_kapanis_esigi() {
+	/**
+	 * Kapanışa yaklaşma eşiğini (dakika) filtreler.
+	 *
+	 * @param int $dakika Varsayılan 30.
+	 */
+	return max( 1, (int) apply_filters( 'qrms_cs_kapanis_esigi', 30 ) );
+}
+
+/**
+ * Anlık durum: açık / kapanmak üzere / kapalı (+ sonraki açılış).
+ *
+ * qrms_cs_is_open_at() ile aynı kurallar: site saat dilimi (wp_date), gece
+ * yarısını aşan mesai önceki günden okunur, açılış = kapanış 24 saat açıktır.
+ * Haftalık tabloda "kapalı" işaretli günler atlanır. Sistemde özel tarih
+ * (tatil) verisi yoktur; gerekirse qrms_cs_hours filtresiyle tablo değişir.
+ *
+ * @param int|null   $timestamp Unix zamanı; null ise şu an.
+ * @param array|null $hours     Saat tablosu; null ise kayıtlı tablo.
+ * @return array{durum:string,kalan:int|null,sonraki:array|null}
+ */
+function qrms_cs_durum( $timestamp = null, $hours = null ) {
+	if ( ! is_array( $hours ) ) {
+		$hours = qrms_cs_get();
+	}
+	if ( null === $timestamp ) {
+		$timestamp = time();
+	}
+
+	$iso = (int) wp_date( 'N', (int) $timestamp );
+	$now = qrms_cs_time_to_minutes( wp_date( 'H:i', (int) $timestamp ) );
+	$key = qrms_cs_key_from_iso( $iso );
+	$day = isset( $hours[ $key ] ) ? $hours[ $key ] : array();
+
+	$acik  = false;
+	$kalan = null;
+
+	if ( qrms_cs_day_covers_minutes( $day, $now ) ) {
+		$acik  = true;
+		$open  = qrms_cs_time_to_minutes( $day['open'] );
+		$close = qrms_cs_time_to_minutes( $day['close'] );
+		if ( $open !== $close ) {
+			$kalan = ( $close > $open ) ? ( $close - $now ) : ( ( 1440 - $now ) + $close );
+		}
+	} else {
+		$prev_key = qrms_cs_key_from_iso( 1 === $iso ? 7 : $iso - 1 );
+		$prev     = isset( $hours[ $prev_key ] ) ? $hours[ $prev_key ] : array();
+		if ( empty( $prev['closed'] ) ) {
+			$p_open  = qrms_cs_time_to_minutes( isset( $prev['open'] ) ? $prev['open'] : '00:00' );
+			$p_close = qrms_cs_time_to_minutes( isset( $prev['close'] ) ? $prev['close'] : '00:00' );
+			if ( $p_close < $p_open && $now < $p_close ) {
+				$acik  = true;
+				$kalan = $p_close - $now;
+			}
+		}
+	}
+
+	if ( $acik ) {
+		return array(
+			'durum'   => ( null !== $kalan && $kalan <= qrms_cs_kapanis_esigi() ) ? 'closing' : 'open',
+			'kalan'   => $kalan,
+			'sonraki' => null,
+		);
+	}
+
+	// Kapalı: bugünden başlayarak ilk açılış.
+	for ( $g = 0; $g <= 7; $g++ ) {
+		$k = qrms_cs_key_from_iso( ( ( $iso - 1 + $g ) % 7 ) + 1 );
+		$d = isset( $hours[ $k ] ) ? $hours[ $k ] : array();
+		if ( ! empty( $d['closed'] ) || empty( $d['open'] ) ) {
+			continue;
+		}
+		if ( 0 === $g && $now >= qrms_cs_time_to_minutes( $d['open'] ) ) {
+			continue;
+		}
+		return array(
+			'durum'   => 'closed',
+			'kalan'   => null,
+			'sonraki' => array(
+				'gun'  => $g,
+				'key'  => $k,
+				'saat' => $d['open'],
+			),
+		);
+	}
+
+	return array(
+		'durum'   => 'closed',
+		'kalan'   => null,
+		'sonraki' => null,
+	);
+}
+
+/**
  * Tek günün insan okunur metni.
  *
  * @param array $day Gün satırı.

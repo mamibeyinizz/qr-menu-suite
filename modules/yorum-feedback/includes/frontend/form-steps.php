@@ -352,6 +352,18 @@ function qrm_cf_build_steps($fields, $settings) {
     }
     ksort($groups);
 
+    // Hiç adım ataması yapılmamış (tüm alanlar 1. adımda) puanlama formları
+    // eski Ana Yorum Formu gibi otomatik adımlanır: Puanlama → Yorum → Bilgiler.
+    // Yönetici herhangi bir alana 2+ adım verdiğinde bu varsayılan devre dışı kalır.
+    $oto_etiket = [];
+    if (count($groups) < 2) {
+        $oto = qrm_cf_auto_step_groups((array) $fields);
+        if ($oto) {
+            $groups     = $oto['groups'];
+            $oto_etiket = $oto['labels'];
+        }
+    }
+
     $step_nums = array_keys($groups);
     if (count($step_nums) < 2) {
         return ['steps' => [], 'use_stepper' => false, 'groups' => $groups];
@@ -361,11 +373,12 @@ function qrm_cf_build_steps($fields, $settings) {
     $i = 0;
     foreach ($step_nums as $sn) {
         $i++;
+        $ozel_etiket = (isset($settings['step_labels'][$sn]) && '' !== trim((string) $settings['step_labels'][$sn]));
         $steps[] = [
             'step'   => $i,
             'id'     => 'cf-' . $sn,
             'type'   => 'fields',
-            'label'  => qrm_cf_step_label($sn, $settings),
+            'label'  => (!$ozel_etiket && isset($oto_etiket[$sn])) ? $oto_etiket[$sn] : qrm_cf_step_label($sn, $settings),
             'step_no'=> (int) $sn,
             'fields' => array_map(function ($f) { return $f->field_key; }, $groups[$sn]),
         ];
@@ -380,6 +393,62 @@ function qrm_cf_build_steps($fields, $settings) {
         'use_stepper' => true,
         'groups'      => $groups,
     ];
+}
+
+/**
+ * Adım atanmamış puanlama formu için varsayılan adım grupları.
+ *
+ * Yalnızca formda rating_group varsa ve en az bir başka alan varsa döner.
+ * Grup numaraları ardışıktır (boş adım oluşmaz).
+ *
+ * @param array $fields qrm_cf_get_fields() satırları
+ * @return array{groups:array,labels:array}|null
+ */
+function qrm_cf_auto_step_groups(array $fields) {
+    $puan = $yorum = $bilgi = $odul = [];
+    foreach ($fields as $f) {
+        $tip = isset($f->field_type) ? $f->field_type : '';
+        if ($tip === 'rating_group') {
+            $puan[] = $f;
+        } elseif ($tip === 'google_reward') {
+            $odul[] = $f;
+        } elseif ($tip === 'textarea') {
+            $yorum[] = $f;
+        } else {
+            $bilgi[] = $f;
+        }
+    }
+    if (!$puan || (!$yorum && !$bilgi)) {
+        return null;
+    }
+
+    $varsayilan = qrm_pro_default_step_labels();
+    $etiket = static function ($anahtar) use ($varsayilan) {
+        $metin = function_exists('qrm_pro_get_settings')
+            ? qrm_pro_step_label($anahtar, qrm_pro_get_settings())
+            : $varsayilan[$anahtar];
+        return $metin;
+    };
+
+    $groups = [];
+    $labels = [];
+    $n = 0;
+    $groups[++$n] = $puan;
+    $labels[$n]   = $etiket('rating');
+    if ($yorum) {
+        $groups[++$n] = $yorum;
+        $labels[$n]   = $etiket('comment');
+    }
+    if ($bilgi) {
+        $groups[++$n] = $bilgi;
+        $labels[$n]   = $etiket('info');
+    }
+    // Google & ödül yönlendirmesi son adımın sonunda kalır.
+    if ($odul) {
+        $groups[$n] = array_merge($groups[$n], $odul);
+    }
+
+    return ['groups' => $groups, 'labels' => $labels];
 }
 
 /**

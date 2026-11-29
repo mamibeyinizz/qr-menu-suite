@@ -4,19 +4,19 @@
  * Renkler ve yazı tipi CSS özel değişkeninden okunur; değerleri yönetim
  * ekranındaki görünüm ayarları kapsayıcıya (.qrms-cs-card) satır içi olarak
  * basar (bkz. includes/renkler.php). Her var() bu tasarımın kendi değerini
- * geri düşüş olarak taşır: hiçbir ayar seçilmemişken kart aşağıdaki koyu
- * mor/altın görünümde çıkar, ayar seçildiğinde o parça devralınır.
+ * geri düşüş olarak taşır: hiçbir ayar seçilmemişken kart aşağıdaki premium
+ * siyah/altın görünümde çıkar, ayar seçildiğinde o parça devralınır.
  *
  * Ayarların satır karşılıkları:
  *   --qrms-cs-bg        kartın zemini
  *   --qrms-cs-border     kartın çerçevesi
  *   --qrms-cs-text       genel yazı
- *   --qrms-cs-today      bugünün gün adı + saati + sol vurgu çubuğu
+ *   --qrms-cs-today      başlık, ikon, bugünün gün adı + saati + etiket
  *   --qrms-cs-today-bg   bugünün satır zemini
  *   --qrms-cs-day        gün adları
  *   --qrms-cs-hours      saat aralıkları
  *   --qrms-cs-closed     "Kapalı" metni
- *   --qrms-cs-divider    noktalı dolgu + satır alt çizgisi
+ *   --qrms-cs-divider    satır alt çizgisi
  */
 
 .qrms-cs {
@@ -28,12 +28,17 @@
 }
 
 .qrms-cs-card {
-	--qrms-cs-line: var(--qrms-cs-divider, rgba(255, 255, 255, 0.14));
-	background: var(--qrms-cs-bg, linear-gradient(150deg, #150d1d 0%, #241033 52%, #35122c 100%));
-	border: 1px solid var(--qrms-cs-border, #c9922f);
-	border-radius: 18px;
+	/* Tasarım belirteçleri. Yönetimdeki renk ayarları seçildiyse var() onları
+	   kullanır; seçilmemişse aşağıdaki premium siyah/altın değerler geçerlidir. */
+	--qrms-cs-gold: var(--qrms-cs-today, #D0AD57);
+	--qrms-cs-ink: var(--qrms-cs-text, #E8E6E0);
+	--qrms-cs-muted: #858585;
+	--qrms-cs-line: var(--qrms-cs-divider, #292929);
+	background: var(--qrms-cs-bg, #080909);
+	border: 1px solid var(--qrms-cs-border, #292929);
+	border-radius: 20px;
 	box-sizing: border-box;
-	color: var(--qrms-cs-text, #efe6f5);
+	color: var(--qrms-cs-ink);
 	font-family: var(--qrms-cs-font, inherit);
 	margin: 0;
 	padding: 24px;
@@ -56,77 +61,107 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Başlık satırı (liste dışında)
+   Başlık + durum rozeti (aynı yatay hizada; dar ekranda rozet alta iner)
    ------------------------------------------------------------------------ */
 
 .qrms-cs-head {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 12px;
-	margin: 0 0 18px;
+	gap: 10px 12px;
+	justify-content: space-between;
+	margin: 0 0 12px;
 }
 
-.qrms-cs-badge {
+.qrms-cs-card .qrms-cs-title {
 	align-items: center;
-	border: 1px solid var(--qrms-cs-today, #c9a84c);
-	border-radius: 50%;
-	color: var(--qrms-cs-today, #c9a84c);
+	color: var(--qrms-cs-gold);
 	display: inline-flex;
-	flex: 0 0 auto;
-	height: 38px;
-	justify-content: center;
-	width: 38px;
-}
-
-.qrms-cs-title {
-	color: var(--qrms-cs-today, #c9a84c);
-	flex: 1 1 auto;
-	font-size: clamp(13px, 2.4vw, 15px);
-	font-weight: 700;
-	letter-spacing: 2px;
-	line-height: 1.2;
+	font-family: inherit;
+	font-size: 15px;
+	font-style: normal;
+	font-weight: 600;
+	gap: 10px;
+	letter-spacing: 0.8px;
+	line-height: 1.3;
+	margin: 0;
+	padding: 0;
 	text-transform: uppercase;
 }
 
-/* Durum rozeti: pill form, ince kenarlık, önünde renkli nokta. */
+.qrms-cs-badge {
+	color: var(--qrms-cs-gold);
+	display: inline-flex;
+	flex: 0 0 auto;
+}
+
+.qrms-cs-badge svg {
+	display: block;
+	height: 21px;
+	width: 21px;
+}
+
 .qrms-cs-status {
 	align-items: center;
-	border: 1px solid var(--qrms-cs-line);
+	border: 1px solid #3a3a3a;
 	border-radius: 999px;
 	display: inline-flex;
 	flex: 0 0 auto;
 	font-size: 13px;
-	gap: 8px;
+	font-weight: 500;
+	gap: 7px;
 	line-height: 1;
-	padding: 8px 14px;
+	min-height: 32px;
+	padding: 6px 12px;
 	white-space: nowrap;
 }
 
 .qrms-cs-status-dot {
 	border-radius: 50%;
 	display: inline-block;
+	flex: 0 0 auto;
 	height: 7px;
 	width: 7px;
 }
 
+.qrms-cs-status-clock {
+	display: none;
+	flex: 0 0 auto;
+}
+
+/* Açık */
 .qrms-cs-status.is-open {
-	border-color: rgba(64, 192, 122, 0.55);
-	color: #56d18e;
+	background: #10271E;
+	border-color: #286B50;
+	color: #55C994;
 }
+.qrms-cs-status.is-open .qrms-cs-status-dot { background: #55C994; }
 
-.qrms-cs-status.is-open .qrms-cs-status-dot {
-	background: #56d18e;
+/* Kapanmak üzere: amber + küçük saat ikonu (nokta yerine) */
+.qrms-cs-status.is-closing {
+	background: #251C0B;
+	border-color: #6B4F1A;
+	color: #E2A84A;
 }
+.qrms-cs-status.is-closing .qrms-cs-status-dot { display: none; }
+.qrms-cs-status.is-closing .qrms-cs-status-clock { display: block; }
 
+/* Kapalı: nötr gri */
 .qrms-cs-status.is-shut {
-	border-color: rgba(224, 82, 82, 0.55);
-	color: #e86b6b;
+	background: #141414;
+	border-color: #333333;
+	color: #A3A3A3;
 }
+.qrms-cs-status.is-shut .qrms-cs-status-dot { background: #6E6E6E; }
 
-.qrms-cs-status.is-shut .qrms-cs-status-dot {
-	background: #e86b6b;
+/* Kapalıyken bir sonraki açılış */
+.qrms-cs-next {
+	color: var(--qrms-cs-muted);
+	font-size: 13px;
+	line-height: 1.4;
+	margin: 0 0 10px;
 }
+.qrms-cs-next[hidden] { display: none; }
 
 /* ---------------------------------------------------------------------------
    Gün satırları
@@ -144,10 +179,10 @@
 	display: flex;
 	flex-wrap: nowrap;
 	gap: 12px;
-	min-height: 56px;
+	justify-content: space-between;
+	min-height: 64px;
 	min-width: 0;
-	padding: 8px 14px;
-	position: relative;
+	padding: 0 14px;
 }
 
 .qrms-cs-item:last-child {
@@ -156,77 +191,68 @@
 
 .qrms-cs-item-day {
 	align-items: center;
-	color: var(--qrms-cs-day, var(--qrms-cs-text, #efe6f5));
+	color: var(--qrms-cs-day, var(--qrms-cs-ink));
 	display: inline-flex;
 	flex: 0 1 auto;
 	flex-wrap: nowrap;
-	font-size: clamp(13px, 2.8vw, 16px);
+	font-size: 15px;
+	font-weight: 500;
 	gap: 10px;
 	min-width: 0;
 }
 
-/* Noktalı dolgu: aradaki boşluğu kaplar, taşmayı emer. */
-.qrms-cs-fill {
-	border-bottom: 1px dotted var(--qrms-cs-line);
-	flex: 1 1 auto;
-	min-width: 12px;
-	transform: translateY(-3px);
-}
-
 .qrms-cs-item-hours {
-	color: var(--qrms-cs-hours, var(--qrms-cs-text, #efe6f5));
+	color: var(--qrms-cs-hours, var(--qrms-cs-ink));
 	flex: 0 0 auto;
-	font-size: clamp(13px, 2.8vw, 16px);
-	letter-spacing: 0.6px;
+	font-size: 15px;
+	font-variant-numeric: tabular-nums;
+	font-weight: 400;
+	margin-left: auto;
 	text-align: right;
 	white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------------------
-   Bugünün satırı
+   Bugün: ince zemin, altın metin, konturlu etiket (sol şerit yok)
    ------------------------------------------------------------------------ */
 
 .qrms-cs-item.is-today {
-	background: var(--qrms-cs-today-bg, rgba(255, 255, 255, 0.06));
-	border-radius: 6px;
+	background: var(--qrms-cs-today-bg, #191712);
+	border-bottom-color: transparent;
+	border-radius: 12px;
 }
 
-/* Sol kenardaki dikey vurgu çubuğu. */
-.qrms-cs-item.is-today::before {
-	background: var(--qrms-cs-today, #c9a84c);
-	border-radius: 3px;
-	bottom: 6px;
-	content: "";
-	left: 0;
-	position: absolute;
-	top: 6px;
-	width: 3px;
+/* Bugünün üstündeki ayraç da zemine karışmasın. */
+.qrms-cs-item:has(+ .qrms-cs-item.is-today) {
+	border-bottom-color: transparent;
 }
 
 .qrms-cs-item.is-today .qrms-cs-item-day,
 .qrms-cs-item.is-today .qrms-cs-item-hours {
-	color: var(--qrms-cs-today, #c9a84c);
+	color: var(--qrms-cs-gold);
 }
 
 .qrms-cs-today-tag {
-	border: 1px solid var(--qrms-cs-today, #c9a84c);
-	border-radius: 999px;
-	color: var(--qrms-cs-today, #c9a84c);
+	background: rgba(208, 173, 87, 0.08);
+	border: 1px solid var(--qrms-cs-gold);
+	border-radius: 20px;
+	color: var(--qrms-cs-gold);
 	font-size: 10px;
-	font-weight: 700;
-	letter-spacing: 1px;
+	font-weight: 600;
+	letter-spacing: 0.6px;
 	line-height: 1;
 	padding: 4px 8px;
 	text-transform: uppercase;
 	white-space: nowrap;
 }
+.qrms-cs-today-tag[hidden] { display: none; }
 
 /* ---------------------------------------------------------------------------
    Kapalı günler
    ------------------------------------------------------------------------ */
 
 .qrms-cs-item.is-closed .qrms-cs-item-hours {
-	color: var(--qrms-cs-closed, #e86b6b);
+	color: var(--qrms-cs-closed, var(--qrms-cs-muted));
 }
 
 /* ---------------------------------------------------------------------------
@@ -235,47 +261,32 @@
 
 @media screen and (max-width: 600px) {
 	.qrms-cs-card {
-		padding: 18px clamp(12px, 4vw, 16px);
+		padding: 20px;
 	}
 
 	.qrms-cs--full .qrms-cs-card {
-		padding-left: clamp(12px, 4vw, 20px);
-		padding-right: clamp(12px, 4vw, 20px);
-	}
-
-	.qrms-cs-title {
-		flex: 1 1 100%;
-		font-size: clamp(12px, 3.6vw, 14px);
-		order: 2;
-	}
-
-	.qrms-cs-status {
-		font-size: clamp(11px, 3.2vw, 13px);
-		margin-left: auto;
-		padding: 7px 12px;
+		padding-left: clamp(16px, 5vw, 20px);
+		padding-right: clamp(16px, 5vw, 20px);
 	}
 
 	.qrms-cs-item {
-		flex-wrap: nowrap;
 		gap: 8px;
-		min-height: 48px;
-		padding: 8px 10px;
+		padding: 0 10px;
+	}
+}
+
+@media screen and (max-width: 360px) {
+	.qrms-cs-card {
+		padding: 18px 16px;
 	}
 
 	.qrms-cs-item-day,
 	.qrms-cs-item-hours {
-		font-size: clamp(12px, 3.5vw, 14px);
+		font-size: 14px;
 	}
 
-	.qrms-cs-today-tag {
-		font-size: clamp(8px, 2.2vw, 10px);
-		letter-spacing: 0.4px;
-		padding: 3px 6px;
-	}
-
-	/* Gün adı uzunsa noktalı dolgu küçülür; satır kırılmaz. */
-	.qrms-cs-fill {
-		min-width: 8px;
+	.qrms-cs-item {
+		padding: 0 8px;
 	}
 }
 

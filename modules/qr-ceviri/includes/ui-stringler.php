@@ -373,6 +373,9 @@ if ( ! function_exists( 'rma_ceviri_modul_kaynak_metinleri' ) ) {
 				'Şu an açığız',
 				'Şu an kapalıyız',
 				'Bugün',
+				'Yarın',
+				'Kapanışa %d dk.',
+				'Açılış: %s',
 			),
 			'chat'    => array(
 				'Asistanı kullanmak için masanızdaki QR kodu okutun.',

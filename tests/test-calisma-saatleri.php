@@ -25,8 +25,8 @@ qrms_test(
 
 		$css = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-calisma-saatleri/assets/css/frontend.css' );
 
-		qrms_assert_contains( 'var(--qrms-cs-today, #c9a84c)', $css, 'vurgu rengi geri düşüş' );
-		qrms_assert_contains( 'var(--qrms-cs-divider, rgba(255, 255, 255, 0.14))', $css, 'ayraç rengi geri düşüş' );
+		qrms_assert_contains( 'var(--qrms-cs-today, #D0AD57)', $css, 'vurgu rengi geri düşüş' );
+		qrms_assert_contains( 'var(--qrms-cs-divider, #292929)', $css, 'ayraç rengi geri düşüş' );
 	}
 );
 
@@ -536,7 +536,9 @@ qrms_test(
 
 		$sc = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-calisma-saatleri/includes/shortcode.php' );
 		qrms_assert_contains( "qrms_cs_cevir( __( 'Çalışma Saatleri', 'qrms' ) )", $sc, 'başlık hours' );
-		qrms_assert_contains( "qrms_cs_cevir( \$is_open ? __( 'Şu an açığız', 'qrms' )", $sc, 'durum hours' );
+		qrms_assert_contains( "qrms_cs_cevir( __( 'Şu an açığız', 'qrms' ) )", $sc, 'durum açık hours' );
+		qrms_assert_contains( "qrms_cs_cevir( __( 'Şu an kapalıyız', 'qrms' ) )", $sc, 'durum kapalı hours' );
+		qrms_assert_contains( "qrms_cs_cevir( __( 'Kapanışa %d dk.', 'qrms' ) )", $sc, 'kapanışa hours' );
 		qrms_assert_contains( "qrms_cs_cevir( __( 'Bugün', 'qrms' ) )", $sc, 'bugün hours' );
 
 		$etiket = qrms_cs_day_labels();
@@ -557,3 +559,37 @@ qrms_test(
 );
 
 echo "\nQR Çeviri (P0 köprü / kilit ekranı)\n";
+
+qrms_test(
+	'durum: açık / kapanışa az kaldı / kapalı + sonraki açılış, gece yarısını aşan mesai',
+	function () {
+		$h = qrms_cs_defaults(); // her gün 09:00–22:00
+		$h['monday']['closed'] = true;
+		$h['friday']   = array( 'closed' => false, 'open' => '18:00', 'close' => '02:00' );
+
+		// 2026-11-29 Pazar (UTC stub).
+		$d = qrms_cs_durum( strtotime( '2026-11-29 12:00:00 UTC' ), $h );
+		qrms_assert_same( 'open', $d['durum'], 'öğlen açık' );
+
+		$d = qrms_cs_durum( strtotime( '2026-11-29 21:45:00 UTC' ), $h );
+		qrms_assert_same( 'closing', $d['durum'], 'kapanışa 15 dk' );
+		qrms_assert_same( 15, $d['kalan'], 'kalan dakika' );
+
+		$d = qrms_cs_durum( strtotime( '2026-11-29 23:10:00 UTC' ), $h );
+		qrms_assert_same( 'closed', $d['durum'], 'gece kapalı' );
+		qrms_assert_same( 'tuesday', $d['sonraki']['key'], 'pazartesi kapalı → salı açılır' );
+		qrms_assert_same( 2, $d['sonraki']['gun'], 'iki gün sonra' );
+
+		$d = qrms_cs_durum( strtotime( '2026-11-29 07:00:00 UTC' ), $h );
+		qrms_assert_same( 0, $d['sonraki']['gun'], 'sabah: bugün açılır' );
+
+		// Cuma 18:00–02:00 → Cumartesi 01:40 hâlâ açık, kapanışa 20 dk.
+		$d = qrms_cs_durum( strtotime( '2026-11-28 01:40:00 UTC' ), $h );
+		qrms_assert_same( 'closing', $d['durum'], 'gece yarısını aşan mesai' );
+		qrms_assert_same( 20, $d['kalan'], 'önceki günden kalan' );
+
+		$html = qrms_cs_shortcode( array() );
+		qrms_assert_false( false !== strpos( $html, 'qrms-cs-fill' ), 'noktalı dolgu kaldırıldı' );
+		qrms_assert_contains( 'data-cs=', $html, 'önbellek için istemci verisi' );
+	}
+);

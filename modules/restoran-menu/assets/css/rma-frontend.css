@@ -723,16 +723,22 @@
     inset: 0;
 }
 .rma-img-placeholder::before {
+    /* Görselsiz ürün: hamburger çizgi ikonu (vurgu renginde, maske ile). */
     content: '';
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 16px;
-    height: 16px;
-    box-sizing: border-box;
-    border: 1.5px solid var(--rma-accent);
-    opacity: .55;
-    transform: translate(-50%, -50%) rotate(45deg);
+    width: 34px;
+    height: 34px;
+    background: var(--rma-accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5C4 6.9 7.6 4.5 12 4.5s8 2.4 8 6z'/%3E%3Cpath d='M9 7.6h.01M12 6.9h.01M15 7.6h.01'/%3E%3Cpath d='M3.5 13.4c1.2 0 1.2 1 2.4 1s1.2-1 2.4-1 1.2 1 2.4 1 1.2-1 2.4-1 1.2 1 2.4 1 1.2-1 2.4-1 1.2 1 2.4 1'/%3E%3Cpath d='M4 16.8h16'/%3E%3Cpath d='M5 16.8v.7a2.3 2.3 0 0 0 2.3 2.3h9.4a2.3 2.3 0 0 0 2.3-2.3v-.7'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5C4 6.9 7.6 4.5 12 4.5s8 2.4 8 6z'/%3E%3Cpath d='M9 7.6h.01M12 6.9h.01M15 7.6h.01'/%3E%3Cpath d='M3.5 13.4c1.2 0 1.2 1 2.4 1s1.2-1 2.4-1 1.2 1 2.4 1 1.2-1 2.4-1 1.2 1 2.4 1 1.2-1 2.4-1 1.2 1 2.4 1'/%3E%3Cpath d='M4 16.8h16'/%3E%3Cpath d='M5 16.8v.7a2.3 2.3 0 0 0 2.3 2.3h9.4a2.3 2.3 0 0 0 2.3-2.3v-.7'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: .6;
+    transform: translate(-50%, -50%);
+}
+.rma-modal-img.rma-img-placeholder::before {
+    width: 64px;
+    height: 64px;
 }
 .rma-card:hover .rma-card-img-wrap.is-placeholder .rma-img-placeholder {
     transform: none;

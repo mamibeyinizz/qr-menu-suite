@@ -80,29 +80,78 @@ function qrms_cs_shortcode( $atts ) {
 		$wrap_class .= ' qrms-cs--full';
 	}
 
-	$is_open = qrms_cs_is_open_at();
+	$durum = qrms_cs_durum( null, $hours );
+
+	$metin = array(
+		'acik'    => qrms_cs_cevir( __( 'Şu an açığız', 'qrms' ) ),
+		'kapali'  => qrms_cs_cevir( __( 'Şu an kapalıyız', 'qrms' ) ),
+		/* translators: %d: minutes until closing */
+		'kapanis' => qrms_cs_cevir( __( 'Kapanışa %d dk.', 'qrms' ) ),
+		/* translators: %s: day and time of the next opening */
+		'acilis'  => qrms_cs_cevir( __( 'Açılış: %s', 'qrms' ) ),
+		'bugun'   => qrms_cs_cevir( __( 'Bugün', 'qrms' ) ),
+		'yarin'   => qrms_cs_cevir( __( 'Yarın', 'qrms' ) ),
+	);
+
+	if ( 'closing' === $durum['durum'] ) {
+		$durum_sinif = 'is-closing';
+		$durum_metin = sprintf( $metin['kapanis'], (int) $durum['kalan'] );
+	} elseif ( 'open' === $durum['durum'] ) {
+		$durum_sinif = 'is-open';
+		$durum_metin = $metin['acik'];
+	} else {
+		$durum_sinif = 'is-shut';
+		$durum_metin = $metin['kapali'];
+	}
+
+	$sonraki_metin = '';
+	if ( 'closed' === $durum['durum'] && ! empty( $durum['sonraki'] ) ) {
+		$g = (int) $durum['sonraki']['gun'];
+		$gun_adi = ( 0 === $g ) ? $metin['bugun'] : ( 1 === $g ? $metin['yarin'] : $labels[ $durum['sonraki']['key'] ] );
+		$sonraki_metin = sprintf( $metin['acilis'], $gun_adi . ' ' . $durum['sonraki']['saat'] );
+	}
+
+	/*
+	 * Sayfa önbelleğe alınırsa sunucudaki durum/bugün bayatlar. Kart, aynı
+	 * hesabın tarayıcıda tekrarlanması için tabloyu ve site saat farkını
+	 * taşır (qrms_cs_istemci_betigi). JS yoksa sunucu çıktısı geçerli kalır.
+	 */
+	$istemci = array(
+		'h'    => $hours,
+		'off'  => function_exists( 'wp_timezone' )
+			? (int) round( wp_timezone()->getOffset( new DateTime( 'now', wp_timezone() ) ) / 60 )
+			: (int) round( (float) get_option( 'gmt_offset', 0 ) * 60 ),
+		'k'    => qrms_cs_day_keys(),
+		'esik' => qrms_cs_kapanis_esigi(),
+		'g'    => array_values( $labels ),
+		't'    => $metin,
+	);
 
 	ob_start();
 	?>
 	<?php // Dış sarmalayıcı sayfa genişliğine yayılır; kart zemini onda, liste .qrms-cs-inner'da ortalanır. ?>
 	<div class="<?php echo esc_attr( $wrap_class ); ?>">
 	<?php // Kart ve başlık liste DIŞINDA durur: renk değişkenleri de burada, kapsayıcıda toplanır. ?>
-	<div class="qrms-cs-card"<?php echo qrms_cs_inline_style_attr(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_attr içeride. ?>>
+	<section class="qrms-cs-card"<?php echo qrms_cs_inline_style_attr(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_attr içeride. ?> data-cs="<?php echo esc_attr( wp_json_encode( $istemci ) ); ?>"<?php echo $only ? ' data-cs-only="1"' : ''; ?> aria-labelledby="qrms-cs-baslik">
 		<div class="qrms-cs-inner">
 		<div class="qrms-cs-head">
-			<span class="qrms-cs-badge" aria-hidden="true">
-				<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-					<circle cx="12" cy="12" r="9"></circle>
-					<path d="M12 7v5l3 2"></path>
-				</svg>
-			</span>
-			<span class="qrms-cs-title"><?php echo esc_html( qrms_cs_cevir( __( 'Çalışma Saatleri', 'qrms' ) ) ); ?></span>
-			<?php // Durum, açık/kapalı hesabının (qrms_cs_is_open_at) tek kaynağından gelir. ?>
-			<span class="qrms-cs-status <?php echo esc_attr( $is_open ? 'is-open' : 'is-shut' ); ?>">
+			<h2 class="qrms-cs-title" id="qrms-cs-baslik">
+				<span class="qrms-cs-badge" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+						<circle cx="12" cy="12" r="9"></circle>
+						<path d="M12 7v5l3 2"></path>
+					</svg>
+				</span>
+				<span class="qrms-cs-title-text"><?php echo esc_html( qrms_cs_cevir( __( 'Çalışma Saatleri', 'qrms' ) ) ); ?></span>
+			</h2>
+			<?php // Durum metinle birlikte verilir; renk tek başına anlam taşımaz. ?>
+			<span class="qrms-cs-status <?php echo esc_attr( $durum_sinif ); ?>">
 				<span class="qrms-cs-status-dot" aria-hidden="true"></span>
-				<?php echo esc_html( qrms_cs_cevir( $is_open ? __( 'Şu an açığız', 'qrms' ) : __( 'Şu an kapalıyız', 'qrms' ) ) ); ?>
+				<svg class="qrms-cs-status-clock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+				<span class="qrms-cs-status-text"><?php echo esc_html( $durum_metin ); ?></span>
 			</span>
 		</div>
+		<p class="qrms-cs-next"<?php echo '' === $sonraki_metin ? ' hidden' : ''; ?>><?php echo esc_html( $sonraki_metin ); ?></p>
 
 	<ul class="qrms-cs-list">
 		<?php foreach ( qrms_cs_day_keys() as $key ) : ?>
@@ -127,19 +176,66 @@ function qrms_cs_shortcode( $atts ) {
 			<li class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" data-day="<?php echo esc_attr( $key ); ?>">
 				<span class="qrms-cs-item-day">
 					<?php echo esc_html( $labels[ $key ] ); ?>
-					<?php if ( $is_today ) : ?>
-						<span class="qrms-cs-today-tag"><?php echo esc_html( qrms_cs_cevir( __( 'Bugün', 'qrms' ) ) ); ?></span>
-					<?php endif; ?>
+					<span class="qrms-cs-today-tag"<?php echo $is_today ? '' : ' hidden'; ?>><?php echo esc_html( $metin['bugun'] ); ?></span>
 				</span>
-				<?php // Noktalı dolgu: gün adı ile saat arasındaki boşluğu flex ile kapatır. ?>
-				<span class="qrms-cs-fill" aria-hidden="true"></span>
 				<span class="qrms-cs-item-hours"><?php echo esc_html( qrms_cs_format_day( $day ) ); ?></span>
 			</li>
 		<?php endforeach; ?>
 	</ul>
 		</div>
-	</div>
+	</section>
 	</div>
 	<?php
+	echo qrms_cs_istemci_betigi(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sabit betik.
 	return (string) ob_get_clean();
+}
+
+/**
+ * Önbellekli sayfada durumu ve "Bugün" satırını tarayıcıda tazeleyen betik.
+ *
+ * Sayfa başına bir kez basılır. Mantık qrms_cs_durum() ile birebir aynıdır:
+ * site saat farkı (off) ile işletmenin yerel saati hesaplanır, gece yarısını
+ * aşan mesai önceki günden okunur.
+ *
+ * @return string
+ */
+function qrms_cs_istemci_betigi() {
+	static $basildi = false;
+	if ( $basildi || is_admin() ) {
+		return '';
+	}
+	$basildi = true;
+
+	return <<<'JS'
+<script>
+(function(){
+	function dk(s){var p=String(s||'00:00').split(':');return (+p[0])*60+(+p[1]||0);}
+	function kapsar(d,n){if(!d||d.closed)return false;var o=dk(d.open),c=dk(d.close);if(o===c)return true;return c>o?(n>=o&&n<c):(n>=o);}
+	document.querySelectorAll('.qrms-cs-card[data-cs]').forEach(function(card){
+		var v;try{v=JSON.parse(card.getAttribute('data-cs'));}catch(e){return;}
+		var K=v.k||[];if(K.length!==7)return;
+		var h=v.h||{},z=new Date(Date.now()+(v.off||0)*60000);
+		var iso=(z.getUTCDay()+6)%7,n=z.getUTCHours()*60+z.getUTCMinutes(),key=K[iso],d=h[key];
+		var acik=false,kalan=null,o,c;
+		if(kapsar(d,n)){acik=true;o=dk(d.open);c=dk(d.close);if(o!==c)kalan=c>o?c-n:(1440-n)+c;}
+		else{var p=h[K[(iso+6)%7]];if(p&&!p.closed){o=dk(p.open);c=dk(p.close);if(c<o&&n<c){acik=true;kalan=c-n;}}}
+		var st=card.querySelector('.qrms-cs-status'),tx=card.querySelector('.qrms-cs-status-text'),nx=card.querySelector('.qrms-cs-next'),t=v.t||{};
+		if(!st||!tx)return;
+		st.classList.remove('is-open','is-closing','is-shut');
+		var sonraki='';
+		if(acik&&kalan!==null&&kalan<=v.esik){st.classList.add('is-closing');tx.textContent=String(t.kapanis).replace('%d',kalan);}
+		else if(acik){st.classList.add('is-open');tx.textContent=t.acik;}
+		else{st.classList.add('is-shut');tx.textContent=t.kapali;
+			for(var g=0;g<=7;g++){var gk=K[(iso+g)%7],gd=h[gk];if(!gd||gd.closed||!gd.open)continue;if(g===0&&n>=dk(gd.open))continue;
+				var ad=g===0?t.bugun:(g===1?t.yarin:(v.g||[])[(iso+g)%7]);sonraki=String(t.acilis).replace('%s',ad+' '+gd.open);break;}}
+		if(nx){nx.textContent=sonraki;nx.hidden=!sonraki;}
+		if(card.hasAttribute('data-cs-only'))return;
+		card.querySelectorAll('.qrms-cs-item').forEach(function(li){
+			var bu=li.getAttribute('data-day')===key,tag=li.querySelector('.qrms-cs-today-tag');
+			li.classList.toggle('is-today',bu);if(tag)tag.hidden=!bu;
+		});
+	});
+})();
+</script>
+JS;
 }
