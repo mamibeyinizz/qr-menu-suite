@@ -166,6 +166,9 @@ function qmo_chatbot_yeni_alanlari_kaydet() {
 		'qmo_chatbot_window_width'     => 'sanitize_key',
 		'qmo_chatbot_welcome_screen'   => 'sanitize_key',
 		'qmo_chatbot_lang_switch'      => 'sanitize_key',
+		'qmo_chatbot_icon_shape'       => 'sanitize_key',
+		'qmo_chatbot_icon_ring'        => 'sanitize_key',
+		'qmo_chatbot_ring_tone'        => 'sanitize_key',
 		'qmo_chatbot_welcome_btn'      => 'sanitize_text_field',
 		'qmo_chatbot_teaser'           => 'sanitize_key',
 		'qmo_chatbot_teaser_text'      => 'sanitize_text_field',
@@ -1113,7 +1116,8 @@ if ( ! function_exists( 'qmo_chatbot_onizleme_blogu' ) ) {
 							<span data-preview-teaser-text><?php echo esc_html( $teaser_metin ); ?></span>
 						</div>
 
-						<div class="gemini-chat-toggle-btn<?php echo $attn_sinif ? ' ' . esc_attr( $attn_sinif ) : ''; ?>" role="button" tabindex="0" aria-label="<?php echo esc_attr( __( 'Menü asistanını aç', 'qrms' ) ); ?>">
+						<div class="gemini-chat-toggle-btn <?php echo esc_attr( qmo_chatbot_toggle_siniflari() ); ?><?php echo $attn_sinif ? ' ' . esc_attr( $attn_sinif ) : ''; ?>" role="button" tabindex="0" aria-label="<?php echo esc_attr( __( 'Menü asistanını aç', 'qrms' ) ); ?>">
+							<span class="gm-halka" aria-hidden="true"></span>
 							<span class="gm-attn-core">
 								<span class="gm-attn-ring" aria-hidden="true"></span>
 								<div class="gemini-icon-wrapper" data-preview-icon aria-hidden="true"><?php echo $onizleme_ikon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG kses / esc_url. ?></div>

@@ -34,9 +34,12 @@ function qmo_chatbot_aktif_mi() {
 function qmo_chatbot_yeni_varsayilanlar() {
 	return array(
 		QMO_CHATBOT_OPT_AKTIF              => 'yes',
-		'qmo_chatbot_icon_preset'          => 'spark',
-		'qmo_chatbot_icon_color'           => '#E8C766',
-		'qmo_chatbot_icon_bg_color'        => '#0B0E0C',
+		'qmo_chatbot_icon_preset'          => 'glint',
+		'qmo_chatbot_icon_color'           => '#0B0E0C',
+		'qmo_chatbot_icon_bg_color'        => '#D4B04C',
+		'qmo_chatbot_icon_shape'           => 'squircle',
+		'qmo_chatbot_icon_ring'            => 'yes',
+		'qmo_chatbot_ring_tone'            => 'copper',
 		'qmo_chatbot_icon_size_preset'     => 'medium',
 		'qmo_chatbot_position'             => 'right',
 		'qmo_chatbot_offset'               => 'mid',
@@ -175,6 +178,10 @@ function qmo_chatbot_hazir_ikonlar() {
 	$ortak = 'viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 
 	return array(
+		'glint'    => array(
+			'label' => __( 'Parıltı', 'qrms' ),
+			'svg'   => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 8Q11.2 12.8 16 13.5 11.2 14.2 10.5 19 9.8 14.2 5 13.5 9.8 12.8 10.5 8z"/><circle cx="18" cy="6.2" r="1.6"/></svg>',
+		),
 		'spark'    => array(
 			'label' => __( 'Kıvılcımlı sohbet', 'qrms' ),
 			'svg'   => '<svg ' . $ortak . '><path d="M4.6 6.4h10.6A2.15 2.15 0 0 1 17.35 8.55v6.1A2.15 2.15 0 0 1 15.2 16.8H9.15L5.7 19.4v-2.6H4.6A2.15 2.15 0 0 1 2.45 14.65v-6.1A2.15 2.15 0 0 1 4.6 6.4z"/><circle cx="7.15" cy="11.35" r="0.85" fill="currentColor" stroke="none"/><circle cx="10.05" cy="11.35" r="0.85" fill="currentColor" stroke="none"/><path d="M6.9 13.85h5.4"/><path class="gm-attn-spark" fill="currentColor" stroke="none" d="M19.15 2.2l.72 1.78 1.78.72-1.78.72-.72 1.78-.72-1.78-1.78-.72 1.78-.72z"/></svg>',
@@ -879,4 +886,39 @@ function qmo_chatbot_bilemedi_mi( $cevap ) {
 	}
 
 	return false;
+}
+
+/**
+ * İkon şekli: 'circle' | 'squircle'. Geçersiz değer varsayılana düşer.
+ *
+ * @return string
+ */
+function qmo_chatbot_ikon_sekli() {
+	$v = (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_shape' );
+	return in_array( $v, array( 'circle', 'squircle' ), true ) ? $v : 'squircle';
+}
+
+/**
+ * Halka tonu: 'copper' | 'gold'.
+ *
+ * @return string
+ */
+function qmo_chatbot_halka_tonu() {
+	$v = (string) qmo_chatbot_ayar( 'qmo_chatbot_ring_tone' );
+	return in_array( $v, array( 'copper', 'gold' ), true ) ? $v : 'copper';
+}
+
+/**
+ * Açma butonunun şekil/halka sınıfları (ön yüz + yönetim önizlemesi aynı).
+ *
+ * @return string
+ */
+function qmo_chatbot_toggle_siniflari() {
+	$sinif   = array();
+	$sinif[] = 'circle' === qmo_chatbot_ikon_sekli() ? 'gm-sekil-daire' : 'gm-sekil-kare';
+	if ( 'no' !== (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_ring' ) ) {
+		$sinif[] = 'has-halka';
+		$sinif[] = 'gm-halka-' . qmo_chatbot_halka_tonu();
+	}
+	return implode( ' ', $sinif );
 }

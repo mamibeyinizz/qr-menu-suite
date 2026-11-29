@@ -85,6 +85,21 @@ function qmo_chatbot_sayfa_gorunum() {
 			</nav>
 
 			<section class="qmo-cb-panel qmo-cb-card is-active" data-step-panel="1">
+				<h2><?php esc_html_e( 'Hazır stiller', 'qrms' ); ?></h2>
+				<p class="qmo-cb-field-desc"><?php esc_html_e( 'Tek tıkla ikonun rengini, şeklini ve halkasını ayarlayın. Sonra aşağıdan ince ayar yapabilirsiniz.', 'qrms' ); ?></p>
+				<div class="qmo-cb-style-grid" id="qmo-cb-style-grid">
+					<button type="button" class="qmo-cb-style-tile" data-style="gold-copper">
+						<span class="qmo-cb-style-demo is-gold"><span class="qmo-cb-style-ring"></span><span class="qmo-cb-style-glyph"><?php echo wp_kses( qmo_chatbot_hazir_ikonlar()['glint']['svg'], qmo_svg_kses() ); ?></span></span>
+						<strong><?php esc_html_e( 'Altın kare + bakır halka', 'qrms' ); ?></strong>
+						<span><?php esc_html_e( 'Önerilen · menüde en çok dikkat çeken', 'qrms' ); ?></span>
+					</button>
+					<button type="button" class="qmo-cb-style-tile" data-style="black-gold">
+						<span class="qmo-cb-style-demo is-black"><span class="qmo-cb-style-glyph"><?php echo wp_kses( qmo_chatbot_hazir_ikonlar()['spark']['svg'], qmo_svg_kses() ); ?></span></span>
+						<strong><?php esc_html_e( 'Siyah daire + altın ikon', 'qrms' ); ?></strong>
+						<span><?php esc_html_e( 'Sade, halkasız', 'qrms' ); ?></span>
+					</button>
+				</div>
+
 				<h2><?php esc_html_e( 'Hazır ikonlar', 'qrms' ); ?></h2>
 				<div class="qmo-cb-icon-grid" id="qmo-cb-icon-grid">
 					<?php foreach ( $ikonlar as $slug => $ikon ) : ?>
@@ -125,6 +140,24 @@ function qmo_chatbot_sayfa_gorunum() {
 						<td>
 							<input type="color" id="qmo_chatbot_icon_bg_color" name="qmo_chatbot_icon_bg_color"
 								value="<?php echo esc_attr( qmo_chatbot_ayar( 'qmo_chatbot_icon_bg_color' ) ); ?>">
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Şekil', 'qrms' ); ?></th>
+						<td>
+							<?php qmo_chatbot_secenek_grup( 'qmo_chatbot_icon_shape', qmo_chatbot_ikon_sekli(), array( 'squircle' => __( 'Yumuşak kare', 'qrms' ), 'circle' => __( 'Daire', 'qrms' ) ) ); ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Halka', 'qrms' ); ?></th>
+						<td>
+							<?php qmo_chatbot_ac_kapa( 'qmo_chatbot_icon_ring', 'no' === (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_ring' ) ? 'no' : 'yes', __( 'İkonun etrafında dönen ışıltılı halka görünsün.', 'qrms' ) ); ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Halka rengi', 'qrms' ); ?></th>
+						<td>
+							<?php qmo_chatbot_secenek_grup( 'qmo_chatbot_ring_tone', qmo_chatbot_halka_tonu(), array( 'copper' => __( 'Bakır', 'qrms' ), 'gold' => __( 'Altın', 'qrms' ) ) ); ?>
 						</td>
 					</tr>
 					<tr>

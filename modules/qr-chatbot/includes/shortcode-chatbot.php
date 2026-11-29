@@ -163,7 +163,8 @@ if ( ! function_exists( 'qmo_chatbot_html_uret' ) ) {
 				</div>
 			<?php endif; ?>
 
-			<div class="gemini-chat-toggle-btn<?php echo $attn_sinif ? ' ' . esc_attr( $attn_sinif ) : ''; ?>" role="button" tabindex="0" aria-label="<?php echo esc_attr( qmo_ceviri_chat( __( 'Menü asistanını aç', 'qrms' ) ) ); ?>">
+			<div class="gemini-chat-toggle-btn <?php echo esc_attr( qmo_chatbot_toggle_siniflari() ); ?><?php echo $attn_sinif ? ' ' . esc_attr( $attn_sinif ) : ''; ?>" role="button" tabindex="0" aria-label="<?php echo esc_attr( qmo_ceviri_chat( __( 'Menü asistanını aç', 'qrms' ) ) ); ?>">
+				<span class="gm-halka" aria-hidden="true"></span>
 				<span class="gm-attn-core">
 					<span class="gm-attn-ring" aria-hidden="true"></span>
 					<div class="gemini-icon-wrapper" aria-hidden="true">

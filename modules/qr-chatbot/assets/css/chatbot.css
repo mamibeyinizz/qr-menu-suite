@@ -1299,3 +1299,81 @@
 	.gemini-cagri-menu,
 	.gemini-cagri-oge.is-yukleniyor .gemini-cagri-ikon { animation: none; }
 }
+
+/* -------------------------------------------------------------------------
+ * Açma butonu: yumuşak kare + dönen bakır/altın halka
+ * ---------------------------------------------------------------------- */
+.gemini-chat-toggle-btn .gemini-icon-wrapper {
+	width: 56%;
+	height: 56%;
+}
+.gemini-chat-toggle-btn.gm-sekil-kare,
+.gemini-chat-toggle-btn.gm-sekil-kare .gm-attn-core { border-radius: 30%; }
+.gemini-chat-toggle-btn.gm-sekil-daire,
+.gemini-chat-toggle-btn.gm-sekil-daire .gm-attn-core { border-radius: 999px; }
+
+.gm-halka { display: none; }
+.gemini-chat-toggle-btn {
+	transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.gemini-chat-toggle-btn.has-halka {
+	--gm-halka-kalin: 3px;
+	--gm-halka-bosluk: 3px;
+	border: 0;
+	/* Koyu boşluk: ikon yüzeyi ile halka arasında ince siyah bant. */
+	box-shadow: 0 0 0 var(--gm-halka-bosluk) #0b0e0c, 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+.gemini-chat-toggle-btn.has-halka.gm-halka-copper {
+	--gm-halka-renkler: #6e3714, #c97b3c, #f6c595, #c97b3c, #6e3714, #43200c, #6e3714;
+	--gm-halka-isik: rgba(201, 123, 60, 0.4);
+}
+.gemini-chat-toggle-btn.has-halka.gm-halka-gold {
+	--gm-halka-renkler: #7c5d10, #e8c766, #fff3c4, #e8c766, #7c5d10, #4c3a08, #7c5d10;
+	--gm-halka-isik: rgba(232, 199, 102, 0.4);
+}
+.gemini-chat-toggle-btn.has-halka:hover {
+	box-shadow: 0 0 0 var(--gm-halka-bosluk) #0b0e0c, 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 18px 2px var(--gm-halka-isik);
+}
+.gemini-chat-toggle-btn.has-halka .gm-halka {
+	display: block;
+	position: absolute;
+	inset: calc(-1 * (var(--gm-halka-bosluk) + var(--gm-halka-kalin)));
+	padding: var(--gm-halka-kalin);
+	border-radius: 999px;
+	overflow: hidden;
+	pointer-events: none;
+	z-index: 0;
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.gemini-chat-toggle-btn.has-halka.gm-sekil-kare .gm-halka { border-radius: calc(30% + 2px); }
+.gemini-chat-toggle-btn.has-halka .gm-halka::before {
+	content: "";
+	position: absolute;
+	inset: -70%;
+	background: conic-gradient(from 0deg, var(--gm-halka-renkler));
+	animation: gm-halka-don 3.8s linear infinite;
+	will-change: transform;
+}
+@keyframes gm-halka-don {
+	to { transform: rotate(360deg); }
+}
+/* Halka varken eski dikkat çekme halkası/parıltısı çakışmasın. */
+.gemini-chat-toggle-btn.has-halka::before,
+.gemini-chat-toggle-btn.has-halka .gm-attn-ring { display: none !important; }
+.gemini-chat-toggle-btn.has-halka .gemini-unread-badge { top: -9px; right: -9px; }
+
+/* Menüde kaydırırken ikon geri çekilir (içeriğin üstüne binmesin), durunca döner. */
+.gemini-chat-toggle-btn.gm-kaydiriyor {
+	opacity: 0.35;
+	transform: scale(0.88);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gemini-chat-toggle-btn.has-halka .gm-halka::before { animation: none; }
+	.gemini-chat-toggle-btn.gm-kaydiriyor { transform: none; }
+}
+@media (max-width: 768px) {
+	.gemini-chat-toggle-btn.has-halka { --gm-halka-kalin: 2.5px; --gm-halka-bosluk: 2.5px; }
+}

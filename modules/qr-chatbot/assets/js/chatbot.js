@@ -1326,6 +1326,21 @@
 		gonderIstek( mesaj, true );
 	}
 
+	/* Kaydırırken açma butonu hafifçe geri çekilir; durunca geri gelir. */
+	( function () {
+		var zaman = 0;
+		window.addEventListener( 'scroll', function () {
+			if ( overlay.classList.contains( 'gemini-acik' ) ) {
+				return;
+			}
+			acButon.classList.add( 'gm-kaydiriyor' );
+			window.clearTimeout( zaman );
+			zaman = window.setTimeout( function () {
+				acButon.classList.remove( 'gm-kaydiriyor' );
+			}, 650 );
+		}, { passive: true } );
+	}() );
+
 	acButon.addEventListener( 'click', ac );
 	acButon.addEventListener( 'keydown', function ( e ) {
 		if ( 'Enter' === e.key || ' ' === e.key ) {

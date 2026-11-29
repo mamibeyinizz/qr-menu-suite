@@ -389,6 +389,14 @@
 		}
 
 		if ( toggle ) {
+			var sekilDeger = secili( 'qmo_chatbot_icon_shape', 'iconShape' ) || 'squircle';
+			var halkaAcik = acikMi( 'qmo_chatbot_icon_ring', 'iconRing' );
+			var halkaTon = secili( 'qmo_chatbot_ring_tone', 'ringTone' ) || 'copper';
+			toggle.classList.remove( 'gm-sekil-kare', 'gm-sekil-daire', 'has-halka', 'gm-halka-copper', 'gm-halka-gold' );
+			toggle.classList.add( 'circle' === sekilDeger ? 'gm-sekil-daire' : 'gm-sekil-kare' );
+			if ( halkaAcik ) {
+				toggle.classList.add( 'has-halka', 'gm-halka-' + ( 'gold' === halkaTon ? 'gold' : 'copper' ) );
+			}
 			toggle.classList.remove( 'gm-attn-breath', 'gm-attn-pulse', 'gm-attn-shake', 'gm-attn-float' );
 			if ( attnMap[ hareket ] ) {
 				toggle.classList.add( attnMap[ hareket ] );
@@ -692,4 +700,54 @@
 	window.qmoChatbotRenderPreview = render;
 
 	render();
+
+	/* Hazır stil kutucukları: ikon rengi, şekil, halka ve ikon seçimini tek tıkla uygular. */
+	var stiller = {
+		'gold-copper': { preset: 'glint', color: '#0B0E0C', bg: '#D4B04C', shape: 'squircle', ring: true, tone: 'copper' },
+		'black-gold': { preset: 'spark', color: '#E8C766', bg: '#0B0E0C', shape: 'circle', ring: false, tone: 'gold' }
+	};
+
+	function girisYaz( input, deger ) {
+		if ( ! input ) {
+			return;
+		}
+		input.value = deger;
+		input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	}
+
+	function radyoSec( ad, deger ) {
+		var r = document.querySelector( 'input[name="' + ad + '"][value="' + deger + '"]' );
+		if ( r ) {
+			r.checked = true;
+			r.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		}
+	}
+
+	document.addEventListener( 'click', function ( e ) {
+		var kutu = e.target.closest ? e.target.closest( '.qmo-cb-style-tile' ) : null;
+		if ( ! kutu ) {
+			return;
+		}
+		var st = stiller[ kutu.getAttribute( 'data-style' ) ];
+		if ( ! st ) {
+			return;
+		}
+		var presetKutu = document.querySelector( '.qmo-cb-icon-tile[data-icon="' + st.preset + '"]' );
+		if ( presetKutu ) {
+			presetKutu.click();
+		}
+		girisYaz( document.getElementById( 'qmo_chatbot_icon_color' ), st.color );
+		girisYaz( document.getElementById( 'qmo_chatbot_icon_bg_color' ), st.bg );
+		radyoSec( 'qmo_chatbot_icon_shape', st.shape );
+		radyoSec( 'qmo_chatbot_ring_tone', st.tone );
+		var cb = document.querySelector( 'input[name="qmo_chatbot_icon_ring"][type="checkbox"]' );
+		if ( cb ) {
+			cb.checked = st.ring;
+			cb.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		}
+		document.querySelectorAll( '.qmo-cb-style-tile' ).forEach( function ( t ) {
+			t.classList.toggle( 'is-selected', t === kutu );
+		} );
+	} );
 }() );

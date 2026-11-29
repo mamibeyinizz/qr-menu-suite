@@ -1584,3 +1584,58 @@
 	outline: 2px solid #2271b1;
 	outline-offset: 2px;
 }
+
+
+/* Hazır stil kutucukları (İkon adımı) */
+.qmo-cb-style-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 12px;
+	margin: 12px 0 24px;
+}
+.qmo-cb-style-tile {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+	padding: 16px;
+	border: 1px solid #d9d4c7;
+	border-radius: 14px;
+	background: #fff;
+	text-align: left;
+	cursor: pointer;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.qmo-cb-style-tile:hover,
+.qmo-cb-style-tile.is-selected { border-color: #1d2327; box-shadow: 0 0 0 2px rgba(29, 35, 39, 0.12); }
+.qmo-cb-style-tile span:not(.qmo-cb-style-demo):not(.qmo-cb-style-ring):not(.qmo-cb-style-glyph) { font-size: 12px; color: #646970; }
+.qmo-cb-style-demo {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 52px;
+	height: 52px;
+	margin: 6px 6px 8px;
+}
+.qmo-cb-style-demo.is-gold { background: #d4b04c; color: #0b0e0c; border-radius: 30%; box-shadow: 0 0 0 3px #0b0e0c; }
+.qmo-cb-style-demo.is-black { background: #0b0e0c; color: #e8c766; border-radius: 50%; }
+.qmo-cb-style-glyph svg { width: 26px; height: 26px; display: block; }
+.qmo-cb-style-ring {
+	position: absolute;
+	inset: -6px;
+	border-radius: calc(30% + 2px);
+	padding: 3px;
+	overflow: hidden;
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.qmo-cb-style-ring::before {
+	content: "";
+	position: absolute;
+	inset: -70%;
+	background: conic-gradient(from 0deg, #6e3714, #c97b3c, #f6c595, #c97b3c, #6e3714, #43200c, #6e3714);
+	animation: qmo-cb-halka-don 3.8s linear infinite;
+}
+@keyframes qmo-cb-halka-don { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .qmo-cb-style-ring::before { animation: none; } }
