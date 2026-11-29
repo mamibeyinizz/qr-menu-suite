@@ -380,6 +380,7 @@ if ( ! function_exists( 'rma_ceviri_modul_kaynak_metinleri' ) ) {
 				'Merhaba! 👋',
 				'Bugün ne yemek istersiniz?',
 				'Dil seç',
+				'Seçenekler',
 				'Çevrimiçi',
 				'Kapat',
 				'Gönder',

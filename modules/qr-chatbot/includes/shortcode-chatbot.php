@@ -124,6 +124,8 @@ if ( ! function_exists( 'qmo_chatbot_html_uret' ) ) {
 		} elseif ( 'eski' === $greet['kaynak'] ) {
 			$greet['sub'] = $karsilama;
 		}
+		// Çağrı menüsü (+): yalnızca geçerli masa oturumu varken; uçlar oturumu zaten zorlar.
+		$cagri_menu   = function_exists( 'qmo_oturum' ) && (bool) qmo_oturum();
 		$diller       = function_exists( 'qmo_chatbot_dil_listesi' ) ? qmo_chatbot_dil_listesi() : array();
 		$konum        = function_exists( 'qmo_chatbot_ayar' ) ? qmo_chatbot_ayar( 'qmo_chatbot_position' ) : 'right';
 		$hareket      = function_exists( 'qmo_chatbot_ayar' ) ? qmo_chatbot_ayar( 'qmo_chatbot_attention' ) : 'breath';
@@ -272,12 +274,37 @@ if ( ! function_exists( 'qmo_chatbot_html_uret' ) ) {
 				<?php endif; ?>
 
 				<div class="gemini-chat-input-area">
-					<input type="text" class="gemini-chat-input" maxlength="1000"
-						placeholder="<?php echo esc_attr( $placeholder ); ?>"
-						aria-label="<?php echo esc_attr( $placeholder ); ?>" />
-					<button type="button" class="gemini-chat-send" aria-label="<?php echo esc_attr( qmo_ceviri_chat( __( 'Gönder', 'qrms' ) ) ); ?>">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-					</button>
+					<div class="gemini-composer<?php echo $cagri_menu ? ' has-plus' : ''; ?>">
+						<?php if ( $cagri_menu ) : ?>
+							<div class="gemini-cagri-menu" role="menu" hidden>
+								<button type="button" role="menuitem" class="gemini-cagri-oge" data-cagri="garson" data-action="garson_cagir"
+									data-ok="<?php echo esc_attr( qmo_ceviri_chat( __( 'Garson çağrınız iletildi.', 'qrms' ) ) ); ?>"
+									data-etiket="<?php echo esc_attr( qmo_ceviri_chat( __( 'Garson Çağır', 'qrms' ) ) ); ?>"
+									data-yukleniyor="<?php echo esc_attr( qmo_ceviri_chat( __( 'Çağrılıyor...', 'qrms' ) ) ); ?>"
+									data-tamam="<?php echo esc_attr( qmo_ceviri_chat( __( '✓ Çağrıldı', 'qrms' ) ) ); ?>">
+									<span class="gemini-cagri-ikon"><?php echo qmo_chatbot_soru_ikon_svg( 'bell' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sabit galeri. ?></span>
+									<span class="gemini-cagri-etiket"><?php echo esc_html( qmo_ceviri_chat( __( 'Garson Çağır', 'qrms' ) ) ); ?></span>
+								</button>
+								<button type="button" role="menuitem" class="gemini-cagri-oge" data-cagri="hesap" data-action="hesap_iste"
+									data-ok="<?php echo esc_attr( qmo_ceviri_chat( __( 'Hesap talebiniz iletildi.', 'qrms' ) ) ); ?>"
+									data-etiket="<?php echo esc_attr( qmo_ceviri_chat( __( 'Hesap İste', 'qrms' ) ) ); ?>"
+									data-yukleniyor="<?php echo esc_attr( qmo_ceviri_chat( __( 'İsteniyor...', 'qrms' ) ) ); ?>"
+									data-tamam="<?php echo esc_attr( qmo_ceviri_chat( __( '✓ İstendi', 'qrms' ) ) ); ?>">
+									<span class="gemini-cagri-ikon"><?php echo qmo_chatbot_soru_ikon_svg( 'receipt' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sabit galeri. ?></span>
+									<span class="gemini-cagri-etiket"><?php echo esc_html( qmo_ceviri_chat( __( 'Hesap İste', 'qrms' ) ) ); ?></span>
+								</button>
+							</div>
+							<button type="button" class="gemini-composer-plus" aria-haspopup="menu" aria-expanded="false" aria-label="<?php echo esc_attr( qmo_ceviri_chat( __( 'Seçenekler', 'qrms' ) ) ); ?>">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+							</button>
+						<?php endif; ?>
+						<input type="text" class="gemini-chat-input" maxlength="1000"
+							placeholder="<?php echo esc_attr( $placeholder ); ?>"
+							aria-label="<?php echo esc_attr( $placeholder ); ?>" />
+						<button type="button" class="gemini-chat-send" aria-label="<?php echo esc_attr( qmo_ceviri_chat( __( 'Gönder', 'qrms' ) ) ); ?>">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+						</button>
+					</div>
 				</div>
 			</div>
 		</div>

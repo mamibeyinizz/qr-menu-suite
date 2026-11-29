@@ -1155,3 +1155,147 @@
 }
 .gemini-dil-secenek .gemini-dil-bayrak { font-size: 20px; line-height: 1; }
 .gemini-chat-header .gemini-chat-close { margin-left: 6px; }
+
+/* -------------------------------------------------------------------------
+ * Yazma alanı: gri hap + "+" menüsü + yuvarlak kare gönder butonu
+ * ---------------------------------------------------------------------- */
+.gemini-chat-input-area {
+	border-top: 0;
+	padding: 6px 14px;
+	padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.gemini-composer {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	min-height: 64px;
+	padding: 12px 12px 12px 18px;
+	box-sizing: border-box;
+	border: 1px solid transparent;
+	border-radius: 28px;
+	background: #f2f2f2;
+	background: color-mix(in srgb, var(--gm-text, #1a1a1a) 6%, var(--gm-input-bg, #fff));
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.gemini-composer.has-plus { padding-left: 10px; }
+.gemini-composer:focus-within {
+	border-color: rgba(0, 0, 0, 0.18);
+	border-color: color-mix(in srgb, var(--gm-header-bg) 45%, transparent);
+	box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--gm-header-bg) 16%, transparent);
+}
+/* Giriş alanı artık hapın içinde: kendi kenarlığı/halkası yok. */
+.gemini-chat-overlay .gemini-composer .gemini-chat-input,
+.gemini-chat-overlay .gemini-composer .gemini-chat-input:focus,
+.gemini-chat-overlay .gemini-composer .gemini-chat-input:focus-visible {
+	flex: 1;
+	min-width: 0;
+	height: 40px;
+	padding: 0 6px;
+	border: 0 !important;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	outline: none !important;
+	font-size: 16px;
+	color: var(--gm-text);
+}
+.gemini-chat-overlay .gemini-composer .gemini-chat-input::placeholder { color: var(--gm-text); opacity: 0.55; }
+.gemini-chat-overlay .gemini-composer .gemini-chat-send,
+.gemini-chat-overlay .gemini-composer .gemini-chat-send:hover,
+.gemini-chat-overlay .gemini-composer .gemini-chat-send:focus {
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	border-radius: 14px;
+}
+.gemini-chat-send svg { width: 20px; height: 20px; fill: none; stroke: currentColor; }
+.gemini-chat-overlay .gemini-composer-plus,
+.gemini-chat-overlay .gemini-composer-plus:focus {
+	flex: 0 0 40px;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--gm-text);
+	box-shadow: none;
+	text-transform: none;
+	cursor: pointer;
+	display: grid;
+	place-items: center;
+}
+.gemini-composer-plus svg { width: 24px; height: 24px; transition: transform 0.2s ease; }
+.gemini-chat-overlay .gemini-composer-plus:hover { background: rgba(0, 0, 0, 0.06); color: var(--gm-text); }
+.gemini-composer-plus.is-acik svg { transform: rotate(45deg); }
+.gemini-chat-overlay .gemini-composer-plus:focus-visible { outline: 2px solid var(--gm-header-bg); outline-offset: 2px; }
+
+.gemini-cagri-menu {
+	position: absolute;
+	left: 0;
+	bottom: calc(100% + 10px);
+	z-index: 6;
+	min-width: min(260px, 100%);
+	padding: 6px;
+	background: var(--gm-chat-bg, #fff);
+	color: var(--gm-text);
+	border: 1px solid var(--gm-border, #e8e4f0);
+	border-radius: 20px;
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+	animation: gm-menu-giris 0.16s ease;
+}
+.gemini-cagri-menu[hidden] { display: none !important; }
+.gemini-chat-overlay .gemini-cagri-oge,
+.gemini-chat-overlay .gemini-cagri-oge:focus {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	padding: 10px 12px;
+	border: 0;
+	border-radius: 14px;
+	background: transparent;
+	color: var(--gm-text);
+	font-size: 15px;
+	font-weight: 600;
+	text-align: left;
+	text-transform: none;
+	box-shadow: none;
+	cursor: pointer;
+}
+.gemini-chat-overlay .gemini-cagri-oge:hover:not(:disabled),
+.gemini-chat-overlay .gemini-cagri-oge:focus-visible {
+	background: rgba(0, 0, 0, 0.06);
+	background: color-mix(in srgb, var(--gm-header-bg) 9%, transparent);
+	color: var(--gm-text);
+}
+.gemini-chat-overlay .gemini-cagri-oge:disabled { cursor: default; opacity: 0.7; }
+.gemini-cagri-ikon {
+	flex: 0 0 36px;
+	width: 36px;
+	height: 36px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	color: var(--gm-header-bg, #6b21a8);
+	background: rgba(0, 0, 0, 0.06);
+	background: color-mix(in srgb, var(--gm-header-bg) 12%, transparent);
+}
+.gemini-cagri-ikon svg { width: 20px; height: 20px; }
+.gemini-cagri-oge.is-tamam .gemini-cagri-etiket { color: #15803d; }
+.gemini-cagri-oge.is-yukleniyor .gemini-cagri-ikon { animation: gm-nabiz 1s ease-in-out infinite; }
+@keyframes gm-menu-giris {
+	from { opacity: 0; transform: translateY(6px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+@keyframes gm-nabiz {
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gemini-cagri-menu,
+	.gemini-cagri-oge.is-yukleniyor .gemini-cagri-ikon { animation: none; }
+}

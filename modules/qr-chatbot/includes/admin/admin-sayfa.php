@@ -1153,10 +1153,15 @@ if ( ! function_exists( 'qmo_chatbot_onizleme_blogu' ) ) {
 							</div>
 
 							<div class="gemini-chat-input-area" <?php echo $ekran_on ? 'hidden' : ''; ?>>
-								<input type="text" class="gemini-chat-input" readonly value="<?php echo esc_attr( $ipucu ); ?>" data-preview-placeholder>
-								<button type="button" class="gemini-chat-send" aria-label="<?php esc_attr_e( 'Gönder', 'qrms' ); ?>">
-									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-								</button>
+								<div class="gemini-composer has-plus">
+									<button type="button" class="gemini-composer-plus" aria-label="<?php esc_attr_e( 'Seçenekler', 'qrms' ); ?>">
+										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+									</button>
+									<input type="text" class="gemini-chat-input" readonly value="<?php echo esc_attr( $ipucu ); ?>" data-preview-placeholder>
+									<button type="button" class="gemini-chat-send" aria-label="<?php esc_attr_e( 'Gönder', 'qrms' ); ?>">
+										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+									</button>
+								</div>
 							</div>
 						</div>
 					</div>

@@ -39,6 +39,12 @@
 	var dilBtn   = overlay.querySelector( '.gemini-dil-btn' );
 	var dilPanel = overlay.querySelector( '.gemini-dil-panel' );
 	var YENIDEN_AC_ANAHTAR = 'qmo_cb_yeniden_ac';
+	var artiBtn   = overlay.querySelector( '.gemini-composer-plus' );
+	var cagriMenu = overlay.querySelector( '.gemini-cagri-menu' );
+	var cagriOgeleri = cagriMenu ? cagriMenu.querySelectorAll( '.gemini-cagri-oge' ) : [];
+	var CAGRI_ANAHTAR = 'qmo_cb_cagri_';
+	var CAGRI_YEDEK_SN = { garson: 60, hesap: 180 };
+	var cagriZamanlayici = {};
 
 	var gecmis = [];
 	var ekranKaydi = [];
@@ -223,8 +229,103 @@
 		}
 	}
 
+	/* ---- Yazma alanındaki "+" menüsü: garson çağır / hesap iste ----
+	   Aynı sunucu uçları (garson_cagir, hesap_iste); bekleme süresini sunucu
+	   yanıtındaki 'cooldown' belirler (garson 60 sn, hesap 180 sn). */
+
+	function cagriMenuKapat() {
+		if ( cagriMenu && ! cagriMenu.hidden ) {
+			cagriMenu.hidden = true;
+			if ( artiBtn ) {
+				artiBtn.setAttribute( 'aria-expanded', 'false' );
+				artiBtn.classList.remove( 'is-acik' );
+			}
+		}
+	}
+
+	function cagriKalanMs( tip ) {
+		try {
+			var ham = sessionStorage.getItem( CAGRI_ANAHTAR + tip );
+			if ( ! ham ) {
+				return 0;
+			}
+			var v = JSON.parse( ham );
+			return Math.max( 0, ( v.ts + v.sn * 1000 ) - Date.now() );
+		} catch ( e ) {
+			return 0;
+		}
+	}
+
+	function cagriBeklemeKaydet( tip, sn ) {
+		try {
+			sessionStorage.setItem( CAGRI_ANAHTAR + tip, JSON.stringify( { ts: Date.now(), sn: sn } ) );
+		} catch ( e ) {}
+	}
+
+	function cagriOgeDurum( oge ) {
+		var tip = oge.getAttribute( 'data-cagri' );
+		var etiket = oge.querySelector( '.gemini-cagri-etiket' );
+		var kalan = cagriKalanMs( tip );
+		clearTimeout( cagriZamanlayici[ tip ] );
+		if ( kalan > 0 ) {
+			oge.disabled = true;
+			oge.classList.add( 'is-tamam' );
+			etiket.textContent = oge.getAttribute( 'data-tamam' );
+			cagriZamanlayici[ tip ] = window.setTimeout( function () {
+				cagriOgeDurum( oge );
+			}, kalan + 50 );
+		} else {
+			oge.disabled = false;
+			oge.classList.remove( 'is-tamam', 'is-yukleniyor' );
+			etiket.textContent = oge.getAttribute( 'data-etiket' );
+		}
+	}
+
+	function cagriHataMesaji( yanit ) {
+		var hata = ( yanit && yanit.data ) ? yanit.data : null;
+		if ( hata && 'string' !== typeof hata ) {
+			hata = hata.msg || hata.mesaj || null;
+		}
+		return hata || metin( 'istekIletilemedi', 'İstek iletilemedi, lütfen tekrar deneyin.' );
+	}
+
+	function cagriOgeTikla( oge ) {
+		if ( oge.disabled ) {
+			return;
+		}
+		var tip = oge.getAttribute( 'data-cagri' );
+		var etiket = oge.querySelector( '.gemini-cagri-etiket' );
+		oge.disabled = true;
+		oge.classList.add( 'is-yukleniyor' );
+		etiket.textContent = oge.getAttribute( 'data-yukleniyor' );
+		cagriMenuKapat();
+
+		istek( { action: oge.getAttribute( 'data-action' ) } ).then( function ( yanit ) {
+			if ( yanit && yanit.success ) {
+				var sn = ( yanit.data && parseInt( yanit.data.cooldown, 10 ) ) || CAGRI_YEDEK_SN[ tip ];
+				cagriBeklemeKaydet( tip, sn );
+				if ( 'garson' === tip ) {
+					garsonCooldownKaydet();
+				}
+				balon( oge.getAttribute( 'data-ok' ), 'bot' );
+				cagriOgeDurum( oge );
+				return;
+			}
+			// 429: sunucu "hâlâ işleniyor" diyor — butonu bekleme durumunda tut.
+			if ( yanit && yanit.data && yanit.data.msg && cagriKalanMs( tip ) === 0 && /bekleyin|wait/i.test( String( yanit.data.msg ) ) ) {
+				cagriBeklemeKaydet( tip, CAGRI_YEDEK_SN[ tip ] );
+			}
+			balon( cagriHataMesaji( yanit ), 'bot', true );
+			cagriOgeDurum( oge );
+		} ).catch( function () {
+			balon( metin( 'baglantiHatasi', 'Bağlantı hatası oluştu.' ), 'bot', true );
+			cagriOgeDurum( oge );
+		} );
+	}
+
 	function kapat() {
 		dilPaneliKapat();
+		cagriMenuKapat();
 		overlay.classList.remove( 'gemini-acik' );
 		kok.classList.remove( 'gm-open' );
 		document.documentElement.classList.remove( 'gm-scroll-kilit', 'gm-scroll-kilit-tam' );
@@ -1212,6 +1313,7 @@
 			return;
 		}
 
+		cagriMenuKapat();
 		baslangicKapat();
 		sohbetHazir();
 		balon( mesaj, 'user' );
@@ -1259,6 +1361,35 @@
 	if ( hazirKutu ) {
 		hazirKutu.addEventListener( 'scroll', fadeGuncelle, { passive: true } );
 		window.addEventListener( 'resize', fadeGuncelle );
+	}
+
+	if ( artiBtn && cagriMenu ) {
+		artiBtn.addEventListener( 'click', function ( e ) {
+			e.stopPropagation();
+			var acilacak = cagriMenu.hidden;
+			if ( acilacak ) {
+				cagriOgeleri.forEach( cagriOgeDurum );
+			}
+			cagriMenu.hidden = ! acilacak;
+			artiBtn.setAttribute( 'aria-expanded', acilacak ? 'true' : 'false' );
+			artiBtn.classList.toggle( 'is-acik', acilacak );
+		} );
+		cagriOgeleri.forEach( function ( oge ) {
+			cagriOgeDurum( oge );
+			oge.addEventListener( 'click', function () {
+				cagriOgeTikla( oge );
+			} );
+		} );
+		overlay.addEventListener( 'click', function ( e ) {
+			if ( ! e.target.closest || ! e.target.closest( '.gemini-composer' ) ) {
+				cagriMenuKapat();
+			}
+		} );
+		document.addEventListener( 'keydown', function ( e ) {
+			if ( 'Escape' === e.key ) {
+				cagriMenuKapat();
+			}
+		} );
 	}
 
 	overlay.querySelectorAll( '.gemini-baslangic-kart' ).forEach( function ( kart ) {
