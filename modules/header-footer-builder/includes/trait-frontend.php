@@ -71,7 +71,6 @@ trait QRMS_HFB_Frontend {
 
 		if ( $needs_header ) {
 			$this->enqueue_header_script();
-			$this->enqueue_tema_assets();
 		}
 	}
 
@@ -84,16 +83,16 @@ trait QRMS_HFB_Frontend {
 	 * @return void
 	 */
 	public function enqueue_tema_assets() {
+		if ( is_admin() ) {
+			return;
+		}
 		$base = 'modules/header-footer-builder/assets/';
 		wp_enqueue_style(
 			'hfb-tema',
 			QRMS_PLUGIN_URL . $base . 'css/tema.css',
-			array( 'hfb-frontend' ),
+			array(),
 			QRMS_Helpers::asset_version( $base . 'css/tema.css' )
 		);
-		if ( ! has_action( 'wp_head', array( $this, 'print_tema_head_script' ) ) ) {
-			add_action( 'wp_head', array( $this, 'print_tema_head_script' ), 2 );
-		}
 	}
 
 	/**
@@ -102,6 +101,9 @@ trait QRMS_HFB_Frontend {
 	 * @return void
 	 */
 	public function print_tema_head_script() {
+		if ( is_admin() ) {
+			return;
+		}
 		echo "<script>try{if(localStorage.getItem('qrms_tema')==='light'){document.documentElement.setAttribute('data-qrms-tema','light');}}catch(e){}</script>\n";
 	}
 
