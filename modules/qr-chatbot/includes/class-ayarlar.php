@@ -46,7 +46,7 @@ function qmo_chatbot_yeni_varsayilanlar() {
 		'qmo_chatbot_color_overrides'      => array(),
 		'qmo_chatbot_radius_preset'        => 'soft',
 		'qmo_chatbot_window_width'         => 'normal',
-		'qmo_chatbot_welcome_screen'       => 'no',
+		'qmo_chatbot_welcome_screen'       => 'yes',
 		'qmo_chatbot_welcome_intro'        => 'Menü, öneriler ve sipariş için buradayım.',
 		'qmo_chatbot_welcome_btn'          => 'Sohbete Başla',
 		'qmo_chatbot_teaser'               => 'no',

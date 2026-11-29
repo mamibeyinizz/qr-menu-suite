@@ -183,6 +183,23 @@ if ( ! function_exists( 'qmo_chatbot_html_uret' ) ) {
 							}
 							echo esc_html( $welcome_intro );
 						?></p>
+						<?php if ( $sorular ) : ?>
+							<div class="gemini-welcome-cards">
+								<?php foreach ( array_slice( $sorular, 0, 4 ) as $soru ) : ?>
+									<?php
+									$kart_etiket = $soru['label'];
+									$kart_metin  = $soru['question'];
+									if ( function_exists( 'rma_ceviri_option' ) && ! empty( $soru['id'] ) ) {
+										$kart_etiket = rma_ceviri_option( 'qmo_chatbot_qr.' . $soru['id'] . '.label', $kart_etiket );
+										$kart_metin  = rma_ceviri_option( 'qmo_chatbot_qr.' . $soru['id'] . '.question', $kart_metin );
+									}
+									?>
+									<button type="button" class="gemini-welcome-card" data-question="<?php echo esc_attr( $kart_metin ); ?>">
+										<?php echo esc_html( $kart_etiket ); ?>
+									</button>
+								<?php endforeach; ?>
+							</div>
+						<?php endif; ?>
 						<button type="button" class="gemini-welcome-start"><?php
 							$welcome_btn = qmo_chatbot_ayar( 'qmo_chatbot_welcome_btn' );
 							if ( function_exists( 'rma_ceviri_option' ) ) {

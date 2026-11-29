@@ -97,6 +97,15 @@
 		}
 	}
 
+	function fadeGuncelle() {
+		if ( ! hazirKutu ) {
+			return;
+		}
+		var tasma = hazirKutu.scrollWidth > hazirKutu.clientWidth + 2;
+		var sonda = hazirKutu.scrollLeft + hazirKutu.clientWidth >= hazirKutu.scrollWidth - 4;
+		hazirKutu.classList.toggle( 'gm-fade-sag', tasma && ! sonda );
+	}
+
 	function sohbetHazir() {
 		if ( welcome ) {
 			welcome.hidden = true;
@@ -110,6 +119,7 @@
 		if ( inputBar ) {
 			inputBar.hidden = false;
 		}
+		window.requestAnimationFrame( fadeGuncelle );
 	}
 
 	var istek = window.qmoChatShared.istek;
@@ -1210,6 +1220,18 @@
 			}
 		} );
 	}
+
+	if ( hazirKutu ) {
+		hazirKutu.addEventListener( 'scroll', fadeGuncelle, { passive: true } );
+		window.addEventListener( 'resize', fadeGuncelle );
+	}
+
+	overlay.querySelectorAll( '.gemini-welcome-card' ).forEach( function ( kart ) {
+		kart.addEventListener( 'click', function () {
+			sohbetHazir();
+			mesajGonder( kart.getAttribute( 'data-question' ) || kart.textContent );
+		} );
+	} );
 
 	hazirlar.forEach( function ( btn ) {
 		btn.addEventListener( 'click', function () {
