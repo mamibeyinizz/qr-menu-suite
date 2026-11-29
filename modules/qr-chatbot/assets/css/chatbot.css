@@ -904,9 +904,9 @@
 }
 .gemini-chat-overlay .gemini-chat-input:focus,
 .gemini-chat-overlay .gemini-chat-input:focus-visible {
-	border-color: var(--gm-header-bg, #6b21a8) !important;
+	border-color: var(--gm-accent, #6b21a8) !important;
 	box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--gm-header-bg) 22%, transparent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--gm-accent) 22%, transparent);
 }
 
 /* Header animasyonları sonsuz değil: açılışta bir kez oynar. */
@@ -1053,9 +1053,9 @@
 .gemini-chat-overlay .gemini-baslangic-kart:hover,
 .gemini-chat-overlay .gemini-baslangic-kart:active,
 .gemini-chat-overlay .gemini-baslangic-kart:focus-visible {
-	border-color: var(--gm-header-bg, #6b21a8);
+	border-color: var(--gm-accent, #6b21a8);
 	background: var(--gm-input-bg, #fff);
-	background: color-mix(in srgb, var(--gm-header-bg) 7%, var(--gm-input-bg, #fff));
+	background: color-mix(in srgb, var(--gm-accent) 7%, var(--gm-input-bg, #fff));
 	color: var(--gm-text);
 }
 .gemini-baslangic-ikon {
@@ -1065,9 +1065,9 @@
 	display: grid;
 	place-items: center;
 	border-radius: 50%;
-	color: var(--gm-header-bg, #6b21a8);
+	color: var(--gm-accent, #6b21a8);
 	background: rgba(0, 0, 0, 0.06);
-	background: color-mix(in srgb, var(--gm-header-bg) 12%, transparent);
+	background: color-mix(in srgb, var(--gm-accent) 12%, transparent);
 }
 .gemini-baslangic-ikon svg { width: 20px; height: 20px; }
 .gemini-baslangic-metin { flex: 1; min-width: 0; }
@@ -1146,12 +1146,12 @@
 .gemini-chat-overlay .gemini-dil-secenek:hover,
 .gemini-chat-overlay .gemini-dil-secenek:focus-visible {
 	background: rgba(0, 0, 0, 0.06);
-	background: color-mix(in srgb, var(--gm-header-bg) 10%, transparent);
+	background: color-mix(in srgb, var(--gm-accent) 10%, transparent);
 	color: var(--gm-text);
 }
 .gemini-chat-overlay .gemini-dil-secenek[aria-selected="true"] {
 	background: rgba(0, 0, 0, 0.1);
-	background: color-mix(in srgb, var(--gm-header-bg) 16%, transparent);
+	background: color-mix(in srgb, var(--gm-accent) 16%, transparent);
 }
 .gemini-dil-secenek .gemini-dil-bayrak { font-size: 20px; line-height: 1; }
 .gemini-chat-header .gemini-chat-close { margin-left: 6px; }
@@ -1182,9 +1182,9 @@
 .gemini-composer.has-plus { padding-left: 10px; }
 .gemini-composer:focus-within {
 	border-color: rgba(0, 0, 0, 0.18);
-	border-color: color-mix(in srgb, var(--gm-header-bg) 45%, transparent);
+	border-color: color-mix(in srgb, var(--gm-accent) 45%, transparent);
 	box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--gm-header-bg) 16%, transparent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--gm-accent) 16%, transparent);
 }
 /* Giriş alanı artık hapın içinde: kendi kenarlığı/halkası yok. */
 .gemini-chat-overlay .gemini-composer .gemini-chat-input,
@@ -1231,7 +1231,7 @@
 .gemini-composer-plus svg { width: 24px; height: 24px; transition: transform 0.2s ease; }
 .gemini-chat-overlay .gemini-composer-plus:hover { background: rgba(0, 0, 0, 0.06); color: var(--gm-text); }
 .gemini-composer-plus.is-acik svg { transform: rotate(45deg); }
-.gemini-chat-overlay .gemini-composer-plus:focus-visible { outline: 2px solid var(--gm-header-bg); outline-offset: 2px; }
+.gemini-chat-overlay .gemini-composer-plus:focus-visible { outline: 2px solid var(--gm-accent); outline-offset: 2px; }
 
 .gemini-cagri-menu {
 	position: absolute;
@@ -1269,7 +1269,7 @@
 .gemini-chat-overlay .gemini-cagri-oge:hover:not(:disabled),
 .gemini-chat-overlay .gemini-cagri-oge:focus-visible {
 	background: rgba(0, 0, 0, 0.06);
-	background: color-mix(in srgb, var(--gm-header-bg) 9%, transparent);
+	background: color-mix(in srgb, var(--gm-accent) 9%, transparent);
 	color: var(--gm-text);
 }
 .gemini-chat-overlay .gemini-cagri-oge:disabled { cursor: default; opacity: 0.7; }
@@ -1280,9 +1280,9 @@
 	display: grid;
 	place-items: center;
 	border-radius: 50%;
-	color: var(--gm-header-bg, #6b21a8);
+	color: var(--gm-accent, #6b21a8);
 	background: rgba(0, 0, 0, 0.06);
-	background: color-mix(in srgb, var(--gm-header-bg) 12%, transparent);
+	background: color-mix(in srgb, var(--gm-accent) 12%, transparent);
 }
 .gemini-cagri-ikon svg { width: 20px; height: 20px; }
 .gemini-cagri-oge.is-tamam .gemini-cagri-etiket { color: #15803d; }
@@ -1403,3 +1403,7 @@
 .gemini-chat-toggle-btn.gm-ikon-yaldiz .gemini-icon-wrapper svg circle {
 	stroke: url(#gm-yaldiz);
 }
+
+/* Vurgu rengi: koyu temalarda header koyu olabilir; ikon/hover/odak için gönder butonu rengi esas. */
+.gemini-chat-overlay { --gm-accent: var(--gm-send-bg, var(--gm-header-bg, #6b21a8)); }
+.gemini-chat-overlay .gemini-composer .gemini-chat-input { text-overflow: ellipsis; }

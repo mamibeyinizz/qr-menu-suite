@@ -107,6 +107,17 @@
 		}
 	}
 
+	/* Dokunmatik cihazda otomatik odak klavyeyi açıp içeriği örter; yalnızca fare/klavye cihazlarında odaklan. */
+	function odakVer() {
+		if ( ! input ) {
+			return;
+		}
+		var dokunmatik = window.matchMedia && window.matchMedia( '(pointer: coarse)' ).matches;
+		if ( ! dokunmatik ) {
+			input.focus();
+		}
+	}
+
 	function fadeGuncelle() {
 		if ( ! hazirKutu ) {
 			return;
@@ -214,9 +225,7 @@
 			if ( log ) {
 				log.scrollTop = log.scrollHeight;
 			}
-			if ( input ) {
-				input.focus();
-			}
+			odakVer();
 		}
 	}
 
@@ -1341,11 +1350,19 @@
 		}, { passive: true } );
 	}() );
 
-	acButon.addEventListener( 'click', ac );
+	/* Pencere açıkken (masaüstü yüzen pencere) butona tekrar basmak pencereyi kapatır. */
+	function acKapat() {
+		if ( overlay.classList.contains( 'gemini-acik' ) ) {
+			kapat();
+		} else {
+			ac();
+		}
+	}
+	acButon.addEventListener( 'click', acKapat );
 	acButon.addEventListener( 'keydown', function ( e ) {
 		if ( 'Enter' === e.key || ' ' === e.key ) {
 			e.preventDefault();
-			ac();
+			acKapat();
 		}
 	} );
 	if ( kapatEl ) {
@@ -1367,9 +1384,7 @@
 	if ( basla ) {
 		basla.addEventListener( 'click', function () {
 			sohbetHazir();
-			if ( input ) {
-				input.focus();
-			}
+			odakVer();
 		} );
 	}
 
@@ -1383,6 +1398,7 @@
 			e.stopPropagation();
 			var acilacak = cagriMenu.hidden;
 			if ( acilacak ) {
+				dilPaneliKapat();
 				cagriOgeleri.forEach( cagriOgeDurum );
 			}
 			cagriMenu.hidden = ! acilacak;
@@ -1436,6 +1452,9 @@
 		dilBtn.addEventListener( 'click', function ( e ) {
 			e.stopPropagation();
 			var acik = dilPanel.hidden;
+			if ( acik ) {
+				cagriMenuKapat();
+			}
 			dilPanel.hidden = ! acik;
 			dilBtn.setAttribute( 'aria-expanded', acik ? 'true' : 'false' );
 		} );
