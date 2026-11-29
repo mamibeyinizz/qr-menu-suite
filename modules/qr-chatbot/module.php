@@ -321,6 +321,8 @@ function qrms_module_qr_chatbot_admin_assets() {
 				'iconBgColor'   => (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_bg_color' ),
 				'iconSizePreset' => (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_size_preset' ),
 				'iconShape'     => qmo_chatbot_ikon_sekli(),
+				'iconBgMode'    => 'solid' === (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_bg_mode' ) ? 'solid' : 'clear',
+				'iconColorMode' => 'solid' === (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_color_mode' ) ? 'solid' : 'foil',
 				'iconRing'      => 'no' === (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_ring' ) ? 'no' : 'yes',
 				'ringTone'      => qmo_chatbot_halka_tonu(),
 				'position'      => (string) qmo_chatbot_ayar( 'qmo_chatbot_position' ),

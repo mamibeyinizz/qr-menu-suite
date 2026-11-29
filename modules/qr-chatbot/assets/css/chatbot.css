@@ -1383,3 +1383,23 @@
 	width: 100%;
 	height: 100%;
 }
+
+/* -------------------------------------------------------------------------
+ * Şeffaf zemin + altın yaldız ikon
+ * ---------------------------------------------------------------------- */
+.gm-yaldiz-tanim { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.gemini-chat-toggle-btn.gm-bg-seffaf { background: transparent; }
+.gemini-chat-toggle-btn.gm-bg-seffaf.has-halka {
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.gemini-chat-toggle-btn.gm-bg-seffaf.has-halka:hover {
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 18px 2px var(--gm-halka-isik);
+}
+/* Zemin yokken ikon, altındaki fotoğraf/yazıdan ayrışsın. */
+.gemini-chat-toggle-btn.gm-bg-seffaf .gemini-icon-wrapper svg {
+	filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+.gemini-chat-toggle-btn.gm-ikon-yaldiz .gemini-icon-wrapper svg path,
+.gemini-chat-toggle-btn.gm-ikon-yaldiz .gemini-icon-wrapper svg circle {
+	stroke: url(#gm-yaldiz);
+}

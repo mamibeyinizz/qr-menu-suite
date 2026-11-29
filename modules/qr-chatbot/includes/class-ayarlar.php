@@ -37,6 +37,8 @@ function qmo_chatbot_yeni_varsayilanlar() {
 		'qmo_chatbot_icon_preset'          => 'glint',
 		'qmo_chatbot_icon_color'           => '#0B0E0C',
 		'qmo_chatbot_icon_bg_color'        => '#D4B04C',
+		'qmo_chatbot_icon_bg_mode'         => 'clear',
+		'qmo_chatbot_icon_color_mode'      => 'foil',
 		'qmo_chatbot_icon_shape'           => 'circle',
 		'qmo_chatbot_icon_ring'            => 'yes',
 		'qmo_chatbot_ring_tone'            => 'copper',
@@ -180,7 +182,7 @@ function qmo_chatbot_hazir_ikonlar() {
 	return array(
 		'glint'    => array(
 			'label' => __( 'Parıltı', 'qrms' ),
-			'svg'   => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 8Q11.2 12.8 16 13.5 11.2 14.2 10.5 19 9.8 14.2 5 13.5 9.8 12.8 10.5 8z"/><circle cx="18" cy="6.2" r="1.6"/></svg>',
+			'svg'   => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 8Q11.2 12.8 16 13.5 11.2 14.2 10.5 19 9.8 14.2 5 13.5 9.8 12.8 10.5 8z"/><circle cx="18" cy="6.2" r="1.6"/></svg>',
 		),
 		'spark'    => array(
 			'label' => __( 'Kıvılcımlı sohbet', 'qrms' ),
@@ -916,12 +918,34 @@ function qmo_chatbot_halka_tonu() {
 function qmo_chatbot_toggle_siniflari() {
 	$sinif   = array();
 	$sinif[] = 'circle' === qmo_chatbot_ikon_sekli() ? 'gm-sekil-daire' : 'gm-sekil-kare';
-	if ( 'glint' === (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_preset' ) ) {
+	$glint = 'glint' === (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_preset' );
+	if ( $glint ) {
 		$sinif[] = 'gm-ikon-tam';
+	}
+	if ( 'solid' !== (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_bg_mode' ) ) {
+		$sinif[] = 'gm-bg-seffaf';
+	}
+	if ( $glint && 'solid' !== (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_color_mode' ) ) {
+		$sinif[] = 'gm-ikon-yaldiz';
 	}
 	if ( 'no' !== (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_ring' ) ) {
 		$sinif[] = 'has-halka';
 		$sinif[] = 'gm-halka-' . qmo_chatbot_halka_tonu();
 	}
 	return implode( ' ', $sinif );
+}
+
+/**
+ * Altın yaldız degradesi (ikon çizgilerine CSS stroke:url(#gm-yaldiz) ile uygulanır).
+ * Boyutsuz, görünmez SVG; ID sayfada tek kez bulunmalıdır.
+ *
+ * @return string
+ */
+function qmo_chatbot_yaldiz_tanimi() {
+	return '<svg class="gm-yaldiz-tanim" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
+		. '<linearGradient id="gm-yaldiz" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21">'
+		. '<stop offset="0" stop-color="#8a6a14"/><stop offset="0.22" stop-color="#e8c766"/>'
+		. '<stop offset="0.42" stop-color="#fff3c4"/><stop offset="0.58" stop-color="#e8c766"/>'
+		. '<stop offset="0.8" stop-color="#9a7418"/><stop offset="1" stop-color="#f1d98a"/>'
+		. '</linearGradient></defs></svg>';
 }

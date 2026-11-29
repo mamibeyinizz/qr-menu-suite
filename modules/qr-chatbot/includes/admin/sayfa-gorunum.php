@@ -88,10 +88,15 @@ function qmo_chatbot_sayfa_gorunum() {
 				<h2><?php esc_html_e( 'Hazır stiller', 'qrms' ); ?></h2>
 				<p class="qmo-cb-field-desc"><?php esc_html_e( 'Tek tıkla ikonun rengini, şeklini ve halkasını ayarlayın. Sonra aşağıdan ince ayar yapabilirsiniz.', 'qrms' ); ?></p>
 				<div class="qmo-cb-style-grid" id="qmo-cb-style-grid">
+					<button type="button" class="qmo-cb-style-tile" data-style="foil-copper">
+						<span class="qmo-cb-style-demo is-foil"><span class="qmo-cb-style-ring"></span><span class="qmo-cb-style-glyph"><?php echo wp_kses( qmo_chatbot_hazir_ikonlar()['glint']['svg'], qmo_svg_kses() ); ?></span></span>
+						<strong><?php esc_html_e( 'Şeffaf + altın yaldız + bakır halka', 'qrms' ); ?></strong>
+						<span><?php esc_html_e( 'Önerilen · menüye karışan, premium görünüm', 'qrms' ); ?></span>
+					</button>
 					<button type="button" class="qmo-cb-style-tile" data-style="gold-copper">
 						<span class="qmo-cb-style-demo is-gold"><span class="qmo-cb-style-ring"></span><span class="qmo-cb-style-glyph"><?php echo wp_kses( qmo_chatbot_hazir_ikonlar()['glint']['svg'], qmo_svg_kses() ); ?></span></span>
 						<strong><?php esc_html_e( 'Altın daire + bakır halka', 'qrms' ); ?></strong>
-						<span><?php esc_html_e( 'Önerilen · menüde en çok dikkat çeken', 'qrms' ); ?></span>
+						<span><?php esc_html_e( 'Dolu zemin, her arka planda okunur', 'qrms' ); ?></span>
 					</button>
 					<button type="button" class="qmo-cb-style-tile" data-style="black-gold">
 						<span class="qmo-cb-style-demo is-black"><span class="qmo-cb-style-glyph"><?php echo wp_kses( qmo_chatbot_hazir_ikonlar()['spark']['svg'], qmo_svg_kses() ); ?></span></span>
@@ -140,6 +145,19 @@ function qmo_chatbot_sayfa_gorunum() {
 						<td>
 							<input type="color" id="qmo_chatbot_icon_bg_color" name="qmo_chatbot_icon_bg_color"
 								value="<?php echo esc_attr( qmo_chatbot_ayar( 'qmo_chatbot_icon_bg_color' ) ); ?>">
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'İkon arka planı', 'qrms' ); ?></th>
+						<td>
+							<?php qmo_chatbot_secenek_grup( 'qmo_chatbot_icon_bg_mode', 'solid' === (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_bg_mode' ) ? 'solid' : 'clear', array( 'clear' => __( 'Şeffaf', 'qrms' ), 'solid' => __( 'Dolu (aşağıdaki renk)', 'qrms' ) ) ); ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'İkon boyası', 'qrms' ); ?></th>
+						<td>
+							<?php qmo_chatbot_secenek_grup( 'qmo_chatbot_icon_color_mode', 'solid' === (string) qmo_chatbot_ayar( 'qmo_chatbot_icon_color_mode' ) ? 'solid' : 'foil', array( 'foil' => __( 'Altın yaldız', 'qrms' ), 'solid' => __( 'Düz renk (yukarıdaki ikon rengi)', 'qrms' ) ) ); ?>
+							<p class="qmo-cb-field-desc"><?php esc_html_e( 'Altın yaldız yalnızca "Parıltı" ikonunda uygulanır.', 'qrms' ); ?></p>
 						</td>
 					</tr>
 					<tr>

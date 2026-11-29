@@ -167,6 +167,8 @@ function qmo_chatbot_yeni_alanlari_kaydet() {
 		'qmo_chatbot_welcome_screen'   => 'sanitize_key',
 		'qmo_chatbot_lang_switch'      => 'sanitize_key',
 		'qmo_chatbot_icon_shape'       => 'sanitize_key',
+		'qmo_chatbot_icon_bg_mode'     => 'sanitize_key',
+		'qmo_chatbot_icon_color_mode'  => 'sanitize_key',
 		'qmo_chatbot_icon_ring'        => 'sanitize_key',
 		'qmo_chatbot_ring_tone'        => 'sanitize_key',
 		'qmo_chatbot_welcome_btn'      => 'sanitize_text_field',
@@ -1117,6 +1119,7 @@ if ( ! function_exists( 'qmo_chatbot_onizleme_blogu' ) ) {
 						</div>
 
 						<div class="gemini-chat-toggle-btn <?php echo esc_attr( qmo_chatbot_toggle_siniflari() ); ?><?php echo $attn_sinif ? ' ' . esc_attr( $attn_sinif ) : ''; ?>" role="button" tabindex="0" aria-label="<?php echo esc_attr( __( 'Menü asistanını aç', 'qrms' ) ); ?>">
+							<?php echo qmo_chatbot_yaldiz_tanimi(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sabit SVG. ?>
 							<span class="gm-halka" aria-hidden="true"></span>
 							<span class="gm-attn-core">
 								<span class="gm-attn-ring" aria-hidden="true"></span>
