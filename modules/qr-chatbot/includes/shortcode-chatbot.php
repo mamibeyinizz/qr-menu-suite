@@ -143,7 +143,7 @@ if ( ! function_exists( 'qmo_chatbot_html_uret' ) ) {
 
 		ob_start();
 		?>
-		<div class="<?php echo esc_attr( implode( ' ', $siniflar ) ); ?>"
+		<div class="<?php echo esc_attr( implode( ' ', $siniflar ) ); ?>"<?php echo $oturum_zorunlu ? ' data-qmo-oturum="1"' : ''; ?>
 			data-closed="<?php echo $mesai_disi && 'message' === $kapali_dav ? '1' : '0'; ?>"
 			data-closed-msg="<?php echo esc_attr( $kapali_msg ); ?>"
 			data-badge="<?php echo $rozet ? '1' : '0'; ?>"
@@ -177,7 +177,7 @@ if ( ! function_exists( 'qmo_chatbot_html_uret' ) ) {
 				<?php endif; ?>
 			</div>
 
-			<div class="gemini-chat-overlay <?php echo esc_attr( $cihaz_sinif . ' ' . $konum_sinif . ( $tam_ekran ? ' gm-width-full' : '' ) ); ?>">
+			<div class="gemini-chat-overlay <?php echo esc_attr( $cihaz_sinif . ' ' . $konum_sinif . ( $tam_ekran ? ' gm-width-full' : '' ) ); ?>"<?php echo $oturum_zorunlu ? ' data-qmo-oturum="1"' : ''; ?>>
 				<div class="gemini-chat-header">
 					<div class="gemini-chat-header-left">
 						<div class="gemini-icon-wrapper">

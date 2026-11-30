@@ -206,6 +206,26 @@ if ( ! function_exists( 'qmo_cookie_yaz' ) ) {
 			)
 		);
 		$_COOKIE[ QMO_Oturum::COOKIE ] = $token;
+
+		// İSTEMCİ İPUCU ÇEREZİ (gizli değil): oturum çerezi HttpOnly olduğu için
+		// betik onu okuyamaz. Tam sayfa önbelleği "oturumlu" ve "oturumsuz"
+		// sayfa sürümlerini karıştırdığında istemci yalnızca bu ipucuyla
+		// uyuşmazlığı fark edip düzeltir (bkz. oturum-onbellek.php). Güvenlik
+		// kararı HİÇBİR YERDE bu çereze dayanmaz; sunucu her istekte imzalı
+		// oturumu kendisi doğrular.
+		setcookie(
+			'qmo_o',
+			'1',
+			array(
+				'expires'  => time() + QMO_Oturum::hard_cap(),
+				'path'     => '/',
+				'domain'   => '',
+				'secure'   => is_ssl(),
+				'httponly' => false,
+				'samesite' => 'Lax',
+			)
+		);
+		$_COOKIE['qmo_o'] = '1';
 	}
 }
 

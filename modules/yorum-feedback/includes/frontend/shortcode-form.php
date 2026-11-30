@@ -35,6 +35,12 @@ function qrm_pro_shortcode_custom_form($atts) {
         return qrm_cf_shortcode_notice(sprintf('"%s" formunda hiç alan tanımlı değil.', $form->title));
     }
 
+    // Değerlendirme (puanlamalı) formlar yalnızca geçerli masa oturumunda gösterilir:
+    // QR dışından gelen ziyaretçi formu görmez (spam/saldırı koruması).
+    if (qrm_cf_has_rating_field($fields) && !qrm_pro_form_erisim_izni()) {
+        return '';
+    }
+
     $settings = qrm_cf_get_form_settings($form);
 
     ob_start();

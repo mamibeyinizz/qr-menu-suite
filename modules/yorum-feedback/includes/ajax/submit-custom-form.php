@@ -19,6 +19,11 @@ function qrm_cf_ajax_submit() {
 
     $settings = qrm_cf_get_form_settings($form);
 
+    // Değerlendirme formları yalnızca QR ile açılan masa oturumunda gönderilir.
+    if (qrm_cf_has_rating_field(qrm_cf_get_fields($form->id)) && !qrm_pro_form_erisim_izni()) {
+        wp_send_json(['success' => false, 'message' => qrm_pro_form_erisim_mesaji()], 403);
+    }
+
     // Honeypot: bot doldurur, gerçek kullanıcı görmez. Bota başarı görünümü döndürülür
     // (yeniden denemesin diye) ama hiçbir kayıt oluşturulmaz.
     if (qrm_pro_honeypot_tripped()) {

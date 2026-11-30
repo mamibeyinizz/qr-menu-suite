@@ -115,6 +115,11 @@ function qrm_pro_process_classic_form_submission($settings, $form_source = 'revi
         $gonderildi = $gonderildi && isset($_POST['qrm_form_source']) && $_POST['qrm_form_source'] === 'contact';
     }
 
+    // Değerlendirme formu yalnızca geçerli masa oturumunda işlenir (iletişim hariç).
+    if ($gonderildi && $form_source !== 'contact' && !qrm_pro_form_erisim_izni()) {
+        return ['message' => '<div class="qrm-alert qrm-error">' . esc_html(qrm_pro_form_erisim_mesaji()) . '</div>', 'show_google_cta' => false, 'cta_avg' => 0, 'auto_open_reward' => false];
+    }
+
     if ($gonderildi && wp_verify_nonce($_POST['qrm_review_nonce'], 'qrm_submit_review')) {
         $result = qrm_pro_handle_review_submission($settings);
         if ($result['success']) {

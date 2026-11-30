@@ -941,7 +941,7 @@ trait QRMS_HFB_Frontend {
 		// 'qmo-cagri-etiket': buttons.js'in state metnini YAZDIĞI span'i açıkça
 		// işaretler (bkz. shortcode-buttons.php — orada ikon da bir span
 		// olduğu için isimsiz 'span' seçici ikonu ezebiliyordu).
-		$html  = '<div class="hfb-footer__call qmo-cagri-bar">';
+		$html  = '<div class="hfb-footer__call qmo-cagri-bar"' . ( $live ? ' data-qmo-oturum="1"' : '' ) . '>';
 		$html .= '<button type="button" class="hfb-btn hfb-footer__call-btn hfb-footer__call-btn--primary"' . ( $live ? ' data-qmo-cagri="garson"' : '' ) . '>';
 		$html .= $this->call_button_icon_svg( 'garson' );
 		$html .= '<span class="qmo-cagri-etiket">' . esc_html( $garson ) . '</span></button>';

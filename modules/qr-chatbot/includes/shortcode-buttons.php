@@ -76,7 +76,7 @@ if ( ! function_exists( 'qmo_cagri_butonlari_html' ) ) {
 
 		ob_start();
 		?>
-		<div class="qmo-cagri-bar qmo-cagri-bar--<?php echo esc_attr( $tip ); ?>">
+		<div class="qmo-cagri-bar qmo-cagri-bar--<?php echo esc_attr( $tip ); ?>" data-qmo-oturum="1">
 			<?php if ( 'hesap' !== $tip ) : ?>
 				<button type="button" class="qmo-cagri-btn qmo-cagri-btn--garson" data-qmo-cagri="garson">
 					<span class="qmo-cagri-ikon" aria-hidden="true">🛎️</span>

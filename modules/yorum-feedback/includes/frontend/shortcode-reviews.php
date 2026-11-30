@@ -80,7 +80,12 @@ function qrm_pro_shortcode() {
         </div>
         <?php endif; ?>
 
-        <?php echo qrm_pro_render_review_form($settings, $active_fields, $message, $show_google_cta, $cta_avg, 'review', $auto_open_reward); ?>
+        <?php // Form yalnızca geçerli masa oturumunda basılır (spam/saldırı koruması); yorum listesi herkese açık kalır. ?>
+        <?php if (qrm_pro_form_erisim_izni()) : ?>
+            <div data-qmo-oturum="1">
+                <?php echo qrm_pro_render_review_form($settings, $active_fields, $message, $show_google_cta, $cta_avg, 'review', $auto_open_reward); ?>
+            </div>
+        <?php endif; ?>
 
         <?php echo qrm_pro_render_reviews_list_controls($settings, $list_query); ?>
 

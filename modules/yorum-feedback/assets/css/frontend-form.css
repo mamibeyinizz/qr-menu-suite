@@ -130,3 +130,123 @@ body:has(.qrms-contact-fullwidth) {
 		width: 100% !important;
 	}
 }
+
+/* ==========================================================================
+   Modern animasyonlu form görünümü (değerlendirme / adımlı formlar)
+   Renkler formun kendi değişkenlerinden (currentColor, color-mix) türer;
+   açık/koyu tema değişince de okunaklı kalır.
+   ========================================================================== */
+html body .qrm-cf-scope .qrm-cf-form,
+html body .qrm-cf-scope .qrm-cf-form-el {
+	--qm-acc: var(--qrms-t-accent, var(--rma-accent, #d0ad57));
+	--qm-line: color-mix(in srgb, currentColor 18%, transparent);
+	--qm-soft: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+html body .qrm-cf-scope .qrm-cf-form {
+	border-radius: 22px;
+	box-shadow: 0 20px 50px -24px rgba(0, 0, 0, .55), 0 0 0 1px var(--qm-line);
+	animation: qm-rise .6s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+/* Adım başlığı: parlayan noktalar + dolan çizgi */
+html body .qrm-cf-scope .qrm-steps-track { gap: 0; align-items: center; }
+html body .qrm-cf-scope .qrm-step-dot {
+	width: 38px; height: 38px; border-radius: 50%;
+	font-weight: 700; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), box-shadow .35s ease, background .3s ease;
+}
+html body .qrm-cf-scope .qrm-step-item.is-active .qrm-step-dot {
+	transform: scale(1.12);
+	box-shadow: 0 0 0 5px color-mix(in srgb, var(--qm-acc) 28%, transparent);
+	animation: qm-pulse 2.4s ease-in-out infinite;
+}
+html body .qrm-cf-scope .qrm-step-item.is-done .qrm-step-dot { animation: qm-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+html body .qrm-cf-scope .qrm-step-line { height: 3px; border-radius: 3px; position: relative; overflow: hidden; }
+html body .qrm-cf-scope .qrm-step-line::after {
+	content: ""; position: absolute; inset: 0; background: var(--qm-acc);
+	transform: scaleX(0); transform-origin: left; transition: transform .55s cubic-bezier(.4, 0, .2, 1);
+}
+html body .qrm-cf-scope .qrm-step-line.is-filled::after { transform: scaleX(1); }
+
+/* Adım paneli geçişi */
+html body .qrm-cf-scope .qrm-step:not([hidden]) { animation: qm-slide .45s cubic-bezier(.2, .8, .2, 1) both; }
+html body .qrm-cf-scope .qrm-input-group { animation: qm-rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+html body .qrm-cf-scope .qrm-input-group:nth-child(2) { animation-delay: .06s; }
+html body .qrm-cf-scope .qrm-input-group:nth-child(3) { animation-delay: .12s; }
+html body .qrm-cf-scope .qrm-input-group:nth-child(4) { animation-delay: .18s; }
+
+/* Alanlar */
+html body .qrm-cf-scope .qrm-input-group label { font-size: 13px; letter-spacing: .02em; opacity: .85; }
+html body .qrm-cf-scope .qrm-input-group input[type="text"],
+html body .qrm-cf-scope .qrm-input-group input[type="email"],
+html body .qrm-cf-scope .qrm-input-group input[type="tel"],
+html body .qrm-cf-scope .qrm-input-group input[type="number"],
+html body .qrm-cf-scope .qrm-input-group textarea,
+html body .qrm-cf-scope .qrm-input-group select {
+	min-height: 52px; border-radius: 14px; padding: 14px 16px; font-size: 16px;
+	background: var(--qm-soft); border: 1.5px solid var(--qm-line);
+	transition: border-color .2s ease, box-shadow .25s ease, background .2s ease, transform .2s ease;
+}
+html body .qrm-cf-scope .qrm-input-group input:hover,
+html body .qrm-cf-scope .qrm-input-group textarea:hover { border-color: color-mix(in srgb, var(--qm-acc) 55%, transparent); }
+html body .qrm-cf-scope .qrm-input-group input:focus,
+html body .qrm-cf-scope .qrm-input-group textarea:focus,
+html body .qrm-cf-scope .qrm-input-group select:focus {
+	outline: none; border-color: var(--qm-acc);
+	box-shadow: 0 0 0 4px color-mix(in srgb, var(--qm-acc) 25%, transparent);
+	transform: translateY(-1px);
+}
+html body .qrm-cf-scope .qrm-input-group input:user-invalid,
+html body .qrm-cf-scope .qrm-input-group textarea:user-invalid { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, .18); }
+html body .qrm-cf-scope .qrm-input-group input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px var(--qm-soft) inset; }
+
+/* Yıldızlar: büyük dokunma alanı, ışıldayan seçim animasyonu */
+html body .qrm-cf-scope .qrm-rating-stars { gap: 6px; }
+html body .qrm-cf-scope .qrm-rating-stars label {
+	font-size: 40px; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+	transition: color .2s ease, transform .3s cubic-bezier(.3, 1.8, .5, 1), filter .3s ease;
+}
+html body .qrm-cf-scope .qrm-rating-stars label:hover { transform: scale(1.2) rotate(-6deg); }
+html body .qrm-cf-scope .qrm-rating-stars input:checked + label {
+	animation: qm-star .5s cubic-bezier(.3, 1.8, .5, 1);
+	filter: drop-shadow(0 0 8px color-mix(in srgb, #f59e0b 70%, transparent));
+}
+html body .qrm-cf-scope .qrm-rating-stars input:focus-visible + label { outline: 3px solid var(--qm-acc); outline-offset: 3px; border-radius: 10px; }
+html body .qrm-cf-scope .qrm-rating-row { padding: 14px 16px; border-radius: 16px; background: var(--qm-soft); border: 1px solid var(--qm-line); margin-bottom: 10px; }
+
+/* Düğmeler */
+html body .qrm-cf-scope .qrm-btn {
+	position: relative; overflow: hidden; min-height: 54px; border-radius: 16px;
+	transition: transform .2s ease, box-shadow .25s ease, filter .2s ease;
+}
+html body .qrm-cf-scope .qrm-btn::after {
+	content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+	background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .35) 50%, transparent 70%);
+}
+html body .qrm-cf-scope .qrm-btn:hover::after { transform: translateX(120%); transition: transform .8s ease; }
+html body .qrm-cf-scope .qrm-btn:active { transform: translateY(0) scale(.98); }
+html body .qrm-cf-scope .qrm-btn:focus-visible,
+html body .qrm-cf-scope .qrm-btn-secondary:focus-visible,
+html body .qrm-cf-scope .qrm-step-dot:focus-visible { outline: 3px solid var(--qm-acc); outline-offset: 3px; }
+html body .qrm-cf-scope .qrm-btn-secondary { min-height: 54px; border-radius: 16px !important; }
+
+/* Mesajlar */
+html body .qrm-cf-scope .qrm-alert { border-radius: 14px; padding: 14px 16px; animation: qm-pop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+html body .qrm-cf-scope .qrm-alert.qrm-success { border-left: 4px solid #22c55e; }
+html body .qrm-cf-scope .qrm-alert.qrm-error { border-left: 4px solid #ef4444; animation: qm-shake .4s ease both; }
+
+@keyframes qm-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes qm-slide { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+@keyframes qm-pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes qm-star { 0% { transform: scale(.5) rotate(-25deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes qm-pulse { 0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--qm-acc) 28%, transparent); } 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--qm-acc) 10%, transparent); } }
+@keyframes qm-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+	html body .qrm-cf-scope *,
+	html body .qrm-cf-scope *::before,
+	html body .qrm-cf-scope *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+@media (max-width: 480px) {
+	html body .qrm-cf-scope .qrm-rating-stars label { font-size: 36px; }
+}

@@ -95,3 +95,50 @@ function qrm_pro_resolve_masa_for_submission($table_no_form = '') {
         'masa_slug'  => $slug,
     ];
 }
+
+/**
+ * Puanlama/yorum formuna erişim izni (spam ve saldırı koruması).
+ *
+ * Değerlendirme formu yalnızca QR okutarak açılan geçerli bir masa oturumuyla
+ * gösterilir ve gönderilebilir; adresi doğrudan açan ya da otomatik araçla
+ * uç noktaya POST atan biri formu görmez / gönderemez. Yöneticiler (düzenleme
+ * ve önizleme için) muaftır. Masa oturumu altyapısı (qmo_oturum) hiç yüklü
+ * değilse mevcut davranış korunur.
+ *
+ * @return bool
+ */
+function qrm_pro_form_erisim_izni() {
+    if (!function_exists('qmo_oturum')) {
+        return true;
+    }
+    if (function_exists('qmo_masa_guvenligi_muaf_mi') && qmo_masa_guvenligi_muaf_mi()) {
+        return true;
+    }
+    return (bool) qmo_oturum();
+}
+
+/**
+ * Oturum yokken ziyaretçiye/ajaxa gösterilecek ret metni.
+ *
+ * @return string
+ */
+function qrm_pro_form_erisim_mesaji() {
+    $metin = __('Bu form yalnızca masanızdaki QR kod okutularak kullanılabilir.', 'qrms');
+    return function_exists('qrm_ceviri_review') ? qrm_ceviri_review($metin) : $metin;
+}
+
+/**
+ * Alan listesinde puanlama alanı var mı (yani form bir değerlendirme formu mu)?
+ *
+ * @param array $fields qrm_cf_get_fields() satırları.
+ * @return bool
+ */
+function qrm_cf_has_rating_field($fields) {
+    foreach ((array) $fields as $f) {
+        $t = is_object($f) ? $f->field_type : (is_array($f) && isset($f['field_type']) ? $f['field_type'] : '');
+        if ($t === 'rating_group' || $t === 'rating') {
+            return true;
+        }
+    }
+    return false;
+}

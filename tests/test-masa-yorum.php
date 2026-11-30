@@ -1107,3 +1107,39 @@ qrms_test(
 		qrms_assert_false( qrm_pro_check_captcha( 5, 'uydurma-id.uydurma-imza' ), 'sahte imza reddedilir' );
 	}
 );
+
+echo "\nDeğerlendirme formu — yalnızca QR masa oturumunda\n";
+
+qrms_test(
+	'form erişim kapısı oturum yoksa reddeder, oturum varsa izin verir',
+	function () {
+		qrms_assert_true( function_exists( 'qrm_pro_form_erisim_izni' ), 'kapı fonksiyonu var' );
+		$kaynak = file_get_contents( QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/masa.php' );
+		qrms_assert_contains( 'qmo_oturum()', $kaynak, 'kapı geçerli oturuma bakar' );
+		qrms_assert_contains( 'qmo_masa_guvenligi_muaf_mi', $kaynak, 'yönetici önizlemesi muaf' );
+	}
+);
+
+qrms_test(
+	'form kısa kodları ve gönderim uçları kapıyı uygular',
+	function () {
+		$kok = QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/';
+		qrms_assert_contains( 'qrm_pro_form_erisim_izni()', file_get_contents( $kok . 'frontend/shortcode-reviews.php' ), 'yorum formu basımı' );
+		qrms_assert_contains( 'qrm_pro_form_erisim_izni()', file_get_contents( $kok . 'frontend/shortcode-form.php' ), 'özel form basımı' );
+		qrms_assert_contains( 'qrm_pro_form_erisim_izni()', file_get_contents( $kok . 'ajax/submit-review.php' ), 'AJAX yorum' );
+		qrms_assert_contains( 'qrm_pro_form_erisim_izni()', file_get_contents( $kok . 'ajax/submit-custom-form.php' ), 'AJAX özel form' );
+		qrms_assert_contains( 'qrm_pro_form_erisim_izni()', file_get_contents( $kok . 'frontend/form-render.php' ), 'klasik POST' );
+	}
+);
+
+qrms_test(
+	'oturumlu yanıt önbelleğe alınmaz ve istemci ipucu çerezi yazılır',
+	function () {
+		$kok = QRMS_PLUGIN_DIR . 'modules/_qmo-ortak/';
+		$onb = file_get_contents( $kok . 'oturum-onbellek.php' );
+		qrms_assert_contains( 'template_redirect', $onb, 'yanıt kancası' );
+		qrms_assert_contains( 'DONOTCACHEPAGE', $onb, 'sayfa önbelleği kapatılır' );
+		qrms_assert_contains( 'data-qmo-oturum', $onb, 'işaretli öğeler istemcide uzlaştırılır' );
+		qrms_assert_contains( "'qmo_o'", file_get_contents( $kok . 'class-qmo-oturum.php' ), 'ipucu çerezi' );
+	}
+);
