@@ -762,7 +762,7 @@
     max-width: calc(100% - 10px);
 }
 .rma-badge { font-family: var(--rma-font-body); font-size: .6rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: #0a0a0a; padding: 2px 6px; border-radius: 4px; line-height: 1.35; white-space: nowrap; }
-.rma-badge.new         { background:#1f8f4d; color:#fff; }
+.rma-badge.new         { background:#17703b; color:#fff; }
 .rma-badge.popular     { background:var(--rma-accent); }
 .rma-badge.discount    { background:#a83226; color:#fff; }
 .rma-badge.recommended { background:#6d4592; color:#fff; }

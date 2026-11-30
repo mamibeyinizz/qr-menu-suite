@@ -560,7 +560,10 @@ trait RMA_Helpers_Trait {
     border-bottom: none !important;
     padding-left: calc(var(--rma-nav-btn-ph) + 4px);
     padding-right: calc(var(--rma-nav-btn-ph) + 4px);
-}";
+}
+.rma-nav-btn.active:hover,
+.rma-nav-btn.active:focus,
+.rma-nav-btn.active:active { background: var(--rma-nav-active); }";
                 break;
             case 'dot':
                 $css = "

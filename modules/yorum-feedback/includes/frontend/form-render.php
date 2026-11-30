@@ -246,7 +246,7 @@ function qrm_pro_input_css($v, $scope = '') {
     $border = $v['border_color'];
     $text   = $v['text_color'];
     $btn    = $v['btn_color'];
-    $btn_tx = $v['btn_text_color'];
+    $btn_tx = qrm_pro_okunur_metin_rengi($btn, $v['btn_text_color']);
     $in_bg  = $v['input_bg'];
     $panel  = $v['panel_bg'];
     $r      = intval($v['radius']) . 'px';
@@ -735,4 +735,42 @@ function qrm_pro_render_review_form($settings, $active_fields, $message, $show_g
         echo qrm_reward_queue_popup($settings, $auto_open_reward);
     }
     return ob_get_clean();
+}/**
+ * Zemin üzerinde okunur metin rengi (WCAG AA, 4.5:1).
+ *
+ * İstenen renk yeterli kontrast veriyorsa aynen döner; vermiyorsa siyah ya da
+ * beyazdan daha okunur olanı seçilir (ör. açık yeşil düğmede beyaz yazı).
+ *
+ * @param string $bg Zemin rengi (#rgb / #rrggbb).
+ * @param string $fg İstenen yazı rengi.
+ * @return string
+ */
+function qrm_pro_okunur_metin_rengi($bg, $fg) {
+    $lum = function ($hex) {
+        $hex = ltrim(trim((string) $hex), '#');
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+        if (!preg_match('/^[0-9a-f]{6}$/i', $hex)) {
+            return null;
+        }
+        $c = [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];
+        foreach ($c as $k => $v) {
+            $v = $v / 255;
+            $c[$k] = $v <= 0.03928 ? $v / 12.92 : pow(($v + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+    };
+    $lb = $lum($bg);
+    $lf = $lum($fg);
+    if ($lb === null || $lf === null) {
+        return $fg;
+    }
+    $oran = function ($a, $b) { return (max($a, $b) + 0.05) / (min($a, $b) + 0.05); };
+    if ($oran($lb, $lf) >= 4.5) {
+        return $fg;
+    }
+    return $oran($lb, 0.0) >= $oran($lb, 1.0) ? '#0b0b0b' : '#ffffff';
 }
+
+

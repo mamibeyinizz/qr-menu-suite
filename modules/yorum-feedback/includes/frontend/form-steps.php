@@ -543,7 +543,7 @@ function qrm_cf_steps_shared_nav($submit_label) {
  */
 function qrm_pro_steps_css($v) {
     $btn       = $v['btn_color'];
-    $btn_tx    = $v['btn_text_color'];
+    $btn_tx    = qrm_pro_okunur_metin_rengi($btn, $v['btn_text_color']);
     $border    = $v['border_color'];
     $todo_bg   = ($v['theme_style'] === 'dark') ? '#374151' : '#e2e8f0';
     $todo_col  = '#64748b';

@@ -1143,3 +1143,12 @@ qrms_test(
 		qrms_assert_contains( "'qmo_o'", file_get_contents( $kok . 'class-qmo-oturum.php' ), 'ipucu çerezi' );
 	}
 );
+
+qrms_test(
+	'form düğme yazısı yetersiz kontrastta okunur renge çevrilir',
+	function () {
+		qrms_assert_same( '#0b0b0b', qrm_pro_okunur_metin_rengi( '#10b981', '#ffffff' ), 'açık yeşil üstünde beyaz yerine koyu' );
+		qrms_assert_same( '#ffffff', qrm_pro_okunur_metin_rengi( '#1e293b', '#ffffff' ), 'koyu zeminde beyaz korunur' );
+		qrms_assert_same( '#abc', qrm_pro_okunur_metin_rengi( 'bozuk', '#abc' ), 'geçersiz renkte dokunulmaz' );
+	}
+);

@@ -93,6 +93,11 @@
 }
 
 .rma-nav-btn:hover { color: var(--rma-text); }
+/* Tema (Hello Elementor) `button:hover/:focus{background-color:#c36}` kuralı
+   kategori etiketini pembeye boyuyordu: arka plan tema hover'ına bırakılmaz. */
+.rma-nav-btn:hover,
+.rma-nav-btn:focus,
+.rma-nav-btn:active { background-color: transparent; }
 
 /* Kategori butonlarında `outline:none !important` tema odak rengini
    engelliyordu ama klavye kullanıcısını da köre bırakıyordu. Odak
