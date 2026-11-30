@@ -27,6 +27,11 @@ function qmo_chatbot_sayfa_gorunurluk() {
 	$hide_hours      = 'yes' === qmo_chatbot_ayar( 'qmo_chatbot_hide_after_hours' );
 	$closed_behavior = (string) qmo_chatbot_ayar( 'qmo_chatbot_closed_behavior' );
 	$closed_message  = (string) qmo_chatbot_ayar( 'qmo_chatbot_closed_message' );
+	$wa_aktif        = 'yes' === qmo_chatbot_ayar( 'qmo_wa_aktif' );
+	$wa_numara       = (string) qmo_chatbot_ayar( 'qmo_wa_numara' );
+	$wa_mesaj        = (string) qmo_chatbot_ayar( 'qmo_wa_mesaj' );
+	$wa_gorunurluk   = (string) qmo_chatbot_ayar( 'qmo_wa_gorunurluk' );
+	$wa_konum        = (string) qmo_chatbot_ayar( 'qmo_wa_konum' );
 
 	qmo_chatbot_form_ac();
 	?>
@@ -81,6 +86,60 @@ function qmo_chatbot_sayfa_gorunurluk() {
 							'phone'   => __( 'Telefon', 'qrms' ),
 							'desktop' => __( 'Masaüstü', 'qrms' ),
 							'both'    => __( 'Telefon ve Masaüstü', 'qrms' ),
+						)
+					);
+					?>
+				</div>
+			</section>
+
+			<section class="qmo-cb-card" id="qmo-wa-card">
+				<h2 class="qmo-cb-card-title"><?php esc_html_e( 'WhatsApp Sohbeti', 'qrms' ); ?></h2>
+				<label class="qmo-cb-switch-row">
+					<input type="hidden" name="qmo_wa_aktif" value="no">
+					<input type="checkbox" name="qmo_wa_aktif" value="yes" <?php checked( $wa_aktif ); ?>>
+					<span class="qmo-cb-switch-ui" aria-hidden="true"></span>
+					<span class="qmo-cb-switch-text"><?php esc_html_e( 'WhatsApp düğmesini göster', 'qrms' ); ?></span>
+				</label>
+				<p class="qmo-cb-field-desc"><?php esc_html_e( 'Müşteri düğmeye dokununca restoranınızın WhatsApp hattında hazır mesajla sohbet açılır.', 'qrms' ); ?></p>
+
+				<div class="qmo-cb-field">
+					<label for="qmo_wa_numara"><?php esc_html_e( 'WhatsApp numarası', 'qrms' ); ?></label>
+					<input type="tel" id="qmo_wa_numara" name="qmo_wa_numara" class="regular-text" inputmode="tel" placeholder="0532 123 45 67" value="<?php echo esc_attr( $wa_numara ); ?>">
+					<p class="qmo-cb-field-desc"><?php esc_html_e( 'Türkiye numaraları için başında 0 ya da +90 yazabilirsiniz; ülke kodu otomatik eklenir.', 'qrms' ); ?></p>
+				</div>
+
+				<div class="qmo-cb-field">
+					<label for="qmo_wa_mesaj"><?php esc_html_e( 'Hazır mesaj', 'qrms' ); ?></label>
+					<input type="text" id="qmo_wa_mesaj" name="qmo_wa_mesaj" class="large-text" value="<?php echo esc_attr( $wa_mesaj ); ?>">
+					<p class="qmo-cb-field-desc"><?php esc_html_e( 'QR ile gelen müşterinin mesajına masa numarası otomatik eklenir.', 'qrms' ); ?></p>
+				</div>
+
+				<div class="qmo-cb-field">
+					<span class="qmo-cb-field-label-static"><?php esc_html_e( 'Kimler görebilsin?', 'qrms' ); ?></span>
+					<?php
+					qmo_chatbot_secenek_grup(
+						'qmo_wa_gorunurluk',
+						$wa_gorunurluk,
+						array(
+							'herkes'  => __( 'Herkes', 'qrms' ),
+							'qr'      => __( 'Yalnızca QR ile gelenler', 'qrms' ),
+							'qr_disi' => __( 'Yalnızca QR dışından gelenler', 'qrms' ),
+						)
+					);
+					?>
+					<p class="qmo-cb-field-desc"><?php esc_html_e( 'Evden sipariş alıyorsanız "QR dışından gelenler"i seçin: masadaki müşteri chatbot ve garson çağırmayı kullanır, uzaktaki müşteri WhatsApp\'a yönlenir.', 'qrms' ); ?></p>
+				</div>
+
+				<div class="qmo-cb-field">
+					<span class="qmo-cb-field-label-static"><?php esc_html_e( 'Konum', 'qrms' ); ?></span>
+					<?php
+					qmo_chatbot_secenek_grup(
+						'qmo_wa_konum',
+						$wa_konum,
+						array(
+							'karsi' => __( 'Chatbotun karşısında (karşı kenar)', 'qrms' ),
+							'alt'   => __( 'Chatbotun altında', 'qrms' ),
+							'ust'   => __( 'Chatbotun üstünde', 'qrms' ),
 						)
 					);
 					?>

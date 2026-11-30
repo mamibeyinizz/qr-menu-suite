@@ -25,6 +25,7 @@ require_once QMO_CHATBOT_DIR . 'includes/ajax-chat.php';
 require_once QMO_CHATBOT_DIR . 'includes/ajax-admin.php';
 require_once QMO_CHATBOT_DIR . 'includes/shortcode-chatbot.php';
 require_once QMO_CHATBOT_DIR . 'includes/shortcode-buttons.php';
+require_once QMO_CHATBOT_DIR . 'includes/shortcode-whatsapp.php';
 require_once QMO_CHATBOT_DIR . 'includes/shortcode-sepet.php';
 
 // Sipariş boru hattı: REST ucu ile chatbot AJAX ucu aynı qmo_siparis_isle()
@@ -39,6 +40,7 @@ require_once QMO_CHATBOT_DIR . 'ajax-canli-sohbet.php';
 add_action( 'wp_enqueue_scripts', 'qmo_chatbot_buton_varliklarini_kaydet', 5 );
 add_action( 'wp_enqueue_scripts', 'qmo_chatbot_otomatik_varliklarini_yukle', 10 );
 add_action( 'wp_footer', 'qmo_chatbot_footer_bas', 5 );
+add_action( 'wp_footer', 'qmo_wa_footer_bas', 6 );
 
 if ( is_admin() ) {
 	require_once QMO_CHATBOT_DIR . 'includes/admin/admin-sayfa.php';

@@ -1399,3 +1399,47 @@ qrms_test(
 		qrms_assert_false( 0 === strpos( $sid, 'i_' ), 'IP yedeklenmez' );
 	}
 );
+
+echo "\nWhatsApp sohbet düğmesi\n";
+
+require_once QRMS_PLUGIN_DIR . 'modules/qr-chatbot/includes/shortcode-whatsapp.php';
+
+qrms_test(
+	'WhatsApp numarası wa.me biçimine çevrilir, geçersiz numara boş döner',
+	function () {
+		qrms_assert_same( '905321234567', qmo_wa_numara_temizle( '0532 123 45 67' ), 'başında 0' );
+		qrms_assert_same( '905321234567', qmo_wa_numara_temizle( '+90 (532) 123-45-67' ), '+90 biçimi' );
+		qrms_assert_same( '905321234567', qmo_wa_numara_temizle( '5321234567' ), 'ülke kodsuz 10 hane' );
+		qrms_assert_same( '905321234567', qmo_wa_numara_temizle( '00905321234567' ), '00 ön eki' );
+		qrms_assert_same( '', qmo_wa_numara_temizle( '123' ), 'çok kısa' );
+		qrms_assert_same( '', qmo_wa_numara_temizle( 'abc' ), 'rakamsız' );
+	}
+);
+
+qrms_test(
+	'WhatsApp görünürlüğü: herkes / yalnızca QR / yalnızca QR dışı',
+	function () {
+		qrms_assert_true( qmo_wa_gorunsun_mu( 'herkes', true ) && qmo_wa_gorunsun_mu( 'herkes', false ), 'herkes' );
+		qrms_assert_true( qmo_wa_gorunsun_mu( 'qr', true ), 'qr: oturumlu görür' );
+		qrms_assert_false( qmo_wa_gorunsun_mu( 'qr', false ), 'qr: oturumsuz görmez' );
+		qrms_assert_false( qmo_wa_gorunsun_mu( 'qr_disi', true ), 'qr_disi: oturumlu görmez' );
+		qrms_assert_true( qmo_wa_gorunsun_mu( 'qr_disi', false ), 'qr_disi: oturumsuz görür' );
+	}
+);
+
+qrms_test(
+	'WhatsApp düğmesi footer\'a bağlı, ayarlar kaydedilir ve resmi ikon kullanılır',
+	function () {
+		$kayit = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/chatbot.php' );
+		$php   = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/includes/shortcode-whatsapp.php' );
+		$kaydet = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/includes/admin/admin-sayfa.php' );
+		$sayfa  = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/includes/admin/sayfa-gorunurluk.php' );
+
+		qrms_assert_contains( "'wp_footer', 'qmo_wa_footer_bas'", $kayit, 'footer kancası' );
+		qrms_assert_contains( "'qmo_wa_numara'                => 'qmo_wa_numara_temizle'", $kaydet, 'numara temizleyiciyle kaydedilir' );
+		qrms_assert_contains( 'name="qmo_wa_gorunurluk"', str_replace( "'qmo_wa_gorunurluk',", 'name="qmo_wa_gorunurluk"', $sayfa ), 'görünürlük seçeneği admin sayfasında' );
+		qrms_assert_contains( 'https://wa.me/', $php, 'wa.me bağlantısı' );
+		qrms_assert_contains( 'data-qmo-oturum="1"', $php, 'yalnızca-QR düğmesi önbellek uzlaştırmasına bağlı' );
+		qrms_assert_contains( 'M17.472 14.382', $php, 'resmi WhatsApp glifi' );
+	}
+);
