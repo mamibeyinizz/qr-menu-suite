@@ -138,27 +138,27 @@
 		tr: { sepet: 'Sepet', sepetiniz: 'Sepetiniz', toplam: 'Toplam', gonder: 'Siparişi Gönder', bos: 'Sepetiniz boş',
 			notPh: 'Ürün notu (isteğe bağlı)…', eklendi: 'Sepete eklendi', gonderildi: 'Siparişiniz mutfağa iletildi ✓',
 			hata: 'Gönderilemedi, tekrar deneyin', tl: 'Ödeme TL üzerinden alınır.',
-			ac: 'Sepeti aç', sil: 'Sil', kapat: 'Kapat', ekstra: 'Ekstra' },
+			ac: 'Sepeti aç', sil: 'Sil', kapat: 'Kapat', ekstra: 'Ekstra', yanina: 'Yanına ekleyin', ekleBtn: 'Ekle' },
 		en: { sepet: 'Cart', sepetiniz: 'Your Cart', toplam: 'Total', gonder: 'Send Order', bos: 'Your cart is empty',
 			notPh: 'Note for this item (optional)…', eklendi: 'Added to cart', gonderildi: 'Your order was sent ✓',
 			hata: 'Failed, please try again', tl: 'Payment is charged in Turkish Lira (TL).',
-			ac: 'Open cart', sil: 'Delete', kapat: 'Close', ekstra: 'Extras' },
+			ac: 'Open cart', sil: 'Delete', kapat: 'Close', ekstra: 'Extras', yanina: 'Goes well with', ekleBtn: 'Add' },
 		ar: { sepet: 'السلة', sepetiniz: 'سلتك', toplam: 'المجموع', gonder: 'إرسال الطلب', bos: 'سلتك فارغة',
 			notPh: 'ملاحظة على هذا الطبق (اختياري)…', eklendi: 'أُضيف إلى السلة', gonderildi: 'تم إرسال طلبك ✓',
 			hata: 'فشل الإرسال، حاول مجدداً', tl: 'يتم الدفع بالليرة التركية.',
-			ac: 'افتح السلة', sil: 'حذف', kapat: 'إغلاق', ekstra: 'إضافات' },
+			ac: 'افتح السلة', sil: 'حذف', kapat: 'إغلاق', ekstra: 'إضافات', yanina: 'يناسبه أيضاً', ekleBtn: 'أضف' },
 		de: { sepet: 'Warenkorb', sepetiniz: 'Ihr Warenkorb', toplam: 'Summe', gonder: 'Bestellung senden', bos: 'Warenkorb ist leer',
 			notPh: 'Hinweis zu diesem Gericht (optional)…', eklendi: 'Hinzugefügt', gonderildi: 'Bestellung gesendet ✓',
 			hata: 'Fehlgeschlagen, erneut versuchen', tl: 'Die Zahlung erfolgt in TL.',
-			ac: 'Warenkorb öffnen', sil: 'Löschen', kapat: 'Schließen', ekstra: 'Extras' },
+			ac: 'Warenkorb öffnen', sil: 'Löschen', kapat: 'Schließen', ekstra: 'Extras', yanina: 'Passt dazu', ekleBtn: 'Hinzufügen' },
 		fr: { sepet: 'Panier', sepetiniz: 'Votre panier', toplam: 'Total', gonder: 'Envoyer', bos: 'Panier vide',
 			notPh: 'Note pour ce plat (optionnel)…', eklendi: 'Ajouté au panier', gonderildi: 'Commande envoyée ✓',
 			hata: 'Échec, réessayez', tl: 'Le paiement se fait en TL.',
-			ac: 'Ouvrir le panier', sil: 'Supprimer', kapat: 'Fermer', ekstra: 'Suppléments' },
+			ac: 'Ouvrir le panier', sil: 'Supprimer', kapat: 'Fermer', ekstra: 'Suppléments', yanina: 'À ajouter', ekleBtn: 'Ajouter' },
 		ru: { sepet: 'Корзина', sepetiniz: 'Ваша корзина', toplam: 'Итого', gonder: 'Отправить заказ', bos: 'Корзина пуста',
 			notPh: 'Пометка к блюду (необязательно)…', eklendi: 'Добавлено', gonderildi: 'Заказ отправлен ✓',
 			hata: 'Ошибка, попробуйте снова', tl: 'Оплата производится в TL.',
-			ac: 'Открыть корзину', sil: 'Удалить', kapat: 'Закрыть', ekstra: 'Дополнения' }
+			ac: 'Открыть корзину', sil: 'Удалить', kapat: 'Закрыть', ekstra: 'Дополнения', yanina: 'Хорошо дополнит', ekleBtn: 'Добавить' }
 	};
 
 	// 1) qmoSepet.i18n (tablo, tüm diller — cache-güvenli)
@@ -802,6 +802,122 @@
 		s.forEach( function ( x, i ) {
 			list.appendChild( satirCiz( x, i ) );
 		} );
+
+		upsellCiz( s );
+	}
+
+	/* ---- akıllı upsell: "Yanına ekleyin" ----
+	   Öneriler sunucudan (yönetici kuralları + ağırlık) gelir; sepet içeriği
+	   değişmedikçe yeniden istenmez. Ağ hatasında kart sessizce gizlenir. */
+
+	var upsCache = {};
+	var upsIstek = '';
+
+	function upsellCiz( s ) {
+		if ( ! qmoSepet || ! qmoSepet.ajaxUrl || ! qmoSepet.nonce ) {
+			return;
+		}
+		var idler = s.map( function ( x ) {
+			return x.pid;
+		} ).filter( Boolean ).sort( function ( a, b ) {
+			return a - b;
+		} );
+		if ( ! idler.length ) {
+			return;
+		}
+		var anahtar = idler.join( ',' );
+
+		if ( upsCache[ anahtar ] ) {
+			upsellKartiBas( upsCache[ anahtar ] );
+			return;
+		}
+		if ( upsIstek === anahtar ) {
+			return;
+		}
+		upsIstek = anahtar;
+
+		var fd = new FormData();
+		fd.append( 'action', 'qmo_sepet_upsell' );
+		fd.append( 'nonce', qmoSepet.nonce );
+		fd.append( 'pids', anahtar );
+		fetch( qmoSepet.ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' } )
+			.then( function ( r ) {
+				return r.json();
+			} )
+			.then( function ( j ) {
+				upsIstek = '';
+				var o = ( j && j.success && j.data && Array.isArray( j.data.oneriler ) ) ? j.data.oneriler : [];
+				upsCache[ anahtar ] = o;
+				upsellKartiBas( o );
+			} )
+			.catch( function () {
+				upsIstek = '';
+			} );
+	}
+
+	function upsellKartiBas( oneriler ) {
+		var eski = list.querySelector( '.qmo-ups' );
+		if ( eski ) {
+			eski.remove();
+		}
+		var sepettekiler = {};
+		oku().forEach( function ( x ) {
+			if ( x.pid ) {
+				sepettekiler[ x.pid ] = true;
+			}
+		} );
+		var gosterilecek = oneriler.filter( function ( o ) {
+			return ! sepettekiler[ o.pid ];
+		} );
+		if ( ! gosterilecek.length || ! list.children.length ) {
+			return;
+		}
+
+		var kutu = document.createElement( 'section' );
+		kutu.className = 'qmo-ups';
+		kutu.setAttribute( 'aria-label', T( 'yanina' ) );
+		var bas = document.createElement( 'h4' );
+		bas.className = 'qmo-ups-t';
+		bas.textContent = T( 'yanina' );
+		kutu.appendChild( bas );
+
+		gosterilecek.forEach( function ( o ) {
+			var kart = document.createElement( 'div' );
+			kart.className = 'qmo-ups-c';
+			if ( o.img ) {
+				var im = document.createElement( 'img' );
+				im.src = o.img;
+				im.alt = '';
+				im.loading = 'lazy';
+				kart.appendChild( im );
+			}
+			var ad = document.createElement( 'span' );
+			ad.className = 'qmo-ups-n';
+			ad.textContent = o.ad;
+			var fy = document.createElement( 'span' );
+			fy.className = 'qmo-ups-p';
+			fy.textContent = fiyatGoster( o.fiyat );
+			var btn = document.createElement( 'button' );
+			btn.type = 'button';
+			btn.className = 'qmo-ups-b';
+			btn.textContent = '+';
+			btn.setAttribute( 'aria-label', T( 'ekleBtn' ) + ': ' + o.ad );
+			btn.addEventListener( 'click', function () {
+				var s = oku();
+				s.push( { id: o.ad, pid: o.pid, ad: o.ad, fiyat: o.fiyat, adet: 1, not: '', img: o.img || '', porsiyon: '', ekstralar: [] } );
+				yaz( s );
+				analitikKuyrukla( 'cart_add', o.pid );
+				toast( T( 'eklendi' ) );
+			} );
+			var metinKutu = document.createElement( 'div' );
+			metinKutu.className = 'qmo-ups-m';
+			metinKutu.appendChild( ad );
+			metinKutu.appendChild( fy );
+			kart.appendChild( metinKutu );
+			kart.appendChild( btn );
+			kutu.appendChild( kart );
+		} );
+		list.appendChild( kutu );
 	}
 
 	/* ---- siparişi gönder ---- */

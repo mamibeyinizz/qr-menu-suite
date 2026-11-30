@@ -2296,6 +2296,10 @@ class QRMS_Admin {
 				'label' => __( 'Restoran Markası', 'qrms' ),
 				'icon'  => 'dashicons-format-image',
 			),
+			'eposta' => array(
+				'label' => __( 'E-posta (SMTP)', 'qrms' ),
+				'icon'  => 'dashicons-email-alt',
+			),
 			'tasima' => array(
 				'label' => __( 'Taşıma', 'qrms' ),
 				'icon'  => 'dashicons-migrate',
@@ -2348,6 +2352,8 @@ class QRMS_Admin {
 				QRMS_Login::render_settings_tab();
 			} elseif ( 'marka' === $aktif ) {
 				QRMS_Brand_Identity::render_settings_tab();
+			} elseif ( 'eposta' === $aktif ) {
+				QRMS_SMTP::render_settings_tab();
 			} elseif ( 'tasima' === $aktif ) {
 				QRMS_Tasima::render_settings_tab();
 			} else {

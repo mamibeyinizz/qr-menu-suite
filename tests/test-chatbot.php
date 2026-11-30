@@ -1443,3 +1443,37 @@ qrms_test(
 		qrms_assert_contains( 'M17.472 14.382', $php, 'resmi WhatsApp glifi' );
 	}
 );
+
+echo "\nSepet akıllı upsell + SMTP\n";
+
+qrms_test(
+	'sepet upsell ucu oturum ister, porsiyonlu ürünleri önermez ve sepete bağlı',
+	function () {
+		$ajax = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/ajax-sepet-upsell.php' );
+		$js   = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/assets/js/sepet.js' );
+		$kayit = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/chatbot.php' );
+
+		qrms_assert_contains( 'qmo_nonce_dogrula()', $ajax, 'nonce' );
+		qrms_assert_contains( "'oturum'", $ajax, 'oturumsuz istek reddedilir' );
+		qrms_assert_contains( 'RMA_Porsiyon::var_mi', $ajax, 'porsiyonlu ürün önerilmez' );
+		qrms_assert_contains( 'kurallari_getir', $ajax, 'yönetici cross-sell kuralları kullanılır' );
+		qrms_assert_contains( "ajax-sepet-upsell.php'", $kayit, 'modül yükler' );
+		qrms_assert_contains( 'qmo_sepet_upsell', $js, 'sepet.js uçtan öneri ister' );
+		qrms_assert_contains( 'upsellCiz( s )', $js, 'sepet çizimi öneriyi basar' );
+	}
+);
+
+qrms_test(
+	'SMTP: parola şifreli saklanır, ayar sekmesi ve kancalar bağlı',
+	function () {
+		$php   = file_get_contents( QRMS_PLUGIN_DIR . 'includes/class-smtp.php' );
+		$admin = file_get_contents( QRMS_PLUGIN_DIR . 'includes/class-admin.php' );
+		$boot  = file_get_contents( QRMS_PLUGIN_DIR . 'qr-menu-suite.php' );
+
+		qrms_assert_contains( 'sodium_crypto_secretbox', $php, 'parola şifrelenir' );
+		qrms_assert_contains( "'phpmailer_init'", $php, 'PHPMailer SMTP\'ye çevrilir' );
+		qrms_assert_contains( 'QRMS_SMTP_PASS', $php, 'wp-config sabiti desteklenir' );
+		qrms_assert_contains( "'eposta' === \$aktif", $admin, 'sekme gövdesi bağlı' );
+		qrms_assert_contains( 'QRMS_SMTP::init()', $boot, 'bootstrap' );
+	}
+);
