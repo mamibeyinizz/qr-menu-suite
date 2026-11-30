@@ -137,7 +137,7 @@
 		return basliklar[ state.kirilim ] || metin( 'colPeriod', 'Dönem' );
 	}
 
-	function tabloBas( satirlar ) {
+	function tabloBas( satirlar, ozet ) {
 		if ( ! satirlar || ! satirlar.length ) {
 			el.table.innerHTML = '';
 			return;
@@ -171,6 +171,13 @@
 				ORTAK.hucre( basliklar[ 4 ], '<span class="qrms-an-pill ' + ORTAK.oranSinifi( o ) + '">%' + o + '</span>' ) +
 				'</tr>';
 		} );
+
+		// Tekil ziyaretçi satırlarının TOPLAMI aynı kişiyi her saat/gün yeniden
+		// sayar (üstteki kart 12 derken tablo 25 gösteriyordu). Dönemin gerçek
+		// tekil sayısı özet kartındaki değerdir; varsa o kullanılır.
+		if ( ozet && 'number' === typeof ozet.uv ) {
+			toplamUv = ozet.uv;
+		}
 
 		var toplamOran = ORTAK.oran( toplamPc, toplamMv );
 		var altToplam  = '<tr class="qrms-an-total">' +
@@ -209,7 +216,7 @@
 
 		kartlariBas( veri.ozet || {} );
 		grafikBas( veri.grafik );
-		tabloBas( veri.grafik );
+		tabloBas( veri.grafik, veri.ozet );
 
 		el.chartTitle.textContent = baslik();
 		kirilimiIsaretle();

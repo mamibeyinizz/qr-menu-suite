@@ -1619,8 +1619,12 @@
 	.qrms-an-table tr {
 		border: 1px solid var(--qrms-an-line);
 		border-radius: 10px;
+		/* width:100% + yan boşluk + dolgu içerik kutusunu kapsayıcıdan taşırıyor,
+		   kartın sağ kenarı ve değerler kırpılıyordu: border-box + otomatik genişlik. */
+		box-sizing: border-box;
 		margin: var(--qrms-an-space-sm) var(--qrms-an-gutter);
 		padding: var(--qrms-an-space-xs) var(--qrms-an-space-md);
+		width: auto;
 	}
 
 	.qrms-an-table tr.qrms-an-total {

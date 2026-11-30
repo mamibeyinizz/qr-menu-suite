@@ -43,6 +43,21 @@ if ( ! function_exists( 'qmo_rest_analytics' ) ) {
 	function qmo_rest_analytics( WP_REST_Request $req ) {
 		global $wpdb;
 
+		// GÜVENLİK: uç herkese açık ve kimlik doğrulaması dış çağrı (token
+		// doğrulama + Firestore) gerektirir; /create-user ile aynı IP başına
+		// saatlik tavan, geçersiz token'larla yapılacak yük denemesini keser.
+		if ( function_exists( 'qmo_ip_hash' ) && function_exists( 'qmo_sayac_arttir' ) ) {
+			if ( qmo_sayac_arttir( 'qmo_an_' . qmo_ip_hash(), HOUR_IN_SECONDS ) > 600 ) {
+				return new WP_REST_Response(
+					array(
+						'success' => false,
+						'msg'     => 'Çok fazla istek. Lütfen daha sonra tekrar deneyin.',
+					),
+					429
+				);
+			}
+		}
+
 		if ( ! QMO_Firestore::hazir_mi() ) {
 			return new WP_REST_Response(
 				array(
@@ -149,22 +164,24 @@ if ( ! function_exists( 'qmo_rest_analytics' ) ) {
 		$donem     = sanitize_key( (string) $req->get_param( 'donem' ) );
 
 		if ( in_array( $donem, array( 'bugun', 'hafta', 'ay' ), true ) ) {
-			$bitis = gmdate( 'Y-m-d' );
+			// Kayıtlar site saatiyle (current_time) yazılır; "bugün" UTC'den
+			// hesaplanırsa Türkiye'de 00:00–03:00 arası dünün verisi gelirdi.
+			$bitis = current_time( 'Y-m-d' );
 
 			if ( 'bugun' === $donem ) {
 				$baslangic = $bitis;
 			} elseif ( 'hafta' === $donem ) {
-				$baslangic = gmdate( 'Y-m-d', strtotime( '-6 days' ) );
+				$baslangic = gmdate( 'Y-m-d', strtotime( $bitis . ' -6 days' ) );
 			} else {
-				$baslangic = gmdate( 'Y-m-01' );
+				$baslangic = substr( $bitis, 0, 8 ) . '01';
 			}
 		}
 
 		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $baslangic ) ) {
-			$baslangic = gmdate( 'Y-m-d', strtotime( '-30 days' ) );
+			$baslangic = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -30 days' ) );
 		}
 		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $bitis ) ) {
-			$bitis = gmdate( 'Y-m-d' );
+			$bitis = current_time( 'Y-m-d' );
 		}
 
 		// Ters aralık sessizce boş sonuç döndürürdü; uçları takas et.

@@ -1477,3 +1477,18 @@ qrms_test(
 		qrms_assert_contains( 'QRMS_SMTP::init()', $boot, 'bootstrap' );
 	}
 );
+
+qrms_test(
+	'analiz: REST "bugün" site saatiyle hesaplanır, uç hız sınırlı; tekil toplamı kart değerini kullanır',
+	function () {
+		$rest = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-analiz/rest-analytics.php' );
+		$js   = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-analiz/assets/js/analitik-genel.js' );
+		$css  = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-analiz/assets/css/analitik.css' );
+
+		qrms_assert_contains( "current_time( 'Y-m-d' )", $rest, 'site saati' );
+		qrms_assert_false( false !== strpos( $rest, "\$bitis = gmdate( 'Y-m-d' );" ), 'UTC bugün kalmadı' );
+		qrms_assert_contains( "'qmo_an_'", $rest, 'IP başına hız sınırı' );
+		qrms_assert_contains( 'toplamUv = ozet.uv', $js, 'tekil ziyaretçi toplamı dönemin tekil sayısı' );
+		qrms_assert_contains( 'box-sizing: border-box;', $css, 'mobil kart taşması' );
+	}
+);
