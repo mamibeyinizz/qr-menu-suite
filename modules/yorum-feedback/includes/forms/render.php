@@ -194,7 +194,15 @@ function qrm_cf_render_field($field, $args = []) {
 
             case 'text':
             default: ?>
-                <input type="text" id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($key); ?>"<?php echo $req_attr; ?>>
+                <?php
+                // Masa no alanı: QR oturumundaki masa ile önceden doldurulur.
+                $on_deger = '';
+                if ($key === 'masa_no') {
+                    $m_slug   = qrm_pro_request_masa_slug();
+                    $on_deger = preg_match('/^masa-(\d+)$/', $m_slug, $m_es) ? $m_es[1] : $m_slug;
+                }
+                ?>
+                <input type="text" id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($key); ?>"<?php echo $key === 'masa_no' ? ' inputmode="numeric" autocomplete="off" value="' . esc_attr($on_deger) . '"' : ''; ?><?php echo $req_attr; ?>>
             <?php break;
 
         endswitch; ?>
