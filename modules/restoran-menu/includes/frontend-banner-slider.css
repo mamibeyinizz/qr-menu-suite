@@ -12,9 +12,9 @@
 ===================================================================== */
 
 .qmo-banner-root {
-    --qmo-ink:       #150f1d;
-    --qmo-gold:      #c49aef;
-    --qmo-gold-soft: #dabff5;
+    --qmo-ink:       #f7f3fd;
+    --qmo-gold:      #7c3aed;
+    --qmo-gold-soft: #6d28d9;
     --qmo-font-body: 'Manrope', system-ui, sans-serif;
 
     /* Peek: aktif slayt ortada, iki yanda komşularının kenarı görünür.

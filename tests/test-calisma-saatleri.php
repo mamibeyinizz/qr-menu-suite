@@ -25,8 +25,8 @@ qrms_test(
 
 		$css = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-calisma-saatleri/assets/css/frontend.css' );
 
-		qrms_assert_contains( 'var(--qrms-cs-today, #C8A1F0)', $css, 'vurgu rengi geri düşüş' );
-		qrms_assert_contains( 'var(--qrms-cs-divider, #312341)', $css, 'ayraç rengi geri düşüş' );
+		qrms_assert_contains( 'var(--qrms-cs-today, #7c3aed)', $css, 'vurgu rengi geri düşüş' );
+		qrms_assert_contains( 'var(--qrms-cs-divider, #e6dcf5)', $css, 'ayraç rengi geri düşüş' );
 	}
 );
 

@@ -23,12 +23,15 @@ class QRMS_Mor_Gecis {
 
 	const FLAG_BEYAZ = 'qrms_mor_beyaz_v1';
 
+	const FLAG_BEYAZ2 = 'qrms_mor_beyaz_v2';
+
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'calistir' ), 1 );
 	}
 
 	public static function calistir() {
 		self::beyaz_menu();
+		self::beyaz_menu_2();
 		if ( get_option( self::FLAG ) ) {
 			return;
 		}
@@ -104,6 +107,73 @@ class QRMS_Mor_Gecis {
 				}
 			}
 			update_option( $opt, $v );
+		}
+		wp_cache_flush();
+	}
+
+	/**
+	 * Beyaz menü düzeltmesi (bir kez): footer koyu mor kalır (CSS'i koyu zemin
+	 * kullanır, yazıları açık olmalı); ürün yazı/fiyat renkleri ve Elementor'daki
+	 * siyah kapsayıcı beyaz zeminle uyumlu hale gelir.
+	 *
+	 * @return void
+	 */
+	public static function beyaz_menu_2() {
+		if ( get_option( self::FLAG_BEYAZ2 ) ) {
+			return;
+		}
+		update_option( self::FLAG_BEYAZ2, '1', true );
+
+		$footer = get_option( 'hfb_footer_options' );
+		if ( is_array( $footer ) ) {
+			$geri = array(
+				'#2e1a47' => '#f2eff7',
+				'#7c3aed' => '#c49aef',
+			);
+			foreach ( $footer as $k => $x ) {
+				if ( ! is_string( $x ) ) {
+					continue;
+				}
+				$lx = strtolower( $x );
+				if ( false !== strpos( $k, 'btn_text' ) && '#ffffff' === $lx ) {
+					$footer[ $k ] = '#150f1d';
+				} elseif ( isset( $geri[ $lx ] ) ) {
+					$footer[ $k ] = $geri[ $lx ];
+				}
+			}
+			update_option( 'hfb_footer_options', $footer );
+		}
+
+		$typo = get_option( 'rma_typo_settings' );
+		if ( is_array( $typo ) ) {
+			$map = array(
+				'#f2eff7' => '#2e1a47',
+				'#c49aef' => '#6d28d9',
+				'#dabff5' => '#4c1d95',
+			);
+			foreach ( $typo as $k => $x ) {
+				if ( is_string( $x ) && isset( $map[ strtolower( $x ) ] ) ) {
+					$typo[ $k ] = $map[ strtolower( $x ) ];
+				}
+			}
+			update_option( 'rma_typo_settings', $typo );
+		}
+
+		// Elementor: siyah kapsayıcı zeminleri beyaz.
+		global $wpdb;
+		$ids = $wpdb->get_col( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_elementor_data' AND meta_value LIKE '%\"background_color\":\"#000000\"%'" ); // phpcs:ignore
+		foreach ( (array) $ids as $id ) {
+			$raw = get_post_meta( (int) $id, '_elementor_data', true );
+			if ( is_string( $raw ) && '' !== $raw ) {
+				$yeni = str_replace( '"background_color":"#000000"', '"background_color":"#ffffff"', $raw );
+				if ( $yeni !== $raw ) {
+					update_post_meta( (int) $id, '_elementor_data', wp_slash( $yeni ) );
+					delete_post_meta( (int) $id, '_elementor_css' );
+				}
+			}
+		}
+		if ( class_exists( '\\Elementor\\Plugin' ) && isset( \Elementor\Plugin::$instance->files_manager ) ) {
+			\Elementor\Plugin::$instance->files_manager->clear_cache();
 		}
 		wp_cache_flush();
 	}

@@ -1474,7 +1474,7 @@ qrms_test(
 		qrms_assert_same( 320, (int) $temiz['logo_width_desktop'], 'logo genişlik üst sınır' );
 		qrms_assert_same( 1, (int) $temiz['call_enabled'], 'çağrı açık' );
 		qrms_assert_same( 'Garson', $temiz['call_garson_label'], 'buton metni' );
-		qrms_assert_same( '#7c3aed', $temiz['btn_bg_color'], 'geçersiz buton rengi varsayılan' );
+		qrms_assert_same( '#c49aef', $temiz['btn_bg_color'], 'geçersiz buton rengi varsayılan' );
 		qrms_assert_same( 'pill', $temiz['btn_shape'], 'geçersiz şekil varsayılan' );
 		qrms_assert_same( 12, (int) $temiz['btn_font_size'], 'buton punto' );
 		qrms_assert_same( 'QR MENU', $hfb->get_footer_options()['brand_line1'], 'depo değişmedi' );

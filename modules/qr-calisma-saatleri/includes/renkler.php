@@ -55,7 +55,7 @@ function qrms_cs_color_fields() {
 		'today'    => array(
 			'label'    => __( 'Bugünün vurgu rengi', 'qrms' ),
 			'desc'     => __( 'İçinde bulunulan günün adı ve saati.', 'qrms' ),
-			'fallback' => '#c49aef',
+			'fallback' => '#7c3aed',
 			'var'      => '--qrms-cs-today',
 		),
 		'today_bg' => array(
