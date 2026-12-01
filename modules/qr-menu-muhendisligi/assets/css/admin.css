@@ -490,15 +490,39 @@
 		min-height: 44px;
 	}
 
+	.qrms-mm-maliyet-alan {
+		width: 120px;
+		min-height: 40px;
+	}
+
+	.qrms-mm-recete-miktar {
+		flex: 1 1 100px;
+	}
+
+	.qrms-mm-sayfalama {
+		justify-content: center;
+	}
+}
+
+/*
+ * TABLO ↔ KART GEÇİŞİ kapsayıcı genişliğine göre yapılır (ekran genişliğine değil):
+ * kenar menü yüzünden 1100 px'lik bir ekranda içerik alanı ~800 px kalır ve
+ * dokuz sütunlu tablo sığmayıp son sütunu kesiyor, ürün sütununu da daraltıp
+ * öneri metnini kelime kelime alt alta diziyordu. İçerik alanı 1040 px'in
+ * altına inince tablo kart listesine döner.
+ */
+.qrms-mm-tablo-kap {
+	container-type: inline-size;
+	container-name: mmtablo;
+}
+
+@container mmtablo (max-width: 1040px) {
+
 	/*
 	 * Tablolar kart listesine dönüşür. Yatay kaydırma bilerek KULLANILMAZ:
 	 * dokuz sütunlu bir tabloyu telefonda yana kaydırarak okumak, işletmecinin
 	 * mutfakta yapacağı son şeydir.
 	 */
-	.qrms-mm-tablo-kap {
-		overflow-x: visible;
-	}
-
 	.qrms-mm-tablo-kap table,
 	.qrms-mm-tablo-kap tbody,
 	.qrms-mm-tablo-kap tr,
@@ -561,18 +585,44 @@
 		content: none;
 	}
 
-	.qrms-mm-maliyet-alan {
-		width: 120px;
-		min-height: 40px;
-	}
+}
 
-	.qrms-mm-recete-miktar {
-		flex: 1 1 100px;
-	}
+/* Geniş tablo: ürün sütunu daralmasın, sayılar ve para birimi bölünmesin. */
+.qrms-mm-tablo-kap table.widefat {
+	min-width: 980px;
+}
+.qrms-mm-tablo-kap td:first-child {
+	min-width: 230px;
+}
+.qrms-mm-tablo-kap td:not(:first-child),
+.qrms-mm-tablo-kap th {
+	white-space: nowrap;
+}
+.qrms-mm-aksiyon-metin {
+	max-width: 300px;
+	white-space: normal;
+	font-size: 12.5px;
+}
+.qrms-mm-tablo-kap {
+	scrollbar-width: thin;
+}
 
-	.qrms-mm-sayfalama {
-		justify-content: center;
-	}
+/* Matris kutu listesi kendi içinde kayıyordu ve kaydırma çubuğu değerlerin
+   üstüne biniyordu: yükseklik artırıldı, sağda çubuğa yer ayrıldı. */
+.qrms-mm-kutu-liste {
+	max-height: 360px;
+	padding-right: 8px;
+	scrollbar-gutter: stable;
+}
+.qrms-mm-kutu-anlam,
+.qrms-mm-kutu-aksiyon {
+	font-size: 13.5px;
+}
+
+/* Sayfa genişliği: .qrms-wrap tek sütunlu formlar için 640 px'e sınırlı; veri
+   tabloları ve matris bu dar sütuna sıkışıyordu. */
+.qrms-wrap.qrms-mm {
+	max-width: 1280px;
 }
 
 @media (pointer: coarse) {
