@@ -299,7 +299,7 @@ function qrm_cf_admin_submissions_styles() {
     <style>
         .qrm-sub-tabs { display:flex; flex-wrap:wrap; gap:6px; border-bottom:1px solid #c3c4c7; margin:18px 0 0; }
         .qrm-sub-tab { display:inline-flex; align-items:center; gap:7px; padding:10px 16px; background:#f1f5f9; border:1px solid #c3c4c7; border-bottom:none;
-            border-radius:8px 8px 0 0; text-decoration:none; color:#3c434a; font-size:13.5px; font-weight:600; margin-bottom:-1px; transition:background .15s ease, color .15s ease; }
+            border-radius:8px 8px 0 0; text-decoration:none; color:#3c434a; font-size:14px; font-weight:600; margin-bottom:-1px; transition:background .15s ease, color .15s ease; }
         .qrm-sub-tab:hover { background:#e8eaed; color:#1d2327; }
         .qrm-sub-tab.active { background:#fff; color:#1d2327; border-bottom:1px solid #fff; }
 
@@ -310,7 +310,7 @@ function qrm_cf_admin_submissions_styles() {
         .qrm-sub-counter-none { color:#646970; font-size:13px; }
         .qrm-sub-counter-total { color:#646970; font-size:13px; }
         .qrm-sub-filters { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-        .qrm-sub-filter { padding:5px 12px; border-radius:20px; text-decoration:none; font-size:12.5px; color:#50575e; transition:background .15s ease; }
+        .qrm-sub-filter { padding:5px 12px; border-radius:20px; text-decoration:none; font-size:13px; color:#50575e; transition:background .15s ease; }
         .qrm-sub-filter:hover { background:#f1f5f9; color:#1d2327; }
         .qrm-sub-filter.active { background:#2271b1; color:#fff; }
 
@@ -318,9 +318,9 @@ function qrm_cf_admin_submissions_styles() {
             border-radius:8px; padding:12px 16px; margin-bottom:16px; }
         .qrm-sub-rating-overall { display:flex; flex-direction:column; gap:2px; padding-right:14px; border-right:1px solid #fde68a; }
         .qrm-sub-rating-overall strong { font-size:18px; color:#92400e; }
-        .qrm-sub-rating-overall span { font-size:11.5px; color:#a16207; }
+        .qrm-sub-rating-overall span { font-size:12px; color:#8a5a06; }
         .qrm-sub-rating-criteria { display:flex; flex-wrap:wrap; gap:8px; }
-        .qrm-sub-rating-chip { background:#fff; border:1px solid #fde68a; color:#92400e; font-size:12.5px; font-weight:600; padding:4px 11px; border-radius:20px; }
+        .qrm-sub-rating-chip { background:#fff; border:1px solid #fde68a; color:#92400e; font-size:13px; font-weight:600; padding:4px 11px; border-radius:20px; }
 
         .qrm-sub-list-filters { background:#fff; border:1px solid #c3c4c7; border-top:none; padding:12px 16px; margin-bottom:16px; }
         .qrm-list-toolbar-row { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 14px; }

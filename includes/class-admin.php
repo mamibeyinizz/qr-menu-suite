@@ -1275,6 +1275,10 @@ class QRMS_Admin {
 				echo '<p class="qrms-overview-group-desc">' . esc_html( $group['desc'] ) . '</p>';
 			}
 			echo '</div>';
+		} elseif ( '' === trim( (string) $group['title'] ) ) {
+			// Başlıksız ilk grup: kartlar H3 olduğundan başlık sırası H1 → H3 olarak
+			// atlıyordu (ör. Menü Yönetimi). Ekran okuyucu için görünmez bir H2 eklenir.
+			echo '<h2 class="screen-reader-text">' . esc_html__( 'Hızlı erişim', 'qrms' ) . '</h2>';
 		} else {
 			echo '<h2 class="qrms-hub-group-title">';
 			echo esc_html( $group['title'] );

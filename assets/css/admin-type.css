@@ -248,3 +248,20 @@ body.qrms-premium-shell-active #qrms-shell-content #search-submit:hover { backgr
 
 /* [hidden] her zaman kazanır: display veren modül/ölçek kuralları gizli öğeyi açmasın. */
 body.qrms-premium-shell-active #qrms-shell-content [hidden] { display: none !important; }
+
+
+/* Okuma ölçüsü: akan metin (açıklama, not, giriş cümlesi) ~75 karakteri geçmesin.
+   1366 px ve üstü ekranda 130+ karakterlik satırlar gözü bir sonraki satırı bulamaz
+   hâle getiriyordu. Tablo hücreleri ve kısa etiketler etkilenmez. */
+body.qrms-premium-shell-active #qrms-shell-content :is(
+	p.description,
+	.qrms-an-panel-note,
+	.qmo-aciklama,
+	.rma-card-desc,
+	.rma-desc,
+	p.qrms-muted,
+	.qrms-hub-intro,
+	.notice p
+) {
+	max-width: 75ch;
+}
