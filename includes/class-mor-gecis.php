@@ -21,17 +21,91 @@ class QRMS_Mor_Gecis {
 
 	const FLAG = 'qrms_mor_gecis_v2';
 
+	const FLAG_BEYAZ = 'qrms_mor_beyaz_v1';
+
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'calistir' ), 1 );
 	}
 
 	public static function calistir() {
+		self::beyaz_menu();
 		if ( get_option( self::FLAG ) ) {
 			return;
 		}
 		update_option( self::FLAG, '1', true ); // Önce işaretle: çakışan isteklerde çift çalışmasın.
 		self::tara();
 		do_action( 'qrms_mor_gecis_tamamlandi' );
+	}
+
+	/**
+	 * Menü ve header/footer: koyu zemin yerine beyaz zemin, mor vurgu (bir kez).
+	 * Yönetici ekranındaki "Beyaz & Mor" paletiyle birebir aynı değerler.
+	 *
+	 * @return void
+	 */
+	public static function beyaz_menu() {
+		if ( get_option( self::FLAG_BEYAZ ) ) {
+			return;
+		}
+		update_option( self::FLAG_BEYAZ, '1', true );
+
+		update_option(
+			'rma_color_settings',
+			array(
+				'bg'                => '#ffffff',
+				'card'              => '#ffffff',
+				'text'              => '#2e1a47',
+				'border'            => '#e6dcf5',
+				'accent'            => '#7c3aed',
+				'desc'              => '#6b5b84',
+				'toolbar_bg'        => '#f7f3fd',
+				'modal_bg'          => '#ffffff',
+				'section_title'     => '#4c1d95',
+				'filter_btn_border' => '#d9c9f3',
+				'filter_btn_text'   => '#5b21b6',
+			)
+		);
+		$nav = (array) get_option( 'rma_nav_design_settings', array() );
+		update_option(
+			'rma_nav_design_settings',
+			array_merge(
+				$nav,
+				array(
+					'preset'       => 'modern_white',
+					'bg'           => '#ffffff',
+					'text'         => '#6b5b84',
+					'active'       => '#7c3aed',
+					'border_color' => '#e6dcf5',
+					'blur'         => '0',
+				)
+			)
+		);
+
+		$map = array(
+			'#150f1d' => '#ffffff',
+			'#150f1c' => '#ffffff',
+			'#f2eff7' => '#2e1a47',
+			'#c49aef' => '#7c3aed',
+		);
+		foreach ( array( 'hfb_header_options', 'hfb_footer_options', 'hfb_hamburger_options' ) as $opt ) {
+			$v = get_option( $opt );
+			if ( ! is_array( $v ) ) {
+				continue;
+			}
+			foreach ( $v as $k => $x ) {
+				if ( ! is_string( $x ) ) {
+					continue;
+				}
+				$lx = strtolower( $x );
+				if ( false !== strpos( $k, 'btn_text' ) && isset( $map[ $lx ] ) ) {
+					$v[ $k ] = '#ffffff';
+				} elseif ( isset( $map[ $lx ] ) ) {
+					$v[ $k ] = $map[ $lx ];
+				}
+			}
+			update_option( $opt, $v );
+		}
+		wp_cache_flush();
 	}
 
 	/**

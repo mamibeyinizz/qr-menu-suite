@@ -195,7 +195,7 @@
 .rma-filter-badge {
     display: none;
     background: var(--rma-accent);
-    color: #150f1d;
+    color: var(--rma-on-accent, #150f1d);
     border-radius: 50%;
     font-size: 0.6rem;
     font-weight: 800;
@@ -318,7 +318,7 @@
 }
 .rma-panel-close:hover {
     background: var(--rma-accent) !important;
-    color: #150f1d !important;
+    color: var(--rma-on-accent, #150f1d) !important;
     border-color: var(--rma-accent) !important;
     transform: rotate(90deg) !important;
 }
@@ -424,7 +424,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    color: #150f1d;
+    color: var(--rma-on-accent, #150f1d);
     font-size: 0.55rem;
     font-weight: 800;
 }
@@ -493,7 +493,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    color: #150f1d;
+    color: var(--rma-on-accent, #150f1d);
     font-size: 0.52rem;
     font-weight: 800;
 }
@@ -549,7 +549,7 @@
     border: none !important;
     border-radius: 12px !important;
     background: linear-gradient(135deg, var(--rma-accent), color-mix(in srgb, var(--rma-accent) 75%, #fff)) !important;
-    color: #150f1d !important;
+    color: var(--rma-on-accent, #150f1d) !important;
     font-family: var(--rma-font-body) !important;
     font-size: 0.88rem !important;
     font-weight: 700 !important;
@@ -1093,7 +1093,7 @@
     .rma-modal-img-wrap::before { animation: none !important; transition: none !important; }
     .rma-modal-img { transition: none !important; }}
 .rma-modal-close { position:absolute; top:8px; right:8px; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.08); border:1px solid var(--rma-border); display:flex; align-items:center; justify-content:center; color:var(--rma-desc); cursor:pointer; z-index:2; font-size:15px; line-height:1; transition:background .2s, color .2s; }
-.rma-modal-close:hover { background:var(--rma-accent); color:#150f1d; border-color:var(--rma-accent); }
+.rma-modal-close:hover { background:var(--rma-accent); color:var(--rma-on-accent, #150f1d); border-color:var(--rma-accent); }
 .rma-modal-img { width:100%; height:230px; object-fit:cover; display:block; border-radius:22px 22px 0 0; position:relative; z-index:1; transition:opacity .26s ease; }
 @media (min-width:640px) { .rma-modal-img { border-radius:20px 20px 0 0; height:260px; } }
 .rma-modal-img.rma-img-placeholder {
@@ -1226,7 +1226,7 @@
 }
 .rma-badge.rma-badge-ozel {
     background: var(--rma-rozet-renk, #c49aef);
-    color: #150f1d;
+    color: var(--rma-on-accent, #150f1d);
 }
 .rma-attr.rma-attr-ozel {
     background: color-mix(in srgb, var(--rma-rozet-renk, #c49aef) 14%, transparent);

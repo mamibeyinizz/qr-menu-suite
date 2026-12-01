@@ -16,8 +16,8 @@ trait RMA_Nav_Design_Trait {
 
         $presets = [
             'premium_gold' => [
-                'label'       => 'Premium Altın',
-                'desc'        => 'Koyu zemin, altın vurgu',
+                'label'       => 'Koyu Mor',
+                'desc'        => 'Koyu mor zemin, açık mor vurgu',
                 'preview_bg'  => '#150f1d',
                 'preview_acc' => '#c49aef',
                 'preview_txt' => '#888888',
@@ -30,14 +30,14 @@ trait RMA_Nav_Design_Trait {
                 ],
             ],
             'modern_white' => [
-                'label'       => 'Modern Beyaz',
-                'desc'        => 'Açık zemin, turuncu vurgu',
+                'label'       => 'Beyaz & Mor',
+                'desc'        => 'Beyaz zemin, mor vurgu',
                 'preview_bg'  => '#ffffff',
-                'preview_acc' => '#e67e22',
-                'preview_txt' => '#666666',
+                'preview_acc' => '#7c3aed',
+                'preview_txt' => '#6b5b84',
                 'values'      => [
-                    'bg' => '#ffffff', 'text' => '#666666', 'active' => '#e67e22',
-                    'border_color' => '#eeeeee', 'padding_top' => '12', 'padding_bottom' => '12',
+                    'bg' => '#ffffff', 'text' => '#6b5b84', 'active' => '#7c3aed',
+                    'border_color' => '#e6dcf5', 'padding_top' => '12', 'padding_bottom' => '12',
                     'btn_padding_h' => '16', 'btn_padding_v' => '10', 'btn_spacing' => '4',
                     'font_size' => '0.83', 'font_weight' => '600', 'sticky' => '1',
                     'blur' => '0', 'active_indicator' => 'background',
@@ -59,7 +59,7 @@ trait RMA_Nav_Design_Trait {
             ],
         ];
 
-        $current_preset = $nd['preset'] ?? 'premium_gold';
+        $current_preset = $nd['preset'] ?? 'modern_white';
 
         /* Canlı önizleme — frontend'in gerçek nav markup'ı ve gerçek nav
            stylesheet'i (assets/css/rma-nav.css) kullanılır; görünüm tamamen

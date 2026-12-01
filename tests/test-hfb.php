@@ -83,8 +83,8 @@ qrms_test(
 
 		qrms_assert_true( ! array_key_exists( 'variant', $opts ), 'varyant ayarı yok' );
 		qrms_assert_true( ! array_key_exists( 'mobile_panel_gradient_start', $opts ), 'eski gradient yok' );
-		qrms_assert_same( '#150f1d', $opts['bg_color'], 'varsayılan zemin' );
-		qrms_assert_same( '#c49aef', $opts['icon_color'], 'varsayılan ikon rengi' );
+		qrms_assert_same( '#ffffff', $opts['bg_color'], 'varsayılan zemin' );
+		qrms_assert_same( '#7c3aed', $opts['icon_color'], 'varsayılan ikon rengi' );
 		qrms_assert_same( 160, (int) $opts['logo_width_desktop'], 'varsayılan logo genişliği' );
 
 		qrms_assert_true(
@@ -100,7 +100,7 @@ qrms_test(
 			);
 		}
 
-		qrms_assert_contains( '--hfb-header-bg:#150f1d', $header, 'CSS değişkeni basılır' );
+		qrms_assert_contains( '--hfb-header-bg:#ffffff', $header, 'CSS değişkeni basılır' );
 	}
 );
 
@@ -477,7 +477,7 @@ qrms_test(
 			$cur
 		);
 
-		qrms_assert_same( '#150f1d', $kotu['bg_color'], 'geçersiz renk reddedildi' );
+		qrms_assert_same( '#ffffff', $kotu['bg_color'], 'geçersiz renk reddedildi' );
 		qrms_assert_same( '#abc', $kotu['icon_color'], '3 haneli hex kabul' );
 	}
 );
@@ -651,7 +651,7 @@ qrms_test(
 		// edildiği için burada yalnızca metnin korunduğu doğrulanır.
 		qrms_assert_contains( 'Merhaba', $by_type['text']['content'], 'metin durur' );
 		qrms_assert_same( 'Rezervasyon', $by_type['button']['label'], 'buton metni' );
-		qrms_assert_same( '#c49aef', $by_type['button']['bg_color'], 'geçersiz buton rengi varsayılan' );
+		qrms_assert_same( '#7c3aed', $by_type['button']['bg_color'], 'geçersiz buton rengi varsayılan' );
 		qrms_assert_same( 'pill', $by_type['button']['shape'], 'geçersiz şekil varsayılan' );
 		qrms_assert_same( 'Playfair Display', $by_type['button']['font'], 'bilinmeyen buton fontu reddedildi' );
 		qrms_assert_same( 32, (int) $by_type['button']['font_size'], 'buton punto üst sınır' );
@@ -1072,7 +1072,7 @@ qrms_test(
 		// Önizleme depoya yazmaz.
 		$kayitli = $hfb->get_hamburger_options();
 		qrms_assert_same( 0, (int) $kayitli['panel_bg_image'], 'görsel kaydedilmedi' );
-		qrms_assert_same( '#c49aef', $kayitli['menu_arrow_color'], 'renk kaydedilmedi' );
+		qrms_assert_same( '#7c3aed', $kayitli['menu_arrow_color'], 'renk kaydedilmedi' );
 
 		$_POST = array();
 	}
@@ -1192,7 +1192,7 @@ qrms_test(
 		qrms_assert_same( 0, (int) $otomatik['logo_height'], 'otomatik oranda yükseklik sıfırlanır' );
 
 		qrms_assert_same( '#AABBCC', $temiz['menu_link_color'], 'geçerli hex olduğu gibi korunur' );
-		qrms_assert_same( '#c49aef', $temiz['menu_hover_color'], 'geçersiz renk varsayılana düşer' );
+		qrms_assert_same( '#7c3aed', $temiz['menu_hover_color'], 'geçersiz renk varsayılana düşer' );
 		qrms_assert_same( '#431979', $temiz['menu_divider_color'], 'ayraç rengi' );
 		qrms_assert_same( '#654321', $temiz['menu_arrow_color'], 'ok rengi' );
 
@@ -1207,7 +1207,7 @@ qrms_test(
 		qrms_assert_same( 600, (int) $temiz['btn_font_weight'], 'geçersiz kalınlık varsayılan' );
 
 		// Yazı adımı ve bloklar bu adımdan etkilenmez.
-		qrms_assert_same( '#f2eff7', $temiz['font_color'], 'yazı rengi korunur' );
+		qrms_assert_same( '#2e1a47', $temiz['font_color'], 'yazı rengi korunur' );
 		qrms_assert_true( count( $temiz['blocks'] ) > 0, 'blok listesi korunur' );
 	}
 );
@@ -1224,8 +1224,8 @@ qrms_test(
 
 		qrms_assert_contains( '--hfb-panel-logo-w:120px', $varsayilan, 'panel logo genişliği' );
 		qrms_assert_contains( '--hfb-panel-logo-h:auto', $varsayilan, 'otomatik oran' );
-		qrms_assert_contains( '--hfb-panel-menu-color:#f2eff7', $varsayilan, 'satır metin rengi' );
-		qrms_assert_contains( '--hfb-panel-menu-divider:#c49aef', $varsayilan, 'ayraç rengi' );
+		qrms_assert_contains( '--hfb-panel-menu-color:#2e1a47', $varsayilan, 'satır metin rengi' );
+		qrms_assert_contains( '--hfb-panel-menu-divider:#7c3aed', $varsayilan, 'ayraç rengi' );
 		qrms_assert_contains( '--hfb-panel-btn-radius:999px', $varsayilan, 'buton şekli yarıçapa çevrilir' );
 		qrms_assert_true(
 			false === strpos( $varsayilan, '--hfb-panel-social-bg' ),
@@ -1474,7 +1474,7 @@ qrms_test(
 		qrms_assert_same( 320, (int) $temiz['logo_width_desktop'], 'logo genişlik üst sınır' );
 		qrms_assert_same( 1, (int) $temiz['call_enabled'], 'çağrı açık' );
 		qrms_assert_same( 'Garson', $temiz['call_garson_label'], 'buton metni' );
-		qrms_assert_same( '#c49aef', $temiz['btn_bg_color'], 'geçersiz buton rengi varsayılan' );
+		qrms_assert_same( '#7c3aed', $temiz['btn_bg_color'], 'geçersiz buton rengi varsayılan' );
 		qrms_assert_same( 'pill', $temiz['btn_shape'], 'geçersiz şekil varsayılan' );
 		qrms_assert_same( 12, (int) $temiz['btn_font_size'], 'buton punto' );
 		qrms_assert_same( 'QR MENU', $hfb->get_footer_options()['brand_line1'], 'depo değişmedi' );

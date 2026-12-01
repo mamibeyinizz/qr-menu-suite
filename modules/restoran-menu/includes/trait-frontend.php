@@ -321,6 +321,7 @@ trait RMA_Frontend_Trait {
     --rma-text:            {$c['text']};
     --rma-border:          {$c['border']};
     --rma-accent:          {$c['accent']};
+    --rma-on-accent:       {$this->on_color( $c['accent'] )};
     --rma-accent-dim:      color-mix(in srgb,{$c['accent']} 40%,transparent);
     --rma-desc:            {$c['desc']};
     --rma-toolbar-bg:      {$c['toolbar_bg']};
@@ -337,6 +338,7 @@ trait RMA_Frontend_Trait {
     --rma-nav-bg:          {$nd['bg']};
     --rma-nav-text:        {$nd['text']};
     --rma-nav-active:      {$nd['active']};
+    --rma-nav-on-active:   {$this->on_color( $nd['active'] )};
     --rma-nav-border:      {$nd['border_color']};
     --rma-nav-pt:          {$nd['padding_top']}px;
     --rma-nav-pb:          {$nd['padding_bottom']}px;

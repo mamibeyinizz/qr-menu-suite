@@ -74,9 +74,9 @@
 }
 
 .qrms-detail-close:hover {
-    background: #c49aef;
-    color: #150f1d;
-    border-color: #c49aef;
+    background: var(--rma-accent, #7c3aed);
+    color: var(--rma-on-accent, #ffffff);
+    border-color: var(--rma-accent, #7c3aed);
 }
 
 .qrms-detail-loading {

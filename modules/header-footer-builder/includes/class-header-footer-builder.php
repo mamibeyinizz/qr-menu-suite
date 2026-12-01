@@ -16,8 +16,8 @@ require_once __DIR__ . '/trait-live-preview.php';
 /**
  * Header ve footer modülü.
  *
- * Varsayılan palet projenin dark-gold kimliğidir (siyah #150f1d + gold
- * #c49aef); kullanıcı artık header görünümünü, logo boyutunu, ikon
+ * Varsayılan palet projenin beyaz-mor kimliğidir (beyaz #ffffff + mor
+ * #7c3aed); kullanıcı artık header görünümünü, logo boyutunu, ikon
  * renklerini ve hamburger panelini ayar sayfasından değiştirir.
  */
 class QRMS_Header_Footer_Builder {
@@ -211,9 +211,9 @@ class QRMS_Header_Footer_Builder {
 			'logo_width_mobile'        => 120,
 			'logo_height_mobile'       => 0,
 			'logo_height_auto_mobile'  => 1,
-			'bg_color'                 => '#150f1d',
-			'icon_color'               => '#c49aef',
-			'hamburger_icon_color'     => '#c49aef',
+			'bg_color'                 => '#ffffff',
+			'icon_color'               => '#7c3aed',
+			'hamburger_icon_color'     => '#7c3aed',
 			'content_width'            => 1200,
 			'content_full_width'       => 0,
 			'padding_x_desktop'        => 20,
@@ -240,7 +240,7 @@ class QRMS_Header_Footer_Builder {
 			'logo_height_mobile'         => 0,
 			'logo_height_auto_mobile'    => 1,
 			'brand_font_family'          => 'Playfair Display',
-			'brand_font_color'           => '#f2eff7',
+			'brand_font_color'           => '#2e1a47',
 			'brand_font_weight'          => 400,
 			'brand_font_size_desktop'    => 16,
 			'brand_font_size_mobile'     => 14,
@@ -248,26 +248,26 @@ class QRMS_Header_Footer_Builder {
 			// Menü elemanı — her Menü bloğu (kaç tane olursa olsun) aynı
 			// tipografiyi kullanır; içerik (hangi menü, başlık) blok bazlıdır.
 			'menu_title_font_family'     => 'Playfair Display',
-			'menu_title_font_color'      => '#c49aef',
+			'menu_title_font_color'      => '#7c3aed',
 			'menu_title_font_weight'     => 600,
 			'menu_title_font_size_desktop' => 18,
 			'menu_title_font_size_mobile'  => 16,
 			'menu_item_font_family'      => 'Playfair Display',
-			'menu_item_font_color'       => '#f2eff7',
+			'menu_item_font_color'       => '#2e1a47',
 			'menu_item_font_weight'      => 400,
 			'menu_item_font_size_desktop' => 15,
 			'menu_item_font_size_mobile'  => 14,
-			'menu_item_hover_color'      => '#c49aef',
+			'menu_item_hover_color'      => '#7c3aed',
 
 			// Metin elemanı — iki boyut ön ayarı (gövde / küçük); her Metin
 			// bloğu kendi içeriğini taşır, hangi ön ayarı kullanacağını seçer.
 			'text_body_font_family'      => 'Playfair Display',
-			'text_body_font_color'       => '#f2eff7',
+			'text_body_font_color'       => '#2e1a47',
 			'text_body_font_weight'      => 400,
 			'text_body_font_size_desktop' => 15,
 			'text_body_font_size_mobile'  => 14,
 			'text_small_font_family'     => 'Playfair Display',
-			'text_small_font_color'      => '#f2eff7',
+			'text_small_font_color'      => '#2e1a47',
 			'text_small_font_weight'     => 400,
 			'text_small_font_size_desktop' => 13,
 			'text_small_font_size_mobile'  => 12,
@@ -281,12 +281,12 @@ class QRMS_Header_Footer_Builder {
 			// gelir; burada yalnızca başlık metni ve görünüm tutulur.
 			'hours_title'                => 'Çalışma Saatlerimiz',
 			'hours_title_font_family'    => 'Playfair Display',
-			'hours_title_font_color'     => '#c49aef',
+			'hours_title_font_color'     => '#7c3aed',
 			'hours_title_font_weight'    => 600,
 			'hours_title_font_size_desktop' => 18,
 			'hours_title_font_size_mobile'  => 16,
 			'hours_item_font_family'     => 'Playfair Display',
-			'hours_item_font_color'      => '#f2eff7',
+			'hours_item_font_color'      => '#2e1a47',
 			'hours_item_font_weight'     => 400,
 			'hours_item_font_size_desktop' => 14,
 			'hours_item_font_size_mobile'  => 13,
@@ -300,12 +300,12 @@ class QRMS_Header_Footer_Builder {
 			'social_media_active'        => array( 'facebook', 'x', 'youtube' ),
 			'contact_title'              => 'İletişim',
 			'contact_title_font_family'  => 'Playfair Display',
-			'contact_title_font_color'   => '#c49aef',
+			'contact_title_font_color'   => '#7c3aed',
 			'contact_title_font_weight'  => 600,
 			'contact_title_font_size_desktop' => 18,
 			'contact_title_font_size_mobile'  => 16,
 			'contact_item_font_family'   => 'Playfair Display',
-			'contact_item_font_color'    => '#f2eff7',
+			'contact_item_font_color'    => '#2e1a47',
 			'contact_item_font_weight'   => 400,
 			'contact_item_font_size_desktop' => 14,
 			'contact_item_font_size_mobile'  => 13,
@@ -313,7 +313,7 @@ class QRMS_Header_Footer_Builder {
 			// Telif Hakkı elemanı.
 			'copyright'                  => '© ' . gmdate( 'Y' ) . ' ' . get_bloginfo( 'name' ),
 			'copyright_font_family'      => 'Playfair Display',
-			'copyright_font_color'       => '#f2eff7',
+			'copyright_font_color'       => '#2e1a47',
 			'copyright_font_weight'      => 400,
 			'copyright_font_size_desktop' => 13,
 			'copyright_font_size_mobile'  => 12,
@@ -322,8 +322,8 @@ class QRMS_Header_Footer_Builder {
 			'call_enabled'               => 0,
 			'call_garson_label'          => 'Garson Çağır',
 			'call_hesap_label'           => 'Hesap İste',
-			'btn_bg_color'               => '#c49aef',
-			'btn_text_color'             => '#150f1d',
+			'btn_bg_color'               => '#7c3aed',
+			'btn_text_color'             => '#ffffff',
 			'btn_shape'                  => 'pill',
 			'btn_font_family'            => 'Playfair Display',
 			'btn_font_size'              => 14,
@@ -331,8 +331,8 @@ class QRMS_Header_Footer_Builder {
 		);
 
 		$this->hamburger_defaults = array(
-			'close_icon_color'     => '#c49aef',
-			'panel_bg_color'       => '#150f1d',
+			'close_icon_color'     => '#7c3aed',
+			'panel_bg_color'       => '#ffffff',
 			'blocks'               => array(
 				array(
 					'id'      => 'blk_1',
@@ -361,7 +361,7 @@ class QRMS_Header_Footer_Builder {
 				),
 			),
 			'font_family'          => 'Playfair Display',
-			'font_color'           => '#f2eff7',
+			'font_color'           => '#2e1a47',
 
 			/*
 			 * Panel yalnızca mobilde açılır: header'da masaüstü hamburger
@@ -391,15 +391,15 @@ class QRMS_Header_Footer_Builder {
 			'logo_width'           => 120,
 			'logo_height'          => 0,
 			'logo_height_auto'     => 1,
-			'menu_link_color'      => '#f2eff7',
-			'menu_hover_color'     => '#c49aef',
-			'menu_divider_color'   => '#c49aef',
-			'menu_arrow_color'     => '#c49aef',
-			'social_border_color'  => '#c49aef',
+			'menu_link_color'      => '#2e1a47',
+			'menu_hover_color'     => '#7c3aed',
+			'menu_divider_color'   => '#7c3aed',
+			'menu_arrow_color'     => '#7c3aed',
+			'social_border_color'  => '#7c3aed',
 			'social_bg_color'      => '',
-			'social_icon_color'    => '#c49aef',
-			'btn_bg_color'         => '#c49aef',
-			'btn_text_color'       => '#150f1d',
+			'social_icon_color'    => '#7c3aed',
+			'btn_bg_color'         => '#7c3aed',
+			'btn_text_color'       => '#ffffff',
 			'btn_shape'            => 'pill',
 			'btn_font_family'      => 'Playfair Display',
 			'btn_font_size'        => 15,

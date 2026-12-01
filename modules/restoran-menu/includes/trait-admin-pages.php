@@ -592,9 +592,14 @@ trait RMA_Admin_Pages_Trait {
     private function get_color_palettes() {
         return [
             [
-                'name'   => 'Premium Altın',
-                'sub'    => 'Koyu zemin, altın vurgu',
-                'colors' => [ 'bg' => '#150f1d', 'card' => '#150f1d', 'text' => '#f2eff7', 'border' => '#322442', 'accent' => '#c49aef', 'desc' => '#888888', 'toolbar_bg' => '#150f1d', 'modal_bg' => '#150f1d', 'section_title' => '#f2eff7' ],
+                'name'   => 'Beyaz & Mor',
+                'sub'    => 'Beyaz zemin, mor vurgu',
+                'colors' => [ 'bg' => '#ffffff', 'card' => '#ffffff', 'text' => '#2e1a47', 'border' => '#e6dcf5', 'accent' => '#7c3aed', 'desc' => '#6b5b84', 'toolbar_bg' => '#f7f3fd', 'modal_bg' => '#ffffff', 'section_title' => '#4c1d95' ],
+            ],
+            [
+                'name'   => 'Koyu Mor',
+                'sub'    => 'Koyu mor zemin, açık mor vurgu',
+                'colors' => [ 'bg' => '#150f1d', 'card' => '#150f1d', 'text' => '#f2eff7', 'border' => '#322442', 'accent' => '#c49aef', 'desc' => '#a99cc0', 'toolbar_bg' => '#150f1d', 'modal_bg' => '#150f1d', 'section_title' => '#f2eff7' ],
             ],
             [
                 'name'   => 'Klasik Turuncu',

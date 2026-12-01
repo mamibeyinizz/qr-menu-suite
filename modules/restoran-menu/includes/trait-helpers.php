@@ -408,11 +408,11 @@ trait RMA_Helpers_Trait {
     ----------------------------------------------------------------- */
     private function get_nav_design_defaults() {
         return [
-            'preset'           => 'premium_gold',
-            'bg'               => '#150f1d',
-            'text'             => '#888888',
-            'active'           => '#c49aef',
-            'border_color'     => '#322442',
+            'preset'           => 'modern_white',
+            'bg'               => '#ffffff',
+            'text'             => '#6b5b84',
+            'active'           => '#7c3aed',
+            'border_color'     => '#e6dcf5',
             'padding_top'      => '12',
             'padding_bottom'   => '12',
             'btn_padding_h'    => '16',
@@ -450,19 +450,38 @@ trait RMA_Helpers_Trait {
        Not: nav_bg/nav_text/nav_active/badge_popular/nav_font_size gibi
        hiçbir yerde kullanılmayan eski anahtarlar kaldırıldı.
     ----------------------------------------------------------------- */
+    /**
+     * Zemin rengi üstünde okunur yazı rengi (WCAG parlaklığına göre beyaz ya da koyu mor).
+     *
+     * @param string $hex #rrggbb.
+     * @return string
+     */
+    private function on_color( $hex ) {
+        $hex = ltrim( (string) $hex, '#' );
+        if ( 6 !== strlen( $hex ) || ! ctype_xdigit( $hex ) ) {
+            return '#150f1d';
+        }
+        $l = 0.0;
+        foreach ( array( 0.2126 => 0, 0.7152 => 2, 0.0722 => 4 ) as $w => $i ) {
+            $c  = hexdec( substr( $hex, $i, 2 ) ) / 255;
+            $l += (float) $w * ( $c <= 0.03928 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 ) );
+        }
+        return $l < 0.30 ? '#ffffff' : '#150f1d';
+    }
+
     private function get_color_defaults() {
         return [
-            'bg'                => '#150f1d',
-            'card'              => '#150f1d',
-            'text'              => '#f2eff7',
-            'border'            => '#322442',
-            'accent'            => '#c49aef',
-            'desc'              => '#888888',
-            'toolbar_bg'        => '#150f1d',
-            'modal_bg'          => '#150f1d',
-            'section_title'     => '#f2eff7',
-            'filter_btn_border' => '#322442',
-            'filter_btn_text'   => '#888888',
+            'bg'                => '#ffffff',
+            'card'              => '#ffffff',
+            'text'              => '#2e1a47',
+            'border'            => '#e6dcf5',
+            'accent'            => '#7c3aed',
+            'desc'              => '#6b5b84',
+            'toolbar_bg'        => '#f7f3fd',
+            'modal_bg'          => '#ffffff',
+            'section_title'     => '#4c1d95',
+            'filter_btn_border' => '#d9c9f3',
+            'filter_btn_text'   => '#5b21b6',
         ];
     }
 
@@ -555,7 +574,7 @@ trait RMA_Helpers_Trait {
                 $css = "
 .rma-nav-btn.active {
     background: var(--rma-nav-active);
-    color: #150f1d !important;
+    color: var(--rma-nav-on-active, #150f1d) !important;
     border-radius: 20px;
     border-bottom: none !important;
     padding-left: calc(var(--rma-nav-btn-ph) + 4px);
