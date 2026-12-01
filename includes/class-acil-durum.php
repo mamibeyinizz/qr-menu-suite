@@ -437,7 +437,7 @@ class QRMS_Acil_Durum {
 .qad-card{background:#fff;border:1px solid #e2e5ec;border-radius:14px;padding:18px;margin-bottom:16px}
 .qad-card h2{margin:0 0 4px;font-size:17px}.qad-card p{margin:0;color:#646970}
 .qad-lock{max-width:380px;margin:40px auto;text-align:center;padding:32px 24px}.qad-lock-i{font-size:42px}.qad-lock form{display:flex;flex-direction:column;gap:12px;margin-top:16px}
-.qad-pin{font-size:28px;text-align:center;letter-spacing:12px;padding:10px;border-radius:10px;border:1px solid #c3c4c7;width:100%}
+.qad-pin{font-size:28px;text-align:center;letter-spacing:12px;padding:10px;border-radius:10px;border:1px solid #c3c4c7;width:100%;min-height:56px}.qad .qad-pin:focus{outline:none;border-color:#0d2b22;box-shadow:0 0 0 3px rgba(201,168,76,.45)}
 .qad-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .qad-bakim.on{border-color:#d63638;background:#fff5f5}
 .qad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:16px}
@@ -447,7 +447,7 @@ class QRMS_Acil_Durum {
 .qad-sw span{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .qad-sw.on{background:#00a32a}.qad-sw.on span{transform:translateX(24px)}.qad-sw:focus-visible{outline:2px solid #2271b1;outline-offset:2px}
 .qad-btn{min-height:44px;padding:0 20px;border-radius:10px;border:1px solid #c3c4c7;background:#f6f7f7;font-size:14px;font-weight:600;cursor:pointer}
-.qad-btn-p{background:#2271b1;border-color:#2271b1;color:#fff}.qad-btn-d{background:#d63638;border-color:#d63638;color:#fff}.qad-btn-g{background:#00a32a;border-color:#00a32a;color:#fff}
+.qad .qad-btn.qad-btn-p{background:#0d2b22;border-color:#0d2b22;color:#fff}.qad .qad-btn.qad-btn-p:hover{background:#14402f;border-color:#14402f}.qad-btn:focus-visible{outline:3px solid #c9a84c;outline-offset:2px}.qad-btn-d{background:#d63638;border-color:#d63638;color:#fff}.qad-btn-g{background:#00a32a;border-color:#00a32a;color:#fff}
 .qad-foot{display:flex;gap:12px;flex-wrap:wrap}
 @media (max-width:782px){.qad-row form,.qad-row .qad-btn,.qad-foot form,.qad-foot .qad-btn{width:100%}.qad-grid{grid-template-columns:1fr}.qad-lock{margin:16px auto}}
 </style>

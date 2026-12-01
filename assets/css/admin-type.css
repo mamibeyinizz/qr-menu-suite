@@ -171,7 +171,21 @@ body.qrms-premium-shell-active #qrms-shell-content .tablenav-pages a.button { co
 	body.qrms-premium-shell-active .qrms-shell__titles { min-width: 0; flex: 1 1 auto; }
 	body.qrms-premium-shell-active .qrms-shell__bc-ust { display: none; }
 	body.qrms-premium-shell-active .qrms-shell__breadcrumb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-	body.qrms-premium-shell-active .qrms-shell__title { overflow-wrap: anywhere; }
+	/* Başlık kelimenin ortasından bölünmesin ("Entegrasyon/lar"): kelime sığana dek
+	   küçülür, çok uzun tek kelime olursa en son çare olarak kırılır. */
+	body.qrms-premium-shell-active .qrms-shell__title {
+		overflow-wrap: break-word;
+		word-break: normal;
+		hyphens: manual;
+		font-size: clamp(15px, 4.2vw, 22px);
+	}
+	/* Üst çubuktaki hesap rozeti telefonda yalnız avatar: yan boşluklar daraltılır ki
+	   başlığa yer kalsın. */
+	body.qrms-premium-shell-active .qrms-shell__header { gap: 8px; }
+	body.qrms-premium-shell-active .qrms-shell__header-end { gap: 6px; }
+	body.qrms-premium-shell-active .qrms-shell__header-end .qrms-shell__account-wrap { padding: 2px; }
+	/* Tek kalan (tek sayılı) özet kartı tam genişlikte: yarım boş satır kalmaz. */
+	body.qrms-premium-shell-active #qrms-shell-content .qrms-hub-stats-row-items > .qrms-hub-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 	/* Gereksiz WordPress "Ekran ayarları" düğmesi. */
 	body.qrms-premium-shell-active #screen-meta-links,

@@ -1234,3 +1234,32 @@ body.qrms-premium-shell-active .qrms-shell__content .qrms-hub-intro {
 .qrms-yon__metin { color: #1d2a24; }
 .qrms-yon__baslik:focus-visible,
 .qrms-yon__link:focus-visible { outline: 2px solid #7f6419; outline-offset: 2px; border-radius: 6px; }
+
+
+/* ==========================================================================
+   Genel Bakış, Entegrasyonlar & Kısa Kodlar, Acil Durum — yerleşim
+   İçerik, panel içerik alanının %90'ıdır: sağdan ve soldan %5 boşluk. WordPress'in
+   .wrap kenar boşluğu (2px / 20px) ve sayfaların kendi max-width sınırları sağ-sol
+   simetrisini bozuyordu (ör. Acil Durum: sol %3,6, sağ %6,7).
+   ========================================================================== */
+body.toplevel_page_qrms-overview .qrms-shell__content,
+body.qr-menu_page_qrms-shortcodes .qrms-shell__content,
+body.qr-menu_page_qrms-acil-durum .qrms-shell__content {
+	padding-inline: 5%;
+	box-sizing: border-box;
+}
+
+body.toplevel_page_qrms-overview .qrms-shell__content > .wrap,
+body.qr-menu_page_qrms-shortcodes .qrms-shell__content > .wrap,
+body.qr-menu_page_qrms-acil-durum .qrms-shell__content > .wrap,
+body.toplevel_page_qrms-overview .qrms-shell__content > .qrms-yon {
+	box-sizing: border-box;
+	margin-inline: 0;
+	max-width: none;
+	width: 100%;
+}
+
+/* Kartların içindeki metin kenara yapışmasın (sıfır değil, aşırı da değil). */
+body.toplevel_page_qrms-overview .qrms-hub-links { padding-bottom: 14px; }
+body.toplevel_page_qrms-overview .qrms-overview-group-head { padding-block: 10px; padding-right: 12px; }
+body.toplevel_page_qrms-overview .qrms-hub-stats:not(.qrms-hub-stats-stacked) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
