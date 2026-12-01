@@ -1262,7 +1262,7 @@ trait RMA_Kampanya_Banner_Admin_Trait {
                                             <option value="<?php echo esc_attr( $gecis_anahtar ); ?>" <?php selected( $ayar['gecis'], $gecis_anahtar ); ?>><?php echo esc_html( $gecis_etiket ); ?></option>
                                         <?php endforeach; ?>
                                     </select>
-                                    <p class="description rma-desc">Kaydırma klasik karusel hissi verir; solma daha sakin bir geçiştir.</p>
+                                    <p class="description rma-desc">Kaydırma klasik karusel hissi verir ve yan görsellerin kenarı hafifçe görünür (ziyaretçiye "devamı var" ipucu). Solma daha sakin bir geçiştir ama görseller üst üste durduğu için yan görseller görünmez.</p>
                                 </td>
                             </tr>
                         </table>
