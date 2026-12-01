@@ -7,7 +7,7 @@
  */
 
 .qmo-sepet-root {
-	--qmo-bg: #150f1c;
+	--qmo-bg: #150f1d;
 	--qmo-card: #16161a;
 	--qmo-gold: #c49aef;
 	--qmo-gold2: #dabff5;
@@ -88,8 +88,8 @@
 	padding: 11px 16px;
 	border: 1px solid rgba(196, 154, 239, 0.35);
 	border-radius: 14px;
-	background: rgba(21, 15, 28, 0.97);
-	box-shadow: 0 8px 28px rgba(21, 15, 28, 0.5);
+	background: rgba(21, 15, 29, 0.97);
+	box-shadow: 0 8px 28px rgba(21, 15, 29, 0.5);
 	cursor: pointer;
 	transition: opacity 0.18s ease, transform 0.18s ease;
 	box-sizing: border-box;
@@ -151,7 +151,7 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	position: fixed;
 	inset: 0;
 	z-index: 2147482701;
-	background: rgba(21, 15, 28, 0.6);
+	background: rgba(21, 15, 29, 0.6);
 	display: none;
 }
 
@@ -329,7 +329,7 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	width: 100%;
 	box-sizing: border-box;
 	margin-top: 9px;
-	background: #150f1c;
+	background: #150f1d;
 	border: 1px solid rgba(255, 255, 255, 0.08);
 	border-radius: 9px;
 	color: var(--qmo-txt);

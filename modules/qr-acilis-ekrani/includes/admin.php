@@ -157,7 +157,7 @@ trait QRMS_AE_Admin {
 					array(
 						'label'  => __( 'Görünen rozet', 'qrms' ),
 						'value'  => $badges,
-						'accent' => '#0ea5e9',
+						'accent' => '#b485f1',
 						'url'    => $this->admin_url_for( 'qrms-ae-butonlar' ),
 					),
 					array(
@@ -556,12 +556,12 @@ trait QRMS_AE_Admin {
 		return array(
 			array(
 				'name'       => __( 'Premium (varsayılan)', 'qrms' ),
-				'bg'         => '#141116',
+				'bg'         => '#160f1d',
 				'btn'        => '#c49aef',
 				'text'       => '#ffffff',
 				'surface'    => '#ffffff',
 				'surface_op' => 12,
-				'bar'        => '#131116',
+				'bar'        => '#150f1c',
 				'bar_op'     => 38,
 				'loader'     => '#c49aef',
 				'scheme'     => 'dark',

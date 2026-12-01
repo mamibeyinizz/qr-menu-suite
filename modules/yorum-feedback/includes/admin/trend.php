@@ -45,7 +45,7 @@ function qrm_pro_trend_drop_threshold($settings = null) {
  */
 function qrm_pro_active_criteria_for_trend(array $settings) {
     $palette = [
-        isset($settings['auto_color_1']) ? $settings['auto_color_1'] : '#2271b1',
+        isset($settings['auto_color_1']) ? $settings['auto_color_1'] : '#8949dc',
         isset($settings['auto_color_2']) ? $settings['auto_color_2'] : '#10b981',
         isset($settings['auto_color_3']) ? $settings['auto_color_3'] : '#f59e0b',
         '#8b5cf6',

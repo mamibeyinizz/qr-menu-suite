@@ -749,8 +749,8 @@ function qrm_reward_admin_preview_box($default_template) {
             <h3>👁 Canlı Önizleme</h3>
             <p class="description">Metin ve renkleri değiştirdikçe anında güncellenir.</p>
             <div style="background:#0f172a1a; padding:22px; border-radius:12px;">
-                <div class="qrm-rw-preview-modal" style="background:#fff; color:#1e293b; border-radius:18px; padding:24px 20px; text-align:center; box-shadow:0 10px 30px rgba(21,15,28,.15);">
-                    <div style="width:46px;height:46px;border-radius:50%;background:rgba(21,15,28,.06);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 12px;">🎁</div>
+                <div class="qrm-rw-preview-modal" style="background:#fff; color:#1e293b; border-radius:18px; padding:24px 20px; text-align:center; box-shadow:0 10px 30px rgba(21,15,29,.15);">
+                    <div style="width:46px;height:46px;border-radius:50%;background:rgba(21,15,29,.06);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 12px;">🎁</div>
                     <div class="qrm-rw-preview-title" style="font-size:17px;font-weight:700;margin-bottom:8px;"></div>
                     <div class="qrm-rw-preview-text" style="font-size:13px;line-height:1.5;opacity:.82;margin-bottom:18px;"></div>
                     <div class="qrm-rw-preview-btn" style="background:#10b981;color:#fff;font-size:14px;font-weight:600;padding:13px 16px;border-radius:10px;"></div>

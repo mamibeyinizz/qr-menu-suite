@@ -106,7 +106,7 @@ class QRMS_Acilis_Ekrani {
 			'bg_overlay_strength' => 55,
 			'bg_scheme'           => 'auto',
 			'bg_color'            => '#f7f9fc',
-			'button_bg_color'     => '#0073aa',
+			'button_bg_color'     => '#8a41ea',
 			'button_text_color'   => '#ffffff',
 			// NOT: button_font_size v3.6'dan beri frontend'i etkilemiyor —
 			// CTA'nın ölçüsü stylesheet'te sabittir. Anahtar veri kaybı
@@ -161,7 +161,7 @@ class QRMS_Acilis_Ekrani {
 			'payment_marquee_speed'     => 18,
 			// Logo şeridi (tam genişlik üst banner)
 			'logo_bar_height'     => 96,
-			'logo_bar_color'      => '#150f1c',
+			'logo_bar_color'      => '#150f1d',
 			'logo_bar_opacity'    => 32,
 			// Sağ üst yüklenme göstergesi. Konum sabittir (top-right).
 			'loader_position'     => 'top-right',

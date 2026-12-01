@@ -28,7 +28,7 @@ trait QRMS_AE_Payments {
             'kart' => array(
                 'label' => 'Kart',
                 'i18n'  => 'pay_kart',
-                'color' => '#2b6cb0',
+                'color' => '#8549d3',
                 'glyph' => 'card',
             ),
             // Doğru marka adı Edenred'dir; "Ticket Restaurant" da aynı firmadır.
@@ -44,7 +44,7 @@ trait QRMS_AE_Payments {
             ),
             'sodexo' => array(
                 'label' => 'Sodexo',
-                'color' => '#0a3d91',
+                'color' => '#5613ad',
                 'glyph' => 'card',
             ),
             'setcard' => array(
@@ -67,7 +67,7 @@ trait QRMS_AE_Payments {
     private function payment_glyph_shapes() {
         // Arkalıklar TAM OPAK marka rengindedir (opacity düşürülmez); arkaplan
         // fotoğrafından ayrışsınlar diye ince koyu bir kenarlık taşırlar.
-        $edge = ' stroke="rgba(21,15,28,0.15)" stroke-width="0.5"';
+        $edge = ' stroke="rgba(21,15,29,0.15)" stroke-width="0.5"';
 
         return array(
             // Nakit: madeni para arkalık + üzerinde beyaz banknot penceresi

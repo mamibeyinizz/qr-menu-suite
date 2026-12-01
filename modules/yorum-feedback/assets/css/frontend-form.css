@@ -145,7 +145,7 @@ html body .qrm-cf-scope .qrm-cf-form-el {
 
 html body .qrm-cf-scope .qrm-cf-form {
 	border-radius: 22px;
-	box-shadow: 0 20px 50px -24px rgba(21, 15, 28, .55), 0 0 0 1px var(--qm-line);
+	box-shadow: 0 20px 50px -24px rgba(21, 15, 29, .55), 0 0 0 1px var(--qm-line);
 	animation: qm-rise .6s cubic-bezier(.2, .8, .2, 1) both;
 }
 

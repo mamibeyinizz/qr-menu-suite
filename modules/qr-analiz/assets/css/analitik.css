@@ -11,7 +11,7 @@
 
 .qrms-an {
 	--qrms-an-gold: #c49aef;
-	--qrms-an-blue: #3b82f6;
+	--qrms-an-blue: #a267ee;
 	--qrms-an-ink: #111827;
 	/*
 	 * İKİ SOLUK METİN TONU — ikisi de modülün KULLANDIĞI bütün zeminlerde
@@ -53,7 +53,7 @@
 	--qrms-an-warning: #f59e0b;
 	--qrms-an-warning-ink: #b45309;
 	--qrms-an-info: var(--qrms-an-blue);
-	--qrms-an-info-ink: #1d4ed8;
+	--qrms-an-info-ink: #7725e2;
 	--qrms-an-secondary: #8b5cf6;
 	--qrms-an-teal: #0891b2;
 	--qrms-an-neutral-ink: #475569;
@@ -188,8 +188,8 @@
 }
 
 .qrms-an-teshis-bilgi {
-	background: #eff6ff;
-	border-color: #bfdbfe;
+	background: #f8f3fe;
+	border-color: #e3d1fa;
 	border-left-color: var(--qrms-an-info);
 }
 
@@ -1143,7 +1143,7 @@
 }
 
 .qrms-an-bar-gold { background: linear-gradient( 180deg, var(--qrms-an-gold) 0%, #f0d084 100% ); }
-.qrms-an-bar-blue { background: linear-gradient( 180deg, var(--qrms-an-blue) 0%, #93c5fd 100% ); }
+.qrms-an-bar-blue { background: linear-gradient( 180deg, var(--qrms-an-blue) 0%, #d1b5f7 100% ); }
 
 .qrms-an-barlabel {
 	color: var(--qrms-an-soft);
@@ -1537,7 +1537,7 @@
 
 .qrms-an-modal {
 	align-items: center;
-	background: rgba( 21, 15, 28, .6 );
+	background: rgba( 21, 15, 29, .6 );
 	display: flex;
 	inset: 0;
 	justify-content: center;
@@ -1549,7 +1549,7 @@
 .qrms-an-modal-box {
 	background: #fff;
 	border-radius: 14px;
-	box-shadow: 0 20px 60px rgba( 21, 15, 28, .3 );
+	box-shadow: 0 20px 60px rgba( 21, 15, 29, .3 );
 	max-width: 420px;
 	padding: 26px 22px 20px;
 	text-align: center;

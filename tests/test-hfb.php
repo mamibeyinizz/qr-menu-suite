@@ -83,7 +83,7 @@ qrms_test(
 
 		qrms_assert_true( ! array_key_exists( 'variant', $opts ), 'varyant ayarı yok' );
 		qrms_assert_true( ! array_key_exists( 'mobile_panel_gradient_start', $opts ), 'eski gradient yok' );
-		qrms_assert_same( '#150f1c', $opts['bg_color'], 'varsayılan zemin' );
+		qrms_assert_same( '#150f1d', $opts['bg_color'], 'varsayılan zemin' );
 		qrms_assert_same( '#c49aef', $opts['icon_color'], 'varsayılan ikon rengi' );
 		qrms_assert_same( 160, (int) $opts['logo_width_desktop'], 'varsayılan logo genişliği' );
 
@@ -100,7 +100,7 @@ qrms_test(
 			);
 		}
 
-		qrms_assert_contains( '--hfb-header-bg:#150f1c', $header, 'CSS değişkeni basılır' );
+		qrms_assert_contains( '--hfb-header-bg:#150f1d', $header, 'CSS değişkeni basılır' );
 	}
 );
 
@@ -477,7 +477,7 @@ qrms_test(
 			$cur
 		);
 
-		qrms_assert_same( '#150f1c', $kotu['bg_color'], 'geçersiz renk reddedildi' );
+		qrms_assert_same( '#150f1d', $kotu['bg_color'], 'geçersiz renk reddedildi' );
 		qrms_assert_same( '#abc', $kotu['icon_color'], '3 haneli hex kabul' );
 	}
 );
@@ -547,7 +547,7 @@ qrms_test(
 				'label'       => 'Rezervasyon',
 				'url'         => 'https://ornek.test/rezervasyon',
 				'bg_color'    => '#c49aef',
-				'text_color'  => '#150f1c',
+				'text_color'  => '#150f1d',
 				'shape'       => 'pill',
 				'font'        => 'Playfair Display',
 				'font_size'   => 15,
@@ -626,7 +626,7 @@ qrms_test(
 				'hfb_hamburger_font_weight'         => '550',
 				'hfb_hamburger_font_align'          => 'justify',
 				'hfb_hamburger_close_icon_color'    => '#ff00aa',
-				'hfb_hamburger_panel_bg_color'      => '#150f1c',
+				'hfb_hamburger_panel_bg_color'      => '#150f1d',
 			),
 			$hfb->get_hamburger_options()
 		);
@@ -885,7 +885,7 @@ qrms_test(
 		update_option(
 			'hfb_hamburger_options',
 			array(
-				'panel_bg_color' => '#150f1c',
+				'panel_bg_color' => '#150f1d',
 				'font_color'     => '#dddddd',
 			)
 		);
@@ -907,7 +907,7 @@ qrms_test(
 		qrms_assert_same( 0, (int) $opts['logo_height_auto'], 'otomatik oran kapalı devralındı' );
 
 		// Mevcut kaydedilmiş veri korunur.
-		qrms_assert_same( '#150f1c', $opts['panel_bg_color'], 'panel zemini korunur' );
+		qrms_assert_same( '#150f1d', $opts['panel_bg_color'], 'panel zemini korunur' );
 		qrms_assert_same( '#dddddd', $opts['font_color'], 'yazı rengi korunur' );
 
 		// Kaydedilmiş bir Görünüm değeri varsa geçiş onu EZMEZ.
@@ -1038,7 +1038,7 @@ qrms_test(
 				'hfb_hamburger_menu_divider_color'  => '#334455',
 				'hfb_hamburger_menu_arrow_color'    => '#ff2200',
 				'hfb_hamburger_social_border_color' => '#445566',
-				'hfb_hamburger_social_bg_color'     => '#150f1c',
+				'hfb_hamburger_social_bg_color'     => '#150f1d',
 				'hfb_hamburger_social_icon_color'   => '#ffcc00',
 				'hfb_hamburger_btn_bg_color'        => '#381f54',
 				'hfb_hamburger_btn_shape'           => 'rounded',
@@ -1064,7 +1064,7 @@ qrms_test(
 		qrms_assert_contains( '--hfb-panel-menu-divider:#334455', $html, 'ayraç rengi' );
 		qrms_assert_contains( '--hfb-panel-menu-arrow:#ff2200', $html, 'ok rengi' );
 		qrms_assert_contains( '--hfb-panel-social-border:#445566', $html, 'sosyal çerçeve' );
-		qrms_assert_contains( '--hfb-panel-social-bg:#150f1c', $html, 'sosyal zemin' );
+		qrms_assert_contains( '--hfb-panel-social-bg:#150f1d', $html, 'sosyal zemin' );
 		qrms_assert_contains( '--hfb-panel-social-icon:#ffcc00', $html, 'sosyal glyph' );
 		qrms_assert_contains( '--hfb-panel-btn-bg:#381f54', $html, 'buton zemini' );
 		qrms_assert_contains( '--hfb-panel-btn-radius:10px', $html, 'yuvarlatılmış buton' );
@@ -1148,14 +1148,14 @@ qrms_test(
 				// Liste satırı renkleri.
 				'hfb_hamburger_menu_link_color'        => '#AABBCC',
 				'hfb_hamburger_menu_hover_color'       => 'javascript:alert(1)',
-				'hfb_hamburger_menu_divider_color'     => '#123456',
+				'hfb_hamburger_menu_divider_color'     => '#431979',
 				'hfb_hamburger_menu_arrow_color'       => '#654321',
 				// Sosyal ikon renkleri; zemin boş = şeffaf.
-				'hfb_hamburger_social_border_color'    => '#150f1c',
+				'hfb_hamburger_social_border_color'    => '#150f1d',
 				'hfb_hamburger_social_bg_color'        => '   ',
 				'hfb_hamburger_social_icon_color'      => '#ff8800',
 				// Panel geneli buton varsayılanları.
-				'hfb_hamburger_btn_bg_color'           => '#010203',
+				'hfb_hamburger_btn_bg_color'           => '#170d26',
 				'hfb_hamburger_btn_shape'              => 'hexagon',
 				'hfb_hamburger_btn_font_family'        => 'Comic Sans',
 				'hfb_hamburger_btn_font_size'          => '99',
@@ -1193,14 +1193,14 @@ qrms_test(
 
 		qrms_assert_same( '#AABBCC', $temiz['menu_link_color'], 'geçerli hex olduğu gibi korunur' );
 		qrms_assert_same( '#c49aef', $temiz['menu_hover_color'], 'geçersiz renk varsayılana düşer' );
-		qrms_assert_same( '#123456', $temiz['menu_divider_color'], 'ayraç rengi' );
+		qrms_assert_same( '#431979', $temiz['menu_divider_color'], 'ayraç rengi' );
 		qrms_assert_same( '#654321', $temiz['menu_arrow_color'], 'ok rengi' );
 
-		qrms_assert_same( '#150f1c', $temiz['social_border_color'], 'sosyal çerçeve rengi' );
+		qrms_assert_same( '#150f1d', $temiz['social_border_color'], 'sosyal çerçeve rengi' );
 		qrms_assert_same( '', $temiz['social_bg_color'], 'boş bırakılan zemin şeffaf kalır' );
 		qrms_assert_same( '#ff8800', $temiz['social_icon_color'], 'sosyal glyph rengi' );
 
-		qrms_assert_same( '#010203', $temiz['btn_bg_color'], 'buton zemini' );
+		qrms_assert_same( '#170d26', $temiz['btn_bg_color'], 'buton zemini' );
 		qrms_assert_same( 'pill', $temiz['btn_shape'], 'bilinmeyen şekil varsayılana düşer' );
 		qrms_assert_same( 'Playfair Display', $temiz['btn_font_family'], 'bilinmeyen font reddedildi' );
 		qrms_assert_same( 32, (int) $temiz['btn_font_size'], 'punto üst sınır' );
@@ -1238,7 +1238,7 @@ qrms_test(
 
 		$hamburger['panel_bg_image']      = 42;
 		$hamburger['panel_bg_opacity']    = 40;
-		$hamburger['social_bg_color']     = '#150f1c';
+		$hamburger['social_bg_color']     = '#150f1d';
 		$hamburger['menu_arrow_color']    = '#ff0000';
 		$hamburger['logo_width']          = 200;
 		$hamburger['btn_shape']           = 'square';
@@ -1248,7 +1248,7 @@ qrms_test(
 		qrms_assert_contains( 'hfb-mobile-panel__bg', $ozel, 'arka plan katmanı basılır' );
 		qrms_assert_contains( '--hfb-panel-bg-image:url(https://restoran.test', $ozel, 'görsel adresi' );
 		qrms_assert_contains( '--hfb-panel-bg-opacity:0.4', $ozel, 'opaklık 0–1 aralığına çevrilir' );
-		qrms_assert_contains( '--hfb-panel-social-bg:#150f1c', $ozel, 'sosyal zemin rengi' );
+		qrms_assert_contains( '--hfb-panel-social-bg:#150f1d', $ozel, 'sosyal zemin rengi' );
 		qrms_assert_contains( '--hfb-panel-menu-arrow:#ff0000', $ozel, 'ok rengi' );
 		qrms_assert_contains( '--hfb-panel-logo-w:200px', $ozel, 'panel logo ölçüsü (tek set)' );
 		qrms_assert_contains( '--hfb-panel-btn-radius:0', $ozel, 'köşeli buton' );
@@ -1265,7 +1265,7 @@ qrms_test(
 			'hfb_hamburger_options',
 			array(
 				'btn_bg_color'   => '#00ff00',
-				'btn_text_color' => '#150f1c',
+				'btn_text_color' => '#150f1d',
 				'btn_shape'      => 'square',
 				'btn_font_size'  => 22,
 				'blocks'         => array(
@@ -1284,7 +1284,7 @@ qrms_test(
 		$html      = $hfb->render_header( $hfb->get_header_options(), $hamburger );
 
 		qrms_assert_contains( 'background-color:#00ff00', $html, 'panel varsayılanı butona iner' );
-		qrms_assert_contains( 'color:#150f1c', $html, 'panel yazı rengi' );
+		qrms_assert_contains( 'color:#150f1d', $html, 'panel yazı rengi' );
 		qrms_assert_contains( 'font-size:22px', $html, 'panel punto varsayılanı' );
 		qrms_assert_contains( 'hfb-mobile-panel__btn--square', $html, 'panel şekil varsayılanı' );
 
@@ -1450,8 +1450,8 @@ qrms_test(
 				'hfb_footer_email'                   => 'info@ornek.test',
 				'hfb_footer_brand_font_family'       => 'Comic Sans',
 				'hfb_footer_brand_font_size_desktop' => '99',
-				'hfb_footer_brand_font_color'        => '#abcdef',
-				'hfb_footer_menu_item_hover_color'   => '#112233',
+				'hfb_footer_brand_font_color'        => '#d6c0f3',
+				'hfb_footer_menu_item_hover_color'   => '#2a1744',
 				'hfb_footer_logo_width_desktop'      => '999',
 				'hfb_footer_call_enabled'            => '1',
 				'hfb_footer_call_garson_label'       => '  Garson  ',
@@ -1469,8 +1469,8 @@ qrms_test(
 		qrms_assert_same( 'info@ornek.test', $temiz['email'], 'e-posta durur' );
 		qrms_assert_same( 'Playfair Display', $temiz['brand_font_family'], 'bilinmeyen font reddedildi' );
 		qrms_assert_same( 32, (int) $temiz['brand_font_size_desktop'], 'punto üst sınır' );
-		qrms_assert_same( '#abcdef', $temiz['brand_font_color'], 'renk' );
-		qrms_assert_same( '#112233', $temiz['menu_item_hover_color'], 'menü hover rengi' );
+		qrms_assert_same( '#d6c0f3', $temiz['brand_font_color'], 'renk' );
+		qrms_assert_same( '#2a1744', $temiz['menu_item_hover_color'], 'menü hover rengi' );
 		qrms_assert_same( 320, (int) $temiz['logo_width_desktop'], 'logo genişlik üst sınır' );
 		qrms_assert_same( 1, (int) $temiz['call_enabled'], 'çağrı açık' );
 		qrms_assert_same( 'Garson', $temiz['call_garson_label'], 'buton metni' );
@@ -1570,7 +1570,7 @@ qrms_test(
 		$hfb  = qrms_hfb();
 		$opts = $hfb->get_footer_options();
 		$opts['call_enabled']    = 1;
-		$opts['btn_bg_color']    = '#112233';
+		$opts['btn_bg_color']    = '#2a1744';
 		$opts['btn_text_color']  = '#fefefe';
 		$opts['btn_shape']       = 'rounded';
 		$opts['btn_font_family'] = 'Inter';
@@ -1579,7 +1579,7 @@ qrms_test(
 
 		$html = $hfb->render_footer( $opts );
 
-		qrms_assert_contains( '--hfb-btn-bg:#112233', $html, 'zemin rengi değişkeni' );
+		qrms_assert_contains( '--hfb-btn-bg:#2a1744', $html, 'zemin rengi değişkeni' );
 		qrms_assert_contains( '--hfb-btn-color:#fefefe', $html, 'yazı rengi değişkeni' );
 		qrms_assert_contains( '--hfb-btn-radius:10px', $html, 'yuvarlatılmış şekil' );
 		qrms_assert_contains( '--hfb-btn-font:', $html, 'font yığını basılır' );
@@ -1591,7 +1591,7 @@ qrms_test(
 
 		$GLOBALS['qrms_test']['is_admin'] = true;
 		$onizleme = $hfb->render_footer( $opts );
-		qrms_assert_contains( '--hfb-btn-bg:#112233', $onizleme, 'önizlemede zemin' );
+		qrms_assert_contains( '--hfb-btn-bg:#2a1744', $onizleme, 'önizlemede zemin' );
 		qrms_assert_contains( '--hfb-btn-radius:10px', $onizleme, 'önizlemede şekil' );
 		qrms_assert_contains( 'hfb-icon--call', $onizleme, 'önizlemede ikon' );
 		qrms_assert_true( false === strpos( $onizleme, 'data-qmo-cagri' ), 'önizlemede AJAX yok' );
@@ -1646,7 +1646,7 @@ qrms_test(
 		qrms_assert_contains( 'font-family: var(--hfb-btn-font, inherit)', $css, 'font değişkeni' );
 		qrms_assert_contains( 'font-size: var(--hfb-btn-size, 14px)', $css, 'punto değişkeni' );
 		qrms_assert_contains( 'font-weight: var(--hfb-btn-weight, 600)', $css, 'kalınlık değişkeni' );
-		qrms_assert_contains( 'linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(21, 15, 28, 0.08))', $css, 'gradient overlay' );
+		qrms_assert_contains( 'linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(21, 15, 29, 0.08))', $css, 'gradient overlay' );
 		qrms_assert_contains( 'background-blend-mode: overlay', $css, 'blend overlay' );
 		qrms_assert_contains( 'transform: translateY(-3px)', $css, 'masaüstü hover kalkış' );
 		qrms_assert_contains( '@keyframes btn-spin', $css, 'spinner animasyonu' );
@@ -1667,7 +1667,7 @@ qrms_test(
 		qrms_assert_contains( 'hfb-footer__call-btn--secondary', $css, 'V3 secondary CTA' );
 		qrms_assert_contains( 'flex: 1 1 0', $css, 'iki buton eşit genişlik' );
 		qrms_assert_contains( 'transform: scale(0.98)', $css, ':active dokunma' );
-		qrms_assert_contains( 'background: var(--hfb-ink, #150f1c)', $css, 'sticky bar zemini (düz yüzey)' );
+		qrms_assert_contains( 'background: var(--hfb-ink, #150f1d)', $css, 'sticky bar zemini (düz yüzey)' );
 		qrms_assert_contains( '@media (min-width: 769px)', $css, 'masaüstü sticky çubuk hizası' );
 		qrms_assert_contains( 'max-width: 440px', $css, 'masaüstü çubuk genişliği' );
 		$trait = file_get_contents( QRMS_PLUGIN_DIR . 'modules/header-footer-builder/includes/trait-frontend.php' );

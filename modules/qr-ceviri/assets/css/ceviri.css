@@ -18,7 +18,7 @@
 
 /* Ana buton — Bayrak + Metin modu */
 .qrmenu-current-btn {
-	background-color: var(--rma-ceviri-bg-text, #150f1c);
+	background-color: var(--rma-ceviri-bg-text, #150f1d);
 	color: #fff;
 	padding: 10px 15px;
 	border-radius: 6px;
@@ -54,7 +54,7 @@
 
 /* Sadece Bayrak — Kare mod */
 .qrmenu-flags-only-mod .qrmenu-current-btn {
-	background-color: var(--rma-ceviri-bg-only, #150f1c);
+	background-color: var(--rma-ceviri-bg-only, #150f1d);
 	min-width: 44px;
 	width: 44px;
 	height: 44px;
@@ -88,7 +88,7 @@
 	background-color: #181120;
 	border: 1px solid #322442;
 	border-radius: 8px;
-	box-shadow: 0 12px 36px rgba(21, 15, 28, 0.65);
+	box-shadow: 0 12px 36px rgba(21, 15, 29, 0.65);
 	z-index: 999999;
 	flex-direction: column;
 	overflow-y: auto;

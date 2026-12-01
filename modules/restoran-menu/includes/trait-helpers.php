@@ -409,7 +409,7 @@ trait RMA_Helpers_Trait {
     private function get_nav_design_defaults() {
         return [
             'preset'           => 'premium_gold',
-            'bg'               => '#150f1c',
+            'bg'               => '#150f1d',
             'text'             => '#888888',
             'active'           => '#c49aef',
             'border_color'     => '#322442',
@@ -452,14 +452,14 @@ trait RMA_Helpers_Trait {
     ----------------------------------------------------------------- */
     private function get_color_defaults() {
         return [
-            'bg'                => '#150f1c',
-            'card'              => '#150f1c',
+            'bg'                => '#150f1d',
+            'card'              => '#150f1d',
             'text'              => '#f2eff7',
             'border'            => '#322442',
             'accent'            => '#c49aef',
             'desc'              => '#888888',
-            'toolbar_bg'        => '#150f1c',
-            'modal_bg'          => '#150f1c',
+            'toolbar_bg'        => '#150f1d',
+            'modal_bg'          => '#150f1d',
             'section_title'     => '#f2eff7',
             'filter_btn_border' => '#322442',
             'filter_btn_text'   => '#888888',
@@ -555,7 +555,7 @@ trait RMA_Helpers_Trait {
                 $css = "
 .rma-nav-btn.active {
     background: var(--rma-nav-active);
-    color: #150f1c !important;
+    color: #150f1d !important;
     border-radius: 20px;
     border-bottom: none !important;
     padding-left: calc(var(--rma-nav-btn-ph) + 4px);

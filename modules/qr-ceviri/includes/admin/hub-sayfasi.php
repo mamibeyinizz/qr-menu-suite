@@ -329,7 +329,7 @@ if ( ! function_exists( 'qrms_module_qr_ceviri_hub' ) ) {
 			array(
 				'title'  => QRMS_Helpers::get_module_name( 'qr-ceviri' ),
 				'intro'  => 'Çeviri işleri adımlara ayrıldı. Sıra zorunlu değil — istediğiniz karta dokunun.',
-				'accent' => '#2271b1',
+				'accent' => '#8949dc',
 				'notice' => qrms_module_qr_ceviri_dikkat_html(),
 				'cards'  => qrms_module_qr_ceviri_hub_kartlari(),
 			)

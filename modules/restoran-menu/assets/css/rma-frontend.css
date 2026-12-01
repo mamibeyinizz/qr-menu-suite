@@ -79,7 +79,7 @@
     --rma-field-bg: var(--rma-card);
     --rma-field-border: var(--rma-border);
 }
-@supports (color: color-mix(in srgb, #150f1c 50%, #fff)) {
+@supports (color: color-mix(in srgb, #150f1d 50%, #fff)) {
     .rma-wrap {
         --rma-field-bg: color-mix(in srgb, var(--rma-text) 6%, var(--rma-card));
         --rma-field-border: color-mix(in srgb, var(--rma-text) 16%, var(--rma-border));
@@ -195,7 +195,7 @@
 .rma-filter-badge {
     display: none;
     background: var(--rma-accent);
-    color: #150f1c;
+    color: #150f1d;
     border-radius: 50%;
     font-size: 0.6rem;
     font-weight: 800;
@@ -230,7 +230,7 @@
     position: fixed;
     inset: 0;
     z-index: 999980;
-    background: rgba(21, 15, 28, 0.75);
+    background: rgba(21, 15, 29, 0.75);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     animation: rmaPanelBgIn .25s ease;
@@ -318,7 +318,7 @@
 }
 .rma-panel-close:hover {
     background: var(--rma-accent) !important;
-    color: #150f1c !important;
+    color: #150f1d !important;
     border-color: var(--rma-accent) !important;
     transform: rotate(90deg) !important;
 }
@@ -424,7 +424,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    color: #150f1c;
+    color: #150f1d;
     font-size: 0.55rem;
     font-weight: 800;
 }
@@ -493,7 +493,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    color: #150f1c;
+    color: #150f1d;
     font-size: 0.52rem;
     font-weight: 800;
 }
@@ -549,7 +549,7 @@
     border: none !important;
     border-radius: 12px !important;
     background: linear-gradient(135deg, var(--rma-accent), color-mix(in srgb, var(--rma-accent) 75%, #fff)) !important;
-    color: #150f1c !important;
+    color: #150f1d !important;
     font-family: var(--rma-font-body) !important;
     font-size: 0.88rem !important;
     font-weight: 700 !important;
@@ -761,7 +761,7 @@
     z-index: 2;
     max-width: calc(100% - 10px);
 }
-.rma-badge { font-family: var(--rma-font-body); font-size: .6rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: #150f1c; padding: 2px 6px; border-radius: 4px; line-height: 1.35; white-space: nowrap; }
+.rma-badge { font-family: var(--rma-font-body); font-size: .6rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: #150f1d; padding: 2px 6px; border-radius: 4px; line-height: 1.35; white-space: nowrap; }
 .rma-badge.new         { background:#17703b; color:#fff; }
 .rma-badge.popular     { background:var(--rma-accent); }
 .rma-badge.discount    { background:#a83226; color:#fff; }
@@ -1025,7 +1025,7 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(21,15,28,0.85);
+    background: rgba(21,15,29,0.85);
     z-index: 999990;
     justify-content: center;
     align-items: flex-end;
@@ -1035,7 +1035,7 @@
 }
 .rma-modal-overlay.open { display:flex; }
 .rma-modal-overlay.rma-closing {
-    background: rgba(21,15,28,0) !important;
+    background: rgba(21,15,29,0) !important;
     backdrop-filter: blur(0) !important;
     -webkit-backdrop-filter: blur(0) !important;
 }
@@ -1093,7 +1093,7 @@
     .rma-modal-img-wrap::before { animation: none !important; transition: none !important; }
     .rma-modal-img { transition: none !important; }}
 .rma-modal-close { position:absolute; top:8px; right:8px; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.08); border:1px solid var(--rma-border); display:flex; align-items:center; justify-content:center; color:var(--rma-desc); cursor:pointer; z-index:2; font-size:15px; line-height:1; transition:background .2s, color .2s; }
-.rma-modal-close:hover { background:var(--rma-accent); color:#150f1c; border-color:var(--rma-accent); }
+.rma-modal-close:hover { background:var(--rma-accent); color:#150f1d; border-color:var(--rma-accent); }
 .rma-modal-img { width:100%; height:230px; object-fit:cover; display:block; border-radius:22px 22px 0 0; position:relative; z-index:1; transition:opacity .26s ease; }
 @media (min-width:640px) { .rma-modal-img { border-radius:20px 20px 0 0; height:260px; } }
 .rma-modal-img.rma-img-placeholder {
@@ -1146,7 +1146,7 @@
 .rma-allergen-list { display:flex; flex-wrap:wrap; gap:6px; }
 .rma-allergen-tag { background:rgba(214,69,69,0.07); border:1px solid rgba(214,69,69,0.22); padding:4px 10px; border-radius:20px; font-size:.72rem; font-weight:600; color:#c94b4b; }
 .rma-qr-notice { font-size:.72rem; color:#999; text-align:center; margin:8px 0 0; line-height:1.4; }
-.rma-qr-notice-banner { display:flex; align-items:center; gap:8px; background:rgba(21,15,28,0.03); border:1px solid rgba(21,15,28,0.08); border-radius:8px; padding:10px 14px; font-size:.78rem; color:#666; }
+.rma-qr-notice-banner { display:flex; align-items:center; gap:8px; background:rgba(21,15,29,0.03); border:1px solid rgba(21,15,29,0.08); border-radius:8px; padding:10px 14px; font-size:.78rem; color:#666; }
 
 @media (min-width:768px) {
     .rma-toolbar { padding-block: 14px; gap:12px; }
@@ -1226,7 +1226,7 @@
 }
 .rma-badge.rma-badge-ozel {
     background: var(--rma-rozet-renk, #c49aef);
-    color: #150f1c;
+    color: #150f1d;
 }
 .rma-attr.rma-attr-ozel {
     background: color-mix(in srgb, var(--rma-rozet-renk, #c49aef) 14%, transparent);

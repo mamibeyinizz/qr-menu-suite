@@ -34,7 +34,7 @@
 .qrm-card {
 	background: #fff;
 	border-radius: 8px;
-	box-shadow: 0 1px 3px rgba( 21, 15, 28, 0.1 );
+	box-shadow: 0 1px 3px rgba( 21, 15, 29, 0.1 );
 	margin-bottom: 20px;
 	padding: 20px;
 }
@@ -66,9 +66,9 @@
 
 .qrm-stat-box {
 	background: #fff;
-	border-left: 4px solid #3b82f6;
+	border-left: 4px solid #a267ee;
 	border-radius: 8px;
-	box-shadow: 0 1px 3px rgba( 21, 15, 28, 0.1 );
+	box-shadow: 0 1px 3px rgba( 21, 15, 29, 0.1 );
 	padding: 20px;
 }
 
@@ -94,9 +94,9 @@
  * ------------------------------------------------------------------------ */
 
 .qrm-google-pill {
-	background: #e8f0fe;
+	background: #f4edfd;
 	border-radius: 20px;
-	color: #1a73e8;
+	color: #9451ec;
 	display: inline-block;
 	font-size: 10px;
 	font-weight: 700;
@@ -187,12 +187,12 @@
 
 .qrm-wf-note-toggle.has-note,
 .qrm-wf-note-toggle.is-open {
-	border-color: #2271b1;
-	color: #2271b1;
+	border-color: #8949dc;
+	color: #8949dc;
 }
 
 .qrm-wf-note-dot {
-	background: #2271b1;
+	background: #8949dc;
 	border-radius: 50%;
 	display: inline-block;
 	height: 6px;
@@ -657,7 +657,7 @@
 	background: #fff;
 	border: 1px solid #dcdcde;
 	border-radius: 14px;
-	box-shadow: 0 2px 10px rgba( 21, 15, 28, .06 );
+	box-shadow: 0 2px 10px rgba( 21, 15, 29, .06 );
 	color: #1e293b;
 	padding: 20px;
 }
@@ -921,7 +921,7 @@
 }
 
 .qrm-hour-bar {
-	background: linear-gradient(90deg, #2271b1, #3582c4);
+	background: linear-gradient(90deg, #8949dc, #9665d5);
 	border-radius: 4px;
 	height: 100%;
 	min-width: 2px;
@@ -1045,8 +1045,8 @@
 }
 
 .qrm-admin-media-thumb:hover {
-	border-color: #2271b1;
-	box-shadow: 0 0 0 1px #2271b1;
+	border-color: #8949dc;
+	box-shadow: 0 0 0 1px #8949dc;
 }
 
 /* Hızlı kurulum — hedef alan vurgusu (Ödül Sistemi) */
@@ -1093,7 +1093,7 @@
 	--qrm-text: #1d2327;
 	--qrm-text-soft: #50575e;
 	--qrm-text-faint: #787c82;
-	--qrm-primary: #2271b1;
+	--qrm-primary: #8949dc;
 	--qrm-success: #0f7b46;
 	--qrm-success-bg: #f4f0f9;
 	--qrm-warning: #8a5a00;
@@ -1287,9 +1287,9 @@
 }
 
 .qrm-reviews-screen .qrm-chip.is-active {
-	background: #f0f6fb;
+	background: #f7f4fc;
 	border-color: var(--qrm-primary);
-	color: #14527f;
+	color: #661fc3;
 	font-weight: 600;
 }
 
@@ -1491,8 +1491,8 @@
 }
 
 .qrm-reviews-screen .qrm-pill--google {
-	background: #e8f0fe;
-	color: #13458f;
+	background: #f4edfd;
+	color: #5d18b6;
 }
 
 .qrm-reviews-screen .qrm-pill--source {

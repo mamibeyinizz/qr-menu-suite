@@ -139,7 +139,7 @@ final class QRMenu_Gallery_Manager {
 			'champagne' => [
 				'label'  => 'Champagne Gold',
 				'colors' => [
-					'nav_bg'                   => '#151019',
+					'nav_bg'                   => '#150f1c',
 					'nav_bg_opacity'           => 55,
 					'nav_border'               => '#C9A3F0',
 					'nav_border_opacity'       => 22,

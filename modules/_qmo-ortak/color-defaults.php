@@ -42,7 +42,7 @@ if ( ! function_exists( 'qmo_renk_varsayilanlari' ) ) {
 			'gemini_bg_color'              => '#f8fafc',
 			'gemini_chat_bg_color'         => '#f8fafc',
 
-			'gemini_user_msg_color'        => '#e1f5fe',
+			'gemini_user_msg_color'        => '#f5effd',
 			'gemini_user_msg_text_color'   => '#1f1629',
 			'gemini_bot_msg_color'         => '#ffffff',
 			'gemini_bot_msg_text_color'    => '#1f1629',
@@ -65,13 +65,13 @@ if ( ! function_exists( 'qmo_renk_sablonlari' ) ) {
 			'royal_violet' => array(
 				'label' => 'Royal Violet & Gold',
 				'description' => 'Mor-altın temalı, mevcut buton tasarımıyla uyumlu premium görünüm.',
-				'preview' => array('#8a2be2', '#ffd700', '#150f1c'),
+				'preview' => array('#8a2be2', '#ffd700', '#150f1d'),
 				'colors' => array(
 					'gemini_main_color'            => '#8a2be2',
 					'gemini_toggle_bg_color'       => '#8a2be2',
 					'gemini_toggle_text_color'     => '#ffd700',
 
-					'gemini_header_bg_color'       => '#150f1c',
+					'gemini_header_bg_color'       => '#150f1d',
 					'gemini_header_text_color'     => '#ffd700',
 					'gemini_header_icon_color'     => '#ffffff',
 
@@ -94,7 +94,7 @@ if ( ! function_exists( 'qmo_renk_sablonlari' ) ) {
 			'emerald_noir' => array(
 				'label' => 'Emerald Noir',
 				'description' => 'Koyu zümrüt yeşili + siyah, lüks restoran/cafe hissi.',
-				'preview' => array('#481e78', '#1d9e6f', '#150f1c'),
+				'preview' => array('#481e78', '#1d9e6f', '#150f1d'),
 				'colors' => array(
 					'gemini_main_color'            => '#1d9e6f',
 					'gemini_toggle_bg_color'       => '#481e78',
@@ -152,30 +152,30 @@ if ( ! function_exists( 'qmo_renk_sablonlari' ) ) {
 			'dark_mode' => array(
 				'label' => 'Dark Mode',
 				'description' => 'Siyah zemin + altın vurgu, premium gece teması. Ekran görüntüsündeki ChefAI tasarımıyla birebir.',
-				'preview' => array('#150f1c', '#c49aef', '#f2eff7'),
+				'preview' => array('#150f1d', '#c49aef', '#f2eff7'),
 				'colors' => array(
 					'gemini_main_color'            => '#c49aef',
-					'gemini_toggle_bg_color'       => '#150f1c',
+					'gemini_toggle_bg_color'       => '#150f1d',
 					'gemini_toggle_text_color'     => '#c49aef',
 
-					'gemini_header_bg_color'       => '#150f1c',
+					'gemini_header_bg_color'       => '#150f1d',
 					'gemini_header_text_color'     => '#f2eff7',
 					'gemini_header_icon_color'     => '#c49aef',
 
 					'gemini_text_color'            => '#f2eff7',
 					'gemini_border_color'          => '#322442',
-					'gemini_bg_color'              => '#150f1c',
-					'gemini_chat_bg_color'         => '#150f1c',
+					'gemini_bg_color'              => '#150f1d',
+					'gemini_chat_bg_color'         => '#150f1d',
 
 					'gemini_user_msg_color'        => '#322442',
 					'gemini_user_msg_text_color'   => '#f2eff7',
-					'gemini_bot_msg_color'         => '#150f1c',
+					'gemini_bot_msg_color'         => '#150f1d',
 					'gemini_bot_msg_text_color'    => '#f2eff7',
 
-					'gemini_input_bg_color'        => '#150f1c',
-					'gemini_input_area_bg_color'   => '#150f1c',
+					'gemini_input_bg_color'        => '#150f1d',
+					'gemini_input_area_bg_color'   => '#150f1d',
 					'gemini_send_btn_bg_color'     => '#c49aef',
-					'gemini_send_btn_icon_color'   => '#150f1c',
+					'gemini_send_btn_icon_color'   => '#150f1d',
 				),
 			),
 		);

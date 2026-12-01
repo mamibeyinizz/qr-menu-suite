@@ -107,7 +107,7 @@ function qrm_pro_hub_stats(array $stats, $unread, array $cf_totals) {
                 ? number_format_i18n($genel_ortalama, 1) . ' ★'
                 : __('Henüz puan yok', 'qrms'),
             'url'    => $ortalama_url,
-            'accent' => '#3b82f6',
+            'accent' => '#a267ee',
         ],
         [
             'label'  => __('Okunmamış Form Gönderimi', 'qrms'),

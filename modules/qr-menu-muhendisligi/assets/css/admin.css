@@ -399,14 +399,14 @@
 	background: #fff;
 	border: 1px solid #dcdcde;
 	border-radius: 4px;
-	color: #2271b1;
+	color: #8949dc;
 	text-decoration: none;
 	font-size: 13px;
 }
 
 .qrms-mm-sayfa.aktif {
-	background: #2271b1;
-	border-color: #2271b1;
+	background: #8949dc;
+	border-color: #8949dc;
 	color: #fff;
 	font-weight: 600;
 }

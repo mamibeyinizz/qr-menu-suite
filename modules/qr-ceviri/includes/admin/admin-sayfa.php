@@ -21,8 +21,8 @@ if ( ! function_exists( 'rma_ceviri_ayarlari_kaydet' ) ) {
 		check_admin_referer( 'qrmenu_save_action', 'qrmenu_nonce' );
 
 		$langs         = isset( $_POST['qrmenu_langs'] ) ? array_map( 'sanitize_text_field', (array) $_POST['qrmenu_langs'] ) : array();
-		$bg_color_text = isset( $_POST['qrmenu_bg_color_text'] ) ? sanitize_hex_color( $_POST['qrmenu_bg_color_text'] ) : '#150f1c';
-		$bg_color_only = isset( $_POST['qrmenu_bg_color_only'] ) ? sanitize_hex_color( $_POST['qrmenu_bg_color_only'] ) : '#150f1c';
+		$bg_color_text = isset( $_POST['qrmenu_bg_color_text'] ) ? sanitize_hex_color( $_POST['qrmenu_bg_color_text'] ) : '#150f1d';
+		$bg_color_only = isset( $_POST['qrmenu_bg_color_only'] ) ? sanitize_hex_color( $_POST['qrmenu_bg_color_only'] ) : '#150f1d';
 
 		update_option( 'qrmenu_active_langs', $langs );
 		update_option( 'qrmenu_bg_color_text', $bg_color_text );
@@ -300,7 +300,7 @@ if ( ! function_exists( 'rma_ceviri_durum_paneli' ) ) {
 		</table>
 
 		<details class="qrc-limit qrc-details">
-			<summary style="cursor:pointer;color:#2271b1;">ⓘ Bu tablo ne anlatıyor?</summary>
+			<summary style="cursor:pointer;color:#8949dc;">ⓘ Bu tablo ne anlatıyor?</summary>
 			<p class="description" style="margin-top:8px;">
 				Her hücre, o içeriğin o dilde kaç çevirisinin kayıtlı olduğunu gösterir.
 				<strong>çeviri yok</strong> = kaynak duruyor ama bu dile hiç yazılmamış

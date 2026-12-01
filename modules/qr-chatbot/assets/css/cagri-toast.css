@@ -36,7 +36,7 @@
 	border-radius: 999px;
 	background: rgba(22, 22, 26, 0.96);
 	border: 1px solid rgba(196, 154, 239, 0.35);
-	box-shadow: 0 10px 30px rgba(21, 15, 28, 0.45);
+	box-shadow: 0 10px 30px rgba(21, 15, 29, 0.45);
 	color: #f2eff7;
 	font-size: 14px;
 	font-weight: 500;
@@ -52,7 +52,7 @@
 	height: 28px;
 	border-radius: 50%;
 	background: #c49aef;
-	color: #150f1c;
+	color: #150f1d;
 }
 
 .qmo-cagri-toast__ikon svg {

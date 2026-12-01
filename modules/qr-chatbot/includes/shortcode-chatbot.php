@@ -409,7 +409,7 @@ if ( ! function_exists( 'qmo_chatbot_degiskenleri' ) ) {
 		$gen        = function_exists( 'qmo_chatbot_ayar' ) ? qmo_chatbot_ayar( 'qmo_chatbot_window_width' ) : 'normal';
 		$gen_map    = function_exists( 'qmo_chatbot_genislik_haritasi' ) ? qmo_chatbot_genislik_haritasi() : array( 'normal' => 380 );
 		$ikon_r     = function_exists( 'qmo_chatbot_ayar' ) ? sanitize_hex_color( qmo_chatbot_ayar( 'qmo_chatbot_icon_color' ) ) : '#DABFF5';
-		$ikon_bg    = function_exists( 'qmo_chatbot_ayar' ) ? sanitize_hex_color( qmo_chatbot_ayar( 'qmo_chatbot_icon_bg_color' ) ) : '#131116';
+		$ikon_bg    = function_exists( 'qmo_chatbot_ayar' ) ? sanitize_hex_color( qmo_chatbot_ayar( 'qmo_chatbot_icon_bg_color' ) ) : '#150f1c';
 
 		$degiskenler = array(
 			'--gm-main'          => $renkler( 'gemini_main_color' ),

@@ -263,7 +263,7 @@ class QRMS_Acil_Durum {
 <title><?php echo esc_html( $site ); ?> — <?php esc_html_e( 'Bakımdayız', 'qrms' ); ?></title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7fb;color:#1d2330}
-.k{max-width:440px;width:100%;background:#fff;border-radius:18px;padding:clamp(24px,6vw,40px);text-align:center;box-shadow:0 10px 30px rgba(20,30,60,.08)}
+.k{max-width:440px;width:100%;background:#fff;border-radius:18px;padding:clamp(24px,6vw,40px);text-align:center;box-shadow:0 10px 30px rgba(40,22,65,.08)}
 .i{font-size:48px;line-height:1}h1{font-size:clamp(20px,5vw,26px);margin:16px 0 8px}p{margin:0;color:#5b6475;line-height:1.55}
 @media (prefers-color-scheme:dark){body{background:#12151c;color:#e8ebf2}.k{background:#1c212b;box-shadow:none}p{color:#a5adbd}}
 </style>
@@ -444,10 +444,10 @@ class QRMS_Acil_Durum {
 .qad-grid .qad-card{margin:0}.qad-mod{display:flex;align-items:center;justify-content:space-between;gap:12px}.qad-mod.off{background:#fafafa;border-color:#f0b4b4}
 .qad-mod-t{display:flex;flex-direction:column;gap:4px;min-width:0}.qad-dur{font-size:12px;color:#00a32a;font-weight:600}.qad-mod.off .qad-dur{color:#d63638}
 .qad-sw{position:relative;width:56px;height:32px;border-radius:32px;border:0;background:#c3c4c7;cursor:pointer;flex-shrink:0;transition:background .2s}
-.qad-sw span{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(21,15,28,.25)}
-.qad-sw.on{background:#00a32a}.qad-sw.on span{transform:translateX(24px)}.qad-sw:focus-visible{outline:2px solid #2271b1;outline-offset:2px}
+.qad-sw span{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(21,15,29,.25)}
+.qad-sw.on{background:#00a32a}.qad-sw.on span{transform:translateX(24px)}.qad-sw:focus-visible{outline:2px solid #8949dc;outline-offset:2px}
 .qad-btn{min-height:44px;padding:0 20px;border-radius:10px;border:1px solid #c3c4c7;background:#f6f7f7;font-size:14px;font-weight:600;cursor:pointer}
-.qad-btn-p{background:#2271b1;border-color:#2271b1;color:#fff}.qad-btn-d{background:#d63638;border-color:#d63638;color:#fff}.qad-btn-g{background:#00a32a;border-color:#00a32a;color:#fff}
+.qad-btn-p{background:#8949dc;border-color:#8949dc;color:#fff}.qad-btn-d{background:#d63638;border-color:#d63638;color:#fff}.qad-btn-g{background:#00a32a;border-color:#00a32a;color:#fff}
 .qad-foot{display:flex;gap:12px;flex-wrap:wrap}
 @media (max-width:782px){.qad-row form,.qad-row .qad-btn,.qad-foot form,.qad-foot .qad-btn{width:100%}.qad-grid{grid-template-columns:1fr}.qad-lock{margin:16px auto}}
 </style>

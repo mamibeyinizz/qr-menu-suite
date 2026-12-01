@@ -36,7 +36,7 @@ function qmo_chatbot_yeni_varsayilanlar() {
 		QMO_CHATBOT_OPT_AKTIF              => 'yes',
 		'qmo_chatbot_icon_preset'          => 'glint',
 		'qmo_chatbot_icon_color'           => '#DABFF5',
-		'qmo_chatbot_icon_bg_color'        => '#131116',
+		'qmo_chatbot_icon_bg_color'        => '#150f1c',
 		'qmo_chatbot_icon_bg_mode'         => 'solid',
 		'qmo_chatbot_icon_color_mode'      => 'foil',
 		'qmo_chatbot_icon_shape'           => 'circle',
@@ -439,7 +439,7 @@ function qmo_chatbot_sorulari_aktif() {
 function qmo_chatbot_hex_parcala( $hex ) {
 	$temiz = sanitize_hex_color( $hex );
 	if ( ! $temiz ) {
-		$temiz = '#150f1c';
+		$temiz = '#150f1d';
 	}
 	$temiz = ltrim( $temiz, '#' );
 	if ( 3 === strlen( $temiz ) ) {

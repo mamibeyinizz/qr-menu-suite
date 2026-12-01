@@ -3,7 +3,7 @@
  */
 
 .qmo-wrap .qmo-baslik {
-	color: #150f1c;
+	color: #150f1d;
 	border-bottom: 3px solid #c49aef;
 	padding-bottom: 10px;
 	display: inline-block;
@@ -20,7 +20,7 @@
 	background: #fff;
 	padding: 20px;
 	border-radius: 8px;
-	box-shadow: 0 1px 3px rgba(21, 15, 28, 0.1);
+	box-shadow: 0 1px 3px rgba(21, 15, 29, 0.1);
 	margin: 20px 0;
 	max-width: 1000px;
 }
@@ -76,7 +76,7 @@
 	border: 1px solid #ddd;
 	border-radius: 10px;
 	padding: 16px;
-	box-shadow: 0 2px 6px rgba(21, 15, 28, 0.05);
+	box-shadow: 0 2px 6px rgba(21, 15, 29, 0.05);
 }
 
 .qmo-preset-card.is-active {
@@ -94,7 +94,7 @@
 	width: 32px;
 	height: 32px;
 	border-radius: 50%;
-	border: 1px solid rgba(21, 15, 28, 0.1);
+	border: 1px solid rgba(21, 15, 29, 0.1);
 	display: inline-block;
 }
 
@@ -138,7 +138,7 @@
 	color: #fff;
 	padding: 14px 22px;
 	border-radius: 8px;
-	box-shadow: 0 4px 15px rgba(21, 15, 28, 0.2);
+	box-shadow: 0 4px 15px rgba(21, 15, 29, 0.2);
 	z-index: 99999;
 	font-weight: 600;
 }
@@ -150,7 +150,7 @@
 	border: 1px solid #ccc;
 	border-radius: 18px;
 	overflow: hidden;
-	box-shadow: 0 6px 24px rgba(21, 15, 28, 0.12);
+	box-shadow: 0 6px 24px rgba(21, 15, 29, 0.12);
 	margin-bottom: 40px;
 }
 

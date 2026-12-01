@@ -520,7 +520,7 @@ function qrm_cf_admin_builder_styles() {
     <style>
         .qrm-fb-wrap { margin-right:20px; }
         .qrm-fb-topbar { position:sticky; top:32px; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
-            background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px; margin:16px 0 20px; box-shadow:0 2px 10px rgba(21,15,28,.07); }
+            background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px; margin:16px 0 20px; box-shadow:0 2px 10px rgba(21,15,29,.07); }
         @media screen and (max-width:782px) { .qrm-fb-topbar { top:46px; } }
         .qrm-fb-topbar-left { display:flex; align-items:center; gap:12px; min-width:0; }
         .qrm-fb-topbar-left strong { font-size:16px; }
@@ -535,7 +535,7 @@ function qrm_cf_admin_builder_styles() {
         @media (max-width:1400px) { .qrm-fb-grid { grid-template-columns:240px minmax(0,1fr) 300px; } }
         @media (max-width:1100px) { .qrm-fb-grid { grid-template-columns:1fr; } }
 
-        .qrm-fb-panel { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(21,15,28,.06); position:sticky; top:130px; max-height:calc(100vh - 160px); overflow-y:auto; }
+        .qrm-fb-panel { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(21,15,29,.06); position:sticky; top:130px; max-height:calc(100vh - 160px); overflow-y:auto; }
         @media (max-width:1100px) { .qrm-fb-panel { position:static; max-height:none; } }
         .qrm-fb-panel-title { margin:0 0 4px; font-size:14px; text-transform:uppercase; letter-spacing:.5px; color:#475569; }
         .qrm-fb-section { margin:22px 0 12px; padding-top:14px; border-top:1px solid #f1f5f9; font-size:13px; text-transform:uppercase; letter-spacing:.5px; color:#475569; }
@@ -543,15 +543,15 @@ function qrm_cf_admin_builder_styles() {
         /* Palet */
         .qrm-fb-palette-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
         .qrm-fb-type-card { display:flex; flex-direction:column; align-items:center; text-align:center; gap:3px; padding:12px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; cursor:pointer; transition:all .16s ease; }
-        .qrm-fb-type-card:hover { background:#fff; border-color:#2271b1; transform:translateY(-2px); box-shadow:0 5px 14px rgba(34,113,177,.15); }
-        .qrm-fb-type-card .dashicons { color:#2271b1; font-size:20px; width:20px; height:20px; }
+        .qrm-fb-type-card:hover { background:#fff; border-color:#8949dc; transform:translateY(-2px); box-shadow:0 5px 14px rgba(137,73,220,.15); }
+        .qrm-fb-type-card .dashicons { color:#8949dc; font-size:20px; width:20px; height:20px; }
         .qrm-fb-type-name { font-size:12.5px; font-weight:600; color:#1e293b; line-height:1.25; }
         .qrm-fb-type-hint { font-size:10.5px; color:#94a3b8; line-height:1.3; }
 
         /* Canlı önizleme */
         .qrm-fb-canvas { min-width:0; }
         .qrm-fb-form-preview { --qrm-btn:#10b981; --qrm-btn-text:#fff; --qrm-radius:10px; --qrm-bg:#fff; --qrm-text:#1e293b; --qrm-border:#e2e8f0; --qrm-input-bg:#fff;
-            background:var(--qrm-bg); color:var(--qrm-text); border:1px solid var(--qrm-border); border-radius:16px; padding:28px; box-shadow:0 4px 24px rgba(21,15,28,.05); }
+            background:var(--qrm-bg); color:var(--qrm-text); border:1px solid var(--qrm-border); border-radius:16px; padding:28px; box-shadow:0 4px 24px rgba(21,15,29,.05); }
         .qrm-fb-form-preview h3 { margin:0 0 6px; font-size:21px; font-weight:700; color:var(--qrm-text); }
         .qrm-fb-preview-desc { margin:0 0 20px; font-size:14px; line-height:1.6; opacity:.75; }
         .qrm-fb-preview-desc:empty { display:none; }
@@ -562,7 +562,7 @@ function qrm_cf_admin_builder_styles() {
         .qrm-fb-item.is-half { flex:1 1 calc(50% - 6px); }
         .qrm-fb-item:hover { border-color:#cbd5e1; background:rgba(148,163,184,.06); }
         .qrm-fb-item.dragging { opacity:.4; }
-        .qrm-fb-item.drop-target { border-top:2px solid #2271b1; }
+        .qrm-fb-item.drop-target { border-top:2px solid #8949dc; }
         .qrm-fb-item-bar { display:flex; align-items:center; gap:6px; margin-bottom:4px; opacity:0; transition:opacity .15s ease; }
         .qrm-fb-item:hover .qrm-fb-item-bar, .qrm-fb-item.editing .qrm-fb-item-bar { opacity:1; }
         .qrm-fb-drag { cursor:grab; color:#94a3b8; }
@@ -610,12 +610,12 @@ function qrm_cf_admin_builder_styles() {
         .qrm-fb-preview-stepnav.qrm-fb-nav-animate .qrm-fb-submit-preview:not([hidden]) { animation: qrmFbBtnIn .3s ease both; }
 
         .qrm-fb-step-group { width:100%; margin-bottom:18px; min-height:56px; padding:6px; border:1px dashed transparent; border-radius:10px; }
-        .qrm-fb-step-group.is-drop { border-color:#2271b1; background:rgba(34,113,177,.04); }
+        .qrm-fb-step-group.is-drop { border-color:#8949dc; background:rgba(137,73,220,.04); }
         .qrm-fb-step-group-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:#64748b; margin:0 0 10px; padding-bottom:6px; border-bottom:1px dashed #e2e8f0; }
         .qrm-fb-step-empty { font-size:12.5px; color:#94a3b8; padding:10px 4px; }
         .qrm-fb-widget-preview { background:#fffbeb; border:1px dashed #f59e0b; border-radius:10px; padding:12px 14px; font-size:13px; color:#92400e; }
         .qrm-fb-type-card[data-disabled="1"] { opacity:.4; pointer-events:none; }
-        .qrm-cf-badge-system { background:#dbeafe; color:#1e40af; }
+        .qrm-cf-badge-system { background:#efe4fc; color:#6220b8; }
         .qrm-fb-empty-fields { text-align:center; padding:34px 16px; color:#94a3b8; font-size:13.5px; border:2px dashed #e2e8f0; border-radius:12px; margin-bottom:14px; }
 
         /* Alan düzenleme paneli */

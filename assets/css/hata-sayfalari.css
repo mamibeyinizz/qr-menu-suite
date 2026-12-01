@@ -2,7 +2,7 @@
  * Markalı 404 / hata belgesi.
  *
  * Kilit ekranı (kilit.css) ile aynı renk ve font token'ları: arka plan
- * #150f1c, başlık #dabff5, gövde #bbb4c4, font Manrope. Tema render'ı
+ * #150f1d, başlık #dabff5, gövde #bbb4c4, font Manrope. Tema render'ı
  * dışında basıldığı için kendi stilini taşır.
  *
  * Tek ortalanmış flex kart; genişlik akışkandır (width: 100% + max-width).
@@ -16,7 +16,7 @@ body {
 }
 
 body {
-	background: #150f1c;
+	background: #150f1d;
 	color: #f5f5f0;
 	font-family: -apple-system, BlinkMacSystemFont, "Manrope", sans-serif;
 	display: flex;

@@ -129,7 +129,7 @@ class QMO_Banner_CPT {
         <div class="qmo-banner-media" data-qmo-banner-media>
             <input type="hidden" name="<?php echo esc_attr( self::META_IMAGE ); ?>" value="<?php echo esc_attr( (string) $image_id ); ?>" data-qmo-banner-input />
 
-            <div class="qmo-banner-preview" data-qmo-banner-preview style="aspect-ratio:<?php echo esc_attr( $oran_css ); ?>;max-width:520px;background:#150f1c;border:1px solid #ccd0d4;border-radius:6px;overflow:hidden;margin-bottom:10px;<?php echo $img_url ? '' : 'display:none;'; ?>">
+            <div class="qmo-banner-preview" data-qmo-banner-preview style="aspect-ratio:<?php echo esc_attr( $oran_css ); ?>;max-width:520px;background:#150f1d;border:1px solid #ccd0d4;border-radius:6px;overflow:hidden;margin-bottom:10px;<?php echo $img_url ? '' : 'display:none;'; ?>">
                 <img src="<?php echo esc_url( $img_url ); ?>" alt="" style="display:block;width:100%;height:100%;object-fit:cover;object-position:<?php echo esc_attr( $odak_css ); ?>;" data-qmo-banner-img />
             </div>
 

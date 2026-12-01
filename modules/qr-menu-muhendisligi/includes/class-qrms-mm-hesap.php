@@ -71,7 +71,7 @@ class QRMS_MM_Hesap {
 	public static function kutu_rengi( $kutu ) {
 		$renkler = array(
 			'yildiz'  => '#1f9d55',
-			'is_ati'  => '#2b7cd3',
+			'is_ati'  => '#955ede',
 			'bulmaca' => '#e08a1e',
 			'kopek'   => '#c0392b',
 		);

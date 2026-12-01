@@ -44,7 +44,7 @@
 	border-radius: 8px;
 	padding: 20px 16px;
 	margin: 0 0 16px;
-	box-shadow: 0 1px 2px rgba( 21, 15, 28, 0.04 );
+	box-shadow: 0 1px 2px rgba( 21, 15, 29, 0.04 );
 }
 
 .qrms-card-title {
@@ -90,8 +90,8 @@
 }
 
 .qrms-input:focus {
-	border-color: #2271b1;
-	box-shadow: 0 0 0 1px #2271b1;
+	border-color: #8949dc;
+	box-shadow: 0 0 0 1px #8949dc;
 	outline: 2px solid transparent;
 }
 
@@ -134,14 +134,14 @@
 .qrms-button-primary:hover,
 .qrms-button-primary:focus,
 .qrms-button-primary:visited {
-	background: #2271b1;
-	border-color: #2271b1;
+	background: #8949dc;
+	border-color: #8949dc;
 	color: #fff;
 }
 
 .qrms-button-primary:hover {
-	background: #135e96;
-	border-color: #135e96;
+	background: #7520e3;
+	border-color: #7520e3;
 }
 
 .qrms-button[disabled] {
@@ -182,8 +182,8 @@
 }
 
 .qrms-alert-info {
-	border-left-color: #72aee6;
-	background: #f0f6fc;
+	border-left-color: #bd99ed;
+	background: #f8f4fd;
 }
 
 /* Ayar sekmeleri */
@@ -224,7 +224,7 @@
 	background: #fff;
 	border-color: #dcdcde;
 	color: #1d2327;
-	box-shadow: inset 0 3px 0 #2271b1;
+	box-shadow: inset 0 3px 0 #8949dc;
 }
 
 .qrms-tab .dashicons {
@@ -403,7 +403,7 @@
 }
 
 .qrms-hub {
-	--qrms-hub-accent: #2271b1;
+	--qrms-hub-accent: #8949dc;
 	max-width: 1100px;
 	min-width: 0;
 }
@@ -451,11 +451,11 @@ a.qrms-hub-stat:hover,
 a.qrms-hub-stat:focus {
 	color: inherit;
 	text-decoration: none;
-	border-color: var(--qrms-hub-accent, #2271b1);
+	border-color: var(--qrms-hub-accent, #8949dc);
 }
 
 a.qrms-hub-stat:focus-visible {
-	outline: 2px solid var(--qrms-hub-accent, #2271b1);
+	outline: 2px solid var(--qrms-hub-accent, #8949dc);
 	outline-offset: 2px;
 }
 
@@ -503,7 +503,7 @@ a.qrms-hub-stat-alert:focus {
 }
 
 .qrms-hub-stat-value a:focus-visible {
-	outline: 2px solid var(--qrms-hub-accent, #2271b1);
+	outline: 2px solid var(--qrms-hub-accent, #8949dc);
 	outline-offset: 2px;
 }
 
@@ -601,7 +601,7 @@ a.qrms-hub-stat-alert:focus {
 	background: #fff;
 	border: 1px solid #dcdcde;
 	border-radius: 10px;
-	box-shadow: 0 1px 2px rgba( 21, 15, 28, 0.04 );
+	box-shadow: 0 1px 2px rgba( 21, 15, 29, 0.04 );
 	color: #1d2327;
 	display: flex;
 	flex-direction: row;
@@ -620,7 +620,7 @@ a.qrms-hub-stat-alert:focus {
 .qrms-hub-card:hover,
 .qrms-hub-card:focus {
 	border-color: var(--qrms-hub-accent);
-	box-shadow: 0 4px 14px rgba( 21, 15, 28, 0.08 );
+	box-shadow: 0 4px 14px rgba( 21, 15, 29, 0.08 );
 	color: #1d2327;
 	z-index: 1;
 }
@@ -721,7 +721,7 @@ a.qrms-hub-card-main:focus {
 .qrms-hub-links a {
 	align-items: center;
 	border-radius: 4px;
-	color: #2271b1;
+	color: #8949dc;
 	display: flex;
 	font-size: 12px;
 	gap: 6px;
@@ -752,18 +752,18 @@ a.qrms-hub-card-main:focus {
 
 .qrms-hub-links a:hover,
 .qrms-hub-links a:focus {
-	background: #f0f6fc;
-	color: #135e96;
+	background: #f8f4fd;
+	color: #7520e3;
 	text-decoration: none;
 }
 
 .qrms-hub-links a:hover::before,
 .qrms-hub-links a:focus::before {
-	color: var(--qrms-hub-accent, #2271b1);
+	color: var(--qrms-hub-accent, #8949dc);
 }
 
 .qrms-hub-links a:focus-visible {
-	outline: 2px solid var(--qrms-hub-accent, #2271b1);
+	outline: 2px solid var(--qrms-hub-accent, #8949dc);
 	outline-offset: 2px;
 }
 
@@ -808,7 +808,7 @@ a.qrms-hub-links-more:focus {
 
 .qrms-back-link:hover,
 .qrms-back-link:focus {
-	color: #135e96;
+	color: #7520e3;
 }
 
 .qrms-back-link .dashicons {
@@ -902,7 +902,7 @@ a.qrms-hub-links-more:focus {
 }
 
 .qrms-modnav-tab:focus-visible {
-	outline: 2px solid #2271b1;
+	outline: 2px solid #8949dc;
 	outline-offset: 1px;
 }
 
@@ -1222,7 +1222,7 @@ a.qrms-hub-links-more:focus {
 /* İkon kategorinin rengini alır; odak halkası WordPress mavisinde kalır
    (pastel vurgular odak göstergesi için yeterli kontrastı vermez). */
 .qrms-overview-group .qrms-hub-icon {
-	color: var(--qrms-overview-group-accent, #2271b1);
+	color: var(--qrms-overview-group-accent, #8949dc);
 }
 
 .qrms-overview .qrms-hub-card-title {
@@ -1238,7 +1238,7 @@ a.qrms-hub-links-more:focus {
    <a> olamaz (iç içe bağlantı geçersiz), o yüzden gövde ayrıca alınır. */
 .qrms-overview .qrms-hub-card-main:focus-visible {
 	border-radius: 8px;
-	outline: 2px solid #2271b1;
+	outline: 2px solid #8949dc;
 	outline-offset: 2px;
 }
 
@@ -1404,7 +1404,7 @@ a.qrms-hub-links-more:focus {
 	background: #fff;
 	border: 1px solid #dcdcde;
 	border-radius: 10px;
-	box-shadow: 0 1px 2px rgba( 21, 15, 28, 0.04 );
+	box-shadow: 0 1px 2px rgba( 21, 15, 29, 0.04 );
 	padding: 16px 18px 18px;
 }
 
@@ -1450,12 +1450,12 @@ a.qrms-hub-links-more:focus {
 
 .qrms-sc-copy:hover,
 .qrms-sc-copy:focus {
-	border-color: var(--qrms-hub-accent, #2271b1);
-	color: var(--qrms-hub-accent, #2271b1);
+	border-color: var(--qrms-hub-accent, #8949dc);
+	color: var(--qrms-hub-accent, #8949dc);
 }
 
 .qrms-sc-copy:focus-visible {
-	outline: 2px solid var(--qrms-hub-accent, #2271b1);
+	outline: 2px solid var(--qrms-hub-accent, #8949dc);
 	outline-offset: 2px;
 }
 

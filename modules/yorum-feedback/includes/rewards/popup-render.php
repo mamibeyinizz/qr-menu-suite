@@ -63,7 +63,7 @@ function qrm_reward_render_popup_style_block($settings) {
         @keyframes qrmRwFade { from { opacity: 0; } to { opacity: 1; } }
         @keyframes qrmRwUp { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
 
-        .qrm-rw-modal { position: relative; width: 100%; max-width: 400px; background: <?php echo $c['bg']; ?>; color: <?php echo $c['text']; ?>; border-radius: <?php echo $c['radius']; ?>px; padding: 30px 26px 24px; box-shadow: 0 24px 60px rgba(21,15,28,.28); text-align: center; font-family: inherit; animation: qrmRwUp .3s ease both; box-sizing: border-box; }
+        .qrm-rw-modal { position: relative; width: 100%; max-width: 400px; background: <?php echo $c['bg']; ?>; color: <?php echo $c['text']; ?>; border-radius: <?php echo $c['radius']; ?>px; padding: 30px 26px 24px; box-shadow: 0 24px 60px rgba(21,15,29,.28); text-align: center; font-family: inherit; animation: qrmRwUp .3s ease both; box-sizing: border-box; }
         /* Adım paneli olarak kullanıldığında (google_reward widget'ı) modalın
            dar/ortalanmış görünümü korunur: width:100% + max-width, geniş bir
            form adımının İÇİNDE sola yaslı, dar bir kutu gibi kalmasın diye

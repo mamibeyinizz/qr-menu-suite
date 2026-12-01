@@ -127,7 +127,7 @@
 		{ baslik: 'Diğer', ikonlar: [ '🍃', '🥗', '🫒', '🍋' ] },
 	];
 
-	var RENK_PALETI = [ '#c49aef', '#e74c3c', '#27ae60', '#3498db', '#9b59b6', '#f39c12' ];
+	var RENK_PALETI = [ '#c49aef', '#e74c3c', '#27ae60', '#aa7ae7', '#9b59b6', '#f39c12' ];
 
 	var acikIkonPanel = null;
 

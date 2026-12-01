@@ -34,7 +34,7 @@
 	--qrms-cs-ink: var(--qrms-cs-text, #E9E4EE);
 	--qrms-cs-muted: #858585;
 	--qrms-cs-line: var(--qrms-cs-divider, #312341);
-	background: var(--qrms-cs-bg, #150f1c);
+	background: var(--qrms-cs-bg, #150f1d);
 	border: 1px solid var(--qrms-cs-border, #312341);
 	border-radius: 20px;
 	box-sizing: border-box;

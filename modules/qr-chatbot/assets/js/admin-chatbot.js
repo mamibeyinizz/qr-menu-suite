@@ -707,10 +707,10 @@
 
 	/* Hazır stil kutucukları: ikon rengi, şekil, halka ve ikon seçimini tek tıkla uygular. */
 	var stiller = {
-		'foil-copper': { preset: 'glint', color: '#DABFF5', bg: '#131116', bgMode: 'solid', colorMode: 'foil', shape: 'circle', ring: true, tone: 'copper' },
-		'foil-clear': { preset: 'glint', color: '#DABFF5', bg: '#131116', bgMode: 'clear', colorMode: 'foil', shape: 'circle', ring: true, tone: 'copper' },
-		'gold-copper': { preset: 'glint', color: '#131116', bg: '#CAA4F0', bgMode: 'solid', colorMode: 'solid', shape: 'circle', ring: true, tone: 'copper' },
-		'black-gold': { preset: 'spark', color: '#DABFF5', bg: '#131116', bgMode: 'solid', colorMode: 'solid', shape: 'circle', ring: false, tone: 'gold' }
+		'foil-copper': { preset: 'glint', color: '#DABFF5', bg: '#150f1c', bgMode: 'solid', colorMode: 'foil', shape: 'circle', ring: true, tone: 'copper' },
+		'foil-clear': { preset: 'glint', color: '#DABFF5', bg: '#150f1c', bgMode: 'clear', colorMode: 'foil', shape: 'circle', ring: true, tone: 'copper' },
+		'gold-copper': { preset: 'glint', color: '#150f1c', bg: '#CAA4F0', bgMode: 'solid', colorMode: 'solid', shape: 'circle', ring: true, tone: 'copper' },
+		'black-gold': { preset: 'spark', color: '#DABFF5', bg: '#150f1c', bgMode: 'solid', colorMode: 'solid', shape: 'circle', ring: false, tone: 'gold' }
 	};
 
 	function girisYaz( input, deger ) {

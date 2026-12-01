@@ -293,7 +293,7 @@ body.qrms-premium-shell-active {
 	padding: 10px 12px;
 	border-radius: 10px;
 	border: 1px dashed rgba(196, 154, 239, 0.35);
-	background: rgba(21, 15, 28, 0.45);
+	background: rgba(21, 15, 29, 0.45);
 	color: var(--qrms-shell-text-muted);
 	text-decoration: none;
 	font-size: 12.5px;
@@ -809,7 +809,7 @@ body.qrms-premium-shell-active .qrms-shell__content .qrms-hub-intro {
 		overscroll-behavior: contain;
 		transform: translateX(-105%);
 		transition: transform 0.22s ease;
-		box-shadow: 8px 0 32px rgba(21, 15, 28, 0.2);
+		box-shadow: 8px 0 32px rgba(21, 15, 29, 0.2);
 	}
 
 	body.qrms-premium-shell-active.qrms-shell-sidebar-open .qrms-shell__backdrop {

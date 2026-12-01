@@ -85,7 +85,7 @@ function qrms_cs_color_fields() {
 		'divider'  => array(
 			'label'    => __( 'Satır ayırıcı rengi', 'qrms' ),
 			'desc'     => __( 'Günleri ayıran ince çizgi.', 'qrms' ),
-			'fallback' => 'rgba(21, 15, 28, 0.08)',
+			'fallback' => 'rgba(21, 15, 29, 0.08)',
 			'var'      => '--qrms-cs-divider',
 		),
 	);

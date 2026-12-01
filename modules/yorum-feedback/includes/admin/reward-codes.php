@@ -110,7 +110,7 @@ function qrm_reward_admin_codes_tab($settings) {
     $total_pages = $total > 0 ? (int) ceil($total / $per_page) : 1;
     ?>
     <div class="qrm-insight-grid" style="margin-top:20px;">
-        <div class="qrm-stat-box" style="border-left-color:#3b82f6;"><h3>Üretilen</h3><div class="value"><?php echo (int) $summary['produced']; ?></div></div>
+        <div class="qrm-stat-box" style="border-left-color:#a267ee;"><h3>Üretilen</h3><div class="value"><?php echo (int) $summary['produced']; ?></div></div>
         <div class="qrm-stat-box" style="border-left-color:#6b7280;"><h3>Kullanılan</h3><div class="value"><?php echo (int) $summary['used']; ?></div></div>
         <div class="qrm-stat-box" style="border-left-color:#f59e0b;"><h3>Süresi Dolmuş</h3><div class="value"><?php echo (int) $summary['expired']; ?></div></div>
         <div class="qrm-stat-box" style="border-left-color:#ef4444;"><h3>İptal</h3><div class="value"><?php echo (int) $summary['revoked']; ?></div></div>

@@ -594,7 +594,7 @@ trait RMA_Admin_Pages_Trait {
             [
                 'name'   => 'Premium Altın',
                 'sub'    => 'Koyu zemin, altın vurgu',
-                'colors' => [ 'bg' => '#150f1c', 'card' => '#150f1c', 'text' => '#f2eff7', 'border' => '#322442', 'accent' => '#c49aef', 'desc' => '#888888', 'toolbar_bg' => '#150f1c', 'modal_bg' => '#150f1c', 'section_title' => '#f2eff7' ],
+                'colors' => [ 'bg' => '#150f1d', 'card' => '#150f1d', 'text' => '#f2eff7', 'border' => '#322442', 'accent' => '#c49aef', 'desc' => '#888888', 'toolbar_bg' => '#150f1d', 'modal_bg' => '#150f1d', 'section_title' => '#f2eff7' ],
             ],
             [
                 'name'   => 'Klasik Turuncu',
@@ -609,7 +609,7 @@ trait RMA_Admin_Pages_Trait {
             [
                 'name'   => 'Modern Mavi',
                 'sub'    => 'Açık zemin, mavi vurgu',
-                'colors' => [ 'bg' => '#f7f6f8', 'card' => '#ffffff', 'text' => '#2c3e50', 'border' => '#dcdde1', 'accent' => '#0984e3', 'desc' => '#7f8c8d', 'toolbar_bg' => '#f7f6f8', 'modal_bg' => '#ffffff', 'section_title' => '#2c3e50' ],
+                'colors' => [ 'bg' => '#f7f6f8', 'card' => '#ffffff', 'text' => '#2c3e50', 'border' => '#dcdde1', 'accent' => '#9e62ee', 'desc' => '#7f8c8d', 'toolbar_bg' => '#f7f6f8', 'modal_bg' => '#ffffff', 'section_title' => '#2c3e50' ],
             ],
             [
                 'name'   => 'Doğal Yeşil',
@@ -807,10 +807,10 @@ trait RMA_Admin_Pages_Trait {
                 <input type="text"
                        id="rma_c_<?php echo esc_attr( $key ); ?>"
                        name="rma_color_settings[<?php echo esc_attr( $key ); ?>]"
-                       value="<?php echo esc_attr( $c[ $key ] ?? '#150f1c' ); ?>"
+                       value="<?php echo esc_attr( $c[ $key ] ?? '#150f1d' ); ?>"
                        class="rma-color-picker"
                        data-rma-color-key="<?php echo esc_attr( $key ); ?>"
-                       data-default-color="<?php echo esc_attr( $def_c[ $key ] ?? '#150f1c' ); ?>">
+                       data-default-color="<?php echo esc_attr( $def_c[ $key ] ?? '#150f1d' ); ?>">
                 <p class="description rma-desc"><?php echo esc_html( $desc ); ?></p>
             </td>
         </tr>

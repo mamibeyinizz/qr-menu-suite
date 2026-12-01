@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) exit;
 function qrm_pro_avatar_html($name) {
     $name = trim((string)$name) !== '' ? $name : 'M';
     $initial = mb_strtoupper(mb_substr($name, 0, 1, 'UTF-8'), 'UTF-8');
-    $colors = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#3b82f6', '#8b5cf6', '#ef4444', '#14b8a6'];
+    $colors = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#a267ee', '#8b5cf6', '#ef4444', '#14b8a6'];
     $idx = array_sum(array_map('ord', str_split(substr($name, 0, 3)))) % count($colors);
     return '<span class="qrm-avatar" style="background:' . esc_attr($colors[$idx]) . '">' . esc_html($initial) . '</span>';
 }
@@ -159,7 +159,7 @@ function qrm_pro_process_classic_form_submission($settings, $form_source = 'revi
 function qrm_pro_hex_to_rgba($hex, $alpha = 1) {
     $hex = ltrim((string)$hex, '#');
     if (strlen($hex) == 3) { $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2]; }
-    if (strlen($hex) != 6 || !ctype_xdigit($hex)) { return "rgba(21,15,28,$alpha)"; }
+    if (strlen($hex) != 6 || !ctype_xdigit($hex)) { return "rgba(21,15,29,$alpha)"; }
     $r = hexdec(substr($hex, 0, 2)); $g = hexdec(substr($hex, 2, 2)); $b = hexdec(substr($hex, 4, 2));
     return "rgba($r,$g,$b,$alpha)";
 }
@@ -169,7 +169,7 @@ function qrm_pro_get_theme_colors($settings) {
     if ($settings['theme_style'] == 'dark') {
         $bg_color = '#1f2937'; $text_color = '#f9fafb'; $border_color = '#374151'; $card_bg = '#111827';
     } elseif ($settings['theme_style'] == 'transparent') {
-        $bg_color = 'transparent'; $text_color = 'inherit'; $border_color = 'rgba(21,15,28,0.1)'; $card_bg = 'transparent';
+        $bg_color = 'transparent'; $text_color = 'inherit'; $border_color = 'rgba(21,15,29,0.1)'; $card_bg = 'transparent';
     }
     return [$bg_color, $text_color, $border_color, $card_bg];
 }
@@ -423,7 +423,7 @@ function qrm_pro_render_style_block($settings) {
         .qrm-fade-in { animation: qrmFadeInUp .45s ease both; }
 
         /* Premium İstatistik Kutusu */
-        .qrm-stats-panel { background: <?php echo $card_bg; ?>; padding: 25px; border-radius: 16px; border: 1px solid <?php echo $border_color; ?>; display: flex; flex-wrap: wrap; gap: 30px; margin-bottom: 40px; box-shadow: 0 4px 20px rgba(21,15,28,0.02);}
+        .qrm-stats-panel { background: <?php echo $card_bg; ?>; padding: 25px; border-radius: 16px; border: 1px solid <?php echo $border_color; ?>; display: flex; flex-wrap: wrap; gap: 30px; margin-bottom: 40px; box-shadow: 0 4px 20px rgba(21,15,29,0.02);}
         .qrm-global-score { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1 1 150px; border-right: 1px solid <?php echo $border_color; ?>; }
         .qrm-global-score .big-num { font-size: 48px; font-weight: 800; line-height: 1; color: <?php echo $text_color; ?>; }
         .qrm-global-score .stars { color: #f59e0b; font-size: 20px; margin: 5px 0;}
@@ -437,7 +437,7 @@ function qrm_pro_render_style_block($settings) {
         @media(max-width:600px){ .qrm-global-score{ border-right: none; border-bottom: 1px solid <?php echo $border_color; ?>; padding-bottom:20px; } }
 
         /* Form Css */
-        .qrm-form-box { background: <?php echo $bg_color; ?>; padding: 30px; border-radius: 16px; box-shadow: 0 4px 24px rgba(21,15,28,0.04); margin-bottom: 40px; border: 1px solid <?php echo $border_color; ?>; transition: box-shadow .3s ease; }
+        .qrm-form-box { background: <?php echo $bg_color; ?>; padding: 30px; border-radius: 16px; box-shadow: 0 4px 24px rgba(21,15,29,0.04); margin-bottom: 40px; border: 1px solid <?php echo $border_color; ?>; transition: box-shadow .3s ease; }
         .qrm-form-box h3 { margin-top: 0; font-size: 22px; font-weight: 700; margin-bottom: 34px; text-align: center;}
 
         /* Çoklu Yıldız Sistemi + adım gezinmesi: qrm_pro_rating_group_css() —
@@ -476,15 +476,15 @@ function qrm_pro_render_style_block($settings) {
         .qrm-google-cta-stars { color:#f59e0b; font-size:24px; letter-spacing:2px; margin-bottom:10px; }
         .qrm-google-cta h3 { font-size:20px; font-weight:700; margin:0 0 8px; }
         .qrm-google-cta p { font-size:14px; opacity:.8; margin: 0 0 22px; line-height:1.5; }
-        .qrm-google-btn { background:#fff; color:#3c4043; border:1px solid <?php echo $border_color; ?>; box-shadow:0 2px 10px rgba(21,15,28,.06); text-decoration:none; }
-        .qrm-google-btn:hover { box-shadow:0 8px 20px rgba(21,15,28,.12); }
+        .qrm-google-btn { background:#fff; color:#3c4043; border:1px solid <?php echo $border_color; ?>; box-shadow:0 2px 10px rgba(21,15,29,.06); text-decoration:none; }
+        .qrm-google-btn:hover { box-shadow:0 8px 20px rgba(21,15,29,.12); }
         .qrm-google-skip { background:none; border:none; color: inherit; opacity:.55; font-size:13px; margin-top:16px; cursor:pointer; text-decoration:underline; padding:6px; }
         .qrm-google-skip:hover { opacity:.9; }
 
         /* Yorumlar Listesi */
         .qrm-reviews-grid { display: flex; flex-direction: column; gap: 20px; }
         .qrm-review-item { background: <?php echo $card_bg; ?>; padding: 22px 22px 20px; border-radius: 12px; border: 1px solid <?php echo $border_color; ?>; position: relative; transition: transform .2s ease, box-shadow .2s ease; }
-        .qrm-review-item:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(21,15,28,.06); }
+        .qrm-review-item:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(21,15,29,.06); }
         .qrm-review-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 10px; }
         .qrm-review-who { display:flex; align-items:center; gap:10px; }
         .qrm-avatar { width:36px; height:36px; min-width:36px; border-radius:50%; color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; }
@@ -500,7 +500,7 @@ function qrm_pro_render_style_block($settings) {
 
         .qrm-media-lightbox { position: fixed; inset: 0; z-index: 99999; background: rgba(15,23,42,.88); display: flex; align-items: center; justify-content: center; padding: 24px; }
         .qrm-media-lightbox[hidden] { display: none !important; }
-        .qrm-media-lightbox-img { max-width: min(96vw, 1200px); max-height: 90vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(21,15,28,.45); }
+        .qrm-media-lightbox-img { max-width: min(96vw, 1200px); max-height: 90vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(21,15,29,.45); }
         .qrm-media-lightbox-close { position: absolute; top: 16px; right: 20px; border: none; background: transparent; color: #fff; font-size: 36px; line-height: 1; cursor: pointer; padding: 4px 10px; }
 
         .qrm-media-upload input[type="file"] { width: 100%; font-size: 14px; }
@@ -770,7 +770,7 @@ function qrm_pro_okunur_metin_rengi($bg, $fg) {
     if ($oran($lb, $lf) >= 4.5) {
         return $fg;
     }
-    return $oran($lb, 0.0) >= $oran($lb, 1.0) ? '#150f1c' : '#ffffff';
+    return $oran($lb, 0.0) >= $oran($lb, 1.0) ? '#150f1d' : '#ffffff';
 }
 
 

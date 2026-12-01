@@ -234,8 +234,8 @@ trait QRMS_HFB_Admin {
 				'hfb_header_bg_color',
 				(string) $opts['bg_color'],
 				__( 'Header arka plan rengi', 'qrms' ),
-				__( 'Header çubuğunun zemin rengi. Boş bırakılırsa varsayılan siyah (#150f1c) kullanılır.', 'qrms' ),
-				'#150f1c'
+				__( 'Header çubuğunun zemin rengi. Boş bırakılırsa varsayılan siyah (#150f1d) kullanılır.', 'qrms' ),
+				'#150f1d'
 			);
 			?>
 
@@ -1140,7 +1140,7 @@ trait QRMS_HFB_Admin {
 				(string) $opts['panel_bg_color'],
 				__( 'Panel arka plan rengi', 'qrms' ),
 				__( 'Mobil hamburger menü açılır ekranının kendi zemin rengi. Header arka planından bağımsızdır.', 'qrms' ),
-				'#150f1c'
+				'#150f1d'
 			);
 			?>
 		</div>
@@ -1502,10 +1502,10 @@ trait QRMS_HFB_Admin {
 						$this->hfb_color_field(
 							'hfb_btn_text_' . $id,
 							$prefix . '[text_color]',
-							isset( $block['text_color'] ) ? (string) $block['text_color'] : '#150f1c',
+							isset( $block['text_color'] ) ? (string) $block['text_color'] : '#150f1d',
 							__( 'Yazı rengi', 'qrms' ),
 							__( 'Buton metninin rengi.', 'qrms' ),
-							'#150f1c'
+							'#150f1d'
 						);
 						?>
 						<div class="qrms-field">
@@ -2033,7 +2033,7 @@ trait QRMS_HFB_Admin {
 			(string) $opts['btn_text_color'],
 			__( 'Yazı rengi', 'qrms' ),
 			__( 'Buton üzerindeki metnin rengi.', 'qrms' ),
-			'#150f1c'
+			'#150f1d'
 		);
 		$this->hfb_shape_row(
 			$form_prefix . 'btn_shape',

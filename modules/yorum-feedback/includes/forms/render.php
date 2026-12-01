@@ -14,7 +14,7 @@ function qrm_cf_style_vars($s) {
 
     $bg     = $dark ? '#1f2937' : ($transparent ? 'transparent' : '#ffffff');
     $text   = $dark ? '#f9fafb' : ($transparent ? 'inherit' : '#1e293b');
-    $border = $dark ? '#374151' : ($transparent ? 'rgba(21,15,28,0.12)' : '#e2e8f0');
+    $border = $dark ? '#374151' : ($transparent ? 'rgba(21,15,29,0.12)' : '#e2e8f0');
 
     return [
         'bg_color'       => $bg,
@@ -44,7 +44,7 @@ function qrm_cf_form_style_block($form_id, $s) {
     $own = qrm_pro_css_rules([
         ['', "width:100%; max-width:none; margin:0; font-family:inherit; color:{$v['text_color']}; box-sizing:border-box;"],
         ['*, *:before, *:after', 'box-sizing:border-box;'],
-        ['.qrm-cf-form', "background:{$v['bg_color']}; padding:30px; border-radius:" . ($r + 6) . "px; border:1px solid {$v['border_color']}; box-shadow:0 4px 24px rgba(21,15,28,0.04);"],
+        ['.qrm-cf-form', "background:{$v['bg_color']}; padding:30px; border-radius:" . ($r + 6) . "px; border:1px solid {$v['border_color']}; box-shadow:0 4px 24px rgba(21,15,29,0.04);"],
         ['.qrm-cf-form h3', "margin:0 0 30px; font-size:22px; font-weight:700; text-align:{$title_align};"],
         ['.qrm-cf-desc', "text-align:{$title_align};"],
         ['.qrm-cf-message:empty', 'display:none;'],

@@ -524,7 +524,7 @@ class QRMS_Admin {
 				'title'           => __( 'Menü', 'qrms' ),
 				'overview_title'  => __( 'Menü Yönetimi', 'qrms' ),
 				'overview_desc'   => __( 'Ürünlerinizi, kategorilerinizi, fiyatlarınızı, kampanyalarınızı ve menü düzeninizi yönetin.', 'qrms' ),
-				'accent'          => '#5cb0f0',
+				'accent'          => '#bf97f3',
 				'icon'            => 'dashicons-food',
 				'items'           => array(
 					'restoran-menu',

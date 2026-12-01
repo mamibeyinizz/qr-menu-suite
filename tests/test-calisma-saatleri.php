@@ -40,7 +40,7 @@ qrms_test(
 					'today'   => '#ff0000',
 					'divider' => 'kırmızı',   // geçersiz -> devral
 					'hours'   => '#0f0',      // kısa hex geçerli
-					'uydurma' => '#123456',   // bilinmeyen anahtar
+					'uydurma' => '#431979',   // bilinmeyen anahtar
 				)
 			)
 		);
@@ -67,14 +67,14 @@ qrms_test(
 		// qrms_cs_sanitize() diziyi gün anahtarlarına indirger; renkler aynı
 		// option'da olsaydı ilk kayıtta sessizce silinirdi.
 		update_option( QRMS_CS_OPTION, qrms_cs_sanitize( array( 'monday' => array( 'open' => '11:00', 'close' => '23:30' ) ) ) );
-		update_option( QRMS_CS_COLORS_OPTION, qrms_cs_sanitize_colors( array( 'today' => '#123456' ) ) );
+		update_option( QRMS_CS_COLORS_OPTION, qrms_cs_sanitize_colors( array( 'today' => '#431979' ) ) );
 
 		$hours  = qrms_cs_get();
 		$colors = qrms_cs_get_colors();
 
 		qrms_assert_same( '11:00', $hours['monday']['open'], 'saat korundu' );
 		qrms_assert_same( 7, count( $hours ), 'tam hafta' );
-		qrms_assert_same( '#123456', $colors['today'], 'renk korundu' );
+		qrms_assert_same( '#431979', $colors['today'], 'renk korundu' );
 		qrms_assert_false( isset( $hours['today'] ), 'renk anahtarı saatlere sızmaz' );
 	}
 );
@@ -85,7 +85,7 @@ qrms_test(
 		$_POST = array(
 			'qrms_cs_kaydet' => '1',
 			'qrms_cs'        => array( 'friday' => array( 'open' => '10:00', 'close' => '02:00' ) ),
-			'qrms_cs_renk'   => array( 'today' => '#abcdef', 'day' => 'bozuk' ),
+			'qrms_cs_renk'   => array( 'today' => '#d6c0f3', 'day' => 'bozuk' ),
 		);
 
 		ob_start();
@@ -93,7 +93,7 @@ qrms_test(
 		$html = ob_get_clean();
 
 		qrms_assert_same( '10:00', qrms_cs_get()['friday']['open'], 'saat kaydedildi' );
-		qrms_assert_same( '#abcdef', qrms_cs_get_colors()['today'], 'renk kaydedildi' );
+		qrms_assert_same( '#d6c0f3', qrms_cs_get_colors()['today'], 'renk kaydedildi' );
 		qrms_assert_same( '', qrms_cs_get_colors()['day'], 'bozuk renk devralmaya düştü' );
 		qrms_assert_contains( 'Çalışma saatleri kaydedildi.', $html, 'kayıt bildirimi' );
 	}
@@ -143,7 +143,7 @@ qrms_test(
 		qrms_assert_contains( '--qrms-cs-pad: 12px 16px', $decl, 'iç boşluk' );
 
 		// Yalnızca zemin seçiliyken çerçeve kalınlığı basılmaz.
-		$sadece_zemin = qrms_cs_color_declarations( qrms_cs_sanitize_colors( array( 'bg' => '#150f1c' ) ) );
+		$sadece_zemin = qrms_cs_color_declarations( qrms_cs_sanitize_colors( array( 'bg' => '#150f1d' ) ) );
 
 		qrms_assert_contains( '--qrms-cs-pad', $sadece_zemin, 'zemin için boşluk' );
 		qrms_assert_false( strpos( $sadece_zemin, '--qrms-cs-border-width' ), 'çerçeve istenmedi' );

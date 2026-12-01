@@ -27,7 +27,7 @@
     --rma-a-accent-soft: rgba(196, 154, 239, .14);
     --rma-a-accent-dim:  rgba(196, 154, 239, .32);
     --rma-a-accent-hi:   #d7baf4;
-    --rma-a-page:        #150f1c;
+    --rma-a-page:        #150f1d;
     --rma-a-surface:     #17101e;
     --rma-a-surface-2:   #1f1629;
     --rma-a-raised:      #261b33;
@@ -43,7 +43,7 @@
     background: var(--rma-a-page);
     border: 1px solid var(--rma-a-border);
     border-radius: 14px;
-    box-shadow: 0 10px 40px rgba(21, 15, 28, .35);
+    box-shadow: 0 10px 40px rgba(21, 15, 29, .35);
     color: var(--rma-a-text);
     margin-right: 20px;
     margin-top: 20px;
@@ -166,7 +166,7 @@
     background: var(--rma-a-surface);
     border: 1px solid var(--rma-a-border);
     border-radius: var(--rma-a-radius);
-    box-shadow: 0 2px 16px rgba(21, 15, 28, .38);
+    box-shadow: 0 2px 16px rgba(21, 15, 29, .38);
     max-width: 900px;
     padding: 28px 30px;
     position: relative;
@@ -354,7 +354,7 @@
     background: var(--rma-a-accent);
     border: none;
     border-radius: 4px;
-    color: #150f1c;
+    color: #150f1d;
     cursor: pointer;
     font-weight: 600;
     margin-right: 12px;
@@ -554,7 +554,7 @@
     border: 1px solid var(--rma-a-accent);
     border-radius: 6px;
     box-shadow: none;
-    color: #150f1c;
+    color: #150f1d;
     font-weight: 700;
     letter-spacing: .01em;
     padding: 8px 22px;
@@ -566,12 +566,12 @@
     background: var(--rma-a-accent-hi);
     border-color: var(--rma-a-accent-hi);
     box-shadow: 0 2px 12px rgba(196, 154, 239, .3);
-    color: #150f1c;
+    color: #150f1d;
 }
 
 .rma-admin .button-primary:active {
     background: var(--rma-a-accent);
-    color: #150f1c;
+    color: #150f1d;
 }
 
 /* ---------------------------------------------------------------
@@ -695,7 +695,7 @@
 .rma-badge {
     background: var(--rma-a-accent);
     border-radius: 10px;
-    color: #150f1c;
+    color: #150f1d;
     font-size: 10px;
     font-weight: 700;
     padding: 2px 9px;
@@ -781,7 +781,7 @@
     background: var(--rma-a-surface);
     border: 1px solid var(--rma-a-border);
     border-radius: var(--rma-a-radius);
-    box-shadow: 0 2px 16px rgba(21, 15, 28, .38);
+    box-shadow: 0 2px 16px rgba(21, 15, 29, .38);
     margin: 0 0 18px;
     max-width: 900px;
     padding: 12px 14px 14px;
@@ -1410,7 +1410,7 @@
 .rma-selected-badge {
     background: var(--rma-a-accent);
     border-radius: 10px;
-    color: #150f1c;
+    color: #150f1d;
     display: none;
     flex-shrink: 0;
     font-size: 10px;
@@ -1799,7 +1799,7 @@
 .rma-vitrin-preview-btn.is-active {
     background: var(--rma-a-accent);
     border-color: var(--rma-a-accent);
-    color: #150f1c;
+    color: #150f1d;
 }
 
 .rma-vitrin-preview-stage {
@@ -1919,7 +1919,7 @@
 
 .rma-vitrin-preview-stage .qmo-slider-preview-empty {
     align-items: center;
-    background: #150f1c;
+    background: #150f1d;
     color: #c49aef;
     display: flex;
     font-size: 1.6rem;
@@ -1936,7 +1936,7 @@
    boyanır; yer tutucu görsel ve tıklanamaz kontroller burada. */
 .rma-vitrin-preview-stage .qmo-banner-preview-empty {
     align-items: center;
-    background: repeating-linear-gradient(45deg, #150f1c, #150f1c 12px, #14141a 12px, #14141a 24px);
+    background: repeating-linear-gradient(45deg, #150f1d, #150f1d 12px, #14141a 12px, #14141a 24px);
     color: #c49aef;
     display: flex;
     font-size: 0.95rem;
@@ -1957,7 +1957,7 @@
 }
 
 .qmo-banner-preview-iframe {
-    background: #150f1c;
+    background: #150f1d;
     border: 0;
     display: block;
     transform-origin: top left;
@@ -2118,7 +2118,7 @@
 }
 
 .rma-kb-tabs.is-scrollable {
-    mask-image: linear-gradient(to right, #150f1c calc(100% - 18px), transparent);
+    mask-image: linear-gradient(to right, #150f1d calc(100% - 18px), transparent);
     padding-right: 8px;
 }
 
@@ -2201,7 +2201,7 @@
 .rma-vitrin-step-btn.is-active .rma-vitrin-step-num {
     background: var(--rma-a-accent);
     border-color: var(--rma-a-accent);
-    color: #150f1c;
+    color: #150f1d;
 }
 
 .rma-vitrin-step-btn.is-done .rma-vitrin-step-num {
@@ -2794,12 +2794,12 @@
 
 .rma-admin .rma-kmp-onizleme-vurgu {
     border-color: var(--rma-a-accent-dim);
-    box-shadow: 0 0 0 1px rgba(196, 154, 239, .08), 0 4px 20px rgba(21, 15, 28, .28);
+    box-shadow: 0 0 0 1px rgba(196, 154, 239, .08), 0 4px 20px rgba(21, 15, 29, .28);
 }
 
 .rma-admin .rma-kmp-onizleme-vurgu.is-onizleme-hazir {
     border-color: var(--rma-a-accent);
-    box-shadow: inset 3px 0 0 var(--rma-a-accent), 0 4px 24px rgba(21, 15, 28, .32);
+    box-shadow: inset 3px 0 0 var(--rma-a-accent), 0 4px 24px rgba(21, 15, 29, .32);
 }
 
 .rma-admin .rma-kmp-onizleme-head {
@@ -3067,7 +3067,7 @@ a.rma-vitrin-step-btn:focus {
 }
 
 .rma-kb-onizleme {
-    background: #150f1c;
+    background: #150f1d;
     border: 1px solid var(--rma-a-border);
     border-radius: 8px;
     margin: 0 0 16px;
@@ -3310,7 +3310,7 @@ a.rma-vitrin-step-btn:focus {
 .rma-admin a.rma-kb-tab.is-active {
     background: var(--rma-a-accent);
     border-color: var(--rma-a-accent);
-    color: #150f1c;
+    color: #150f1d;
 }
 
 .rma-admin a.rma-kb-tab:focus-visible {
@@ -3407,7 +3407,7 @@ a.rma-vitrin-step-btn:focus {
 }
 
 .rma-kb-satir-gorsel-kutu {
-    background: #150f1c;
+    background: #150f1d;
     border-radius: 6px;
     display: block;
     flex: 0 0 auto;
@@ -3776,7 +3776,7 @@ a.rma-vitrin-step-btn:focus {
     background: var(--rma-a-raised);
     border: 1px solid var(--rma-a-border);
     border-radius: 8px;
-    box-shadow: 0 12px 30px rgba(21, 15, 28, .45);
+    box-shadow: 0 12px 30px rgba(21, 15, 29, .45);
     display: flex;
     flex-direction: column;
     left: 0;

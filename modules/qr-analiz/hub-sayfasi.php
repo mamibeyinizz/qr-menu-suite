@@ -329,7 +329,7 @@ if ( ! function_exists( 'qrms_module_qr_analiz_hub_ozet' ) ) {
 				'label'  => __( 'Tekil Ziyaretçi (bugün)', 'qrms' ),
 				'value'  => number_format_i18n( $genel['uv_bugun'] ),
 				'url'    => $genel_url,
-				'accent' => '#5cb0f0',
+				'accent' => '#bf97f3',
 			),
 			array(
 				'label'  => __( 'Bugün Aktif Masa', 'qrms' ),

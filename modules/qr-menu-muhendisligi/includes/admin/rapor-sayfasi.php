@@ -156,7 +156,7 @@ function qrms_mm_ozet_kutulari( array $ozet, $kaynak ) {
 		array(
 			'label'  => __( 'Toplam ciro', 'qrms' ),
 			'value'  => qrms_mm_para( $ozet['toplam_ciro'] ),
-			'accent' => '#2b7cd3',
+			'accent' => '#955ede',
 		),
 		array(
 			'label'  => __( 'Toplam katkı payı', 'qrms' ),

@@ -23,7 +23,7 @@
 	--qrae-primary: #c49aef;
 	--qrae-primary-soft: rgba(196, 154, 239, 0.16);
 	--qrae-primary-dim: rgba(196, 154, 239, 0.38);
-	--qrae-accent: #2271b1;
+	--qrae-accent: #8949dc;
 	--qrae-surface: #fff;
 	--qrae-surface-2: #fbfbfb;
 	--qrae-text: #1d2327;
@@ -588,7 +588,7 @@
 	width: 34px;
 	height: 34px;
 	padding-bottom: 5px;
-	border: 1px solid rgba(21, 15, 28, 0.12);
+	border: 1px solid rgba(21, 15, 29, 0.12);
 	border-radius: var(--qrae-radius-sm);
 }
 

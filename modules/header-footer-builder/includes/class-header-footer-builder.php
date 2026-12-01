@@ -16,7 +16,7 @@ require_once __DIR__ . '/trait-live-preview.php';
 /**
  * Header ve footer modülü.
  *
- * Varsayılan palet projenin dark-gold kimliğidir (siyah #150f1c + gold
+ * Varsayılan palet projenin dark-gold kimliğidir (siyah #150f1d + gold
  * #c49aef); kullanıcı artık header görünümünü, logo boyutunu, ikon
  * renklerini ve hamburger panelini ayar sayfasından değiştirir.
  */
@@ -211,7 +211,7 @@ class QRMS_Header_Footer_Builder {
 			'logo_width_mobile'        => 120,
 			'logo_height_mobile'       => 0,
 			'logo_height_auto_mobile'  => 1,
-			'bg_color'                 => '#150f1c',
+			'bg_color'                 => '#150f1d',
 			'icon_color'               => '#c49aef',
 			'hamburger_icon_color'     => '#c49aef',
 			'content_width'            => 1200,
@@ -323,7 +323,7 @@ class QRMS_Header_Footer_Builder {
 			'call_garson_label'          => 'Garson Çağır',
 			'call_hesap_label'           => 'Hesap İste',
 			'btn_bg_color'               => '#c49aef',
-			'btn_text_color'             => '#150f1c',
+			'btn_text_color'             => '#150f1d',
 			'btn_shape'                  => 'pill',
 			'btn_font_family'            => 'Playfair Display',
 			'btn_font_size'              => 14,
@@ -332,7 +332,7 @@ class QRMS_Header_Footer_Builder {
 
 		$this->hamburger_defaults = array(
 			'close_icon_color'     => '#c49aef',
-			'panel_bg_color'       => '#150f1c',
+			'panel_bg_color'       => '#150f1d',
 			'blocks'               => array(
 				array(
 					'id'      => 'blk_1',
@@ -399,7 +399,7 @@ class QRMS_Header_Footer_Builder {
 			'social_bg_color'      => '',
 			'social_icon_color'    => '#c49aef',
 			'btn_bg_color'         => '#c49aef',
-			'btn_text_color'       => '#150f1c',
+			'btn_text_color'       => '#150f1d',
 			'btn_shape'            => 'pill',
 			'btn_font_family'      => 'Playfair Display',
 			'btn_font_size'        => 15,

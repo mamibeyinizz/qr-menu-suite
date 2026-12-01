@@ -18,11 +18,11 @@ trait RMA_Nav_Design_Trait {
             'premium_gold' => [
                 'label'       => 'Premium Altın',
                 'desc'        => 'Koyu zemin, altın vurgu',
-                'preview_bg'  => '#150f1c',
+                'preview_bg'  => '#150f1d',
                 'preview_acc' => '#c49aef',
                 'preview_txt' => '#888888',
                 'values'      => [
-                    'bg' => '#150f1c', 'text' => '#888888', 'active' => '#c49aef',
+                    'bg' => '#150f1d', 'text' => '#888888', 'active' => '#c49aef',
                     'border_color' => '#322442', 'padding_top' => '12', 'padding_bottom' => '12',
                     'btn_padding_h' => '16', 'btn_padding_v' => '10', 'btn_spacing' => '4',
                     'font_size' => '0.83', 'font_weight' => '600', 'sticky' => '1',
@@ -46,11 +46,11 @@ trait RMA_Nav_Design_Trait {
             'dark_minimal' => [
                 'label'       => 'Koyu Minimal',
                 'desc'        => 'Siyah, sade, beyaz vurgu',
-                'preview_bg'  => '#150f1c',
+                'preview_bg'  => '#150f1d',
                 'preview_acc' => '#ffffff',
                 'preview_txt' => '#654886',
                 'values'      => [
-                    'bg' => '#150f1c', 'text' => '#654886', 'active' => '#ffffff',
+                    'bg' => '#150f1d', 'text' => '#654886', 'active' => '#ffffff',
                     'border_color' => 'transparent', 'padding_top' => '12', 'padding_bottom' => '12',
                     'btn_padding_h' => '14', 'btn_padding_v' => '9', 'btn_spacing' => '2',
                     'font_size' => '0.81', 'font_weight' => '600', 'sticky' => '1',
@@ -107,7 +107,7 @@ trait RMA_Nav_Design_Trait {
                         <div class="rma-preset-preview" style="background:<?php echo esc_attr( $preset['preview_bg'] ); ?>;">
                             <div class="rma-preset-strip">
                                 <span class="rma-preset-chip" style="background:rgba(255,255,255,0.06);color:<?php echo esc_attr( $preset['preview_txt'] ); ?>;">Kategori</span>
-                                <span class="rma-preset-chip is-active" style="background:<?php echo esc_attr( $preset['preview_acc'] ); ?>;color:#150f1c;">Aktif</span>
+                                <span class="rma-preset-chip is-active" style="background:<?php echo esc_attr( $preset['preview_acc'] ); ?>;color:#150f1d;">Aktif</span>
                                 <span class="rma-preset-chip" style="background:rgba(255,255,255,0.06);color:<?php echo esc_attr( $preset['preview_txt'] ); ?>;">Diğer</span>
                             </div>
                         </div>
@@ -156,7 +156,7 @@ trait RMA_Nav_Design_Trait {
                                 'border_color' => [ 'Alt Çizgi Rengi',      'Şeridin altındaki ince çizginin rengi.' ],
                             ];
                             foreach ( $color_fields_nd as $key => $row ) :
-                                $val = $nd[ $key ] ?? '#150f1c';
+                                $val = $nd[ $key ] ?? '#150f1d';
                             ?>
                             <tr>
                                 <th><label for="rma_nd_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $row[0] ); ?></label></th>

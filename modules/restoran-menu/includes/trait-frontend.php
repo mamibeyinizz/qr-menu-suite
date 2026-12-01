@@ -264,7 +264,7 @@ trait RMA_Frontend_Trait {
     max-width: 100% !important;
     background: color-mix(in srgb, var(--rma-nav-bg) 92%, transparent) !important;
     border-bottom: 1px solid var(--rma-nav-border);
-    box-shadow: 0 4px 28px rgba(21,15,28,0.55), 0 2px 0 var(--rma-nav-active) !important;
+    box-shadow: 0 4px 28px rgba(21,15,29,0.55), 0 2px 0 var(--rma-nav-active) !important;
     z-index: 90 !important;
 }{$blur_css}";
         }
@@ -329,7 +329,7 @@ trait RMA_Frontend_Trait {
     --rma-filter-btn-text:   {$c['filter_btn_text']};
 {$section_title_var}    --rma-radius:          14px;
     --rma-gold-glow:       0 0 18px color-mix(in srgb,{$c['accent']} 35%,transparent);
-    --rma-shadow:          0 8px 32px rgba(21,15,28,0.45);
+    --rma-shadow:          0 8px 32px rgba(21,15,29,0.45);
     --rma-font-display:    '{$t['heading_font']}',system-ui,sans-serif;
     --rma-font-body:       '{$t['body_font']}',system-ui,sans-serif;
     --rma-font-price:      '{$t['price_font']}',system-ui,sans-serif;

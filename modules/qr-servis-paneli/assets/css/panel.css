@@ -44,8 +44,8 @@
 }
 
 .qrms-sp-arac .button.aktif {
-	background: #2271b1;
-	border-color: #2271b1;
+	background: #8949dc;
+	border-color: #8949dc;
 	color: #fff;
 }
 
@@ -134,7 +134,7 @@
 .qrms-sp-sekme.aktif {
 	background: #fff;
 	color: #1d2327;
-	box-shadow: 0 1px 3px rgba( 21, 15, 28, 0.12 );
+	box-shadow: 0 1px 3px rgba( 21, 15, 29, 0.12 );
 }
 
 .qrms-sp-sekme-sayi {
@@ -151,7 +151,7 @@
 }
 
 .qrms-sp-sekme.aktif .qrms-sp-sekme-sayi {
-	background: #2271b1;
+	background: #8949dc;
 	color: #fff;
 }
 
@@ -268,7 +268,7 @@
 }
 
 .qrms-sp-tip-siparis {
-	background: #2271b1;
+	background: #8949dc;
 }
 
 .qrms-sp-tip-garson {
@@ -314,7 +314,7 @@
 .qrms-sp-adet {
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
-	color: #2271b1;
+	color: #8949dc;
 }
 
 .qrms-sp-kalem-ad {

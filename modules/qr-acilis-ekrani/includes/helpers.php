@@ -55,14 +55,14 @@ trait QRMS_AE_Helpers {
      */
     private function install_defaults() {
         return array(
-            'bg_color'            => '#141116',
+            'bg_color'            => '#160f1d',
             'bg_scheme'           => 'dark',
             'button_bg_color'     => '#c49aef',
             'button_text_color'   => '#ffffff',
             'button_opacity'      => 22,
             'btn_surface_color'   => '#ffffff',
             'btn_surface_opacity' => 12,
-            'logo_bar_color'      => '#131116',
+            'logo_bar_color'      => '#150f1c',
             'logo_bar_opacity'    => 38,
             'loader_color'        => '#c49aef',
         );
@@ -126,7 +126,7 @@ trait QRMS_AE_Helpers {
     }
 
     /**
-     * "#0073aa" → "0,115,170". CSS'te rgba(var(--sp-accent-rgb), var(--sp-btn-alpha))
+     * "#8a41ea" → "0,115,170". CSS'te rgba(var(--sp-accent-rgb), var(--sp-btn-alpha))
      * şeklinde alfa ile birleştirmek için kullanılır.
      */
     private function hex_to_rgb_triplet($hex, $fallback = '0,115,170') {

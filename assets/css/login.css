@@ -27,7 +27,7 @@
 	/* Metin olarak kullanılan vurgu: koyu zeminde vurgunun kendisi, açık zeminde koyultulmuşu. */
 	--qrms-lg-vurgu-metin: var(--qrms-lg-vurgu);
 	/* Bölünmüş düzende sağ yarının zemini ve sol panelin genişliği. */
-	--qrms-lg-sag: #15101b;
+	--qrms-lg-sag: #160f1d;
 	--qrms-lg-sol: 52%;
 	--qrms-lg-karartma: 0.55;
 	--qrms-lg-bulanik: 0;
@@ -42,7 +42,7 @@
 	--qrms-lg-alan: rgba(255, 255, 255, 0.06);
 	--qrms-lg-alan-cizgi: rgba(255, 255, 255, 0.14);
 	--qrms-lg-alan-metin: #f4f6f8;
-	--qrms-lg-golge: 0 24px 70px rgba(21, 15, 28, 0.45);
+	--qrms-lg-golge: 0 24px 70px rgba(21, 15, 29, 0.45);
 	--qrms-lg-buton-metin: #14181f;
 }
 
@@ -50,13 +50,13 @@
 	--qrms-lg-sag: #f5effa;
 	--qrms-lg-vurgu-metin: color-mix(in srgb, var(--qrms-lg-vurgu) 55%, #1f0935);
 	--qrms-lg-kart: rgba(255, 255, 255, 0.9);
-	--qrms-lg-kart-cizgi: rgba(21, 15, 28, 0.08);
+	--qrms-lg-kart-cizgi: rgba(21, 15, 29, 0.08);
 	--qrms-lg-metin: #14181f;
 	--qrms-lg-metin2: rgba(20, 24, 31, 0.6);
-	--qrms-lg-alan: rgba(21, 15, 28, 0.04);
-	--qrms-lg-alan-cizgi: rgba(21, 15, 28, 0.14);
+	--qrms-lg-alan: rgba(21, 15, 29, 0.04);
+	--qrms-lg-alan-cizgi: rgba(21, 15, 29, 0.14);
 	--qrms-lg-alan-metin: #14181f;
-	--qrms-lg-golge: 0 24px 60px rgba(21, 15, 28, 0.18);
+	--qrms-lg-golge: 0 24px 60px rgba(21, 15, 29, 0.18);
 	--qrms-lg-buton-metin: #14181f;
 }
 
@@ -65,13 +65,13 @@
 		--qrms-lg-sag: #f5effa;
 		--qrms-lg-vurgu-metin: color-mix(in srgb, var(--qrms-lg-vurgu) 55%, #1f0935);
 		--qrms-lg-kart: rgba(255, 255, 255, 0.9);
-		--qrms-lg-kart-cizgi: rgba(21, 15, 28, 0.08);
+		--qrms-lg-kart-cizgi: rgba(21, 15, 29, 0.08);
 		--qrms-lg-metin: #14181f;
 		--qrms-lg-metin2: rgba(20, 24, 31, 0.6);
-		--qrms-lg-alan: rgba(21, 15, 28, 0.04);
-		--qrms-lg-alan-cizgi: rgba(21, 15, 28, 0.14);
+		--qrms-lg-alan: rgba(21, 15, 29, 0.04);
+		--qrms-lg-alan-cizgi: rgba(21, 15, 29, 0.14);
 		--qrms-lg-alan-metin: #14181f;
-		--qrms-lg-golge: 0 24px 60px rgba(21, 15, 28, 0.18);
+		--qrms-lg-golge: 0 24px 60px rgba(21, 15, 29, 0.18);
 	}
 }
 
@@ -132,10 +132,10 @@ html:has(body.qrms-login) {
 	pointer-events: none;
 	/* color-mix() desteklemeyen tarayıcı ikinci bildirimi yok sayar ve
 	   karartma yine uygulanır; yalnızca vurgu ışıması olmaz. */
-	background: rgba(21, 15, 28, var(--qrms-lg-karartma));
+	background: rgba(21, 15, 29, var(--qrms-lg-karartma));
 	background:
 		radial-gradient(60% 55% at 22% 18%, color-mix(in srgb, var(--qrms-lg-vurgu) 22%, transparent) 0%, transparent 70%),
-		rgba(21, 15, 28, var(--qrms-lg-karartma));
+		rgba(21, 15, 29, var(--qrms-lg-karartma));
 }
 
 /* Açık temada beyaz karartma yalnız ARKA PLAN GÖRSELİNİN okunurluğu içindir. Düz renk/gradyanda
@@ -685,7 +685,7 @@ body.qrms-login,
 	body.qrms-login-bg-gorsel.qrms-login-duzen-bolunmus:not(.qrms-lp-mobil)::after {
 		background:
 			radial-gradient(60% 55% at 22% 18%, color-mix(in srgb, var(--qrms-lg-vurgu) 20%, transparent) 0%, transparent 70%),
-			rgba(21, 15, 28, var(--qrms-lg-karartma));
+			rgba(21, 15, 29, var(--qrms-lg-karartma));
 	}
 
 	/* Sağ yarı: form sütunu. Kart görünümü #login'den formun kendisine geçer. */
@@ -1172,7 +1172,7 @@ body.qrms-login #login #backtoblog a {
 	}
 
 	body.qrms-login-golge.qrms-login-duzen-bolunmus:not(.qrms-lp-mobil) #login > form {
-		box-shadow: 0 1px 2px rgba(21, 15, 28, 0.08), 0 24px 48px -16px rgba(21, 15, 28, 0.45);
+		box-shadow: 0 1px 2px rgba(21, 15, 29, 0.08), 0 24px 48px -16px rgba(21, 15, 29, 0.45);
 	}
 
 	body.qrms-login-duzen-bolunmus:not(.qrms-lp-mobil) .qrms-login-brand-title,
@@ -1248,11 +1248,11 @@ body.qrms-login-tema-acik.qrms-login-duzen-bolunmus:not(.qrms-lp-mobil) #login >
  * (ayar daha yüksekse o geçerli), açık temanın beyaz katmanı da burada kullanılmaz.
  */
 body.qrms-login-bg-gorsel.qrms-login-duzen-bolunmus:not(.qrms-lp-mobil)::after {
-	background: rgba(21, 15, 28, 0.6);
+	background: rgba(21, 15, 29, 0.6);
 	background:
 		radial-gradient(60% 55% at 22% 18%, color-mix(in srgb, var(--qrms-lg-vurgu) 18%, transparent) 0%, transparent 70%),
-		linear-gradient(180deg, rgba(21, 15, 28, 0) 40%, rgba(21, 15, 28, 0.25) 100%),
-		rgba(21, 15, 28, max(var(--qrms-lg-karartma), 0.55));
+		linear-gradient(180deg, rgba(21, 15, 29, 0) 40%, rgba(21, 15, 29, 0.25) 100%),
+		rgba(21, 15, 29, max(var(--qrms-lg-karartma), 0.55));
 }
 
 /* Panelde kart zaten "Personel girişi" diyor: yol ayrımının ikinci etiketi tekrardır. */

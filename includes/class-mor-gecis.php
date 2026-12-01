@@ -10,7 +10,7 @@
  *
  * - Yalnızca eklentiye ait seçenek adları taranır (hfb_, qmo_, qrm_, qrms_, rma_ …).
  * - Yalnızca "#rrggbb" ve rgb()/rgba() değerleri değişir; başka hiçbir metne dokunulmaz.
- * - Bir kez çalışır (`qrms_mor_gecis_v1`), tekrar tetiklenmez.
+ * - Bir kez çalışır (`qrms_mor_gecis_v2`), tekrar tetiklenmez.
  *
  * @package QR_Menu_Suite
  */
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 
 class QRMS_Mor_Gecis {
 
-	const FLAG = 'qrms_mor_gecis_v1';
+	const FLAG = 'qrms_mor_gecis_v2';
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'calistir' ), 1 );
@@ -208,6 +208,8 @@ class QRMS_Mor_Gecis {
 			$t = array( 268, max( $s, 0.12 ) );
 		} elseif ( $l < 0.09 && $s < 0.5 ) {
 			$t = array( 268, max( $s, 0.30 ) );
+		} elseif ( $H >= 195 && $H <= 228 && $s >= 0.5 ) {
+			$t = array( 266, min( 0.8, $s ) );
 		}
 		if ( ! $t ) {
 			return null;

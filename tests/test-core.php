@@ -2565,8 +2565,8 @@ qrms_test(
 		$cta_block = substr( $bridge, (int) $cta_block_start, 2200 );
 		qrms_assert_same(
 			0,
-			preg_match( '/color\s*:\s*#150f1c/i', $cta_block ),
-			'Fix 7 CTA bloğu eski #150f1c metnini geri getirmez'
+			preg_match( '/color\s*:\s*#150f1d/i', $cta_block ),
+			'Fix 7 CTA bloğu eski #150f1d metnini geri getirmez'
 		);
 	}
 );
@@ -2850,7 +2850,7 @@ qrms_test(
 			'liste ayırıcı çizgi'
 		);
 		qrms_assert_contains( 'font-family: dashicons', $css, 'madde işaretçisi dashicon' );
-		qrms_assert_contains( 'background: #f0f6fc', $css, 'hover arka plan' );
+		qrms_assert_contains( 'background: #f8f4fd', $css, 'hover arka plan' );
 		qrms_assert_false(
 			(bool) preg_match( '/\.qrms-hub-card-has-links\s*\{[^}]*justify-content:\s*space-between/s', $css ),
 			'açıklama-liste uçurumu yok'

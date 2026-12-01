@@ -43,12 +43,12 @@
 }
 
 .qrc-wrap .qrc-check:hover {
-	border-color: #2271b1;
+	border-color: #8949dc;
 }
 
 .qrc-wrap .qrc-check:focus-within {
-	border-color: #2271b1;
-	box-shadow: 0 0 0 1px #2271b1;
+	border-color: #8949dc;
+	box-shadow: 0 0 0 1px #8949dc;
 }
 
 /* Çekirdeğin 16px kutusu dokunmatikte küçük kalıyor. */
@@ -206,8 +206,8 @@
 }
 
 .qrc-wrap .qrc-steps-list .is-current .qrc-steps-link {
-	border-color: #2271b1;
-	background: #f0f6fc;
+	border-color: #8949dc;
+	background: #f8f4fd;
 	font-weight: 600;
 }
 
@@ -223,7 +223,7 @@
 }
 
 .qrc-wrap .qrc-steps-list .is-current .qrc-steps-num {
-	background: #2271b1;
+	background: #8949dc;
 	color: #fff;
 }
 
