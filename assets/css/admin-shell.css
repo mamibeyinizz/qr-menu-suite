@@ -1244,7 +1244,10 @@ body.qrms-premium-shell-active .qrms-shell__content .qrms-hub-intro {
    ========================================================================== */
 body.toplevel_page_qrms-overview .qrms-shell__content,
 body.qr-menu_page_qrms-shortcodes .qrms-shell__content,
-body.qr-menu_page_qrms-acil-durum .qrms-shell__content {
+body.qr-menu_page_qrms-acil-durum .qrms-shell__content,
+body.qr-menu_page_qrms-settings .qrms-shell__content,
+body.qr-menu_page_qrms-guvenlik-oturum .qrms-shell__content,
+body.qr-menu_page_qrms-module-restoran-menu .qrms-shell__content {
 	padding-inline: 5%;
 	box-sizing: border-box;
 }
@@ -1252,7 +1255,11 @@ body.qr-menu_page_qrms-acil-durum .qrms-shell__content {
 body.toplevel_page_qrms-overview .qrms-shell__content > .wrap,
 body.qr-menu_page_qrms-shortcodes .qrms-shell__content > .wrap,
 body.qr-menu_page_qrms-acil-durum .qrms-shell__content > .wrap,
-body.toplevel_page_qrms-overview .qrms-shell__content > .qrms-yon {
+body.toplevel_page_qrms-overview .qrms-shell__content > .qrms-yon,
+body.qr-menu_page_qrms-settings .qrms-shell__content > .wrap,
+body.qr-menu_page_qrms-guvenlik-oturum .qrms-shell__content > .wrap,
+body.qr-menu_page_qrms-module-restoran-menu .qrms-shell__content > .wrap,
+body.qr-menu_page_qrms-module-restoran-menu .qrms-shell__content > .qrms-yon {
 	box-sizing: border-box;
 	margin-inline: 0;
 	max-width: none;
@@ -1263,3 +1270,19 @@ body.toplevel_page_qrms-overview .qrms-shell__content > .qrms-yon {
 body.toplevel_page_qrms-overview .qrms-hub-links { padding-bottom: 14px; }
 body.toplevel_page_qrms-overview .qrms-overview-group-head { padding-block: 10px; padding-right: 12px; }
 body.toplevel_page_qrms-overview .qrms-hub-stats:not(.qrms-hub-stats-stacked) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+
+/* Sistem Ayarları sekme şeridi: tek satır, taşarsa yatay kaydır */
+body.qr-menu_page_qrms-settings .qrms-tabs {
+	flex-wrap: nowrap;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+body.qr-menu_page_qrms-settings .qrms-tabs::-webkit-scrollbar { display: none; }
+body.qr-menu_page_qrms-settings .qrms-tab { flex: none; white-space: nowrap; }
+body.qr-menu_page_qrms-settings .qrms-wrap { max-width: none; }
+
+@media (pointer: coarse) {
+	body.qr-menu_page_qrms-settings input[type="file"],
+	body.qr-menu_page_qrms-settings input[type="range"] { min-height: 44px; }
+}
