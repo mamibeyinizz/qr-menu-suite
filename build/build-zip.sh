@@ -61,6 +61,8 @@ EXCLUDES=(
     ':(exclude)tests/**'
     ':(exclude)security-audit'
     ':(exclude)security-audit/**'
+    ':(exclude)docs'
+    ':(exclude)docs/**'
     ':(exclude)scripts'
     ':(exclude)scripts/**'
     ':(exclude)build'
