@@ -406,3 +406,23 @@
 		height: 22px;
 	}
 }
+
+
+/* Adres öneki kesilmesin: dar alanda önek kendi satırına geçer, tam görünür */
+.qrms-login-ayar .qrms-url-input { flex-wrap: wrap; }
+.qrms-login-ayar .qrms-url-prefix {
+	max-width: 100%;
+	flex: 0 1 auto;
+	padding: 8px 10px;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-overflow: clip;
+	border-right: 0;
+	border-bottom: 1px solid #dcdcde;
+	width: 100%;
+	box-sizing: border-box;
+}
+@media (min-width: 1500px) {
+	.qrms-login-ayar .qrms-url-prefix { width: auto; border-right: 1px solid #dcdcde; border-bottom: 0; }
+}
+.qrms-login-ayar .qrms-url-input input[type="text"] { flex: 1 1 10rem; min-height: 40px; }
