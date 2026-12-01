@@ -1596,3 +1596,10 @@ a.qrms-hub-links-more:focus {
 		-webkit-overflow-scrolling: touch;
 	}
 }
+
+/* Geniş durum tabloları her ekranda kendi içinde kayar (kapsayıcıdan taşmasın). */
+#qrms-shell-content table.qrc-st {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+}

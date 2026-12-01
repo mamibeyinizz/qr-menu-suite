@@ -587,16 +587,22 @@
 
 }
 
-/* Geniş tablo: ürün sütunu daralmasın, sayılar ve para birimi bölünmesin. */
-.qrms-mm-tablo-kap table.widefat {
-	min-width: 980px;
-}
-.qrms-mm-tablo-kap td:first-child {
-	min-width: 230px;
-}
-.qrms-mm-tablo-kap td:not(:first-child),
-.qrms-mm-tablo-kap th {
-	white-space: nowrap;
+/* Geniş tablo (içerik ≥ 1041 px): ürün sütunu daralmasın, sayılar ve para birimi
+   bölünmesin. Kart görünümünde (dar içerik) bu kurallar hiç uygulanmaz. */
+@container mmtablo (min-width: 1041px) {
+	.qrms-mm-tablo-kap table.widefat {
+		min-width: 980px;
+	}
+	.qrms-mm-tablo-kap td {
+		vertical-align: top;
+	}
+	.qrms-mm-tablo-kap td:first-child {
+		min-width: 230px;
+	}
+	.qrms-mm-tablo-kap td:not(:first-child),
+	.qrms-mm-tablo-kap th {
+		white-space: nowrap;
+	}
 }
 .qrms-mm-aksiyon-metin {
 	max-width: 300px;
