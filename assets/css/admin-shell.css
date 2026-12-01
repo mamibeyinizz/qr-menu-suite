@@ -1304,3 +1304,19 @@ body.qr-menu_page_qrms-sp-ayarlar .qrms-shell__content > :is(.wrap, .qrms-wrap, 
 	max-width: none;
 	width: 100%;
 }
+
+/* Sayfa 21–30: Menü Analizleri + Menü Performansı — içerik %90, sağ/sol %5 */
+body[class*="qr-menu_page_qrms-an-"] .qrms-shell__content,
+body.qr-menu_page_qrms-analiz-ayarlar .qrms-shell__content,
+body[class*="qr-menu_page_qrms-mm-"] .qrms-shell__content {
+	padding-inline: 5%;
+	box-sizing: border-box;
+}
+body[class*="qr-menu_page_qrms-an-"] .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon),
+body.qr-menu_page_qrms-analiz-ayarlar .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon),
+body[class*="qr-menu_page_qrms-mm-"] .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon) {
+	box-sizing: border-box;
+	margin-inline: 0;
+	max-width: none;
+	width: 100%;
+}
