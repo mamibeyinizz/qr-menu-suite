@@ -971,7 +971,12 @@ if ( ! function_exists( 'qmo_chatbot_kaydet_ux_script' ) ) {
 					return;
 				}
 				form.addEventListener( 'submit', function () {
-					btn.setAttribute( 'disabled', 'disabled' );
+					// Düğme submit olayı SIRASINDA devre dışı bırakılırsa tarayıcı
+					// form verisine adını (qmo_chatbot_kaydet) eklemez ve sunucu
+					// kaydı hiç işlemezdi: ertele, form verisi önce oluşsun.
+					setTimeout( function () {
+						btn.setAttribute( 'disabled', 'disabled' );
+					}, 0 );
 					state.textContent = '<?php echo esc_js( __( 'Kaydediliyor…', 'qrms' ) ); ?>';
 				} );
 			} );

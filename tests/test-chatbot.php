@@ -1492,3 +1492,12 @@ qrms_test(
 		qrms_assert_contains( 'box-sizing: border-box;', $css, 'mobil kart taşması' );
 	}
 );
+
+qrms_test(
+	'chatbot ayar kaydı: Kaydet düğmesi submit sırasında değil, sonra devre dışı bırakılır',
+	function () {
+		$php = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/includes/admin/admin-sayfa.php' );
+		qrms_assert_contains( 'setTimeout( function () {', $php, 'ertelenmiş devre dışı bırakma' );
+		qrms_assert_false( false !== strpos( $php, "form.addEventListener( 'submit', function () {\n\t\t\t\t\tbtn.setAttribute" ), 'eşzamanlı disable kalmadı' );
+	}
+);
