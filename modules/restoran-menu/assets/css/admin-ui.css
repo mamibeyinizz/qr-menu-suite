@@ -3994,3 +3994,7 @@ a.rma-vitrin-step-btn:focus {
 /* Renk girişleri: dokunma/tıklama hedefi */
 .rma-admin input[type="color"] { min-height: 36px; }
 @media (pointer: coarse) { .rma-admin input[type="color"] { min-height: 44px; } }
+
+/* Kaydırma çubukları: yeterli dokunma yüksekliği */
+.rma-admin input[type="range"] { min-height: 32px; }
+@media (pointer: coarse) { .rma-admin input[type="range"] { min-height: 44px; } }

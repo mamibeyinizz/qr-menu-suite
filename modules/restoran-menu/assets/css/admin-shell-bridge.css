@@ -224,7 +224,7 @@ body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-kmp
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-color-preview-dock) .rma-card-title,
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-kmp-durum) .rma-card-title,
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-kmp-form-wrap) .rma-card-title {
-	font-size: 16px;
+	font-size: 18px;
 }
 
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-color-preview-dock) .rma-card-desc,
@@ -1752,7 +1752,7 @@ body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(#rma-one
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(#rma-oneriler) .rma-card-title,
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(#rma-oneriler) #qmo-slider-form > .rma-card-title {
 	color: var(--qrms-rm-forest);
-	font-size: 16px;
+	font-size: 18px;
 	font-weight: 700;
 	margin-bottom: 8px;
 }
