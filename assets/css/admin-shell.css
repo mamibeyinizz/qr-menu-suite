@@ -1286,3 +1286,21 @@ body.qr-menu_page_qrms-settings .qrms-wrap { max-width: none; }
 	body.qr-menu_page_qrms-settings input[type="file"],
 	body.qr-menu_page_qrms-settings input[type="range"] { min-height: 44px; }
 }
+
+/* Sayfa 11–20: Menü alt sayfaları, QR Kodlar, Servis Paneli — içerik %90, sağ/sol %5 */
+body[class*="qr-menu_page_qrms-rm-"] .qrms-shell__content,
+body.qr-menu_page_qrms-module-qr-masa .qrms-shell__content,
+body.qr-menu_page_qrms-module-qr-servis-paneli .qrms-shell__content,
+body.qr-menu_page_qrms-sp-ayarlar .qrms-shell__content {
+	padding-inline: 5%;
+	box-sizing: border-box;
+}
+body[class*="qr-menu_page_qrms-rm-"] .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon),
+body.qr-menu_page_qrms-module-qr-masa .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon),
+body.qr-menu_page_qrms-module-qr-servis-paneli .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon),
+body.qr-menu_page_qrms-sp-ayarlar .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon) {
+	box-sizing: border-box;
+	margin-inline: 0;
+	max-width: none;
+	width: 100%;
+}
