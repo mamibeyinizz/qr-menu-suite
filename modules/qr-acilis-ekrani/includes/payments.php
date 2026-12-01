@@ -67,7 +67,7 @@ trait QRMS_AE_Payments {
     private function payment_glyph_shapes() {
         // Arkalıklar TAM OPAK marka rengindedir (opacity düşürülmez); arkaplan
         // fotoğrafından ayrışsınlar diye ince koyu bir kenarlık taşırlar.
-        $edge = ' stroke="rgba(0,0,0,0.15)" stroke-width="0.5"';
+        $edge = ' stroke="rgba(21,15,28,0.15)" stroke-width="0.5"';
 
         return array(
             // Nakit: madeni para arkalık + üzerinde beyaz banknot penceresi

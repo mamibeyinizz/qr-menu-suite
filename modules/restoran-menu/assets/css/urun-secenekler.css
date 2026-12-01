@@ -49,7 +49,7 @@
     border-radius: 10px;
     padding: 0 7px;
     font-size: 11px;
-    color: #555;
+    color: #654886;
 }
 
 .rma-rozet-onizleme {
@@ -58,7 +58,7 @@
     padding: 2px 8px;
     font-size: 11px;
     font-weight: 600;
-    color: #111;
+    color: #150f1c;
 }
 
 .rma-servis-gunler {
@@ -100,7 +100,7 @@
 
 .rma-secenek-sayfa h2,
 .rma-secenek-sayfa h3 {
-    color: var(--rma-a-text, #f5f0e8);
+    color: var(--rma-a-text, #f2eff7);
 }
 
 /* ---------------------------------------------------------------
@@ -112,8 +112,8 @@
     margin: 0 0 22px;
     max-width: 440px;
     padding: 4px;
-    background: var(--rma-a-surface-2, #1a1a1a);
-    border: 1px solid var(--rma-a-border, #2e2e2e);
+    background: var(--rma-a-surface-2, #1f1629);
+    border: 1px solid var(--rma-a-border, #372749);
     border-radius: 10px;
 }
 
@@ -121,7 +121,7 @@
     background: transparent;
     border: 0;
     border-radius: 7px;
-    color: var(--rma-a-muted, #8f8a82);
+    color: var(--rma-a-muted, #9286a0);
     cursor: pointer;
     flex: 1 1 50%;
     font-size: 13px;
@@ -134,18 +134,18 @@
 
 .rma-secenek-sekme:hover {
     background: rgba(255, 255, 255, .04);
-    color: var(--rma-a-text, #f5f0e8);
+    color: var(--rma-a-text, #f2eff7);
 }
 
 .rma-secenek-sekme.is-active {
-    background: var(--rma-a-accent-soft, rgba(201, 168, 76, .14));
-    color: var(--rma-a-accent, #c9a84c);
+    background: var(--rma-a-accent-soft, rgba(196, 154, 239, .14));
+    color: var(--rma-a-accent, #c49aef);
 }
 
 /* Erişilebilir klavye odağı korunur; WordPress'in varsayılan mavi
    outline'ı yerine markaya uygun altın halka kullanılır. */
 .rma-secenek-sekme:focus-visible {
-    outline: 2px solid var(--rma-a-accent, #c9a84c);
+    outline: 2px solid var(--rma-a-accent, #c49aef);
     outline-offset: 2px;
 }
 
@@ -157,8 +157,8 @@
    EKSTRA GRUP KARTI ("Soslar", "İçecekler" …)
 --------------------------------------------------------------- */
 .rma-liste-kap {
-    background: var(--rma-a-surface-2, #1a1a1a);
-    border: 1px solid var(--rma-a-border, #2e2e2e);
+    background: var(--rma-a-surface-2, #1f1629);
+    border: 1px solid var(--rma-a-border, #372749);
     border-radius: 10px;
     padding: 14px 16px 16px;
     margin-bottom: 12px;
@@ -183,7 +183,7 @@
 }
 
 .rma-kullanim-sayaci {
-    color: var(--rma-a-muted, #8f8a82);
+    color: var(--rma-a-muted, #9286a0);
     font-size: 12px;
     white-space: nowrap;
 }
@@ -233,10 +233,10 @@
 .rma-sira-yukari,
 .rma-sira-asagi {
     align-items: center;
-    background: var(--rma-a-raised, #202020);
-    border: 1px solid var(--rma-a-border, #2e2e2e);
+    background: var(--rma-a-raised, #261b33);
+    border: 1px solid var(--rma-a-border, #372749);
     border-radius: 5px;
-    color: var(--rma-a-muted, #8f8a82);
+    color: var(--rma-a-muted, #9286a0);
     cursor: pointer;
     display: inline-flex;
     font-size: 11px;
@@ -250,15 +250,15 @@
 .rma-sira-tutamac:hover,
 .rma-sira-yukari:hover,
 .rma-sira-asagi:hover {
-    background: var(--rma-a-surface, #131313);
-    border-color: var(--rma-a-accent, #c9a84c);
-    color: var(--rma-a-accent, #c9a84c);
+    background: var(--rma-a-surface, #17101e);
+    border-color: var(--rma-a-accent, #c49aef);
+    color: var(--rma-a-accent, #c49aef);
 }
 
 .rma-sira-tutamac:focus-visible,
 .rma-sira-yukari:focus-visible,
 .rma-sira-asagi:focus-visible {
-    outline: 2px solid var(--rma-a-accent, #c9a84c);
+    outline: 2px solid var(--rma-a-accent, #c49aef);
     outline-offset: 1px;
 }
 
@@ -275,7 +275,7 @@
 }
 
 .rma-suruk-hedef {
-    outline: 2px dashed var(--rma-a-accent, #c9a84c);
+    outline: 2px dashed var(--rma-a-accent, #c49aef);
 }
 
 /* ---------------------------------------------------------------
@@ -304,7 +304,7 @@
 
 .rma-secenek-sayfa .rma-secenek-tablo tr.rma-tekrar-satir {
     align-items: center;
-    border-bottom: 1px solid var(--rma-a-border-soft, #242424);
+    border-bottom: 1px solid var(--rma-a-border-soft, #2b1f39);
     display: flex;
     gap: 8px;
     padding: 7px 2px;
@@ -341,7 +341,7 @@
 }
 
 .rma-secenek-sayfa .rma-secenek-tablo:not(.rma-rozet-tablo) td:nth-child(2)::before {
-    color: var(--rma-a-muted, #8f8a82);
+    color: var(--rma-a-muted, #9286a0);
     content: '₺';
     font-size: 12px;
     left: 8px;
@@ -360,7 +360,7 @@
     align-items: center;
     background: transparent;
     border-radius: 6px;
-    color: var(--rma-a-muted, #8f8a82);
+    color: var(--rma-a-muted, #9286a0);
     display: inline-flex;
     font-size: 13px;
     height: 28px;
@@ -399,8 +399,8 @@
 --------------------------------------------------------------- */
 .rma-secenek-sayfa .rma-rozet-tablo tr.rma-rozet-satir {
     align-items: start;
-    background: var(--rma-a-surface-2, #1a1a1a);
-    border: 1px solid var(--rma-a-border, #2e2e2e);
+    background: var(--rma-a-surface-2, #1f1629);
+    border: 1px solid var(--rma-a-border, #372749);
     border-radius: 9px;
     column-gap: 12px;
     display: grid;
@@ -446,7 +446,7 @@
 }
 
 .rma-secenek-sayfa .rma-rozet-tablo td:nth-child(5) {
-    border-top: 1px dashed var(--rma-a-border-soft, #242424);
+    border-top: 1px dashed var(--rma-a-border-soft, #2b1f39);
     grid-area: onizleme;
     min-width: 0;
     padding-top: 10px;
@@ -507,10 +507,10 @@
 
 .rma-ikon-tetik {
     align-items: center;
-    background: var(--rma-a-raised, #202020);
-    border: 1px solid var(--rma-a-border, #2e2e2e);
+    background: var(--rma-a-raised, #261b33);
+    border: 1px solid var(--rma-a-border, #372749);
     border-radius: 7px;
-    color: var(--rma-a-text, #f5f0e8);
+    color: var(--rma-a-text, #f2eff7);
     cursor: pointer;
     display: inline-flex;
     flex-shrink: 0;
@@ -523,26 +523,26 @@
 }
 
 .rma-ikon-tetik:hover {
-    border-color: var(--rma-a-accent-dim, rgba(201, 168, 76, .32));
+    border-color: var(--rma-a-accent-dim, rgba(196, 154, 239, .32));
 }
 
 .rma-ikon-tetik:focus-visible {
-    outline: 2px solid var(--rma-a-accent, #c9a84c);
+    outline: 2px solid var(--rma-a-accent, #c49aef);
     outline-offset: 1px;
 }
 
 .rma-ikon-tetik:active {
-    background: var(--rma-a-surface, #131313);
+    background: var(--rma-a-surface, #17101e);
 }
 
 /* İkon paneli açılınca document.body'e eklenir (bkz. urun-secenekler.js
    ikonPanelAc) — .rma-secenek-sayfa altında değildir, o yüzden bu
    kurallar kasıtlı olarak sayfa sarmalayıcısına bağlı değildir. */
 .rma-ikon-panel {
-    background: var(--rma-a-surface, #131313);
-    border: 1px solid var(--rma-a-border, #2e2e2e);
+    background: var(--rma-a-surface, #17101e);
+    border: 1px solid var(--rma-a-border, #372749);
     border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+    box-shadow: 0 8px 24px rgba(21, 15, 28, .45);
     max-width: min(280px, calc(100vw - 24px));
     padding: 10px;
     position: absolute;
@@ -550,7 +550,7 @@
 }
 
 .rma-ikon-grup-baslik {
-    color: var(--rma-a-muted, #8f8a82);
+    color: var(--rma-a-muted, #9286a0);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .06em;
@@ -563,8 +563,8 @@
 }
 
 .rma-ikon-sec {
-    background: var(--rma-a-raised, #202020);
-    border: 1px solid var(--rma-a-border, #2e2e2e);
+    background: var(--rma-a-raised, #261b33);
+    border: 1px solid var(--rma-a-border, #372749);
     border-radius: 6px;
     cursor: pointer;
     display: inline-block;
@@ -578,12 +578,12 @@
 }
 
 .rma-ikon-sec:hover {
-    background: var(--rma-a-surface-2, #1a1a1a);
-    border-color: var(--rma-a-accent-dim, rgba(201, 168, 76, .32));
+    background: var(--rma-a-surface-2, #1f1629);
+    border-color: var(--rma-a-accent-dim, rgba(196, 154, 239, .32));
 }
 
 .rma-ikon-sec:focus-visible {
-    outline: 2px solid var(--rma-a-accent, #c9a84c);
+    outline: 2px solid var(--rma-a-accent, #c49aef);
     outline-offset: 1px;
 }
 
@@ -598,13 +598,13 @@
 }
 
 .rma-ikon-ozel {
-    border-top: 1px solid var(--rma-a-border, #2e2e2e);
+    border-top: 1px solid var(--rma-a-border, #372749);
     margin-top: 8px;
     padding-top: 8px;
 }
 
 .rma-ikon-ozel label {
-    color: var(--rma-a-muted, #8f8a82);
+    color: var(--rma-a-muted, #9286a0);
     font-size: 12px;
 }
 
@@ -714,8 +714,8 @@
 
 .rma-secenek-sayfa .rma-renk-ornek:focus-visible,
 .rma-secenek-sayfa .rma-renk-ornek.is-selected {
-    border-color: var(--rma-a-text, #f5f0e8);
-    box-shadow: 0 0 0 2px var(--rma-a-accent, #c9a84c);
+    border-color: var(--rma-a-text, #f2eff7);
+    box-shadow: 0 0 0 2px var(--rma-a-accent, #c49aef);
 }
 
 /* ---------------------------------------------------------------
@@ -723,9 +723,9 @@
    metin rengi JS'te arka plan parlaklığına göre otomatik hesaplanır)
 --------------------------------------------------------------- */
 .rma-secenek-sayfa .rma-badge.rma-badge-ozel.rma-rozet-onizleme-kutu {
-    background: var(--rma-rozet-renk, #c9a84c);
+    background: var(--rma-rozet-renk, #c49aef);
     border-radius: 6px;
-    color: var(--rma-rozet-metin, #15120a);
+    color: var(--rma-rozet-metin, #190c27);
     display: inline-block;
     font-size: 11px;
     font-weight: 700;

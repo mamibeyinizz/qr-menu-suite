@@ -36,8 +36,8 @@
 .qrms-marka-onizleme-shell {
 	padding: 16px;
 	border-radius: 12px;
-	background: linear-gradient(145deg, #0f1419 0%, #1a222d 100%);
-	border: 1px solid rgba(201, 168, 76, 0.2);
+	background: linear-gradient(145deg, #17111f 0%, #1a222d 100%);
+	border: 1px solid rgba(196, 154, 239, 0.2);
 }
 
 .qrms-marka-onizleme-marka {
@@ -45,7 +45,7 @@
 	align-items: center;
 	gap: 12px;
 	padding: 8px;
-	border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+	border-bottom: 1px solid rgba(196, 154, 239, 0.15);
 }
 
 .qrms-marka-onizleme-yedek {
@@ -53,7 +53,7 @@
 	height: 36px;
 	border-radius: 8px;
 	flex-shrink: 0;
-	background: linear-gradient(135deg, #c9a84c 0%, #e8d5a3 100%);
+	background: linear-gradient(135deg, #c49aef 0%, #e3cef7 100%);
 }
 
 .qrms-marka-onizleme-logo {
@@ -75,14 +75,14 @@
 	font-size: 13px;
 	font-weight: 700;
 	letter-spacing: 0.14em;
-	color: #f5f0e8;
+	color: #f2eff7;
 }
 
 .qrms-marka-onizleme-alt {
 	font-size: 11px;
 	font-weight: 600;
 	letter-spacing: 0.22em;
-	color: #e8d5a3;
+	color: #e3cef7;
 }
 
 .qrms-marka-onizleme-marka--logolu .qrms-marka-onizleme-metin:empty {

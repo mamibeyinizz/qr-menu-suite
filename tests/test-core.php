@@ -1033,7 +1033,7 @@ qrms_test(
 		qrms_assert_contains( 'display: contents', $css, 'ikon başlıkla aynı satırda' );
 		qrms_assert_contains( 'align-self: center', $css, 'ikon dikey orta' );
 		qrms_assert_contains( 'border-top: 0.5px solid', $css, 'başlık altı ayırıcı' );
-		qrms_assert_contains( 'rgba(201, 168, 76, 0.35)', $css, 'gold palet ayırıcı rengi' );
+		qrms_assert_contains( 'rgba(196, 154, 239, 0.35)', $css, 'gold palet ayırıcı rengi' );
 		qrms_assert_contains( 'repeat(5, minmax(0, 1fr))', $css, 'masaüstünde beş özet kartı' );
 		qrms_assert_contains( 'repeat(3, minmax(0, 1fr))', $css, 'tablette 3 + 2 düzeni' );
 		qrms_assert_contains( 'repeat(2, minmax(0, 1fr))', $css, 'dar tablette iki sütun' );
@@ -1890,7 +1890,7 @@ qrms_test(
 		ob_start();
 		QRMS_Admin::render_hub(
 			array(
-				'accent' => '#c9a84c',
+				'accent' => '#c49aef',
 				'notice' => '<div class="notice notice-error"><p>Tablo yok.</p></div>',
 				'stats'  => array( array( 'label' => 'Onay Bekleyen', 'value' => 3, 'url' => admin_url( 'admin.php?page=x' ) ) ),
 				'cards'  => array( array( 'url' => '#', 'title' => 'Formlar', 'badge' => '2 yeni' ) ),
@@ -1898,7 +1898,7 @@ qrms_test(
 		);
 		$dolu = ob_get_clean();
 
-		qrms_assert_contains( '--qrms-hub-accent:#c9a84c', $dolu, 'modül vurgu rengi' );
+		qrms_assert_contains( '--qrms-hub-accent:#c49aef', $dolu, 'modül vurgu rengi' );
 		qrms_assert_contains( 'Tablo yok.', $dolu, 'uyarı' );
 		qrms_assert_contains( 'Onay Bekleyen', $dolu, 'özet etiketi' );
 		qrms_assert_contains( '2 yeni', $dolu, 'kart rozeti' );
@@ -2068,7 +2068,7 @@ qrms_test(
 		qrms_assert_contains( '.rma-hub .qrms-hub-group-title', $css, 'grup başlığı kuralı' );
 		qrms_assert_true( false === strpos( $css, "Georgia" ), "serif yok: panel tek yazı tipi (Manrope) kullanır" );
 		qrms_assert_contains( 'color: var(--qrms-rm-forest);', $css, 'forest ink rengi' );
-		qrms_assert_contains( 'rgba(201, 168, 76,', $css, 'ayırıcıda muted gold tonu' );
+		qrms_assert_contains( 'rgba(196, 154, 239,', $css, 'ayırıcıda muted gold tonu' );
 		qrms_assert_contains( '.rma-hub .qrms-hub-group-title:first-of-type', $css, 'ilk grupta fazla boşluk yok' );
 	}
 );
@@ -2565,8 +2565,8 @@ qrms_test(
 		$cta_block = substr( $bridge, (int) $cta_block_start, 2200 );
 		qrms_assert_same(
 			0,
-			preg_match( '/color\s*:\s*#0a0a0a/i', $cta_block ),
-			'Fix 7 CTA bloğu eski #0a0a0a metnini geri getirmez'
+			preg_match( '/color\s*:\s*#150f1c/i', $cta_block ),
+			'Fix 7 CTA bloğu eski #150f1c metnini geri getirmez'
 		);
 	}
 );
@@ -3218,7 +3218,7 @@ qrms_test(
 		qrms_assert_same( 1, $v['show_nav'], 'oklar açık' );
 		qrms_assert_same( 1, $v['show_title'], 'başlık açık' );
 		qrms_assert_same( 'Playfair Display', $v['title_font'], 'Playfair' );
-		qrms_assert_same( '#e8c766', $v['title_color'], 'gold-soft' );
+		qrms_assert_same( '#dabff5', $v['title_color'], 'gold-soft' );
 		qrms_assert_same( 28, $v['title_size'], 'masaüstü punto' );
 		qrms_assert_same( 18, $v['title_size_mobile'], 'mobil punto' );
 		qrms_assert_same( 600, $v['title_weight'], 'semibold' );
@@ -3253,7 +3253,7 @@ qrms_test(
 			)
 		);
 
-		qrms_assert_same( '#e8c766', $temiz['title_color'], 'geçersiz renk varsayılana düşer' );
+		qrms_assert_same( '#dabff5', $temiz['title_color'], 'geçersiz renk varsayılana düşer' );
 		qrms_assert_same( 'Playfair Display', $temiz['title_font'], 'bilinmeyen font Playfair\'e düşer' );
 		qrms_assert_same( QMO_Slider_Settings::MAX_TITLE_SIZE, $temiz['title_size'], 'masaüstü üst sınır' );
 		qrms_assert_same( QMO_Slider_Settings::MIN_TITLE_SIZE_MOBILE, $temiz['title_size_mobile'], 'mobil alt sınır' );
@@ -3262,7 +3262,7 @@ qrms_test(
 
 		$gecerli = QMO_Slider_Settings::sanitize(
 			array(
-				'title_color'       => '#c9a84c',
+				'title_color'       => '#c49aef',
 				'title_font'        => 'Manrope',
 				'title_size'        => 22,
 				'title_size_mobile' => 16,
@@ -3271,7 +3271,7 @@ qrms_test(
 			)
 		);
 
-		qrms_assert_same( '#c9a84c', $gecerli['title_color'], 'geçerli renk' );
+		qrms_assert_same( '#c49aef', $gecerli['title_color'], 'geçerli renk' );
 		qrms_assert_same( 'Manrope', $gecerli['title_font'], 'geçerli font' );
 		qrms_assert_same( 22, $gecerli['title_size'], 'geçerli punto' );
 		qrms_assert_same( 16, $gecerli['title_size_mobile'], 'geçerli mobil punto' );

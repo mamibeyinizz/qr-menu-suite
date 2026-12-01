@@ -342,7 +342,7 @@ qrms_test(
 		qrms_assert_same( 1, $acik['show_nav'], 'ok açık' );
 		qrms_assert_same( 1, $acik['show_dots'], 'nokta açık' );
 		qrms_assert_same( 1, $acik['show_title'], 'başlık açık' );
-		qrms_assert_same( '#f5f0e8', $acik['title_color'], 'geçersiz renk varsayılana düşer' );
+		qrms_assert_same( '#f2eff7', $acik['title_color'], 'geçersiz renk varsayılana düşer' );
 		qrms_assert_same( 'Playfair Display', $acik['title_font'], 'bilinmeyen font Playfair\'e düşer' );
 		qrms_assert_same( QMO_Banner_Slider_Settings::MAX_TITLE_SIZE, $acik['title_size'], 'masaüstü üst sınır' );
 		qrms_assert_same( QMO_Banner_Slider_Settings::MIN_TITLE_SIZE_MOBILE, $acik['title_size_mobile'], 'mobil alt sınır' );

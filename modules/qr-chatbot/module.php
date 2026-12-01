@@ -301,7 +301,7 @@ function qrms_module_qr_chatbot_admin_assets() {
 			'derivedFrom' => function_exists( 'qmo_chatbot_renkleri_turetilsin' ) ? qmo_chatbot_renkleri_turetilsin(
 				isset( qmo_chatbot_renkleri_oku()['gemini_main_color'] ) ? qmo_chatbot_renkleri_oku()['gemini_main_color'] : '#8a2be2',
 				isset( qmo_chatbot_renkleri_oku()['gemini_chat_bg_color'] ) ? qmo_chatbot_renkleri_oku()['gemini_chat_bg_color'] : '#f8fafc',
-				isset( qmo_chatbot_renkleri_oku()['gemini_text_color'] ) ? qmo_chatbot_renkleri_oku()['gemini_text_color'] : '#333333'
+				isset( qmo_chatbot_renkleri_oku()['gemini_text_color'] ) ? qmo_chatbot_renkleri_oku()['gemini_text_color'] : '#3d2b50'
 			) : array(),
 			'icons'       => $ikonlar,
 			'defaultIcon' => qmo_varsayilan_ikon(),

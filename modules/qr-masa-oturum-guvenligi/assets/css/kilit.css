@@ -10,7 +10,7 @@ body {
 }
 
 body {
-	background: #0a0a0c;
+	background: #150f1c;
 	color: #f5f5f0;
 	font-family: -apple-system, BlinkMacSystemFont, "Manrope", sans-serif;
 	display: flex;
@@ -33,13 +33,13 @@ body {
 .qmo-kilit-kart h1 {
 	font-size: 20px;
 	margin: 0 0 10px;
-	color: #e8c766;
+	color: #dabff5;
 	font-weight: 700;
 }
 
 .qmo-kilit-kart p {
 	font-size: 15px;
 	line-height: 1.5;
-	color: #b7b7ae;
+	color: #bbb4c4;
 	margin: 0;
 }

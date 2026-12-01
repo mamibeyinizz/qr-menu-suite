@@ -138,14 +138,14 @@ body:has(.qrms-contact-fullwidth) {
    ========================================================================== */
 html body .qrm-cf-scope .qrm-cf-form,
 html body .qrm-cf-scope .qrm-cf-form-el {
-	--qm-acc: var(--qrms-t-accent, var(--rma-accent, #d0ad57));
+	--qm-acc: var(--qrms-t-accent, var(--rma-accent, #c8a1f0));
 	--qm-line: color-mix(in srgb, currentColor 18%, transparent);
 	--qm-soft: color-mix(in srgb, currentColor 6%, transparent);
 }
 
 html body .qrm-cf-scope .qrm-cf-form {
 	border-radius: 22px;
-	box-shadow: 0 20px 50px -24px rgba(0, 0, 0, .55), 0 0 0 1px var(--qm-line);
+	box-shadow: 0 20px 50px -24px rgba(21, 15, 28, .55), 0 0 0 1px var(--qm-line);
 	animation: qm-rise .6s cubic-bezier(.2, .8, .2, 1) both;
 }
 

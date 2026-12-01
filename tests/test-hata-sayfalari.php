@@ -134,17 +134,17 @@ qrms_test(
 		$css   = file_get_contents( QRMS_PLUGIN_DIR . 'assets/css/hata-sayfalari.css' );
 		$kilit = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-masa-oturum-guvenligi/assets/css/kilit.css' );
 
-		qrms_assert_contains( '#0a0a0c', $css, 'arka plan' );
-		qrms_assert_contains( '#e8c766', $css, 'altın başlık' );
-		qrms_assert_contains( '#b7b7ae', $css, 'gövde metni' );
+		qrms_assert_contains( '#150f1c', $css, 'arka plan' );
+		qrms_assert_contains( '#dabff5', $css, 'altın başlık' );
+		qrms_assert_contains( '#bbb4c4', $css, 'gövde metni' );
 		qrms_assert_contains( 'Manrope', $css, 'font' );
 		qrms_assert_contains( 'display: flex', $css, 'flex hizalama' );
 		qrms_assert_contains( 'max-width: 420px', $css, 'kart genişliği' );
 		qrms_assert_contains( 'width: 100%', $css, 'akışkan kart' );
 		qrms_assert_false( (bool) preg_match( '/@media/', $css ), 'ayrı mobil CSS yok' );
 
-		qrms_assert_contains( '#0a0a0c', $kilit, 'kilit arka plan referansı' );
-		qrms_assert_contains( '#e8c766', $kilit, 'kilit altın referansı' );
-		qrms_assert_contains( '#b7b7ae', $kilit, 'kilit gövde referansı' );
+		qrms_assert_contains( '#150f1c', $kilit, 'kilit arka plan referansı' );
+		qrms_assert_contains( '#dabff5', $kilit, 'kilit altın referansı' );
+		qrms_assert_contains( '#bbb4c4', $kilit, 'kilit gövde referansı' );
 	}
 );

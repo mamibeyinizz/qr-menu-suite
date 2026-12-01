@@ -159,7 +159,7 @@ qrms_test(
 		qrms_assert_same( 1, $opts['btn_surface_apply_cta'], 'görünüm kutusu korunur' );
 
 		// Buna karşılık SAHİBİ sayfa gönderilince kutu gerçekten kapanabilmeli.
-		qrms_ae_submit( 'qrms-ae-gorunum', array( 'bg_color' => '#101010' ) );
+		qrms_ae_submit( 'qrms-ae-gorunum', array( 'bg_color' => '#150f1c' ) );
 
 		$opts = get_option( 'splash_screen_options' );
 
@@ -270,7 +270,7 @@ qrms_test(
 	'kritik head çıktısı çerezden BAĞIMSIZDIR (tam sayfa cache güvenliği)',
 	function () {
 		$GLOBALS['qrms_test']['is_front_page'] = true;
-		update_option( 'splash_screen_options', array( 'bg_color' => '#101010' ) );
+		update_option( 'splash_screen_options', array( 'bg_color' => '#150f1c' ) );
 
 		ob_start();
 		qrms_ae()->print_critical_head();
@@ -285,7 +285,7 @@ qrms_test(
 		unset( $_COOKIE['splash_dismissed'] );
 
 		qrms_assert_same( $cerezsiz, $cerezli, 'çıktı her ziyaretçide aynı' );
-		qrms_assert_contains( '--sp-bg: #101010', $cerezsiz, 'değişkenler basılır' );
+		qrms_assert_contains( '--sp-bg: #150f1c', $cerezsiz, 'değişkenler basılır' );
 		qrms_assert_contains( 'splash-loading', $cerezsiz, 'FOUC sınıfı betikten eklenir' );
 		qrms_assert_contains( 'splash_dismissed', $cerezsiz, 'karar client-side verilir' );
 	}
@@ -975,7 +975,7 @@ qrms_test(
 			array(
 				'ceviri_selector'       => '1',
 				'ceviri_selector_langs' => array( 'tr', 'en', 'de', 'xx' ),
-				'bg_color'              => '#101010',
+				'bg_color'              => '#150f1c',
 			)
 		);
 
@@ -993,7 +993,7 @@ qrms_test(
 		qrms_assert_same( 1, $opts['ceviri_selector'], 'başka sayfa seçiciyi kapatmaz' );
 		qrms_assert_same( array( 'tr', 'en', 'de' ), $opts['ceviri_selector_langs'], 'dil listesi korunur' );
 
-		qrms_ae_submit( 'qrms-ae-gorunum', array( 'bg_color' => '#202020' ) );
+		qrms_ae_submit( 'qrms-ae-gorunum', array( 'bg_color' => '#261b33' ) );
 
 		qrms_assert_same( 0, get_option( 'splash_screen_options' )['ceviri_selector'], 'sahibi sayfa kutuyu kapatır' );
 	}
@@ -1423,8 +1423,8 @@ qrms_test(
 		qrms_ae()->print_critical_head();
 		$yeni = ob_get_clean();
 
-		qrms_assert_contains( '--sp-bg: #141210', $yeni, 'yeni kurulum koyu premium zemin' );
-		qrms_assert_contains( '--sp-accent: #c9a84c', $yeni, 'yeni kurulum şampanya altın vurgu' );
+		qrms_assert_contains( '--sp-bg: #141116', $yeni, 'yeni kurulum koyu premium zemin' );
+		qrms_assert_contains( '--sp-accent: #c49aef', $yeni, 'yeni kurulum şampanya altın vurgu' );
 
 		// 2) Eksik anahtarlı ESKİ kayıt: eski varsayılanlar korunur, yeni
 		// palet devreye girmez (mevcut müşterinin görünümü değişmez).
@@ -1436,7 +1436,7 @@ qrms_test(
 
 		qrms_assert_contains( '--sp-bg: #123456', $mevcut, 'kayıtlı zemin rengi korunur' );
 		qrms_assert_contains( '--sp-accent: #0073aa', $mevcut, 'eksik anahtar ESKİ varsayılana düşer' );
-		qrms_assert_false( strpos( $mevcut, '#c9a84c' ), 'premium palet mevcut kuruluma sızmaz' );
+		qrms_assert_false( strpos( $mevcut, '#c49aef' ), 'premium palet mevcut kuruluma sızmaz' );
 
 		// 3) Boş dizi de "kurulu" sayılır.
 		update_option( 'splash_screen_options', array() );
@@ -1484,7 +1484,7 @@ qrms_test(
 		qrms_ae()->print_critical_head();
 		$acik = ob_get_clean();
 
-		qrms_assert_contains( '--sp-cta-text: #1c1c1e', $acik, 'açık şemada beyaz koyuya düşer' );
+		qrms_assert_contains( '--sp-cta-text: #22182d', $acik, 'açık şemada beyaz koyuya düşer' );
 		qrms_assert_contains( '--sp-cta-font: 12px', $acik, 'sınır altı ölçü alt sınıra kırpılır' );
 
 		$css = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-acilis-ekrani/assets/css/splash.css' );
@@ -1739,7 +1739,7 @@ qrms_test(
 			'qrms-ae-gorunum',
 			array(
 				'logo_bar_height' => 120,
-				'bg_color'        => '#141210',
+				'bg_color'        => '#141116',
 			)
 		);
 

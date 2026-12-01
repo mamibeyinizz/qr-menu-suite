@@ -556,14 +556,14 @@ trait QRMS_AE_Admin {
 		return array(
 			array(
 				'name'       => __( 'Premium (varsayılan)', 'qrms' ),
-				'bg'         => '#141210',
-				'btn'        => '#c9a84c',
+				'bg'         => '#141116',
+				'btn'        => '#c49aef',
 				'text'       => '#ffffff',
 				'surface'    => '#ffffff',
 				'surface_op' => 12,
-				'bar'        => '#0d0b0a',
+				'bar'        => '#131116',
 				'bar_op'     => 38,
-				'loader'     => '#c9a84c',
+				'loader'     => '#c49aef',
 				'scheme'     => 'dark',
 			),
 			array(
@@ -573,7 +573,7 @@ trait QRMS_AE_Admin {
 				'text'       => '#ffffff',
 				'surface'    => '#ffffff',
 				'surface_op' => 14,
-				'bar'        => '#0b1220',
+				'bar'        => '#180d25',
 				'bar_op'     => 40,
 				'loader'     => '#818cf8',
 				'scheme'     => 'dark',
@@ -581,13 +581,13 @@ trait QRMS_AE_Admin {
 			array(
 				'name'       => __( 'Zümrüt & Altın', 'qrms' ),
 				'bg'         => '#0b2b26',
-				'btn'        => '#c9a227',
+				'btn'        => '#c093ed',
 				'text'       => '#0b2b26',
 				'surface'    => '#ffffff',
 				'surface_op' => 12,
 				'bar'        => '#07201c',
 				'bar_op'     => 40,
-				'loader'     => '#c9a227',
+				'loader'     => '#c093ed',
 				'scheme'     => 'dark',
 			),
 			array(
@@ -609,7 +609,7 @@ trait QRMS_AE_Admin {
 				'text'       => '#ffffff',
 				'surface'    => '#ffffff',
 				'surface_op' => 12,
-				'bar'        => '#0b101c',
+				'bar'        => '#170d22',
 				'bar_op'     => 42,
 				'loader'     => '#d97706',
 				'scheme'     => 'dark',
@@ -618,7 +618,7 @@ trait QRMS_AE_Admin {
 				// Tek açık palet: CTA yazısı beyaz kalsaydı açık zeminde
 				// okunmazdı, bu yüzden koyu mürekkep tonu kullanılır.
 				'name'       => __( 'Mermer & Bronz', 'qrms' ),
-				'bg'         => '#f5f1ea',
+				'bg'         => '#f3f0f7',
 				'btn'        => '#8a6d3b',
 				'text'       => '#2b2118',
 				'surface'    => '#ffffff',

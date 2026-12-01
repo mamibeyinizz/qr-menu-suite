@@ -21,8 +21,8 @@ if ( ! function_exists( 'rma_ceviri_ayarlari_kaydet' ) ) {
 		check_admin_referer( 'qrmenu_save_action', 'qrmenu_nonce' );
 
 		$langs         = isset( $_POST['qrmenu_langs'] ) ? array_map( 'sanitize_text_field', (array) $_POST['qrmenu_langs'] ) : array();
-		$bg_color_text = isset( $_POST['qrmenu_bg_color_text'] ) ? sanitize_hex_color( $_POST['qrmenu_bg_color_text'] ) : '#111111';
-		$bg_color_only = isset( $_POST['qrmenu_bg_color_only'] ) ? sanitize_hex_color( $_POST['qrmenu_bg_color_only'] ) : '#111111';
+		$bg_color_text = isset( $_POST['qrmenu_bg_color_text'] ) ? sanitize_hex_color( $_POST['qrmenu_bg_color_text'] ) : '#150f1c';
+		$bg_color_only = isset( $_POST['qrmenu_bg_color_only'] ) ? sanitize_hex_color( $_POST['qrmenu_bg_color_only'] ) : '#150f1c';
 
 		update_option( 'qrmenu_active_langs', $langs );
 		update_option( 'qrmenu_bg_color_text', $bg_color_text );

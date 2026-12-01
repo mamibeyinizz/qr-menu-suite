@@ -35,8 +35,8 @@
 }
 
 .hfb-tema-switch__iz {
-  background: #1d1c19;
-  border: 1px solid rgba(201, 168, 76, 0.45);
+  background: #1e1b21;
+  border: 1px solid rgba(196, 154, 239, 0.45);
   border-radius: 999px;
   display: block;
   height: 28px;
@@ -47,10 +47,10 @@
 
 .hfb-tema-switch__top {
   align-items: center;
-  background: #c9a84c;
+  background: #c49aef;
   border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  color: #0a0a0c;
+  box-shadow: 0 2px 6px rgba(21, 15, 28, 0.35);
+  color: #150f1c;
   display: flex;
   height: 22px;
   justify-content: center;
@@ -70,18 +70,18 @@
 .hfb-tema-switch__gunes { display: none; }
 
 .hfb-header-wrap .hfb-tema-switch:focus-visible .hfb-tema-switch__iz {
-  outline: 2px solid #c9a84c;
+  outline: 2px solid #c49aef;
   outline-offset: 2px;
 }
 
 /* Açık tema: topuz sola, güneş ikonu. */
 html[data-qrms-eff="light"] .hfb-tema-switch__iz {
-  background: #efe9dc;
-  border-color: #d8cfbd;
+  background: #efe6f8;
+  border-color: #d9cae8;
 }
 html[data-qrms-eff="light"] .hfb-tema-switch__top {
   background: #ffffff;
-  color: #a9822b;
+  color: #a96be7;
   transform: translateX(0);
 }
 html[data-qrms-eff="light"] .hfb-tema-switch__ay { display: none; }
@@ -111,30 +111,30 @@ html[data-qrms-eff="light"] .hfb-tema-switch__gunes { display: block; }
    ------------------------------------------------------------------------ */
 html[data-qrms-tema="light"] {
   color-scheme: light;
-  --qrms-t-bg: #f6f3ec;
+  --qrms-t-bg: #f6f1fb;
   --qrms-t-surface: #ffffff;
-  --qrms-t-surface-2: #f6f3ec;
-  --qrms-t-text: #1c1a16;
-  --qrms-t-muted: #6a645a;
-  --qrms-t-border: #e4ded2;
-  --qrms-t-line: #ece6da;
-  --qrms-t-accent: #7d5f19;
-  --qrms-t-accent-bg: #f7f0de;
+  --qrms-t-surface-2: #f6f1fb;
+  --qrms-t-text: #1d1823;
+  --qrms-t-muted: #6c607a;
+  --qrms-t-border: #e5dbef;
+  --qrms-t-line: #ece3f5;
+  --qrms-t-accent: #8731dd;
+  --qrms-t-accent-bg: #f5eefc;
   --qrms-t-accent-text-on-fill: #ffffff;
-  --qrms-t-on-accent: #1c1a16;
+  --qrms-t-on-accent: #1d1823;
 }
 html[data-qrms-tema="dark"] {
   color-scheme: dark;
-  --qrms-t-bg: #0a0a0a;
-  --qrms-t-surface: #111111;
-  --qrms-t-surface-2: #0a0a0a;
-  --qrms-t-text: #f5f0e8;
-  --qrms-t-muted: #9a958c;
-  --qrms-t-border: #2a2a2a;
-  --qrms-t-line: #292929;
-  --qrms-t-accent: #c9a84c;
-  --qrms-t-accent-bg: #191712;
-  --qrms-t-on-accent: #0a0a0c;
+  --qrms-t-bg: #150f1c;
+  --qrms-t-surface: #150f1c;
+  --qrms-t-surface-2: #150f1c;
+  --qrms-t-text: #f2eff7;
+  --qrms-t-muted: #9c91a9;
+  --qrms-t-border: #322442;
+  --qrms-t-line: #312341;
+  --qrms-t-accent: #c49aef;
+  --qrms-t-accent-bg: #1b1422;
+  --qrms-t-on-accent: #150f1c;
 }
 
 html[data-qrms-tema] {
@@ -162,7 +162,7 @@ html[data-qrms-tema] {
 }
 html[data-qrms-tema="light"] {
   --rma-gold-glow: none !important;
-  --rma-shadow: 0 8px 24px rgba(28, 26, 22, 0.08) !important;
+  --rma-shadow: 0 8px 24px rgba(29, 24, 35, 0.08) !important;
 }
 
 html[data-qrms-tema],
@@ -230,14 +230,14 @@ html[data-qrms-tema] .qrms-cs-card {
   --qrms-cs-today-bg: var(--qrms-t-accent-bg) !important;
   --qrms-cs-closed: var(--qrms-t-muted) !important;
 }
-html[data-qrms-tema="light"] .qrms-cs-status.is-open { background: #e8f6ef; border-color: #9fd8bc; color: #1f7a52; }
+html[data-qrms-tema="light"] .qrms-cs-status.is-open { background: #f5f1fa; border-color: #9fd8bc; color: #1f7a52; }
 html[data-qrms-tema="light"] .qrms-cs-status.is-open .qrms-cs-status-dot { background: #1f9a62; }
 html[data-qrms-tema="light"] .qrms-cs-status.is-closing { background: #fbf1de; border-color: #e6c489; color: #8a5a0e; }
-html[data-qrms-tema="light"] .qrms-cs-status.is-shut { background: #f1efea; border-color: #ddd8ce; color: #6a645a; }
-html[data-qrms-tema="dark"] .qrms-cs-status.is-open { background: #10271E; border-color: #286B50; color: #55C994; }
+html[data-qrms-tema="light"] .qrms-cs-status.is-shut { background: #f2eef6; border-color: #ddd8ce; color: #6c607a; }
+html[data-qrms-tema="dark"] .qrms-cs-status.is-open { background: #2C1A40; border-color: #286B50; color: #55C994; }
 html[data-qrms-tema="dark"] .qrms-cs-status.is-open .qrms-cs-status-dot { background: #55C994; }
 html[data-qrms-tema="dark"] .qrms-cs-status.is-closing { background: #251C0B; border-color: #6B4F1A; color: #E2A84A; }
-html[data-qrms-tema="dark"] .qrms-cs-status.is-shut { background: #141414; border-color: #333333; color: #A3A3A3; }
+html[data-qrms-tema="dark"] .qrms-cs-status.is-shut { background: #181120; border-color: #3d2b50; color: #A3A3A3; }
 
 /* Kampanya bandı alt şeridi */
 html[data-qrms-tema] .qmo-banner-root { --qmo-ink: var(--qrms-t-bg); }

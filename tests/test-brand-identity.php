@@ -244,10 +244,10 @@ qrms_test(
 		);
 		qrms_assert_true(
 			(bool) preg_match(
-				'/\.qrms-shell__account-menu-meta \.qrms-shell__account-role\s*\{[^}]*color:\s*#1a1a1a/i',
+				'/\.qrms-shell__account-menu-meta \.qrms-shell__account-role\s*\{[^}]*color:\s*#1f1629/i',
 				$css
 			),
-			'dropdown rol rengi #1a1a1a'
+			'dropdown rol rengi #1f1629'
 		);
 	}
 );

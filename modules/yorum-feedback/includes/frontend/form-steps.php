@@ -579,7 +579,7 @@ function qrm_pro_steps_css($v) {
         ['.qrm-step[hidden]', 'display:none !important;'],
         ['form.qrm-js .qrm-step-panels > .qrm-step:not([hidden])', 'min-height:var(--qrm-step-min,0);'],
         ['.qrm-step-summary', 'font-size:14px; line-height:1.6;'],
-        ['.qrm-summary-block', 'margin-bottom:18px; padding:14px 16px; background:rgba(0,0,0,.03); border-radius:10px;'],
+        ['.qrm-summary-block', 'margin-bottom:18px; padding:14px 16px; background:rgba(21,15,28,.03); border-radius:10px;'],
         ['.qrm-summary-block h4', 'margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; opacity:.7;'],
         ['.qrm-summary-edit', 'background:none; border:none; color:' . $btn . '; font-size:13px; font-weight:600; cursor:pointer; text-decoration:underline; padding:0; margin-top:6px;'],
         ['.qrm-summary-edit:focus-visible', 'outline:2px solid ' . $btn . '; outline-offset:2px;'],

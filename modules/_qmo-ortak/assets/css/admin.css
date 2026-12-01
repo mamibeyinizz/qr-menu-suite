@@ -3,15 +3,15 @@
  */
 
 .qmo-wrap .qmo-baslik {
-	color: #0a0a0a;
-	border-bottom: 3px solid #c9a84c;
+	color: #150f1c;
+	border-bottom: 3px solid #c49aef;
 	padding-bottom: 10px;
 	display: inline-block;
 }
 
 .qmo-wrap .qmo-aciklama {
 	max-width: 720px;
-	color: #444;
+	color: #513a6b;
 }
 
 /* --- Masalar ekranı --- */
@@ -20,7 +20,7 @@
 	background: #fff;
 	padding: 20px;
 	border-radius: 8px;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+	box-shadow: 0 1px 3px rgba(21, 15, 28, 0.1);
 	margin: 20px 0;
 	max-width: 1000px;
 }
@@ -76,12 +76,12 @@
 	border: 1px solid #ddd;
 	border-radius: 10px;
 	padding: 16px;
-	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 2px 6px rgba(21, 15, 28, 0.05);
 }
 
 .qmo-preset-card.is-active {
-	border-color: #c9a84c;
-	box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.3);
+	border-color: #c49aef;
+	box-shadow: 0 0 0 2px rgba(196, 154, 239, 0.3);
 }
 
 .qmo-preset-swatches {
@@ -94,7 +94,7 @@
 	width: 32px;
 	height: 32px;
 	border-radius: 50%;
-	border: 1px solid rgba(0, 0, 0, 0.1);
+	border: 1px solid rgba(21, 15, 28, 0.1);
 	display: inline-block;
 }
 
@@ -138,7 +138,7 @@
 	color: #fff;
 	padding: 14px 22px;
 	border-radius: 8px;
-	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+	box-shadow: 0 4px 15px rgba(21, 15, 28, 0.2);
 	z-index: 99999;
 	font-weight: 600;
 }
@@ -150,7 +150,7 @@
 	border: 1px solid #ccc;
 	border-radius: 18px;
 	overflow: hidden;
-	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+	box-shadow: 0 6px 24px rgba(21, 15, 28, 0.12);
 	margin-bottom: 40px;
 }
 

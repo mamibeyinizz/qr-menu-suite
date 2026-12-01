@@ -20,9 +20,9 @@
 }
 
 .qrms-ae-wrap {
-	--qrae-primary: #c9a84c;
-	--qrae-primary-soft: rgba(201, 168, 76, 0.16);
-	--qrae-primary-dim: rgba(201, 168, 76, 0.38);
+	--qrae-primary: #c49aef;
+	--qrae-primary-soft: rgba(196, 154, 239, 0.16);
+	--qrae-primary-dim: rgba(196, 154, 239, 0.38);
 	--qrae-accent: #2271b1;
 	--qrae-surface: #fff;
 	--qrae-surface-2: #fbfbfb;
@@ -42,7 +42,7 @@
 	--qrae-space-5: 24px;
 	--qrae-shadow-sm: 0 1px 2px rgba(16, 24, 32, 0.06);
 	--qrae-shadow-md: 0 8px 24px rgba(16, 24, 32, 0.08);
-	--qrae-focus: 0 0 0 3px rgba(201, 168, 76, 0.35);
+	--qrae-focus: 0 0 0 3px rgba(196, 154, 239, 0.35);
 	--qrae-transition: 160ms ease;
 
 	/* Suite'in .qrms-wrap kabuğu 640px'e kilitlidir; iki sütunlu bu ekranda
@@ -219,7 +219,7 @@
 	padding: 8px 12px;
 	border-left: 4px solid var(--qrae-warning);
 	border-radius: 0 var(--qrae-radius-sm) var(--qrae-radius-sm) 0;
-	background: #fcf9e8;
+	background: #faf8fd;
 	font-size: 12.5px;
 }
 
@@ -588,7 +588,7 @@
 	width: 34px;
 	height: 34px;
 	padding-bottom: 5px;
-	border: 1px solid rgba(0, 0, 0, 0.12);
+	border: 1px solid rgba(21, 15, 28, 0.12);
 	border-radius: var(--qrae-radius-sm);
 }
 
@@ -862,7 +862,7 @@
 	padding: 8px 12px;
 	border-left: 4px solid var(--qrae-warning);
 	border-radius: 0 var(--qrae-radius-sm) var(--qrae-radius-sm) 0;
-	background: #fcf9e8;
+	background: #faf8fd;
 	color: #3c434a;
 	font-size: 12.5px;
 }
@@ -946,7 +946,7 @@
 	padding: 8px 12px;
 	border-left: 4px solid var(--qrae-warning);
 	border-radius: 0 var(--qrae-radius-sm) var(--qrae-radius-sm) 0;
-	background: #fcf9e8;
+	background: #faf8fd;
 	color: #3c434a;
 	font-size: 12.5px;
 	line-height: 1.5;
@@ -1121,7 +1121,7 @@
 	padding: 6px 10px;
 	border-left: 4px solid var(--qrae-warning);
 	border-radius: 0 var(--qrae-radius-sm) var(--qrae-radius-sm) 0;
-	background: #fcf9e8;
+	background: #faf8fd;
 	color: #50575e;
 	font-size: 12px;
 }

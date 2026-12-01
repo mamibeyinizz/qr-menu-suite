@@ -530,8 +530,8 @@ qrms_test(
 		$_POST = array(
 			'qrms_cv_diller_save' => '1',
 			'qrmenu_langs'        => array( 'tr', 'de' ),
-			'qrmenu_bg_color_text' => '#222222',
-			'qrmenu_bg_color_only' => '#333333',
+			'qrmenu_bg_color_text' => '#281d36',
+			'qrmenu_bg_color_only' => '#3d2b50',
 			'rma_url_yonlendir'   => '1',
 		);
 

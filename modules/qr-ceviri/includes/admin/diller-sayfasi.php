@@ -23,12 +23,12 @@ if ( ! function_exists( 'rma_ceviri_dilleri_kaydet' ) ) {
 		check_admin_referer( 'qrms_cv_save_diller', 'qrms_cv_diller_nonce' );
 
 		$langs         = isset( $_POST['qrmenu_langs'] ) ? array_map( 'sanitize_text_field', (array) $_POST['qrmenu_langs'] ) : array();
-		$bg_color_text = isset( $_POST['qrmenu_bg_color_text'] ) ? sanitize_hex_color( $_POST['qrmenu_bg_color_text'] ) : '#111111';
-		$bg_color_only = isset( $_POST['qrmenu_bg_color_only'] ) ? sanitize_hex_color( $_POST['qrmenu_bg_color_only'] ) : '#111111';
+		$bg_color_text = isset( $_POST['qrmenu_bg_color_text'] ) ? sanitize_hex_color( $_POST['qrmenu_bg_color_text'] ) : '#150f1c';
+		$bg_color_only = isset( $_POST['qrmenu_bg_color_only'] ) ? sanitize_hex_color( $_POST['qrmenu_bg_color_only'] ) : '#150f1c';
 
 		update_option( 'qrmenu_active_langs', $langs );
-		update_option( 'qrmenu_bg_color_text', $bg_color_text ? $bg_color_text : '#111111' );
-		update_option( 'qrmenu_bg_color_only', $bg_color_only ? $bg_color_only : '#111111' );
+		update_option( 'qrmenu_bg_color_text', $bg_color_text ? $bg_color_text : '#150f1c' );
+		update_option( 'qrmenu_bg_color_only', $bg_color_only ? $bg_color_only : '#150f1c' );
 		update_option( 'rma_ceviri_url_yonlendir', empty( $_POST['rma_url_yonlendir'] ) ? 0 : 1, false );
 		update_option( 'rma_ceviri_tampon_acik', empty( $_POST['rma_tampon_acik'] ) ? 0 : 1, false );
 
@@ -88,8 +88,8 @@ if ( ! function_exists( 'rma_ceviri_gorunum_alanlari' ) ) {
 	 * @return void
 	 */
 	function rma_ceviri_gorunum_alanlari() {
-		$bg_color_text = get_option( 'qrmenu_bg_color_text', '#111111' );
-		$bg_color_only = get_option( 'qrmenu_bg_color_only', '#111111' );
+		$bg_color_text = get_option( 'qrmenu_bg_color_text', '#150f1c' );
+		$bg_color_only = get_option( 'qrmenu_bg_color_only', '#150f1c' );
 		?>
 		<h3 class="qrc-heading">
 			<span class="dashicons dashicons-admin-appearance" aria-hidden="true"></span>

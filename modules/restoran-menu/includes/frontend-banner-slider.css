@@ -12,9 +12,9 @@
 ===================================================================== */
 
 .qmo-banner-root {
-    --qmo-ink:       #0a0a0c;
-    --qmo-gold:      #c9a84c;
-    --qmo-gold-soft: #e8c766;
+    --qmo-ink:       #150f1c;
+    --qmo-gold:      #c49aef;
+    --qmo-gold-soft: #dabff5;
     --qmo-font-body: 'Manrope', system-ui, sans-serif;
 
     /* Peek: aktif slayt ortada, iki yanda komşularının kenarı görünür.
@@ -230,7 +230,7 @@ a.qmo-banner-slide:focus-visible {
    kalınlık ve hizalama yönetimden gelir.
 --------------------------------------------------------------------- */
 .qmo-banner-caption {
-    background: linear-gradient(to top, rgba(10, 10, 12, 0.72), rgba(10, 10, 12, 0));
+    background: linear-gradient(to top, rgba(21, 15, 28, 0.72), rgba(21, 15, 28, 0));
     bottom: 0;
     box-sizing: border-box;
     display: block;
@@ -243,7 +243,7 @@ a.qmo-banner-slide:focus-visible {
 }
 
 .qmo-banner-title {
-    color: var(--qmo-banner-title-color, #f5f0e8);
+    color: var(--qmo-banner-title-color, #f2eff7);
     display: block;
     font-family: var(--qmo-banner-title-font, 'Playfair Display', Georgia, serif);
     font-size: var(--qmo-banner-title-size, 32px);
@@ -251,7 +251,7 @@ a.qmo-banner-slide:focus-visible {
     line-height: 1.2;
     margin: 0;
     text-align: var(--qmo-banner-title-align, center);
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 2px 12px rgba(21, 15, 28, 0.45);
 }
 
 /* ---------------------------------------------------------------------
@@ -269,8 +269,8 @@ a.qmo-banner-slide:focus-visible {
 .qmo-banner-nav-btn {
     align-items: center;
     appearance: none;
-    background: rgba(10, 10, 12, 0.45);
-    border: 1px solid rgba(232, 199, 102, 0.35);
+    background: rgba(21, 15, 28, 0.45);
+    border: 1px solid rgba(218, 191, 245, 0.35);
     border-radius: 999px;
     color: var(--qmo-gold-soft);
     cursor: pointer;
@@ -293,7 +293,7 @@ a.qmo-banner-slide:focus-visible {
 .qmo-banner-nav-next { right: 2.5cqi; }
 
 .qmo-banner-nav-btn:hover {
-    background: rgba(10, 10, 12, 0.75);
+    background: rgba(21, 15, 28, 0.75);
     border-color: var(--qmo-gold);
     color: #fff;
 }
@@ -305,7 +305,7 @@ a.qmo-banner-slide:focus-visible {
 
 .qmo-banner-dots {
     align-items: center;
-    background: linear-gradient(to top, rgba(10, 10, 12, 0.55), rgba(10, 10, 12, 0));
+    background: linear-gradient(to top, rgba(21, 15, 28, 0.55), rgba(21, 15, 28, 0));
     bottom: 0;
     display: flex;
     gap: 1.2cqi;
@@ -319,7 +319,7 @@ a.qmo-banner-slide:focus-visible {
 
 .qmo-banner-dot {
     appearance: none;
-    background: rgba(245, 240, 232, 0.45);
+    background: rgba(242, 239, 247, 0.45);
     border: 0;
     border-radius: 999px;
     cursor: pointer;

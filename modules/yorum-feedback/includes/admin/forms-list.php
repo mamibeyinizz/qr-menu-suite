@@ -120,13 +120,13 @@ function qrm_cf_admin_styles() {
         .qrm-cf-head h1 { margin:0; padding:0; }
         .qrm-cf-sub { color:#646970; font-size:13px; margin:4px 0 0; }
 
-        .qrm-cf-btn-primary { display:inline-flex; align-items:center; gap:7px; background:#2271b1; color:#fff; border:none; border-radius:6px; padding:10px 18px; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; box-shadow:0 1px 3px rgba(0,0,0,.14); transition:background .18s ease, transform .18s ease, box-shadow .18s ease; }
+        .qrm-cf-btn-primary { display:inline-flex; align-items:center; gap:7px; background:#2271b1; color:#fff; border:none; border-radius:6px; padding:10px 18px; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; box-shadow:0 1px 3px rgba(21,15,28,.14); transition:background .18s ease, transform .18s ease, box-shadow .18s ease; }
         .qrm-cf-btn-primary:hover { background:#135e96; color:#fff; transform:translateY(-1px); box-shadow:0 4px 12px rgba(34,113,177,.28); }
 
         /* Kart grid */
         .qrm-cf-grid-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:20px; }
-        .qrm-cf-card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,.06); transition:transform .18s ease, box-shadow .18s ease; display:flex; flex-direction:column; gap:14px; }
-        .qrm-cf-card:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgba(0,0,0,.09); }
+        .qrm-cf-card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(21,15,28,.06); transition:transform .18s ease, box-shadow .18s ease; display:flex; flex-direction:column; gap:14px; }
+        .qrm-cf-card:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgba(21,15,28,.09); }
         .qrm-cf-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
         .qrm-cf-card h2 { margin:0; font-size:17px; line-height:1.35; }
         .qrm-cf-card-desc { margin:0; color:#646970; font-size:13px; line-height:1.5; }
@@ -155,7 +155,7 @@ function qrm_cf_admin_styles() {
         .qrm-cf-danger:hover { background:#fcf0f1; border-color:#b32d2e; color:#b32d2e; }
 
         /* Boş durum */
-        .qrm-cf-empty { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:60px 30px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+        .qrm-cf-empty { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:60px 30px; text-align:center; box-shadow:0 1px 3px rgba(21,15,28,.05); }
         .qrm-cf-empty-art { font-size:56px; line-height:1; margin-bottom:8px; }
         .qrm-cf-empty h2 { margin:12px 0 6px; font-size:21px; }
         .qrm-cf-empty p { color:#646970; font-size:14px; max-width:520px; margin:0 auto 22px; line-height:1.65; }

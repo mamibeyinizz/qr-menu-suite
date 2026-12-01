@@ -409,10 +409,10 @@ trait RMA_Helpers_Trait {
     private function get_nav_design_defaults() {
         return [
             'preset'           => 'premium_gold',
-            'bg'               => '#0a0a0a',
+            'bg'               => '#150f1c',
             'text'             => '#888888',
-            'active'           => '#c9a84c',
-            'border_color'     => '#2a2a2a',
+            'active'           => '#c49aef',
+            'border_color'     => '#322442',
             'padding_top'      => '12',
             'padding_bottom'   => '12',
             'btn_padding_h'    => '16',
@@ -452,16 +452,16 @@ trait RMA_Helpers_Trait {
     ----------------------------------------------------------------- */
     private function get_color_defaults() {
         return [
-            'bg'                => '#0a0a0a',
-            'card'              => '#111111',
-            'text'              => '#f5f0e8',
-            'border'            => '#2a2a2a',
-            'accent'            => '#c9a84c',
+            'bg'                => '#150f1c',
+            'card'              => '#150f1c',
+            'text'              => '#f2eff7',
+            'border'            => '#322442',
+            'accent'            => '#c49aef',
             'desc'              => '#888888',
-            'toolbar_bg'        => '#0a0a0a',
-            'modal_bg'          => '#0a0a0a',
-            'section_title'     => '#f5f0e8',
-            'filter_btn_border' => '#2a2a2a',
+            'toolbar_bg'        => '#150f1c',
+            'modal_bg'          => '#150f1c',
+            'section_title'     => '#f2eff7',
+            'filter_btn_border' => '#322442',
             'filter_btn_text'   => '#888888',
         ];
     }
@@ -492,16 +492,16 @@ trait RMA_Helpers_Trait {
             'heading_size'     => '1.42',
             'heading_weight'   => '700',
             'heading_style'    => 'normal',
-            'heading_color'    => '#f5f0e8',
+            'heading_color'    => '#f2eff7',
             'body_font'        => 'Plus Jakarta Sans',
             'body_size'        => '0.93',
             'body_weight'      => '700',
-            'body_color'       => '#f5f0e8',
+            'body_color'       => '#f2eff7',
             'desc_size'        => '0.80',
             'desc_color'       => '#888888',
             'price_font'       => 'Plus Jakarta Sans',
             'price_size'       => '1.02',
-            'price_color'      => '#c9a84c',
+            'price_color'      => '#c49aef',
             'modal_title_size' => '1.55',
         ];
     }
@@ -555,7 +555,7 @@ trait RMA_Helpers_Trait {
                 $css = "
 .rma-nav-btn.active {
     background: var(--rma-nav-active);
-    color: #0a0a0a !important;
+    color: #150f1c !important;
     border-radius: 20px;
     border-bottom: none !important;
     padding-left: calc(var(--rma-nav-btn-ph) + 4px);

@@ -20,9 +20,9 @@ html.splash-loading #custom-splash-overlay { display: block !important; visibili
     --sp-glass-bg: rgba(var(--splash-btn-bg, 255, 255, 255), var(--splash-btn-opacity, 0.14));
     --sp-glass-border: rgba(255, 255, 255, 0.28);
     --sp-glass-blur: blur(14px) saturate(140%);
-    --sp-glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    --sp-glass-shadow: 0 8px 24px rgba(21, 15, 28, 0.18);
     --sp-text: #ffffff;
-    --sp-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.40);
+    --sp-text-shadow: 0 1px 2px rgba(21, 15, 28, 0.40);
 
     position: fixed;
     top: 0;
@@ -59,8 +59,8 @@ html.splash-loading #custom-splash-overlay { display: block !important; visibili
    opaklığın üzerine sabit bir katkı eklenir (1.0'da kırpılır). */
 #custom-splash-overlay.splash-scheme-light {
     --sp-glass-bg: rgba(var(--splash-btn-bg, 255, 255, 255), min(1, calc(var(--splash-btn-opacity, 0.14) + 0.41)));
-    --sp-glass-border: rgba(0, 0, 0, 0.10);
-    --sp-text: #1c1c1e;
+    --sp-glass-border: rgba(21, 15, 28, 0.10);
+    --sp-text: #22182d;
     --sp-text-shadow: none;
 }
 
@@ -245,15 +245,15 @@ html.splash-loading #custom-splash-overlay { display: block !important; visibili
     z-index: 1;
     pointer-events: none;
     background: linear-gradient(to bottom,
-        rgba(0, 0, 0, 0.34) 0%,
-        rgba(0, 0, 0, 0.06) 26%,
-        rgba(0, 0, 0, 0.42) 62%,
-        rgba(0, 0, 0, calc(0.30 + var(--sp-overlay, 0.55))) 100%);
+        rgba(21, 15, 28, 0.34) 0%,
+        rgba(21, 15, 28, 0.06) 26%,
+        rgba(21, 15, 28, 0.42) 62%,
+        rgba(21, 15, 28, calc(0.30 + var(--sp-overlay, 0.55))) 100%);
 }
 
 #custom-splash-overlay.splash-scheme-light .splash-bg-overlay {
     background: linear-gradient(to bottom,
-        rgba(0, 0, 0, 0.20) 0%,
+        rgba(21, 15, 28, 0.20) 0%,
         rgba(255, 255, 255, 0.04) 26%,
         rgba(255, 255, 255, 0.42) 62%,
         rgba(255, 255, 255, calc(0.30 + var(--sp-overlay, 0.55))) 100%);
@@ -655,8 +655,8 @@ html.splash-loading #custom-splash-overlay { display: block !important; visibili
     border-right: 0;
     overflow: hidden;
     /* Şeridin uçları sert kesilmez, zemine karışarak biter. */
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #150f1c 10%, #150f1c 90%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #150f1c 10%, #150f1c 90%, transparent 100%);
 }
 
 #custom-splash-overlay .splash-pay-track {
@@ -827,7 +827,7 @@ html.splash-loading #custom-splash-overlay { display: block !important; visibili
     height: 100%;
     height: 100dvh;
     padding: 16px;
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(21, 15, 28, 0.65);
     align-items: center;
     justify-content: center;
     z-index: 10000000;
@@ -840,9 +840,9 @@ html.splash-loading #custom-splash-overlay { display: block !important; visibili
     max-width: 320px;
     width: 100%;
     position: relative;
-    color: #111;
+    color: #150f1c;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 24px 60px rgba(21, 15, 28, 0.35);
     animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 @keyframes modalPop {

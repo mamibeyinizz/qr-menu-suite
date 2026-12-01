@@ -32,13 +32,13 @@
         var govde = o.kokHtml && String(o.kokHtml).trim() ? String(o.kokHtml).trim() : '';
 
         if (!govde) {
-            govde = '<div class="qmo-banner-root" style="aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:#0d0d10;color:#c9a84c;font-family:system-ui,sans-serif;"><span>Henüz görselli kampanya yok</span></div>';
+            govde = '<div class="qmo-banner-root" style="aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:#150f1c;color:#c49aef;font-family:system-ui,sans-serif;"><span>Henüz görselli kampanya yok</span></div>';
         }
 
         return '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=' + vw + '">'
             + (fonts ? '<link rel="stylesheet" href="' + fonts + '">' : '')
             + (css ? '<link rel="stylesheet" href="' + css + '">' : '')
-            + '<style>html,body{margin:0;padding:0;background:#0a0a0c;}</style>'
+            + '<style>html,body{margin:0;padding:0;background:#150f1c;}</style>'
             + '</head><body>' + govde
             + (js ? '<script src="' + js + '" defer><\/script>' : '')
             + '</body></html>';

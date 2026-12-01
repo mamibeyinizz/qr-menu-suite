@@ -12,14 +12,14 @@
 ===================================================================== */
 
 body.qrms-product-editor {
-	--pe-accent:      #b8912f;
-	--pe-accent-soft: rgba(184, 145, 47, .12);
-	--pe-accent-hi:   #9c7a22;
-	--pe-page:        #f6f4ef;
+	--pe-accent:      #b47eea;
+	--pe-accent-soft: rgba(180, 126, 234, .12);
+	--pe-accent-hi:   #a15de5;
+	--pe-page:        #f6f3fa;
 	--pe-surface:     #fffdfa;
-	--pe-surface-2:   #faf8f4;
-	--pe-border:      #e4e0d7;
-	--pe-border-hi:   #cfc9bb;
+	--pe-surface-2:   #faf7fd;
+	--pe-border:      #e5dded;
+	--pe-border-hi:   #d1c5dd;
 	--pe-text:        #1b2430;
 	--pe-text-soft:   #4a5462;
 	--pe-muted:       #6d7480;
@@ -321,7 +321,7 @@ body.qrms-product-editor .qrms-pe-input:focus {
 }
 
 body.qrms-product-editor .qrms-pe-input:disabled {
-	background: #f0eee9;
+	background: #f1edf5;
 	color: var(--pe-muted);
 	cursor: not-allowed;
 }
@@ -686,7 +686,7 @@ body.qrms-product-editor .qrms-pe-chip-sil {
 }
 
 body.qrms-product-editor .qrms-pe-chip-sil:hover {
-	background: rgba(184, 145, 47, .22);
+	background: rgba(180, 126, 234, .22);
 }
 
 body.qrms-product-editor .qrms-pe-chip-sil:focus-visible {

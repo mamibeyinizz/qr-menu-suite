@@ -7,10 +7,10 @@
  */
 
 .qmo-sepet-root {
-	--qmo-bg: #0a0a0c;
+	--qmo-bg: #150f1c;
 	--qmo-card: #16161a;
-	--qmo-gold: #c9a84c;
-	--qmo-gold2: #e8c766;
+	--qmo-gold: #c49aef;
+	--qmo-gold2: #dabff5;
 	--qmo-txt: #f5f5f0;
 	--qmo-mut: #9a9a94;
 
@@ -23,10 +23,10 @@
 	gap: 6px;
 	margin-top: 8px;
 	padding: 8px 14px;
-	border: 1px solid rgba(201, 168, 76, 0.55);
+	border: 1px solid rgba(196, 154, 239, 0.55);
 	border-radius: 10px;
-	background: linear-gradient(180deg, rgba(28, 24, 15, 0.6), rgba(14, 12, 8, 0.75));
-	color: #e8d9a8;
+	background: linear-gradient(180deg, rgba(32, 18, 47, 0.6), rgba(23, 14, 33, 0.75));
+	color: #e5d2f8;
 	font: 600 13px/1 "Manrope", sans-serif;
 	cursor: pointer;
 	transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
@@ -47,7 +47,7 @@
 .qmo-md {
 	margin-top: 16px;
 	padding-top: 14px;
-	border-top: 1px dashed rgba(201, 168, 76, 0.3);
+	border-top: 1px dashed rgba(196, 154, 239, 0.3);
 }
 
 .qmo-md .qmo-not {
@@ -86,10 +86,10 @@
 	justify-content: space-between;
 	gap: 10px;
 	padding: 11px 16px;
-	border: 1px solid rgba(201, 168, 76, 0.35);
+	border: 1px solid rgba(196, 154, 239, 0.35);
 	border-radius: 14px;
-	background: rgba(12, 12, 15, 0.97);
-	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+	background: rgba(21, 15, 28, 0.97);
+	box-shadow: 0 8px 28px rgba(21, 15, 28, 0.5);
 	cursor: pointer;
 	transition: opacity 0.18s ease, transform 0.18s ease;
 	box-sizing: border-box;
@@ -134,7 +134,7 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	padding: 0 7px;
 	border-radius: 12px;
 	background: var(--qmo-gold);
-	color: #0f0d08;
+	color: #180d23;
 	font-weight: 800;
 	font-size: 13px;
 }
@@ -151,7 +151,7 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	position: fixed;
 	inset: 0;
 	z-index: 2147482701;
-	background: rgba(0, 0, 0, 0.6);
+	background: rgba(21, 15, 28, 0.6);
 	display: none;
 }
 
@@ -169,7 +169,7 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 	background: var(--qmo-bg);
 	border-radius: 20px 20px 0 0;
-	border-top: 1px solid rgba(201, 168, 76, 0.35);
+	border-top: 1px solid rgba(196, 154, 239, 0.35);
 	max-height: 82vh;
 	display: flex;
 	flex-direction: column;
@@ -243,7 +243,7 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	border-radius: 10px;
 	object-fit: cover;
 	flex-shrink: 0;
-	border: 1px solid rgba(201, 168, 76, 0.25);
+	border: 1px solid rgba(196, 154, 239, 0.25);
 }
 
 .qmo-it-ad {
@@ -285,7 +285,7 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	display: inline-flex;
 	align-items: center;
 	gap: 0;
-	border: 1px solid rgba(201, 168, 76, 0.4);
+	border: 1px solid rgba(196, 154, 239, 0.4);
 	border-radius: 9px;
 	overflow: hidden;
 	flex: 0 0 auto;
@@ -294,7 +294,7 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 .qmo-st button {
 	width: 44px;
 	height: 44px;
-	background: rgba(201, 168, 76, 0.12);
+	background: rgba(196, 154, 239, 0.12);
 	border: 0;
 	color: var(--qmo-gold2);
 	font-size: 16px;
@@ -329,7 +329,7 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	width: 100%;
 	box-sizing: border-box;
 	margin-top: 9px;
-	background: #0e0e11;
+	background: #150f1c;
 	border: 1px solid rgba(255, 255, 255, 0.08);
 	border-radius: 9px;
 	color: var(--qmo-txt);
@@ -391,9 +391,9 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	margin: 0 !important;
 	border: 0 !important;
 	border-radius: 12px !important;
-	background: linear-gradient(180deg, #e8c766, #c9a84c) !important;
-	background-color: #c9a84c !important;
-	color: #0f0d08 !important;
+	background: linear-gradient(180deg, #dabff5, #c49aef) !important;
+	background-color: #c49aef !important;
+	color: #180d23 !important;
 	font: 800 15px "Manrope", sans-serif !important;
 	letter-spacing: 0.3px;
 	cursor: pointer;
@@ -401,7 +401,7 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	appearance: none;
 	-webkit-appearance: none;
 	text-shadow: none !important;
-	box-shadow: 0 4px 16px rgba(201, 168, 76, 0.35) !important;
+	box-shadow: 0 4px 16px rgba(196, 154, 239, 0.35) !important;
 	min-height: 48px;
 	opacity: 1 !important;
 	visibility: visible !important;
@@ -430,7 +430,7 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	bottom: calc(140px + env(safe-area-inset-bottom, 0px));
 	z-index: 2147482703;
 	background: #16161a;
-	border: 1px solid rgba(201, 168, 76, 0.5);
+	border: 1px solid rgba(196, 154, 239, 0.5);
 	color: var(--qmo-txt);
 	padding: 11px 18px;
 	border-radius: 12px;

@@ -125,10 +125,10 @@ if ( ! function_exists( 'qmo_wa_footer_bas' ) ) {
 		$etiket = __( 'WhatsApp ile yazın', 'qrms' );
 		?>
 		<style id="qmo-wa-css">
-			.qmo-wa-fab{position:fixed;z-index:2147482700;width:var(--qmo-wa-size,50px);height:var(--qmo-wa-size,50px);border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;padding:calc(var(--qmo-wa-size,50px)*.2);box-sizing:border-box;box-shadow:0 4px 14px rgba(0,0,0,.35);text-decoration:none;transition:transform .2s ease,box-shadow .2s ease;bottom:calc(var(--qmo-wa-bottom,108px) + env(safe-area-inset-bottom,0px))}
+			.qmo-wa-fab{position:fixed;z-index:2147482700;width:var(--qmo-wa-size,50px);height:var(--qmo-wa-size,50px);border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;padding:calc(var(--qmo-wa-size,50px)*.2);box-sizing:border-box;box-shadow:0 4px 14px rgba(21,15,28,.35);text-decoration:none;transition:transform .2s ease,box-shadow .2s ease;bottom:calc(var(--qmo-wa-bottom,108px) + env(safe-area-inset-bottom,0px))}
 			.qmo-wa-fab.is-right{right:max(20px,env(safe-area-inset-right,0px))}
 			.qmo-wa-fab.is-left{left:max(20px,env(safe-area-inset-left,0px))}
-			.qmo-wa-fab:hover,.qmo-wa-fab:focus-visible{transform:scale(1.08);box-shadow:0 6px 18px rgba(0,0,0,.45);color:#fff}
+			.qmo-wa-fab:hover,.qmo-wa-fab:focus-visible{transform:scale(1.08);box-shadow:0 6px 18px rgba(21,15,28,.45);color:#fff}
 			.qmo-wa-fab:focus-visible{outline:3px solid #fff;outline-offset:3px}
 			@media (prefers-reduced-motion:reduce){.qmo-wa-fab{transition:none}}
 		</style>

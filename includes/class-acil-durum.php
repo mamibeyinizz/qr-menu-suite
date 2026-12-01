@@ -444,7 +444,7 @@ class QRMS_Acil_Durum {
 .qad-grid .qad-card{margin:0}.qad-mod{display:flex;align-items:center;justify-content:space-between;gap:12px}.qad-mod.off{background:#fafafa;border-color:#f0b4b4}
 .qad-mod-t{display:flex;flex-direction:column;gap:4px;min-width:0}.qad-dur{font-size:12px;color:#00a32a;font-weight:600}.qad-mod.off .qad-dur{color:#d63638}
 .qad-sw{position:relative;width:56px;height:32px;border-radius:32px;border:0;background:#c3c4c7;cursor:pointer;flex-shrink:0;transition:background .2s}
-.qad-sw span{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.qad-sw span{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(21,15,28,.25)}
 .qad-sw.on{background:#00a32a}.qad-sw.on span{transform:translateX(24px)}.qad-sw:focus-visible{outline:2px solid #2271b1;outline-offset:2px}
 .qad-btn{min-height:44px;padding:0 20px;border-radius:10px;border:1px solid #c3c4c7;background:#f6f7f7;font-size:14px;font-weight:600;cursor:pointer}
 .qad-btn-p{background:#2271b1;border-color:#2271b1;color:#fff}.qad-btn-d{background:#d63638;border-color:#d63638;color:#fff}.qad-btn-g{background:#00a32a;border-color:#00a32a;color:#fff}

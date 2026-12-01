@@ -353,7 +353,7 @@ trait RMA_Admin_Pages_Trait {
             'title'       => __( 'Menü Yönetimi', 'qrms' ),
             'intro'       => __( 'Ürünlerinizi, kategorilerinizi, fiyatlarınızı ve menü içeriğinizi buradan yönetin.', 'qrms' ),
             // Modülün marka vurgusu (frontend menü temasıyla aynı altın).
-            'accent'      => '#c9a84c',
+            'accent'      => '#c49aef',
             'stats'       => $this->get_hub_stats( $uy_ozet ),
             'notice'      => method_exists( $this, 'render_eksik_urun_notice' ) ? $this->render_eksik_urun_notice( $uy_ozet ) : '',
             'card_groups' => $this->get_hub_cards(),
@@ -393,7 +393,7 @@ trait RMA_Admin_Pages_Trait {
                 'hint'   => __( 'Menünüzde kayıtlı toplam ürün', 'qrms' ),
                 'icon'   => 'dashicons-list-view',
                 'url'    => admin_url( 'edit.php?post_type=rma_menu_item' ),
-                'accent' => '#c9a84c',
+                'accent' => '#c49aef',
             ],
             [
                 'label'  => __( 'Tükenen Ürünler', 'qrms' ),
@@ -412,7 +412,7 @@ trait RMA_Admin_Pages_Trait {
                 'hint'   => __( 'Menünüzde tanımlı kategori', 'qrms' ),
                 'icon'   => 'dashicons-category',
                 'url'    => admin_url( 'edit-tags.php?taxonomy=rma_category&post_type=rma_menu_item' ),
-                'accent' => '#c9a84c',
+                'accent' => '#c49aef',
             ],
             [
                 'label'  => __( 'Aktif Kampanyalar', 'qrms' ),
@@ -420,7 +420,7 @@ trait RMA_Admin_Pages_Trait {
                 'hint'   => __( 'Yayında olan kampanyalar', 'qrms' ),
                 'icon'   => 'dashicons-tag',
                 'url'    => $this->admin_page_url( 'qrms-rm-kampanya' ),
-                'accent' => '#c9a84c',
+                'accent' => '#c49aef',
             ],
             [
                 'label'  => __( 'Öne Çıkan Ürünler', 'qrms' ),
@@ -428,7 +428,7 @@ trait RMA_Admin_Pages_Trait {
                 'hint'   => __( 'Menüde öne çıkarılan ürünler', 'qrms' ),
                 'icon'   => 'dashicons-star-filled',
                 'url'    => $this->admin_page_url( 'qrms-rm-one-cikanlar' ),
-                'accent' => '#c9a84c',
+                'accent' => '#c49aef',
             ],
         ];
     }
@@ -594,27 +594,27 @@ trait RMA_Admin_Pages_Trait {
             [
                 'name'   => 'Premium Altın',
                 'sub'    => 'Koyu zemin, altın vurgu',
-                'colors' => [ 'bg' => '#0a0a0a', 'card' => '#111111', 'text' => '#f5f0e8', 'border' => '#2a2a2a', 'accent' => '#c9a84c', 'desc' => '#888888', 'toolbar_bg' => '#0a0a0a', 'modal_bg' => '#0a0a0a', 'section_title' => '#f5f0e8' ],
+                'colors' => [ 'bg' => '#150f1c', 'card' => '#150f1c', 'text' => '#f2eff7', 'border' => '#322442', 'accent' => '#c49aef', 'desc' => '#888888', 'toolbar_bg' => '#150f1c', 'modal_bg' => '#150f1c', 'section_title' => '#f2eff7' ],
             ],
             [
                 'name'   => 'Klasik Turuncu',
                 'sub'    => 'Beyaz zemin, turuncu vurgu',
-                'colors' => [ 'bg' => '#ffffff', 'card' => '#ffffff', 'text' => '#333333', 'border' => '#eaeaea', 'accent' => '#ff6b00', 'desc' => '#777777', 'toolbar_bg' => '#f7f7f7', 'modal_bg' => '#ffffff', 'section_title' => '#333333' ],
+                'colors' => [ 'bg' => '#ffffff', 'card' => '#ffffff', 'text' => '#3d2b50', 'border' => '#eaeaea', 'accent' => '#ff6b00', 'desc' => '#777777', 'toolbar_bg' => '#f7f7f7', 'modal_bg' => '#ffffff', 'section_title' => '#3d2b50' ],
             ],
             [
                 'name'   => 'Koyu Tema',
                 'sub'    => 'Siyah zemin, turuncu vurgu',
-                'colors' => [ 'bg' => '#121212', 'card' => '#1e1e1e', 'text' => '#ffffff', 'border' => '#2a2a2a', 'accent' => '#ff8533', 'desc' => '#aaaaaa', 'toolbar_bg' => '#121212', 'modal_bg' => '#121212', 'section_title' => '#ffffff' ],
+                'colors' => [ 'bg' => '#160f1d', 'card' => '#241a2f', 'text' => '#ffffff', 'border' => '#322442', 'accent' => '#ff8533', 'desc' => '#aaaaaa', 'toolbar_bg' => '#160f1d', 'modal_bg' => '#160f1d', 'section_title' => '#ffffff' ],
             ],
             [
                 'name'   => 'Modern Mavi',
                 'sub'    => 'Açık zemin, mavi vurgu',
-                'colors' => [ 'bg' => '#f4f7f6', 'card' => '#ffffff', 'text' => '#2c3e50', 'border' => '#dcdde1', 'accent' => '#0984e3', 'desc' => '#7f8c8d', 'toolbar_bg' => '#f4f7f6', 'modal_bg' => '#ffffff', 'section_title' => '#2c3e50' ],
+                'colors' => [ 'bg' => '#f7f6f8', 'card' => '#ffffff', 'text' => '#2c3e50', 'border' => '#dcdde1', 'accent' => '#0984e3', 'desc' => '#7f8c8d', 'toolbar_bg' => '#f7f6f8', 'modal_bg' => '#ffffff', 'section_title' => '#2c3e50' ],
             ],
             [
                 'name'   => 'Doğal Yeşil',
                 'sub'    => 'Krem zemin, yeşil vurgu',
-                'colors' => [ 'bg' => '#faf9f5', 'card' => '#ffffff', 'text' => '#3e3e3e', 'border' => '#e0e0e0', 'accent' => '#27ae60', 'desc' => '#8e8e8e', 'toolbar_bg' => '#faf9f5', 'modal_bg' => '#ffffff', 'section_title' => '#3e3e3e' ],
+                'colors' => [ 'bg' => '#faf8fb', 'card' => '#ffffff', 'text' => '#4a3562', 'border' => '#e0e0e0', 'accent' => '#27ae60', 'desc' => '#8e8e8e', 'toolbar_bg' => '#faf8fb', 'modal_bg' => '#ffffff', 'section_title' => '#4a3562' ],
             ],
         ];
     }
@@ -807,10 +807,10 @@ trait RMA_Admin_Pages_Trait {
                 <input type="text"
                        id="rma_c_<?php echo esc_attr( $key ); ?>"
                        name="rma_color_settings[<?php echo esc_attr( $key ); ?>]"
-                       value="<?php echo esc_attr( $c[ $key ] ?? '#000000' ); ?>"
+                       value="<?php echo esc_attr( $c[ $key ] ?? '#150f1c' ); ?>"
                        class="rma-color-picker"
                        data-rma-color-key="<?php echo esc_attr( $key ); ?>"
-                       data-default-color="<?php echo esc_attr( $def_c[ $key ] ?? '#000000' ); ?>">
+                       data-default-color="<?php echo esc_attr( $def_c[ $key ] ?? '#150f1c' ); ?>">
                 <p class="description rma-desc"><?php echo esc_html( $desc ); ?></p>
             </td>
         </tr>

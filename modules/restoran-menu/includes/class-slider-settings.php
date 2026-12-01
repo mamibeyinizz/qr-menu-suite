@@ -53,7 +53,7 @@ class QMO_Slider_Settings {
      *
      * show_title=1: kısa kod niteliği show_title="yes" varsayılanı.
      * show_nav=1: birden fazla slayt varken oklar basılıyordu.
-     * Başlık: Playfair 600, #e8c766, ortalı, ~28px / ~18px.
+     * Başlık: Playfair 600, #dabff5, ortalı, ~28px / ~18px.
      *
      * @return array<string,int|string>
      */
@@ -62,7 +62,7 @@ class QMO_Slider_Settings {
             'show_nav'           => 1,
             'show_title'         => 1,
             'title_font'         => 'Playfair Display',
-            'title_color'        => '#e8c766',
+            'title_color'        => '#dabff5',
             'title_size'         => 28,
             'title_size_mobile'  => 18,
             'title_weight'       => 600,

@@ -10,7 +10,7 @@
  */
 
 .qrms-an {
-	--qrms-an-gold: #c9a84c;
+	--qrms-an-gold: #c49aef;
 	--qrms-an-blue: #3b82f6;
 	--qrms-an-ink: #111827;
 	/*
@@ -36,13 +36,13 @@
 	 * geçer); son eki olmayanlar dolgu/vurgu tonudur.
 	 */
 	--qrms-an-primary: var(--qrms-an-gold);
-	--qrms-an-primary-ink: #84691d;
+	--qrms-an-primary-ink: #9041e0;
 	/*
-	 * DOLU (beyaz yazılı) altın yüzeyler bu tonu kullanır: #c9a84c üstünde
+	 * DOLU (beyaz yazılı) altın yüzeyler bu tonu kullanır: #c49aef üstünde
 	 * beyaz metin 2.29:1 ile AA'nın çok altındaydı; bu ton 4.80:1 verir.
 	 * --qrms-an-gold kenarlık, çubuk, nokta ve açık tonlarda AYNEN kalır.
 	 */
-	--qrms-an-primary-solid: #8a6f1f;
+	--qrms-an-primary-solid: #964ae2;
 	--qrms-an-success: #10b981;
 	--qrms-an-success-deep: #059669;
 	--qrms-an-success-ink: #147d3b;
@@ -437,7 +437,7 @@
 .qrms-an-sepet .qrms-an-card-group:nth-child(3) .qrms-an-card:nth-child(5) { border-bottom-color: var(--qrms-an-danger); }
 
 .qrms-an-card-tag {
-	background: rgba( 201, 168, 76, .12 );
+	background: rgba( 196, 154, 239, .12 );
 	border-radius: 20px;
 	color: var(--qrms-an-primary-ink);
 	font-size: 0.625rem;
@@ -652,12 +652,12 @@
 }
 
 .qrms-an-tab:hover {
-	background: rgba( 201, 168, 76, .1 );
+	background: rgba( 196, 154, 239, .1 );
 	color: var(--qrms-an-primary-ink);
 }
 
 .qrms-an-tab.is-active {
-	background: rgba( 201, 168, 76, .16 );
+	background: rgba( 196, 154, 239, .16 );
 	border-color: var(--qrms-an-gold);
 	color: var(--qrms-an-primary-ink);
 }
@@ -969,7 +969,7 @@
 /* Odaklanılan masanın satırı: liste daralmadığı için satırın kendisi
    işaretlenir, kullanıcı seçtiği masayı listede kaybetmesin. */
 .qrms-an-row-focus > td {
-	background: rgba( 201, 168, 76, .10 );
+	background: rgba( 196, 154, 239, .10 );
 }
 
 .qrms-an-odak .qrms-an-cards {
@@ -1320,7 +1320,7 @@
 	padding: 2px 9px;
 }
 
-.qrms-an-pill-high { background: #d1fae5; color: #065f46; }
+.qrms-an-pill-high { background: #d1fae5; color: #6d0eda; }
 .qrms-an-pill-mid  { background: #fef3c7; color: #92400e; }
 .qrms-an-pill-low  { background: var(--qrms-an-line-soft); color: var(--qrms-an-muted); }
 
@@ -1537,7 +1537,7 @@
 
 .qrms-an-modal {
 	align-items: center;
-	background: rgba( 0, 0, 0, .6 );
+	background: rgba( 21, 15, 28, .6 );
 	display: flex;
 	inset: 0;
 	justify-content: center;
@@ -1549,7 +1549,7 @@
 .qrms-an-modal-box {
 	background: #fff;
 	border-radius: 14px;
-	box-shadow: 0 20px 60px rgba( 0, 0, 0, .3 );
+	box-shadow: 0 20px 60px rgba( 21, 15, 28, .3 );
 	max-width: 420px;
 	padding: 26px 22px 20px;
 	text-align: center;
@@ -1924,11 +1924,11 @@
 	gap: 10px;
 	margin: 0 var(--qrms-an-gutter) 12px;
 	padding: 12px 14px;
-	background: #fbf6e6;
-	border: 1px solid #ecdca4;
+	background: #f9f4fd;
+	border: 1px solid #e7d6f8;
 	border-left: 4px solid var(--qrms-an-gold);
 	border-radius: 8px;
-	color: #4a3a0b;
+	color: #541790;
 	font-size: 14px;
 	line-height: 1.5;
 }
@@ -1940,7 +1940,7 @@
 .qrms-an-panel .qrms-an-cta .dashicons {
 	flex: 0 0 auto;
 	margin-top: 1px;
-	color: #7f6419;
+	color: #8b38df;
 }
 
 .qrms-an-panel .qrms-an-cta strong {

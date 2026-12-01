@@ -234,8 +234,8 @@ trait QRMS_HFB_Admin {
 				'hfb_header_bg_color',
 				(string) $opts['bg_color'],
 				__( 'Header arka plan rengi', 'qrms' ),
-				__( 'Header çubuğunun zemin rengi. Boş bırakılırsa varsayılan siyah (#0a0a0c) kullanılır.', 'qrms' ),
-				'#0a0a0c'
+				__( 'Header çubuğunun zemin rengi. Boş bırakılırsa varsayılan siyah (#150f1c) kullanılır.', 'qrms' ),
+				'#150f1c'
 			);
 			?>
 
@@ -268,7 +268,7 @@ trait QRMS_HFB_Admin {
 				(string) $opts['icon_color'],
 				__( 'İkon rengi', 'qrms' ),
 				__( 'CTA telefon ikonu, dil seçici çerçevesi ve sosyal medya ikonları bu rengi kullanır.', 'qrms' ),
-				'#c9a84c'
+				'#c49aef'
 			);
 			$this->hfb_color_field(
 				'hfb_header_hamburger_icon_color',
@@ -276,7 +276,7 @@ trait QRMS_HFB_Admin {
 				(string) $opts['hamburger_icon_color'],
 				__( 'Hamburger menü ikon rengi', 'qrms' ),
 				__( 'Menü kapalıyken görünen üç çizgi ikonunun rengi.', 'qrms' ),
-				'#c9a84c'
+				'#c49aef'
 			);
 			?>
 		</div>
@@ -1132,7 +1132,7 @@ trait QRMS_HFB_Admin {
 				(string) $opts['close_icon_color'],
 				__( 'Kapatma ikonu rengi', 'qrms' ),
 				__( 'Sağ üstteki X ikonunun rengi.', 'qrms' ),
-				'#c9a84c'
+				'#c49aef'
 			);
 			$this->hfb_color_field(
 				'hfb_hamburger_panel_bg_color',
@@ -1140,7 +1140,7 @@ trait QRMS_HFB_Admin {
 				(string) $opts['panel_bg_color'],
 				__( 'Panel arka plan rengi', 'qrms' ),
 				__( 'Mobil hamburger menü açılır ekranının kendi zemin rengi. Header arka planından bağımsızdır.', 'qrms' ),
-				'#0a0a0c'
+				'#150f1c'
 			);
 			?>
 		</div>
@@ -1273,7 +1273,7 @@ trait QRMS_HFB_Admin {
 				(string) $opts['menu_link_color'],
 				__( 'Satır metin rengi', 'qrms' ),
 				__( 'Menü bağlantılarının duruş hâlindeki rengi.', 'qrms' ),
-				'#f5f0e8'
+				'#f2eff7'
 			);
 			$this->hfb_color_field(
 				'hfb_hamburger_menu_hover_color',
@@ -1281,7 +1281,7 @@ trait QRMS_HFB_Admin {
 				(string) $opts['menu_hover_color'],
 				__( 'Satır hover / aktif rengi', 'qrms' ),
 				__( 'Üzerine gelindiğinde ya da klavyeyle odaklanıldığında satırın rengi. Satır zemini de bu rengin soluk bir tonuyla boyanır.', 'qrms' ),
-				'#c9a84c'
+				'#c49aef'
 			);
 			$this->hfb_color_field(
 				'hfb_hamburger_menu_divider_color',
@@ -1289,7 +1289,7 @@ trait QRMS_HFB_Admin {
 				(string) $opts['menu_divider_color'],
 				__( 'Ayraç çizgisi rengi', 'qrms' ),
 				__( 'Satırlar arasındaki ince çizgi (border-bottom). Çizgi seçilen rengin soluk tonuyla basılır; \'ince ayraç\' görünümü korunur.', 'qrms' ),
-				'#c9a84c'
+				'#c49aef'
 			);
 			$this->hfb_color_field(
 				'hfb_hamburger_menu_arrow_color',
@@ -1297,7 +1297,7 @@ trait QRMS_HFB_Admin {
 				(string) $opts['menu_arrow_color'],
 				__( 'Sağdaki ok ikonu rengi', 'qrms' ),
 				__( 'Satırların sağ ucundaki ok ve alt menüsü olan satırlardaki açılır ok bu rengi kullanır.', 'qrms' ),
-				'#c9a84c'
+				'#c49aef'
 			);
 			?>
 
@@ -1313,7 +1313,7 @@ trait QRMS_HFB_Admin {
 				(string) $opts['social_border_color'],
 				__( 'İkon çerçeve rengi', 'qrms' ),
 				__( 'Daireyi çevreleyen 1px çerçevenin rengi.', 'qrms' ),
-				'#c9a84c'
+				'#c49aef'
 			);
 			$this->hfb_color_field(
 				'hfb_hamburger_social_bg_color',
@@ -1329,7 +1329,7 @@ trait QRMS_HFB_Admin {
 				(string) $opts['social_icon_color'],
 				__( 'İkon rengi', 'qrms' ),
 				__( 'Dairenin içindeki logonun (glyph) rengi. Üzerine gelindiğinde bu renk zemine, panel arka plan rengi glyph\'e geçer.', 'qrms' ),
-				'#c9a84c'
+				'#c49aef'
 			);
 			?>
 
@@ -1364,7 +1364,7 @@ trait QRMS_HFB_Admin {
 				(string) $opts['font_color'],
 				__( 'Yazı rengi', 'qrms' ),
 				__( 'Panel içindeki menü bağlantıları ve metin bloğu bu rengi kullanır.', 'qrms' ),
-				'#f5f0e8'
+				'#f2eff7'
 			);
 			?>
 
@@ -1494,18 +1494,18 @@ trait QRMS_HFB_Admin {
 						$this->hfb_color_field(
 							'hfb_btn_bg_' . $id,
 							$prefix . '[bg_color]',
-							isset( $block['bg_color'] ) ? (string) $block['bg_color'] : '#c9a84c',
+							isset( $block['bg_color'] ) ? (string) $block['bg_color'] : '#c49aef',
 							__( 'Buton rengi', 'qrms' ),
 							__( 'Arka plan rengi.', 'qrms' ),
-							'#c9a84c'
+							'#c49aef'
 						);
 						$this->hfb_color_field(
 							'hfb_btn_text_' . $id,
 							$prefix . '[text_color]',
-							isset( $block['text_color'] ) ? (string) $block['text_color'] : '#0a0a0c',
+							isset( $block['text_color'] ) ? (string) $block['text_color'] : '#150f1c',
 							__( 'Yazı rengi', 'qrms' ),
 							__( 'Buton metninin rengi.', 'qrms' ),
-							'#0a0a0c'
+							'#150f1c'
 						);
 						?>
 						<div class="qrms-field">
@@ -2025,7 +2025,7 @@ trait QRMS_HFB_Admin {
 			(string) $opts['btn_bg_color'],
 			__( 'Arka plan rengi', 'qrms' ),
 			__( 'Butonun zemin rengi.', 'qrms' ),
-			'#c9a84c'
+			'#c49aef'
 		);
 		$this->hfb_color_field(
 			$form_prefix . 'btn_text_color',
@@ -2033,7 +2033,7 @@ trait QRMS_HFB_Admin {
 			(string) $opts['btn_text_color'],
 			__( 'Yazı rengi', 'qrms' ),
 			__( 'Buton üzerindeki metnin rengi.', 'qrms' ),
-			'#0a0a0c'
+			'#150f1c'
 		);
 		$this->hfb_shape_row(
 			$form_prefix . 'btn_shape',

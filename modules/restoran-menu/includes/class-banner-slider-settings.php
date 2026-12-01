@@ -224,7 +224,7 @@ class QMO_Banner_Slider_Settings {
             'oran_mobil'        => '16:9',
             'autoplay'          => 4500,
             'title_font'        => 'Playfair Display',
-            'title_color'       => '#f5f0e8',
+            'title_color'       => '#f2eff7',
             'title_size'        => 32,
             'title_size_mobile' => 20,
             'title_weight'      => 600,

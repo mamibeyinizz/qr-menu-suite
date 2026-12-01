@@ -25,8 +25,8 @@ qrms_test(
 
 		$css = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-calisma-saatleri/assets/css/frontend.css' );
 
-		qrms_assert_contains( 'var(--qrms-cs-today, #D0AD57)', $css, 'vurgu rengi geri düşüş' );
-		qrms_assert_contains( 'var(--qrms-cs-divider, #292929)', $css, 'ayraç rengi geri düşüş' );
+		qrms_assert_contains( 'var(--qrms-cs-today, #C8A1F0)', $css, 'vurgu rengi geri düşüş' );
+		qrms_assert_contains( 'var(--qrms-cs-divider, #312341)', $css, 'ayraç rengi geri düşüş' );
 	}
 );
 
@@ -126,7 +126,7 @@ qrms_test(
 				array(
 					'bg'     => '#ffffff',
 					'border' => '#dddddd',
-					'text'   => '#222222',
+					'text'   => '#281d36',
 				)
 			)
 		);
@@ -135,7 +135,7 @@ qrms_test(
 
 		qrms_assert_contains( '--qrms-cs-bg: #ffffff', $decl, 'arka plan' );
 		qrms_assert_contains( '--qrms-cs-border: #dddddd', $decl, 'kenar rengi' );
-		qrms_assert_contains( '--qrms-cs-text: #222222', $decl, 'yazı rengi' );
+		qrms_assert_contains( '--qrms-cs-text: #281d36', $decl, 'yazı rengi' );
 
 		// Kutu ölçüleri renklerle BİRLİKTE basılır: "1px solid transparent"
 		// bile satırları kaydırırdı (bkz. frontend.css başlığı).
@@ -143,7 +143,7 @@ qrms_test(
 		qrms_assert_contains( '--qrms-cs-pad: 12px 16px', $decl, 'iç boşluk' );
 
 		// Yalnızca zemin seçiliyken çerçeve kalınlığı basılmaz.
-		$sadece_zemin = qrms_cs_color_declarations( qrms_cs_sanitize_colors( array( 'bg' => '#000000' ) ) );
+		$sadece_zemin = qrms_cs_color_declarations( qrms_cs_sanitize_colors( array( 'bg' => '#150f1c' ) ) );
 
 		qrms_assert_contains( '--qrms-cs-pad', $sadece_zemin, 'zemin için boşluk' );
 		qrms_assert_false( strpos( $sadece_zemin, '--qrms-cs-border-width' ), 'çerçeve istenmedi' );

@@ -30,12 +30,12 @@
 .qrms-cs-card {
 	/* Tasarım belirteçleri. Yönetimdeki renk ayarları seçildiyse var() onları
 	   kullanır; seçilmemişse aşağıdaki premium siyah/altın değerler geçerlidir. */
-	--qrms-cs-gold: var(--qrms-cs-today, #D0AD57);
-	--qrms-cs-ink: var(--qrms-cs-text, #E8E6E0);
+	--qrms-cs-gold: var(--qrms-cs-today, #C8A1F0);
+	--qrms-cs-ink: var(--qrms-cs-text, #E9E4EE);
 	--qrms-cs-muted: #858585;
-	--qrms-cs-line: var(--qrms-cs-divider, #292929);
-	background: var(--qrms-cs-bg, #080909);
-	border: 1px solid var(--qrms-cs-border, #292929);
+	--qrms-cs-line: var(--qrms-cs-divider, #312341);
+	background: var(--qrms-cs-bg, #150f1c);
+	border: 1px solid var(--qrms-cs-border, #312341);
 	border-radius: 20px;
 	box-sizing: border-box;
 	color: var(--qrms-cs-ink);
@@ -103,7 +103,7 @@
 
 .qrms-cs-status {
 	align-items: center;
-	border: 1px solid #3a3a3a;
+	border: 1px solid #45315b;
 	border-radius: 999px;
 	display: inline-flex;
 	flex: 0 0 auto;
@@ -131,7 +131,7 @@
 
 /* Açık */
 .qrms-cs-status.is-open {
-	background: #10271E;
+	background: #2C1A40;
 	border-color: #286B50;
 	color: #55C994;
 }
@@ -148,8 +148,8 @@
 
 /* Kapalı: nötr gri */
 .qrms-cs-status.is-shut {
-	background: #141414;
-	border-color: #333333;
+	background: #181120;
+	border-color: #3d2b50;
 	color: #A3A3A3;
 }
 .qrms-cs-status.is-shut .qrms-cs-status-dot { background: #6E6E6E; }
@@ -217,7 +217,7 @@
    ------------------------------------------------------------------------ */
 
 .qrms-cs-item.is-today {
-	background: var(--qrms-cs-today-bg, #191712);
+	background: var(--qrms-cs-today-bg, #1b1422);
 	border-bottom-color: transparent;
 	border-radius: 12px;
 }
@@ -233,7 +233,7 @@
 }
 
 .qrms-cs-today-tag {
-	background: rgba(208, 173, 87, 0.08);
+	background: rgba(200, 161, 240, 0.08);
 	border: 1px solid var(--qrms-cs-gold);
 	border-radius: 20px;
 	color: var(--qrms-cs-gold);

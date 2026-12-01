@@ -35,8 +35,8 @@ function qmo_chatbot_yeni_varsayilanlar() {
 	return array(
 		QMO_CHATBOT_OPT_AKTIF              => 'yes',
 		'qmo_chatbot_icon_preset'          => 'glint',
-		'qmo_chatbot_icon_color'           => '#E8C766',
-		'qmo_chatbot_icon_bg_color'        => '#0B0E0C',
+		'qmo_chatbot_icon_color'           => '#DABFF5',
+		'qmo_chatbot_icon_bg_color'        => '#131116',
 		'qmo_chatbot_icon_bg_mode'         => 'solid',
 		'qmo_chatbot_icon_color_mode'      => 'foil',
 		'qmo_chatbot_icon_shape'           => 'circle',
@@ -439,7 +439,7 @@ function qmo_chatbot_sorulari_aktif() {
 function qmo_chatbot_hex_parcala( $hex ) {
 	$temiz = sanitize_hex_color( $hex );
 	if ( ! $temiz ) {
-		$temiz = '#000000';
+		$temiz = '#150f1c';
 	}
 	$temiz = ltrim( $temiz, '#' );
 	if ( 3 === strlen( $temiz ) ) {
@@ -503,7 +503,7 @@ function qmo_chatbot_karistir( $hex, $hedef, $oran ) {
  * @return string
  */
 function qmo_chatbot_kontrast_yazi( $zemin ) {
-	return qmo_chatbot_parlaklik( $zemin ) > 0.55 ? '#1a1a1a' : '#ffffff';
+	return qmo_chatbot_parlaklik( $zemin ) > 0.55 ? '#1f1629' : '#ffffff';
 }
 
 /**
@@ -533,7 +533,7 @@ function qmo_chatbot_okunur_tut( $yazi, $zemin ) {
 function qmo_chatbot_renkleri_turetilsin( $ana, $zemin, $yazi ) {
 	$ana   = sanitize_hex_color( $ana ) ? sanitize_hex_color( $ana ) : '#8a2be2';
 	$zemin = sanitize_hex_color( $zemin ) ? sanitize_hex_color( $zemin ) : '#f8fafc';
-	$yazi  = sanitize_hex_color( $yazi ) ? sanitize_hex_color( $yazi ) : '#333333';
+	$yazi  = sanitize_hex_color( $yazi ) ? sanitize_hex_color( $yazi ) : '#3d2b50';
 
 	$header_yazi = qmo_chatbot_kontrast_yazi( $ana );
 	$koyu_zemin  = qmo_chatbot_parlaklik( $zemin ) < 0.35;
@@ -600,7 +600,7 @@ function qmo_chatbot_renkleri_coz() {
 	$kayit   = function_exists( 'qmo_chatbot_renkleri_oku' ) ? qmo_chatbot_renkleri_oku() : qmo_renk_varsayilanlari();
 	$ana     = isset( $kayit['gemini_main_color'] ) ? $kayit['gemini_main_color'] : '#8a2be2';
 	$zemin   = isset( $kayit['gemini_chat_bg_color'] ) ? $kayit['gemini_chat_bg_color'] : '#f8fafc';
-	$yazi    = isset( $kayit['gemini_text_color'] ) ? $kayit['gemini_text_color'] : '#333333';
+	$yazi    = isset( $kayit['gemini_text_color'] ) ? $kayit['gemini_text_color'] : '#3d2b50';
 	$turetil = qmo_chatbot_renkleri_turetilsin( $ana, $zemin, $yazi );
 	$elle    = qmo_chatbot_renk_elle_liste();
 
@@ -950,8 +950,8 @@ function qmo_chatbot_toggle_siniflari() {
 function qmo_chatbot_yaldiz_tanimi() {
 	return '<svg class="gm-yaldiz-tanim" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
 		. '<linearGradient id="gm-yaldiz" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21">'
-		. '<stop offset="0" stop-color="#8a6a14"/><stop offset="0.22" stop-color="#e8c766"/>'
-		. '<stop offset="0.42" stop-color="#fff3c4"/><stop offset="0.58" stop-color="#e8c766"/>'
-		. '<stop offset="0.8" stop-color="#9a7418"/><stop offset="1" stop-color="#f1d98a"/>'
+		. '<stop offset="0" stop-color="#9344e1"/><stop offset="0.22" stop-color="#dabff5"/>'
+		. '<stop offset="0.42" stop-color="#fff3c4"/><stop offset="0.58" stop-color="#dabff5"/>'
+		. '<stop offset="0.8" stop-color="#9d56e4"/><stop offset="1" stop-color="#f1d98a"/>'
 		. '</linearGradient></defs></svg>';
 }

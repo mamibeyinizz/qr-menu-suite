@@ -46,7 +46,7 @@ class QRMS_Acilis_Ekrani {
 	 *
 	 * @var string
 	 */
-	const ACCENT = '#c9a84c';
+	const ACCENT = '#c49aef';
 
 	/**
 	 * Ayarların saklandığı option.
@@ -161,7 +161,7 @@ class QRMS_Acilis_Ekrani {
 			'payment_marquee_speed'     => 18,
 			// Logo şeridi (tam genişlik üst banner)
 			'logo_bar_height'     => 96,
-			'logo_bar_color'      => '#000000',
+			'logo_bar_color'      => '#150f1c',
 			'logo_bar_opacity'    => 32,
 			// Sağ üst yüklenme göstergesi. Konum sabittir (top-right).
 			'loader_position'     => 'top-right',

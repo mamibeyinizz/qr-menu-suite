@@ -55,16 +55,16 @@ trait QRMS_AE_Helpers {
      */
     private function install_defaults() {
         return array(
-            'bg_color'            => '#141210',
+            'bg_color'            => '#141116',
             'bg_scheme'           => 'dark',
-            'button_bg_color'     => '#c9a84c',
+            'button_bg_color'     => '#c49aef',
             'button_text_color'   => '#ffffff',
             'button_opacity'      => 22,
             'btn_surface_color'   => '#ffffff',
             'btn_surface_opacity' => 12,
-            'logo_bar_color'      => '#0d0b0a',
+            'logo_bar_color'      => '#131116',
             'logo_bar_opacity'    => 38,
-            'loader_color'        => '#c9a84c',
+            'loader_color'        => '#c49aef',
         );
     }
 
@@ -83,7 +83,7 @@ trait QRMS_AE_Helpers {
      */
     private function cta_text_color($scheme, $color) {
         if ('light' === $scheme && $this->hex_luminance($color) > 200) {
-            return '#1c1c1e';
+            return '#22182d';
         }
 
         return $color;

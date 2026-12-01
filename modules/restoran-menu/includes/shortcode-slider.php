@@ -227,7 +227,7 @@ class QMO_Shortcode_Slider {
             $price_html = RMA_Kampanya::fiyat_html( $product_id );
 
             $img = get_the_post_thumbnail_url( $product_id, 'medium' )
-                ?: 'https://placehold.co/440x550/111111/c9a84c?text=%E2%97%86';
+                ?: 'https://placehold.co/440x550/150f1c/c49aef?text=%E2%97%86';
 
             $tukendi = class_exists( 'RMA_Tukendi' ) && RMA_Tukendi::urun_tukendi( $product_id );
 

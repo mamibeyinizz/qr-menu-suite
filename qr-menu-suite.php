@@ -3,7 +3,7 @@
  * Plugin Name:       QR Menu Suite
  * Plugin URI:        https://qrmenuofficial.com
  * Description:       Restoranlar için modüler QR menü sistemi. Modüller lisans sunucusundan gelen listeye göre etkinleşir.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            QR Menu Official
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QRMS_VERSION', '1.2.0' );
+define( 'QRMS_VERSION', '1.2.1' );
 define( 'QRMS_PLUGIN_FILE', __FILE__ );
 define( 'QRMS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'QRMS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -39,6 +39,7 @@ require_once QRMS_PLUGIN_DIR . 'includes/class-tasima.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-smtp.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-ozellik-arama.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-yon-bilgisi.php';
+require_once QRMS_PLUGIN_DIR . 'includes/class-mor-gecis.php';
 
 /**
  * Plugin bileşenlerinin hook'larını kaydeder.
@@ -73,6 +74,9 @@ function qrms_bootstrap() {
 
 	// E-posta: SMTP ayarı varsa wp_mail() onunla gider.
 	QRMS_SMTP::init();
+
+	// Veritabanındaki eski siyah/altın renk ayarlarını bir kez mora çevirir.
+	QRMS_Mor_Gecis::init();
 }
 qrms_bootstrap();
 

@@ -127,7 +127,7 @@
 		{ baslik: 'Diğer', ikonlar: [ '🍃', '🥗', '🫒', '🍋' ] },
 	];
 
-	var RENK_PALETI = [ '#c9a84c', '#e74c3c', '#27ae60', '#3498db', '#9b59b6', '#f39c12' ];
+	var RENK_PALETI = [ '#c49aef', '#e74c3c', '#27ae60', '#3498db', '#9b59b6', '#f39c12' ];
 
 	var acikIkonPanel = null;
 
@@ -722,7 +722,7 @@
 		}
 
 		if ( ! /^[0-9a-fA-F]{6}$/.test( deger ) ) {
-			return '#15120a';
+			return '#190c27';
 		}
 
 		var kanal = function ( parca ) {
@@ -736,8 +736,8 @@
 
 		// Açık metnin kontrastı (1.05 / (L + .05)) koyu metninkini
 		// ((L + .05) / .05) geçtiği nokta ~.1791'dir; .5 eşiği altın
-		// (#c9a84c) gibi orta parlaklıktaki zeminlerde AA'nın altına düşerdi.
-		return parlaklik > .1791 ? '#15120a' : '#fdfaf4';
+		// (#c49aef) gibi orta parlaklıktaki zeminlerde AA'nın altına düşerdi.
+		return parlaklik > .1791 ? '#190c27' : '#fbfafd';
 	}
 
 	/**
@@ -758,7 +758,7 @@
 
 		var ad = adGirdi ? adGirdi.value.trim() : '';
 		var ikon = ikonGirdi ? ikonGirdi.value.trim() : '';
-		var renk = renkGirdi ? renkGirdi.value : '#c9a84c';
+		var renk = renkGirdi ? renkGirdi.value : '#c49aef';
 
 		onizleme.style.setProperty( '--rma-rozet-renk', renk );
 		onizleme.style.setProperty( '--rma-rozet-metin', rozetMetinRengi( renk ) );
@@ -821,7 +821,7 @@
 		if ( rozetSablon ) {
 			rozetSablon.addEventListener( 'click', function () {
 				var ornekler = [
-					{ ad: 'Hızlı Servis', ikon: '⚡', renk: '#c9a84c' },
+					{ ad: 'Hızlı Servis', ikon: '⚡', renk: '#c49aef' },
 					{ ad: 'Acı', ikon: '🌶️', renk: '#e74c3c' },
 					{ ad: 'Şefin Önerisi', ikon: '👨‍🍳', renk: '#9b59b6' },
 				];

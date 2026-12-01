@@ -23,7 +23,7 @@
 	font-weight: 600;
 	font-size: 15px;
 	color: #fff;
-	box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+	box-shadow: 0 6px 16px rgba(21, 15, 28, 0.12);
 	transition: background-color 0.2s ease, opacity 0.2s ease;
 }
 
@@ -34,15 +34,15 @@
 }
 
 .qmo-cagri-btn.is-success {
-	background: #111;
-	color: #c9a84c;
-	box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.55);
+	background: #150f1c;
+	color: #c49aef;
+	box-shadow: inset 0 0 0 1px rgba(196, 154, 239, 0.55);
 	cursor: default;
 	opacity: 1;
 }
 
 .qmo-cagri-btn--garson {
-	background: #0f3d2e;
+	background: #481e78;
 }
 
 .qmo-cagri-btn--hesap {

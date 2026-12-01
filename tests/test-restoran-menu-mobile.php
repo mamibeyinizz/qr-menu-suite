@@ -55,7 +55,7 @@ qrms_test(
 		qrms_assert_contains( '.rma-porsiyon-sec {', $css, 'porsiyon kuralı' );
 		qrms_assert_contains( 'min-height: 44px', $css, 'porsiyon dokunma' );
 		qrms_assert_contains( 'max-width: 100%', $css, 'porsiyon taşmaz' );
-		qrms_assert_contains( '.rma-ekstra-ad { color: var(--rma-text, #f5f0e8); flex: 1; font-size: .85rem; min-width: 0; overflow-wrap: anywhere; }', $css, 'ekstra ad sarar' );
+		qrms_assert_contains( '.rma-ekstra-ad { color: var(--rma-text, #f2eff7); flex: 1; font-size: .85rem; min-width: 0; overflow-wrap: anywhere; }', $css, 'ekstra ad sarar' );
 	}
 );
 

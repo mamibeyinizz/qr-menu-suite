@@ -166,7 +166,7 @@ qrms_test(
 		);
 		update_option(
 			RMA_Ozel_Rozet::OPTION,
-			array( array( 'slug' => 'sef', 'ad' => 'Şefin Seçimi', 'ikon' => '', 'renk' => '#c9a84c' ) )
+			array( array( 'slug' => 'sef', 'ad' => 'Şefin Seçimi', 'ikon' => '', 'renk' => '#c49aef' ) )
 		);
 
 		$ui = array_values( rma_ceviri_ui_stringleri() );

@@ -38,8 +38,8 @@ if ( ! function_exists( 'rma_ceviri_varliklar' ) ) {
 			RMA_CEVIRI_VERSION
 		);
 
-		$renk_metin = get_option( 'qrmenu_bg_color_text', '#111111' );
-		$renk_bayr  = get_option( 'qrmenu_bg_color_only', '#111111' );
+		$renk_metin = get_option( 'qrmenu_bg_color_text', '#150f1c' );
+		$renk_bayr  = get_option( 'qrmenu_bg_color_only', '#150f1c' );
 
 		wp_add_inline_style(
 			'rma-ceviri',

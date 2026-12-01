@@ -246,7 +246,7 @@ qrms_test(
 		qrms_assert_same( 'panel', $yeni['slug'], 'geçersiz slug eskiye düşer' );
 		qrms_assert_same( 'bolunmus', $yeni['duzen'], 'bilinmeyen düzen varsayılana düşer' );
 		qrms_assert_same( 'acik', $yeni['tema'], 'geçerli tema korunur' );
-		qrms_assert_same( '#c9a84c', $yeni['vurgu'], 'geçersiz renk varsayılana düşer' );
+		qrms_assert_same( '#c49aef', $yeni['vurgu'], 'geçersiz renk varsayılana düşer' );
 		qrms_assert_same( '#0f0', $yeni['vurgu2'], 'kısa hex kabul' );
 		qrms_assert_same( 90, $yeni['arkaplan_karartma'], 'üst sınır' );
 		qrms_assert_same( 0, $yeni['arkaplan_bulanik'], 'alt sınır' );
@@ -701,7 +701,7 @@ qrms_test(
 		$s = array_merge(
 			QRMS_Login::defaults(),
 			array(
-				'vurgu'         => '#c9a84c; } </style><script>alert(1)</script><style>{',
+				'vurgu'         => '#c49aef; } </style><script>alert(1)</script><style>{',
 				'arkaplan_tip'  => 'gorsel',
 			)
 		);
@@ -721,7 +721,7 @@ qrms_test(
 		qrms_assert_false( false !== strpos( $eslesme[1], ')' ), 'adres url() bildirimini erken kapatamaz' );
 
 		// Geçersiz renk sessizce varsayılana düşer, tasarım bozulmaz.
-		qrms_assert_contains( '--qrms-lg-vurgu: #c9a84c', $css, 'geçersiz renk varsayılana döner' );
+		qrms_assert_contains( '--qrms-lg-vurgu: #c49aef', $css, 'geçersiz renk varsayılana döner' );
 	}
 );
 

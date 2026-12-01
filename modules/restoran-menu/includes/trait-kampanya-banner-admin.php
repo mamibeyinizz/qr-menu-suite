@@ -1470,11 +1470,11 @@ trait RMA_Kampanya_Banner_Admin_Trait {
         return array(
             'altin' => array(
                 'etiket'   => 'Altın Gece',
-                'bg_bas'   => '#0d0d10',
-                'bg_son'   => '#2a2417',
-                'baslik'   => '#f5f0e8',
-                'alt_yazi' => '#c9a84c',
-                'cizgi'    => '#c9a84c',
+                'bg_bas'   => '#150f1c',
+                'bg_son'   => '#301b45',
+                'baslik'   => '#f2eff7',
+                'alt_yazi' => '#c49aef',
+                'cizgi'    => '#c49aef',
             ),
             'kiraz' => array(
                 'etiket'   => 'Kiraz',

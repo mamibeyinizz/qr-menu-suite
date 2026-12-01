@@ -104,7 +104,7 @@
             var isLight = overlay.classList.contains('splash-scheme-light');
 
             setVar('--sp-btn-text', color);
-            setVar('--sp-cta-text', (isLight && luminance(color) > 200) ? '#1c1c1e' : color);
+            setVar('--sp-cta-text', (isLight && luminance(color) > 200) ? '#22182d' : color);
         }
 
         function markStale() {

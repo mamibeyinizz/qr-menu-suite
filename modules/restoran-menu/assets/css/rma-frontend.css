@@ -79,7 +79,7 @@
     --rma-field-bg: var(--rma-card);
     --rma-field-border: var(--rma-border);
 }
-@supports (color: color-mix(in srgb, #000 50%, #fff)) {
+@supports (color: color-mix(in srgb, #150f1c 50%, #fff)) {
     .rma-wrap {
         --rma-field-bg: color-mix(in srgb, var(--rma-text) 6%, var(--rma-card));
         --rma-field-border: color-mix(in srgb, var(--rma-text) 16%, var(--rma-border));
@@ -195,7 +195,7 @@
 .rma-filter-badge {
     display: none;
     background: var(--rma-accent);
-    color: #0a0a0a;
+    color: #150f1c;
     border-radius: 50%;
     font-size: 0.6rem;
     font-weight: 800;
@@ -230,7 +230,7 @@
     position: fixed;
     inset: 0;
     z-index: 999980;
-    background: rgba(0, 0, 0, 0.75);
+    background: rgba(21, 15, 28, 0.75);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     animation: rmaPanelBgIn .25s ease;
@@ -318,7 +318,7 @@
 }
 .rma-panel-close:hover {
     background: var(--rma-accent) !important;
-    color: #0a0a0a !important;
+    color: #150f1c !important;
     border-color: var(--rma-accent) !important;
     transform: rotate(90deg) !important;
 }
@@ -424,7 +424,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    color: #0a0a0a;
+    color: #150f1c;
     font-size: 0.55rem;
     font-weight: 800;
 }
@@ -493,7 +493,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    color: #0a0a0a;
+    color: #150f1c;
     font-size: 0.52rem;
     font-weight: 800;
 }
@@ -549,7 +549,7 @@
     border: none !important;
     border-radius: 12px !important;
     background: linear-gradient(135deg, var(--rma-accent), color-mix(in srgb, var(--rma-accent) 75%, #fff)) !important;
-    color: #0a0a0a !important;
+    color: #150f1c !important;
     font-family: var(--rma-font-body) !important;
     font-size: 0.88rem !important;
     font-weight: 700 !important;
@@ -761,7 +761,7 @@
     z-index: 2;
     max-width: calc(100% - 10px);
 }
-.rma-badge { font-family: var(--rma-font-body); font-size: .6rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: #0a0a0a; padding: 2px 6px; border-radius: 4px; line-height: 1.35; white-space: nowrap; }
+.rma-badge { font-family: var(--rma-font-body); font-size: .6rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: #150f1c; padding: 2px 6px; border-radius: 4px; line-height: 1.35; white-space: nowrap; }
 .rma-badge.new         { background:#17703b; color:#fff; }
 .rma-badge.popular     { background:var(--rma-accent); }
 .rma-badge.discount    { background:#a83226; color:#fff; }
@@ -877,17 +877,17 @@
    satıra alarak hiyerarşi CSS tarafında kurulur. */
 .rma-card-price-group { display:flex; align-items:baseline; column-gap:8px; row-gap:2px; flex-wrap:wrap; flex:1 1 auto; min-width:0; }
 .qmo-kombin-old-price { color: var(--rma-desc); font-size: .88em; font-weight: 500; text-decoration: line-through; }
-.qmo-kombin-new-price { color: #c9a84c; font-family: var(--rma-font-price); font-size: var(--rma-price-size); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+.qmo-kombin-new-price { color: #c49aef; font-family: var(--rma-font-price); font-size: var(--rma-price-size); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
 .rma-modal-price .qmo-kombin-old-price { margin-right: 7px; }
-.rma-modal-price .qmo-kombin-new-price { color: #c9a84c; }
+.rma-modal-price .qmo-kombin-new-price { color: #c49aef; }
 
 /* Fiyat kampanyası: üstü çizili eski fiyat + kampanyalı yeni fiyat.
    Dar kartta ikisi alt alta sarar (.rma-card-price-group flex-wrap). */
 .rma-price-old { color: var(--rma-desc); font-size: .88em; font-weight: 500; text-decoration: line-through; }
 .rma-price-new { color: var(--rma-price-color); font-family: var(--rma-font-price); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
-.rma-card-price-group .rma-price-old + .rma-price-new { color: #c9a84c; }
+.rma-card-price-group .rma-price-old + .rma-price-new { color: #c49aef; }
 .rma-modal-price .rma-price-old { margin-right: 7px; }
-.rma-modal-price .rma-price-new { color: #c9a84c; }
+.rma-modal-price .rma-price-new { color: #c49aef; }
 .rma-card-prep { display:inline-flex; align-items:center; gap:4px; margin-inline-start:auto; font-size:.68rem; font-weight:500; color: var(--rma-desc); opacity:.7; white-space:nowrap; flex-shrink:0; }
 .rma-card-prep svg { flex-shrink:0; opacity:.75; }
 .rma-card-arrow { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--rma-border); display: flex; align-items: center; justify-content: center; color: var(--rma-desc); font-size: .72rem; transition: border-color .2s, color .2s, background .2s; flex-shrink: 0; }
@@ -1025,7 +1025,7 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.85);
+    background: rgba(21,15,28,0.85);
     z-index: 999990;
     justify-content: center;
     align-items: flex-end;
@@ -1035,7 +1035,7 @@
 }
 .rma-modal-overlay.open { display:flex; }
 .rma-modal-overlay.rma-closing {
-    background: rgba(0,0,0,0) !important;
+    background: rgba(21,15,28,0) !important;
     backdrop-filter: blur(0) !important;
     -webkit-backdrop-filter: blur(0) !important;
 }
@@ -1093,7 +1093,7 @@
     .rma-modal-img-wrap::before { animation: none !important; transition: none !important; }
     .rma-modal-img { transition: none !important; }}
 .rma-modal-close { position:absolute; top:8px; right:8px; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.08); border:1px solid var(--rma-border); display:flex; align-items:center; justify-content:center; color:var(--rma-desc); cursor:pointer; z-index:2; font-size:15px; line-height:1; transition:background .2s, color .2s; }
-.rma-modal-close:hover { background:var(--rma-accent); color:#0a0a0a; border-color:var(--rma-accent); }
+.rma-modal-close:hover { background:var(--rma-accent); color:#150f1c; border-color:var(--rma-accent); }
 .rma-modal-img { width:100%; height:230px; object-fit:cover; display:block; border-radius:22px 22px 0 0; position:relative; z-index:1; transition:opacity .26s ease; }
 @media (min-width:640px) { .rma-modal-img { border-radius:20px 20px 0 0; height:260px; } }
 .rma-modal-img.rma-img-placeholder {
@@ -1136,17 +1136,17 @@
 .rma-modal-price::before { content:''; display:block; width:16px; height:1px; background:var(--rma-accent); }
 .rma-modal-desc { font-size:.88rem; font-weight:400; color:var(--rma-desc); line-height:1.7; margin-bottom:18px; border-bottom:1px solid var(--rma-border); padding-bottom:16px; overflow-wrap: anywhere; }
 .rma-attrs { display:flex; gap:6px; flex-wrap:wrap; }
-.rma-attr { background:rgba(201,168,76,0.07); border:1px solid rgba(201,168,76,0.22); padding:5px 11px; border-radius:20px; font-size:.76rem; font-weight:600; color:var(--rma-accent); letter-spacing:.01em; }
+.rma-attr { background:rgba(196,154,239,0.07); border:1px solid rgba(196,154,239,0.22); padding:5px 11px; border-radius:20px; font-size:.76rem; font-weight:600; color:var(--rma-accent); letter-spacing:.01em; }
 .rma-compliance-row { margin-top:8px; }
 .rma-compliance-tag { display:inline-flex; align-items:center; gap:4px; padding:5px 11px; border-radius:20px; font-size:.76rem; font-weight:600; }
 .rma-compliance-tag.meat { background:rgba(120,120,120,0.09); border:1px solid rgba(120,120,120,0.25); color:#888; }
 .rma-compliance-tag.warn { background:rgba(214,69,69,0.08); border:1px solid rgba(214,69,69,0.3); color:#c94b4b; }
-.rma-modal-allergens { margin-top:10px; padding-top:10px; border-top:1px dashed rgba(201,168,76,0.25); font-size:.78rem; }
+.rma-modal-allergens { margin-top:10px; padding-top:10px; border-top:1px dashed rgba(196,154,239,0.25); font-size:.78rem; }
 .rma-modal-allergens strong { color:#c94b4b; display:block; margin-bottom:6px; }
 .rma-allergen-list { display:flex; flex-wrap:wrap; gap:6px; }
 .rma-allergen-tag { background:rgba(214,69,69,0.07); border:1px solid rgba(214,69,69,0.22); padding:4px 10px; border-radius:20px; font-size:.72rem; font-weight:600; color:#c94b4b; }
 .rma-qr-notice { font-size:.72rem; color:#999; text-align:center; margin:8px 0 0; line-height:1.4; }
-.rma-qr-notice-banner { display:flex; align-items:center; gap:8px; background:rgba(0,0,0,0.03); border:1px solid rgba(0,0,0,0.08); border-radius:8px; padding:10px 14px; font-size:.78rem; color:#666; }
+.rma-qr-notice-banner { display:flex; align-items:center; gap:8px; background:rgba(21,15,28,0.03); border:1px solid rgba(21,15,28,0.08); border-radius:8px; padding:10px 14px; font-size:.78rem; color:#666; }
 
 @media (min-width:768px) {
     .rma-toolbar { padding-block: 14px; gap:12px; }
@@ -1188,7 +1188,7 @@
 .rma-card.is-servis-disi:hover .rma-card-img { transform: none; }
 
 .rma-servis-rozet {
-    background: #4a3c12;
+    background: #561893;
     bottom: 0;
     color: #f3d98a;
     font-family: var(--rma-font-body, system-ui, sans-serif);
@@ -1213,25 +1213,25 @@
     margin: 0 0 8px;
 }
 .rma-modal-servis-disi {
-    background: rgba(201, 168, 76, .12);
-    border: 1px solid rgba(201, 168, 76, .38);
+    background: rgba(196, 154, 239, .12);
+    border: 1px solid rgba(196, 154, 239, .38);
     border-radius: 8px;
-    color: var(--rma-accent, #c9a84c);
+    color: var(--rma-accent, #c49aef);
     font-weight: 700;
     padding: 8px 12px;
 }
 .rma-attr-servis {
-    background: rgba(201, 168, 76, .14);
-    border-color: rgba(201, 168, 76, .4);
+    background: rgba(196, 154, 239, .14);
+    border-color: rgba(196, 154, 239, .4);
 }
 .rma-badge.rma-badge-ozel {
-    background: var(--rma-rozet-renk, #c9a84c);
-    color: #111;
+    background: var(--rma-rozet-renk, #c49aef);
+    color: #150f1c;
 }
 .rma-attr.rma-attr-ozel {
-    background: color-mix(in srgb, var(--rma-rozet-renk, #c9a84c) 14%, transparent);
-    border-color: color-mix(in srgb, var(--rma-rozet-renk, #c9a84c) 40%, transparent);
-    color: var(--rma-rozet-renk, #c9a84c);
+    background: color-mix(in srgb, var(--rma-rozet-renk, #c49aef) 14%, transparent);
+    border-color: color-mix(in srgb, var(--rma-rozet-renk, #c49aef) 40%, transparent);
+    color: var(--rma-rozet-renk, #c49aef);
 }
 
 /* ---- Porsiyon seçimi ---- */
@@ -1248,7 +1248,7 @@
 .rma-porsiyon-sec {
     align-items: center;
     background: rgba(255, 255, 255, .03);
-    border: 1px solid var(--rma-border, #2a2a2a);
+    border: 1px solid var(--rma-border, #322442);
     border-radius: 10px;
     cursor: pointer;
     display: inline-flex;
@@ -1261,25 +1261,25 @@
 }
 .rma-porsiyon-sec input { position: absolute; opacity: 0; pointer-events: none; }
 .rma-porsiyon-sec:has(input:checked) {
-    border-color: var(--rma-accent, #c9a84c);
-    box-shadow: inset 0 0 0 1px var(--rma-accent, #c9a84c);
+    border-color: var(--rma-accent, #c49aef);
+    box-shadow: inset 0 0 0 1px var(--rma-accent, #c49aef);
 }
 /* :has() desteklemeyen tarayıcılar için yedek: seçili porsiyonun adı
    yine de vurgu rengine döner, seçim görünmez kalmaz. */
-.rma-porsiyon-sec input:checked ~ .rma-porsiyon-ad { color: var(--rma-accent, #c9a84c); }
-.rma-porsiyon-ad { color: var(--rma-text, #f5f0e8); font-size: .84rem; font-weight: 600; overflow-wrap: anywhere; }
-.rma-porsiyon-fark { color: var(--rma-accent, #c9a84c); font-size: .8rem; font-weight: 700; }
+.rma-porsiyon-sec input:checked ~ .rma-porsiyon-ad { color: var(--rma-accent, #c49aef); }
+.rma-porsiyon-ad { color: var(--rma-text, #f2eff7); font-size: .84rem; font-weight: 600; overflow-wrap: anywhere; }
+.rma-porsiyon-fark { color: var(--rma-accent, #c49aef); font-size: .8rem; font-weight: 700; }
 
 /* ---- Ekstra (yan ürün) ---- */
 .rma-ekstra {
-    border: 1px solid var(--rma-border, #2a2a2a);
+    border: 1px solid var(--rma-border, #322442);
     border-radius: 10px;
     margin-top: 16px;
     overflow: hidden;
 }
 .rma-ekstra-baslik {
     align-items: center;
-    color: var(--rma-text, #f5f0e8);
+    color: var(--rma-text, #f2eff7);
     cursor: pointer;
     display: flex;
     font-size: .88rem;
@@ -1289,9 +1289,9 @@
     padding: 12px 14px;
 }
 .rma-ekstra-baslik::-webkit-details-marker { display: none; }
-.rma-ekstra-ok { color: var(--rma-accent, #c9a84c); font-size: 1.2rem; transition: transform .18s ease; }
+.rma-ekstra-ok { color: var(--rma-accent, #c49aef); font-size: 1.2rem; transition: transform .18s ease; }
 .rma-ekstra[open] .rma-ekstra-ok { transform: rotate(90deg); }
-.rma-ekstra-govde { border-top: 1px solid var(--rma-border, #2a2a2a); padding: 6px 14px 12px; }
+.rma-ekstra-govde { border-top: 1px solid var(--rma-border, #322442); padding: 6px 14px 12px; }
 .rma-ekstra-grup-ad {
     color: var(--rma-desc, #888);
     font-size: .72rem;
@@ -1310,9 +1310,9 @@
     padding: 8px 0;
 }
 .rma-ekstra-sec + .rma-ekstra-sec { border-top: 1px solid rgba(255, 255, 255, .05); }
-.rma-ekstra-sec input { accent-color: var(--rma-accent, #c9a84c); height: 18px; width: 18px; }
-.rma-ekstra-ad { color: var(--rma-text, #f5f0e8); flex: 1; font-size: .85rem; min-width: 0; overflow-wrap: anywhere; }
-.rma-ekstra-fiyat { color: var(--rma-accent, #c9a84c); font-size: .82rem; font-weight: 700; flex-shrink: 0; }
+.rma-ekstra-sec input { accent-color: var(--rma-accent, #c49aef); height: 18px; width: 18px; }
+.rma-ekstra-ad { color: var(--rma-text, #f2eff7); flex: 1; font-size: .85rem; min-width: 0; overflow-wrap: anywhere; }
+.rma-ekstra-fiyat { color: var(--rma-accent, #c49aef); font-size: .82rem; font-weight: 700; flex-shrink: 0; }
 
 /* Arama/filtre yenilemesi: eski sonuçlar yerinde kalır, ancak gecikme uzarsa soluklaşır
    (hızlı yanıtta hiç görünmez → titreme yok). */

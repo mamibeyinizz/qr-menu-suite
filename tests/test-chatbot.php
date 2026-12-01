@@ -522,7 +522,7 @@ require_once QRMS_PLUGIN_DIR . 'modules/_qmo-ortak/assets.php';
 qrms_test(
 	'üç ana renkten diğerleri türetilir ve yazı zemin üzerinde okunur',
 	function () {
-		$renkler = qmo_chatbot_renkleri_turetilsin( '#8a2be2', '#f8fafc', '#333333' );
+		$renkler = qmo_chatbot_renkleri_turetilsin( '#8a2be2', '#f8fafc', '#3d2b50' );
 
 		foreach ( array( 'gemini_header_bg_color', 'gemini_user_msg_color', 'gemini_bot_msg_color', 'gemini_send_btn_bg_color', 'gemini_border_color' ) as $alan ) {
 			qrms_assert_true( isset( $renkler[ $alan ] ), $alan . ' türetilir' );

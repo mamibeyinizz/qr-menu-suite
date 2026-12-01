@@ -83,7 +83,7 @@ class RMA_Filtre_Ikon {
     private static function renkler() {
         return array(
             // Sıralama
-            'recommended'  => '#C9A227', // premium altın
+            'recommended'  => '#C093ED', // premium altın
             'az'           => '#3B82F6', // mavi
             'price-up'     => '#16A34A', // yeşil
             'price-down'   => '#EA580C', // turuncu
@@ -101,7 +101,7 @@ class RMA_Filtre_Ikon {
             // Alerjenler
             'alerjen-gluten'    => '#4C9A5B', // yeşil
             'alerjen-sut'       => '#5AB4E5', // açık mavi
-            'alerjen-yumurta'   => '#E5C158', // krem/sarı
+            'alerjen-yumurta'   => '#D6B9F4', // krem/sarı
             'alerjen-findik'    => '#8A5A34', // kahverengi
             'alerjen-fistik'    => '#B5651D', // kahverengi/turuncu
             'alerjen-soya'      => '#7CB342', // yeşil
@@ -109,7 +109,7 @@ class RMA_Filtre_Ikon {
             'alerjen-deniz'     => '#D8483A', // kırmızı
             'alerjen-susam'     => '#B8A78C', // açık gri/bej
             'alerjen-kereviz'   => '#5B8C3A', // yeşil
-            'alerjen-hardal'    => '#C9971E', // sarı
+            'alerjen-hardal'    => '#BB8AEC', // sarı
             'alerjen-lupin'     => '#E08A3C', // turuncu
             'alerjen-sulfit'    => '#9B4F79', // mor/kırmızı
             'alerjen-yumusakca' => '#4A6FA5', // mavi

@@ -18,7 +18,7 @@
 
 /* Ana buton — Bayrak + Metin modu */
 .qrmenu-current-btn {
-	background-color: var(--rma-ceviri-bg-text, #111111);
+	background-color: var(--rma-ceviri-bg-text, #150f1c);
 	color: #fff;
 	padding: 10px 15px;
 	border-radius: 6px;
@@ -54,7 +54,7 @@
 
 /* Sadece Bayrak — Kare mod */
 .qrmenu-flags-only-mod .qrmenu-current-btn {
-	background-color: var(--rma-ceviri-bg-only, #111111);
+	background-color: var(--rma-ceviri-bg-only, #150f1c);
 	min-width: 44px;
 	width: 44px;
 	height: 44px;
@@ -85,10 +85,10 @@
 	left: 0;
 	width: auto;
 	min-width: 160px;
-	background-color: #141414;
-	border: 1px solid #2a2a2a;
+	background-color: #181120;
+	border: 1px solid #322442;
 	border-radius: 8px;
-	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+	box-shadow: 0 12px 36px rgba(21, 15, 28, 0.65);
 	z-index: 999999;
 	flex-direction: column;
 	overflow-y: auto;
@@ -100,11 +100,11 @@
 }
 
 .qrmenu-options-panel::-webkit-scrollbar-track {
-	background: #141414;
+	background: #181120;
 }
 
 .qrmenu-options-panel::-webkit-scrollbar-thumb {
-	background: #333;
+	background: #3d2b50;
 	border-radius: 4px;
 }
 
@@ -134,7 +134,7 @@
 .qrmenu-options-panel button {
 	background: transparent !important;
 	border: none !important;
-	border-bottom: 1px solid #222 !important;
+	border-bottom: 1px solid #281d36 !important;
 	outline: none !important;
 	box-shadow: none !important;
 	color: #ccc;
@@ -156,11 +156,11 @@
 }
 
 .qrmenu-options-panel button:hover {
-	background: #2a2a2a !important;
+	background: #322442 !important;
 	color: #fff;
 }
 
 .qrmenu-options-panel button[aria-selected="true"] {
 	color: #fff;
-	background: #1f1f1f !important;
+	background: #251a31 !important;
 }

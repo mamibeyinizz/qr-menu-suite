@@ -16,7 +16,7 @@
     position: fixed;
     inset: 0;
     z-index: 100000;
-    background: rgba(8, 8, 10, .72);
+    background: rgba(21, 15, 28, .72);
     align-items: flex-end;
     justify-content: center;
     padding: 0;
@@ -39,7 +39,7 @@
     max-width: 560px;
     max-height: 92vh;
     overflow-y: auto;
-    background: #141417;
+    background: #181120;
     color: #f2f2f2;
     border-radius: 20px 20px 0 0;
     -webkit-overflow-scrolling: touch;
@@ -74,9 +74,9 @@
 }
 
 .qrms-detail-close:hover {
-    background: #c9a84c;
-    color: #0a0a0a;
-    border-color: #c9a84c;
+    background: #c49aef;
+    color: #150f1c;
+    border-color: #c49aef;
 }
 
 .qrms-detail-loading {
@@ -92,7 +92,7 @@
     width: 28px;
     height: 28px;
     border: 2px solid #2a2a30;
-    border-top-color: #c9a84c;
+    border-top-color: #c49aef;
     border-radius: 50%;
     animation: qrmsDetailSpin .9s linear infinite;
 }
@@ -115,7 +115,7 @@
 .qrms-detail-inner .rma-modal-img-wrap {
     position: relative;
     overflow: hidden;
-    background: #141417;
+    background: #181120;
 }
 
 .qrms-detail-inner .rma-modal-img {
@@ -130,8 +130,8 @@
     object-fit: unset;
     position: relative;
     background:
-        radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--rma-accent, #c9a84c) 18%, transparent), transparent 60%),
-        #141417;
+        radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--rma-accent, #c49aef) 18%, transparent), transparent 60%),
+        #181120;
 }
 .qrms-detail-inner .rma-modal-img.rma-img-placeholder::before {
     content: '';
@@ -141,7 +141,7 @@
     width: 18px;
     height: 18px;
     box-sizing: border-box;
-    border: 1.5px solid var(--rma-accent, #c9a84c);
+    border: 1.5px solid var(--rma-accent, #c49aef);
     opacity: .55;
     transform: translate(-50%, -50%) rotate(45deg);
 }
@@ -184,7 +184,7 @@
 .qrms-detail-inner .rma-modal-price {
     font-size: 1.28rem;
     font-weight: 700;
-    color: #c9a84c;
+    color: #c49aef;
     margin: 0 0 14px;
     display: flex;
     align-items: center;
@@ -223,13 +223,13 @@
 }
 
 .qrms-detail-inner .rma-attr {
-    background: rgba(201, 168, 76, .07);
-    border: 1px solid rgba(201, 168, 76, .22);
+    background: rgba(196, 154, 239, .07);
+    border: 1px solid rgba(196, 154, 239, .22);
     padding: 5px 11px;
     border-radius: 20px;
     font-size: .76rem;
     font-weight: 600;
-    color: #c9a84c;
+    color: #c49aef;
     letter-spacing: .01em;
 }
 
@@ -268,7 +268,7 @@
 .qrms-detail-inner .rma-modal-allergens {
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px dashed rgba(201, 168, 76, .25);
+    border-top: 1px dashed rgba(196, 154, 239, .25);
     font-size: .78rem;
 }
 

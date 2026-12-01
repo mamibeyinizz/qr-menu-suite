@@ -59,8 +59,8 @@
    nav'ın dışarı taşan gölgesini (ve altındaki 2px'lik accent çizgisini)
    kırpardı. Yalnızca ön yüzde uygulanır; admin canlı önizlemesi etkilenmez. */
 .rma-wrap .rma-nav:not(.is-sticky) {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
-            mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #150f1c calc(100% - 20px), transparent);
+            mask-image: linear-gradient(to right, #150f1c calc(100% - 20px), transparent);
 }
 
 .rma-nav-btn {

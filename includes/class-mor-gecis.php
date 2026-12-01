@@ -1,0 +1,232 @@
+<?php
+/**
+ * Mor tema geçişi: veritabanında kayıtlı eski siyah / altın / koyu yeşil renkleri
+ * mor karşılıklarına bir kez dönüştürür.
+ *
+ * Eklenti kodundaki varsayılanlar zaten mor; ancak yönetici ekranlarından
+ * kaydedilmiş ayarlar (header/footer, açılış ekranı, menü teması, giriş ekranı…)
+ * eski renk kodlarını taşımaya devam eder. Bu sınıf onları, kaynak koddaki
+ * dönüşümle AYNI kuralla (parlaklık korunur → kontrast oranları değişmez) çevirir.
+ *
+ * - Yalnızca eklentiye ait seçenek adları taranır (hfb_, qmo_, qrm_, qrms_, rma_ …).
+ * - Yalnızca "#rrggbb" ve rgb()/rgba() değerleri değişir; başka hiçbir metne dokunulmaz.
+ * - Bir kez çalışır (`qrms_mor_gecis_v1`), tekrar tetiklenmez.
+ *
+ * @package QR_Menu_Suite
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class QRMS_Mor_Gecis {
+
+	const FLAG = 'qrms_mor_gecis_v1';
+
+	public static function init() {
+		add_action( 'init', array( __CLASS__, 'calistir' ), 1 );
+	}
+
+	public static function calistir() {
+		if ( get_option( self::FLAG ) ) {
+			return;
+		}
+		update_option( self::FLAG, '1', true ); // Önce işaretle: çakışan isteklerde çift çalışmasın.
+		self::tara();
+		do_action( 'qrms_mor_gecis_tamamlandi' );
+	}
+
+	/**
+	 * Eklenti seçeneklerini tarar ve renkleri dönüştürür.
+	 *
+	 * @return int Güncellenen seçenek sayısı.
+	 */
+	public static function tara() {
+		global $wpdb;
+		$say  = 0;
+		$rows = $wpdb->get_results(
+			"SELECT option_name FROM {$wpdb->options}
+			 WHERE option_name REGEXP '^(hfb|qmo|qrm|qrms|rma|qrmenu|splash|gemini)_'
+			   AND option_name NOT LIKE '%license%' AND option_name NOT LIKE '%api_key%'
+			   AND option_name NOT LIKE '%_pin%'" // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		);
+		foreach ( (array) $rows as $r ) {
+			$eski = get_option( $r->option_name );
+			$yeni = self::deger_donustur( $eski );
+			if ( $yeni !== $eski ) {
+				update_option( $r->option_name, $yeni );
+				++$say;
+			}
+		}
+		// Üretilmiş CSS / önbellekler yeniden oluşsun.
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\_transient\_rma\_%' OR option_name LIKE '\_transient\_timeout\_rma\_%'" ); // phpcs:ignore
+		if ( function_exists( 'wp_cache_flush' ) ) {
+			wp_cache_flush();
+		}
+		return $say;
+	}
+
+	/**
+	 * Dizi/nesne/metin içindeki renkleri özyinelemeli dönüştürür.
+	 *
+	 * @param mixed $v Değer.
+	 * @return mixed
+	 */
+	public static function deger_donustur( $v ) {
+		if ( is_string( $v ) ) {
+			return self::metin( $v );
+		}
+		if ( is_array( $v ) ) {
+			foreach ( $v as $k => $x ) {
+				$v[ $k ] = self::deger_donustur( $x );
+			}
+		}
+		return $v;
+	}
+
+	/**
+	 * Metindeki #rrggbb ve rgb()/rgba() renklerini dönüştürür.
+	 *
+	 * @param string $s Metin.
+	 * @return string
+	 */
+	public static function metin( $s ) {
+		$s = preg_replace_callback(
+			'/#([0-9a-fA-F]{6})(?![0-9a-fA-F])/',
+			function ( $m ) {
+				$v = $m[1];
+				$c = self::donustur( hexdec( substr( $v, 0, 2 ) ), hexdec( substr( $v, 2, 2 ) ), hexdec( substr( $v, 4, 2 ) ) );
+				if ( ! $c ) {
+					return $m[0];
+				}
+				$o = sprintf( '#%02x%02x%02x', $c[0], $c[1], $c[2] );
+				return ( strtoupper( $v ) === $v ) ? strtoupper( $o ) : $o;
+			},
+			$s
+		);
+		return preg_replace_callback(
+			'/(rgba?\(\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(\s*,\s*)(\d{1,3})/',
+			function ( $m ) {
+				$r = (int) $m[2];
+				$g = (int) $m[4];
+				$b = (int) $m[6];
+				if ( max( $r, $g, $b ) > 255 ) {
+					return $m[0];
+				}
+				$c = self::donustur( $r, $g, $b );
+				return $c ? $m[1] . $c[0] . $m[3] . $c[1] . $m[5] . $c[2] : $m[0];
+			},
+			$s
+		);
+	}
+
+	private static function lin( $c ) {
+		return $c <= 0.03928 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 );
+	}
+
+	private static function lum( $r, $g, $b ) {
+		return 0.2126 * self::lin( $r ) + 0.7152 * self::lin( $g ) + 0.0722 * self::lin( $b );
+	}
+
+	/** @return array{0:float,1:float,2:float} h,l,s (0..1) */
+	private static function rgb_hls( $r, $g, $b ) {
+		$mx = max( $r, $g, $b );
+		$mn = min( $r, $g, $b );
+		$l  = ( $mn + $mx ) / 2.0;
+		if ( $mn === $mx ) {
+			return array( 0.0, $l, 0.0 );
+		}
+		$d = $mx - $mn;
+		$s = $l <= 0.5 ? $d / ( $mx + $mn ) : $d / ( 2.0 - $mx - $mn );
+		$rc = ( $mx - $r ) / $d;
+		$gc = ( $mx - $g ) / $d;
+		$bc = ( $mx - $b ) / $d;
+		if ( $r === $mx ) {
+			$h = $bc - $gc;
+		} elseif ( $g === $mx ) {
+			$h = 2.0 + $rc - $bc;
+		} else {
+			$h = 4.0 + $gc - $rc;
+		}
+		$h = fmod( $h / 6.0, 1.0 );
+		if ( $h < 0 ) {
+			$h += 1.0;
+		}
+		return array( $h, $l, $s );
+	}
+
+	private static function v( $m1, $m2, $h ) {
+		$h = fmod( $h, 1.0 );
+		if ( $h < 0 ) {
+			$h += 1.0;
+		}
+		if ( $h < 1 / 6 ) {
+			return $m1 + ( $m2 - $m1 ) * $h * 6.0;
+		}
+		if ( $h < 0.5 ) {
+			return $m2;
+		}
+		if ( $h < 2 / 3 ) {
+			return $m1 + ( $m2 - $m1 ) * ( 2 / 3 - $h ) * 6.0;
+		}
+		return $m1;
+	}
+
+	private static function hls_rgb( $h, $l, $s ) {
+		if ( 0.0 === $s ) {
+			return array( $l, $l, $l );
+		}
+		$m2 = $l <= 0.5 ? $l * ( 1.0 + $s ) : $l + $s - ( $l * $s );
+		$m1 = 2.0 * $l - $m2;
+		return array( self::v( $m1, $m2, $h + 1 / 3 ), self::v( $m1, $m2, $h ), self::v( $m1, $m2, $h - 1 / 3 ) );
+	}
+
+	/**
+	 * Eski palet rengini mor karşılığına çevirir (yoksa null: renk paletin dışında).
+	 * Kural, kaynak kod dönüşümüyle birebir aynıdır.
+	 *
+	 * @return int[]|null
+	 */
+	public static function donustur( $r8, $g8, $b8 ) {
+		$r = $r8 / 255;
+		$g = $g8 / 255;
+		$b = $b8 / 255;
+		list( $h, $l, $s ) = self::rgb_hls( $r, $g, $b );
+		$H = $h * 360;
+		$t = null;
+		if ( $s < 0.04 ) {
+			$t = $l < 0.36 ? array( 268, 0.30 ) : null;
+		} elseif ( $H >= 40 && $H <= 47.5 && $s <= 0.78 ) {
+			$t = array( 270, min( 0.72, $s * 1.5 ) );
+		} elseif ( $H >= 34 && $H <= 55 && $l > 0.88 && $s <= 0.78 ) {
+			$t = array( 264, $s * 0.8 );
+		} elseif ( $H >= 148 && $H <= 168 && $l <= 0.22 && $s >= 0.08 ) {
+			$t = array( 268, $s );
+		} elseif ( $H >= 125 && $H <= 165 && $l >= 0.9 && $s < 0.45 ) {
+			$t = array( 266, $s );
+		} elseif ( $s < 0.15 && $H >= 70 && $H <= 175 ) {
+			$t = array( 268, max( $s, 0.12 ) );
+		} elseif ( $s < 0.15 && $H >= 20 && $H < 70 ) {
+			$t = array( 268, max( $s, 0.12 ) );
+		} elseif ( $l < 0.09 && $s < 0.5 ) {
+			$t = array( 268, max( $s, 0.30 ) );
+		}
+		if ( ! $t ) {
+			return null;
+		}
+		$Y  = max( self::lum( $r, $g, $b ), 0.006 );
+		$th = $t[0] / 360;
+		$ts = min( 1.0, $t[1] );
+		$lo = 0.0;
+		$hi = 1.0;
+		for ( $i = 0; $i < 40; $i++ ) {
+			$m   = ( $lo + $hi ) / 2;
+			$rgb = self::hls_rgb( $th, $m, $ts );
+			if ( self::lum( $rgb[0], $rgb[1], $rgb[2] ) < $Y ) {
+				$lo = $m;
+			} else {
+				$hi = $m;
+			}
+		}
+		$rgb = self::hls_rgb( $th, ( $lo + $hi ) / 2, $ts );
+		return array( (int) round( $rgb[0] * 255 ), (int) round( $rgb[1] * 255 ), (int) round( $rgb[2] * 255 ) );
+	}
+}

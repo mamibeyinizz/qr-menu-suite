@@ -1024,8 +1024,8 @@
             var font = String(fieldVal('qmo-slider-title-font', 'Playfair Display'));
             previewEl.style.setProperty('--qmo-slider-title-font', SLIDER_FONT_STACKS[font] || SLIDER_FONT_STACKS['Playfair Display']);
 
-            var titleColor = fieldVal('qmo-slider-title-color', '#e8c766');
-            previewEl.style.setProperty('--qmo-slider-title-color', titleColor ? titleColor : '#e8c766');
+            var titleColor = fieldVal('qmo-slider-title-color', '#dabff5');
+            previewEl.style.setProperty('--qmo-slider-title-color', titleColor ? titleColor : '#dabff5');
 
             $preview.toggleClass('is-title-hidden', !$('#qmo-slider-show-title').is(':checked'));
             $preview.toggleClass('is-nav-hidden', !$('#qmo-slider-show-nav').is(':checked'));
@@ -1053,7 +1053,7 @@
                         previewEl.style.setProperty('--qmo-slider-title-color', ui.color.toString());
                     },
                     clear: function () {
-                        previewEl.style.setProperty('--qmo-slider-title-color', '#e8c766');
+                        previewEl.style.setProperty('--qmo-slider-title-color', '#dabff5');
                     }
                 });
             }
@@ -1241,8 +1241,8 @@
             var font = String(fieldVal('qmo-banner-title-font', 'Playfair Display'));
             root.style.setProperty('--qmo-banner-title-font', SLIDER_FONT_STACKS[font] || SLIDER_FONT_STACKS['Playfair Display']);
 
-            var titleColor = fieldVal('qmo-banner-title-color', '#f5f0e8');
-            root.style.setProperty('--qmo-banner-title-color', titleColor ? titleColor : '#f5f0e8');
+            var titleColor = fieldVal('qmo-banner-title-color', '#f2eff7');
+            root.style.setProperty('--qmo-banner-title-color', titleColor ? titleColor : '#f2eff7');
 
             root.classList.toggle('is-fade', fieldVal('qmo-banner-gecis', 'slide') === 'fade');
             resizeIframe();
@@ -1306,7 +1306,7 @@
                 show_dots: $('#qmo-banner-show-dots').is(':checked') ? '1' : '0',
                 show_title: $('#qmo-banner-show-title').is(':checked') ? '1' : '0',
                 title_font: fieldVal('qmo-banner-title-font', 'Playfair Display'),
-                title_color: fieldVal('qmo-banner-title-color', '#f5f0e8'),
+                title_color: fieldVal('qmo-banner-title-color', '#f2eff7'),
                 title_size: fieldVal('qmo-banner-title-size', 32),
                 title_size_mobile: fieldVal('qmo-banner-title-size-mobile', 20),
                 title_weight: fieldVal('qmo-banner-title-weight', 600),

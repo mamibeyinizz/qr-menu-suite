@@ -34,7 +34,7 @@
 .qrm-card {
 	background: #fff;
 	border-radius: 8px;
-	box-shadow: 0 1px 3px rgba( 0, 0, 0, 0.1 );
+	box-shadow: 0 1px 3px rgba( 21, 15, 28, 0.1 );
 	margin-bottom: 20px;
 	padding: 20px;
 }
@@ -68,7 +68,7 @@
 	background: #fff;
 	border-left: 4px solid #3b82f6;
 	border-radius: 8px;
-	box-shadow: 0 1px 3px rgba( 0, 0, 0, 0.1 );
+	box-shadow: 0 1px 3px rgba( 21, 15, 28, 0.1 );
 	padding: 20px;
 }
 
@@ -657,7 +657,7 @@
 	background: #fff;
 	border: 1px solid #dcdcde;
 	border-radius: 14px;
-	box-shadow: 0 2px 10px rgba( 0, 0, 0, .06 );
+	box-shadow: 0 2px 10px rgba( 21, 15, 28, .06 );
 	color: #1e293b;
 	padding: 20px;
 }
@@ -1095,7 +1095,7 @@
 	--qrm-text-faint: #787c82;
 	--qrm-primary: #2271b1;
 	--qrm-success: #0f7b46;
-	--qrm-success-bg: #e7f5ed;
+	--qrm-success-bg: #f4f0f9;
 	--qrm-warning: #8a5a00;
 	--qrm-warning-bg: #fdf3e0;
 	--qrm-danger: #b32d2e;

@@ -27,10 +27,10 @@ body.qrms-premium-shell-active {
 	--qa-fs-sayfa: 26px;  --qa-fs-metrik: 24px; --qa-fs-bolum: 20px; --qa-fs-kart: 17px;
 	--qa-fs-alt: 15px;    --qa-fs-govde: 15px;  --qa-fs-alan: 16px;  --qa-fs-buton: 14px;
 	--qa-fs-etiket: 14px; --qa-fs-yardim: 13px; --qa-fs-ust: 12px;
-	--qa-ink: #16231d;
-	--qa-ink-soft: #4b5a52;
-	--qa-gold-ink: #7f6419;
-	--qa-link: #173226;
+	--qa-ink: #251d2e;
+	--qa-ink-soft: #5d5269;
+	--qa-gold-ink: #8b38df;
+	--qa-link: #37244e;
 	font-family: var(--qa-font);
 }
 @media (max-width: 782px) {
@@ -162,7 +162,7 @@ body.qrms-premium-shell-active #qrms-shell-content .qrms-yon__link { display: in
 body.qrms-premium-shell-active #qrms-shell-content :is(.wp-list-table, .subsubsub, .tablenav) a:not(.button):not([class*="btn"]):not(.current):not([aria-current]) { color: var(--qa-link); }
 body.qrms-premium-shell-active #qrms-shell-content :is(.wp-list-table, .subsubsub) a:not(.button):not([class*="btn"]):not(.current):not([aria-current]):hover { color: var(--qa-gold-ink); }
 body.qrms-premium-shell-active #qrms-shell-content .wp-list-table .row-title { font-size: var(--qa-fs-govde); font-weight: 700; }
-body.qrms-premium-shell-active #qrms-shell-content .tablenav-pages a.button { color: var(--qa-link); border-color: #c9cfca; }
+body.qrms-premium-shell-active #qrms-shell-content .tablenav-pages a.button { color: var(--qa-link); border-color: #d1cbd7; }
 
 /* ===================== Mobil düzen (≤782) ===================== */
 @media (max-width: 782px) {
@@ -184,8 +184,8 @@ body.qrms-premium-shell-active #qrms-shell-content .tablenav-pages a.button { co
 	/* Kaydırılan sekme şeritleri: sağ kenarda solma = "devamı var" ipucu. */
 	/* Solma yalnız gerçekten taşan şeritte (JS .is-tasiyor ekler); alt satıra geçen sekme grupları soluklaşmaz. */
 	body.qrms-premium-shell-active #qrms-shell-content .is-tasiyor:not(.is-sonda) {
-		-webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
-		mask-image: linear-gradient(90deg, #000 82%, transparent);
+		-webkit-mask-image: linear-gradient(90deg, #150f1c 82%, transparent);
+		mask-image: linear-gradient(90deg, #150f1c 82%, transparent);
 	}
 	body.qrms-premium-shell-active #qrms-shell-content :is(.qrms-modnav, .nav-tab-wrapper) { scrollbar-width: none; scroll-snap-type: x proximity; }
 	body.qrms-premium-shell-active #qrms-shell-content .qrms-modnav > * { scroll-snap-align: start; flex: none; }
@@ -207,10 +207,10 @@ body.qrms-premium-shell-active #qrms-shell-content .qrae-preview-collapse { min-
 
 /* Marka rengi düğmeler (WordPress mavisi yok). */
 body.qrms-premium-shell-active #qrms-shell-content :is(.button-primary, input[type="submit"].button-primary):not([class*="onizleme"] *) {
-	background: var(--qrms-shell-forest, #0d2b22); border-color: var(--qrms-shell-forest, #0d2b22); color: #fff; box-shadow: none; text-shadow: none;
+	background: var(--qrms-shell-forest, #321850); border-color: var(--qrms-shell-forest, #321850); color: #fff; box-shadow: none; text-shadow: none;
 }
-body.qrms-premium-shell-active #qrms-shell-content :is(.button-primary, input[type="submit"].button-primary):hover { background: #173226; border-color: #173226; color: #fff; }
-body.qrms-premium-shell-active #qrms-shell-content .button:not(.button-primary):not(.wp-color-result):not(input[type="submit"]):not(#search-submit):not([class*="onizleme"] *) { color: var(--qa-link); border-color: #b9c2bc; }
+body.qrms-premium-shell-active #qrms-shell-content :is(.button-primary, input[type="submit"].button-primary):hover { background: #37244e; border-color: #37244e; color: #fff; }
+body.qrms-premium-shell-active #qrms-shell-content .button:not(.button-primary):not(.wp-color-result):not(input[type="submit"]):not(#search-submit):not([class*="onizleme"] *) { color: var(--qa-link); border-color: #c4bdcb; }
 body.qrms-premium-shell-active #qrms-shell-content .button:not(.button-primary):not(.wp-color-result):not(input[type="submit"]):not(#search-submit):hover { color: var(--qa-gold-ink); border-color: var(--qa-gold-ink); }
 body.qrms-premium-shell-active #qrms-shell-content :is(.button, input, select, textarea, a):focus-visible { outline: 2px solid var(--qa-gold-ink); outline-offset: 2px; box-shadow: none; }
 
@@ -228,9 +228,9 @@ body.qrms-premium-shell-active #qrms-shell-content .wp-list-table .row-title { d
 
 /* Liste araması düğmeleri (Ürünlerde Ara, Kategorilerde Ara…): tek tip, marka rengi dolu. */
 body.qrms-premium-shell-active #qrms-shell-content #search-submit {
-	background: var(--qrms-shell-forest, #0d2b22); border-color: var(--qrms-shell-forest, #0d2b22); color: #fff;
+	background: var(--qrms-shell-forest, #321850); border-color: var(--qrms-shell-forest, #321850); color: #fff;
 }
-body.qrms-premium-shell-active #qrms-shell-content #search-submit:hover { background: #173226; border-color: #173226; color: #fff; }
+body.qrms-premium-shell-active #qrms-shell-content #search-submit:hover { background: #37244e; border-color: #37244e; color: #fff; }
 
 /* [hidden] her zaman kazanır: display veren modül/ölçek kuralları gizli öğeyi açmasın. */
 body.qrms-premium-shell-active #qrms-shell-content [hidden] { display: none !important; }

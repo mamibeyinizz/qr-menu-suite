@@ -28,7 +28,7 @@ class RMA_Ozel_Rozet {
 	const AZAMI = 20;
 
 	/** Varsayılan rozet rengi (menü vurgu rengiyle uyumlu). */
-	const RENK = '#c9a84c';
+	const RENK = '#c49aef';
 
 	/**
 	 * Tanımlı rozetler.
@@ -275,7 +275,7 @@ class RMA_Ozel_Rozet {
 	 * altındaki zeminlerde açık metin döndürülür.
 	 *
 	 * @param string $renk Hex renk (#rgb veya #rrggbb).
-	 * @return string Metin rengi (#15120a | #fdfaf4).
+	 * @return string Metin rengi (#190c27 | #fbfafd).
 	 */
 	public static function metin_rengi( $renk ) {
 		$hex = ltrim( (string) $renk, '#' );
@@ -285,7 +285,7 @@ class RMA_Ozel_Rozet {
 		}
 
 		if ( ! preg_match( '/^[0-9a-fA-F]{6}$/', $hex ) ) {
-			return '#15120a';
+			return '#190c27';
 		}
 
 		$kanal = array();
@@ -300,7 +300,7 @@ class RMA_Ozel_Rozet {
 
 		// Beyaz metnin kontrastı (1.05 / (L+0.05)) koyu metninkini
 		// (L+0.05)/0.05 geçtiği nokta ~0.1791'dir.
-		return $parlaklik > 0.1791 ? '#15120a' : '#fdfaf4';
+		return $parlaklik > 0.1791 ? '#190c27' : '#fbfafd';
 	}
 
 	/**

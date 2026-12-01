@@ -48,7 +48,7 @@
 }
 
 .rma-switch input:checked + .rma-slider {
-    background: #c9a84c;
+    background: #c49aef;
 }
 
 .rma-switch.rma-switch-tukendi input:checked + .rma-slider {
