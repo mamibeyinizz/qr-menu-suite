@@ -563,7 +563,7 @@ class QRMS_Admin {
 				'title'           => __( 'Görünüm', 'qrms' ),
 				'overview_title'  => __( 'Site Görünümü', 'qrms' ),
 				'overview_desc'   => __( 'Menünüzün üst ve alt alanlarını, sayfa düzenini ve görsel yapısını özelleştirin.', 'qrms' ),
-				'accent'          => '#dba617',
+				'accent'          => '#a267ee',
 				'icon'            => 'dashicons-visibility',
 				'items'           => array( 'header-footer-builder' ),
 			),
@@ -2083,7 +2083,7 @@ class QRMS_Admin {
 					'label'  => __( 'Okunmamış Form', 'qrms' ),
 					'value'  => $unread,
 					'url'    => $url,
-					'accent' => '#dba617',
+					'accent' => '#a267ee',
 				);
 			}
 		}
@@ -2100,7 +2100,7 @@ class QRMS_Admin {
 					'label'  => __( 'Eksik Ödül Kurulumu', 'qrms' ),
 					'value'  => $eksik,
 					'url'    => $url,
-					'accent' => '#dba617',
+					'accent' => '#a267ee',
 				);
 			}
 		}
