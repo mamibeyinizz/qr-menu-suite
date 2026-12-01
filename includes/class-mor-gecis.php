@@ -25,6 +25,8 @@ class QRMS_Mor_Gecis {
 
 	const FLAG_BEYAZ2 = 'qrms_mor_beyaz_v2';
 
+	const FLAG_BEYAZ3 = 'qrms_mor_beyaz_v3';
+
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'calistir' ), 1 );
 	}
@@ -32,6 +34,7 @@ class QRMS_Mor_Gecis {
 	public static function calistir() {
 		self::beyaz_menu();
 		self::beyaz_menu_2();
+		self::beyaz_menu_3();
 		if ( get_option( self::FLAG ) ) {
 			return;
 		}
@@ -175,6 +178,21 @@ class QRMS_Mor_Gecis {
 		if ( class_exists( '\\Elementor\\Plugin' ) && isset( \Elementor\Plugin::$instance->files_manager ) ) {
 			\Elementor\Plugin::$instance->files_manager->clear_cache();
 		}
+		wp_cache_flush();
+	}
+
+	/**
+	 * Çalışma saatleri kartı: kayıtlı koyu renkleri sil; stylesheet'in açık
+	 * (beyaz/mor) varsayılanları geçerli olur (bir kez).
+	 *
+	 * @return void
+	 */
+	public static function beyaz_menu_3() {
+		if ( get_option( self::FLAG_BEYAZ3 ) ) {
+			return;
+		}
+		update_option( self::FLAG_BEYAZ3, '1', true );
+		delete_option( 'qrms_calisma_saatleri_renkler' );
 		wp_cache_flush();
 	}
 

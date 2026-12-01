@@ -1392,7 +1392,7 @@ html:has(.hfb-footer__call-wrap .qmo-cagri-bar):not(.wp-admin),
 html:has(.hfb-footer__call-wrap .hfb-footer__call--warn):not(.wp-admin),
 body:has(.hfb-footer__call-wrap .qmo-cagri-bar):not(.wp-admin),
 body:has(.hfb-footer__call-wrap .hfb-footer__call--warn):not(.wp-admin) {
-  background-color: var(--hfb-ink, #150f1d);
+  background-color: #ffffff;
 }
 
 .wp-admin .hfb-footer__call-wrap:has(.qmo-cagri-bar),
