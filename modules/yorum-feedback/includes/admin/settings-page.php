@@ -107,6 +107,27 @@ function qrm_pro_admin_settings() {
                             </td>
                         </tr>
                         <tr>
+                            <th><label for="qrm_public_reviews_show"><?php esc_html_e('Yorumlar sayfada görünsün mü?', 'qrms'); ?></label></th>
+                            <td>
+                                <label><input type="checkbox" id="qrm_public_reviews_show" name="public_reviews_show" value="1" <?php checked(!empty($settings['public_reviews_show'])); ?>> <?php esc_html_e('Evet, onaylanan yorumlar ana sayfada formun hemen üstünde gösterilsin', 'qrms'); ?></label>
+                                <p class="description"><?php esc_html_e('Yalnızca onayladığınız yorumlar yayınlanır. Misafir adı kısaltılarak ("Ayşe Y.") gösterilir; e-posta ve telefon asla gösterilmez.', 'qrms'); ?></p>
+                                <p>
+                                    <label for="qrm_public_reviews_count"><?php esc_html_e('Kaç yorum gösterilsin?', 'qrms'); ?></label>
+                                    <input type="number" id="qrm_public_reviews_count" name="public_reviews_count" min="1" max="20" class="small-text" value="<?php echo esc_attr((int) (isset($settings['public_reviews_count']) ? $settings['public_reviews_count'] : 5)); ?>">
+                                </p>
+                                <p>
+                                    <label for="qrm_public_reviews_sort"><?php esc_html_e('Sıralama', 'qrms'); ?></label>
+                                    <select id="qrm_public_reviews_sort" name="public_reviews_sort">
+                                        <?php $prs = isset($settings['public_reviews_sort']) ? $settings['public_reviews_sort'] : 'rating_high'; ?>
+                                        <?php foreach (qrm_pro_reviews_sort_options() as $k => $etiket): ?>
+                                            <option value="<?php echo esc_attr($k); ?>" <?php selected($prs, $k); ?>><?php echo esc_html($etiket); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </p>
+                                <p><label><input type="checkbox" name="public_reviews_only_text" value="1" <?php checked(!empty($settings['public_reviews_only_text'])); ?>> <?php esc_html_e('Yalnızca yorum metni yazılmış değerlendirmeleri göster', 'qrms'); ?></label></p>
+                            </td>
+                        </tr>
+                        <tr>
                             <th><label for="qrm_reviews_pagination_mode"><?php esc_html_e('Yorum listesi sayfalama', 'qrms'); ?></label></th>
                             <td>
                                 <select id="qrm_reviews_pagination_mode" name="qrm_reviews_pagination_mode">
@@ -428,6 +449,12 @@ function qrm_pro_admin_save_settings() {
     $settings['qrm_media_enabled']   = isset($_POST['qrm_media_enabled']) ? 1 : 0;
     $settings['qrm_media_max_files'] = max(1, min(5, intval($_POST['qrm_media_max_files'] ?? 2)));
     $settings['qrm_media_max_mb']    = max(1, min(8, intval($_POST['qrm_media_max_mb'] ?? 3)));
+
+    $settings['public_reviews_show']      = isset($_POST['public_reviews_show']) ? 1 : 0;
+    $settings['public_reviews_count']     = max(1, min(20, intval($_POST['public_reviews_count'] ?? 5)));
+    $prs_raw = isset($_POST['public_reviews_sort']) ? sanitize_key(wp_unslash($_POST['public_reviews_sort'])) : 'rating_high';
+    $settings['public_reviews_sort']      = array_key_exists($prs_raw, qrm_pro_reviews_sort_options()) ? $prs_raw : 'rating_high';
+    $settings['public_reviews_only_text'] = isset($_POST['public_reviews_only_text']) ? 1 : 0;
 
     $settings['qrm_steps_summary_enabled'] = isset($_POST['qrm_steps_summary_enabled']) ? 1 : 0;
     if (isset($_POST['qrm_step_labels']) && is_array($_POST['qrm_step_labels'])) {

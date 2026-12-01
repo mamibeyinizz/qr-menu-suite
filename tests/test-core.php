@@ -3793,7 +3793,7 @@ qrms_test(
 		$kaynakta   = qrms_kaynaktaki_kisa_kodlar();
 		$bildirilen = qrms_bildirilen_kisa_kodlar();
 
-		qrms_assert_same( 20, count( $kaynakta ), 'kaynaktaki kısa kod sayısı' );
+		qrms_assert_same( 21, count( $kaynakta ), 'kaynaktaki kısa kod sayısı' );
 		qrms_assert_same( $kaynakta, $bildirilen, 'bildirilen liste kaynakla aynı' );
 	}
 );

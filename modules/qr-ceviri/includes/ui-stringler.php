@@ -458,6 +458,7 @@ if ( ! function_exists( 'rma_ceviri_modul_kaynak_metinleri' ) ) {
 				'Daha Fazla Göster',
 				'Anonim Misafir',
 				'Misafir',
+				'Misafirlerimiz Ne Diyor?',
 				'Kapat',
 				'Kod ayrıca e-posta adresinize gönderildi.',
 				'Tamam',

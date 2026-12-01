@@ -35,15 +35,20 @@ function qrm_pro_shortcode_custom_form($atts) {
         return qrm_cf_shortcode_notice(sprintf('"%s" formunda hiç alan tanımlı değil.', $form->title));
     }
 
+    // Onaylı yorumlar herkese açıktır ve formun hemen üstünde gösterilir
+    // (yönetim ayarı: Yorumlar sayfada görünsün mü / kaç yorum / sıralama).
+    $yorum_blogu = qrm_cf_has_rating_field($fields) ? qrm_pro_render_public_reviews_block() : '';
+
     // Değerlendirme (puanlamalı) formlar yalnızca geçerli masa oturumunda gösterilir:
     // QR dışından gelen ziyaretçi formu görmez (spam/saldırı koruması).
     if (qrm_cf_has_rating_field($fields) && !qrm_pro_form_erisim_izni()) {
-        return '';
+        return $yorum_blogu;
     }
 
     $settings = qrm_cf_get_form_settings($form);
 
     ob_start();
+    echo $yorum_blogu; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- blok esc_* ile üretilir.
     echo qrm_cf_form_style_block($form->id, $settings);
     echo qrm_cf_render_form($form, $fields, $settings);
     echo qrm_cf_render_form_script($form, $settings);

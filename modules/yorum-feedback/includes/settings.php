@@ -179,6 +179,11 @@ function qrm_pro_default_settings() {
         'theme_style' => 'light',
         'auto_approve_rating' => 0,
         'reviews_per_page' => 3,
+        // Ana sayfada formun üstünde herkese açık yorum bloğu.
+        'public_reviews_show'      => 0,
+        'public_reviews_count'     => 5,
+        'public_reviews_sort'      => 'rating_high',
+        'public_reviews_only_text' => 1,
         'qrm_reviews_pagination_mode' => 'loadmore',
         'show_overall_stats' => 1,
         // Önyüz istatistik widget'ı: kriter bar'ları (breakdown) veya yalnızca ortalama.

@@ -81,6 +81,9 @@ function qrm_cf_ajax_submit() {
     qrm_pro_cooldown_mark($identifiers);
     qrm_cf_notify_admin($form, $fields, $validated['data']);
 
+    // Puanlamalı formlar yorum kaydı olarak da tutulur (onay akışı + yayın).
+    qrm_cf_bridge_review($fields, $validated['data'], (int) $submission_id);
+
     // Analitik: form yanıtları yazılmaz; item_name form adıdır.
     if (function_exists('qmo_analitik_yaz')) {
         qmo_analitik_yaz([

@@ -167,6 +167,11 @@ function qrm_pro_cf_fetch_review_rows($sekme, $esik, array $extra = []) {
         $fields = qrm_cf_get_fields($form->id);
 
         foreach (qrm_cf_get_all_submissions($form->id) as $submission) {
+            // Yorum kaydına köprülenmiş gönderim zaten native listede (onay
+            // akışıyla) görünür; ikinci kez normalize edilip basılmaz.
+            if (strpos((string) $submission->data, '"_qrm_review_id"') !== false) {
+                continue;
+            }
             $row = qrm_pro_cf_submission_to_review_row($submission, $form, $fields, $masa_labels);
 
             if ($sekme === 'olumlu' && $row->rating < $esik) continue;

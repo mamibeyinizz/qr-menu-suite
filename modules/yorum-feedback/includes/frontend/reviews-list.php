@@ -119,6 +119,10 @@ function qrm_pro_reviews_list_where_parts(array $query) {
         $params[] = (int) $query['star'];
     }
 
+    if (!empty($query['only_text'])) {
+        $parts[] = "TRIM(r.comment) <> ''";
+    }
+
     if (!empty($query['photos_only']) && qrm_pro_media_is_enabled()) {
         $media_table = qrm_review_media_table();
         $parts[]     = "EXISTS (SELECT 1 FROM {$media_table} m WHERE m.review_id = r.id)";
@@ -477,3 +481,92 @@ function qrm_pro_build_reviews_list_response(array $page_result, array $query, a
         'pagination_mode'   => $mode,
     ];
 }
+
+
+// --- HERKESE AÇIK YORUM BLOĞU (formun üstünde) ---
+
+/**
+ * Misafir adını KVKK dostu kısaltır: "Ayşe Yılmaz" -> "Ayşe Y.".
+ *
+ * @param string $ad Tam ad.
+ * @return string
+ */
+function qrm_pro_mask_display_name($ad) {
+    $ad = trim(preg_replace('/\s+/u', ' ', (string) $ad));
+    if ($ad === '') {
+        return '';
+    }
+    $parcalar = explode(' ', $ad);
+    $ilk      = array_shift($parcalar);
+    if (!$parcalar) {
+        return $ilk;
+    }
+    $son = end($parcalar);
+    return $ilk . ' ' . mb_strtoupper(mb_substr($son, 0, 1, 'UTF-8'), 'UTF-8') . '.';
+}
+
+/**
+ * Yönetim ayarlarına göre onaylı yorumları basan blok.
+ *
+ * Ayar kapalıysa ya da gösterilecek yorum yoksa boş döner. Adlar kısaltılır,
+ * e-posta/telefon asla basılmaz.
+ *
+ * @param array|null $settings Eklenti ayarları.
+ * @return string
+ */
+function qrm_pro_render_public_reviews_block($settings = null) {
+    if ($settings === null) {
+        $settings = qrm_pro_get_settings();
+    }
+    if (empty($settings['public_reviews_show'])) {
+        return '';
+    }
+
+    $adet = max(1, min(20, (int) (isset($settings['public_reviews_count']) ? $settings['public_reviews_count'] : 5)));
+    $sirala = isset($settings['public_reviews_sort']) ? sanitize_key($settings['public_reviews_sort']) : 'rating_high';
+    if (!array_key_exists($sirala, qrm_pro_reviews_sort_options())) {
+        $sirala = 'rating_high';
+    }
+
+    $sorgu = [
+        'sort'        => $sirala,
+        'star'        => 0,
+        'photos_only' => false,
+        'page'        => 1,
+        'only_text'   => !empty($settings['public_reviews_only_text']),
+    ];
+    $sonuc = qrm_pro_fetch_approved_reviews($adet, 0, $sorgu);
+    if (empty($sonuc['rows'])) {
+        return '';
+    }
+
+    $kartlar = '';
+    foreach ($sonuc['rows'] as $satir) {
+        $kopya = clone $satir;
+        $kopya->customer_name = qrm_pro_mask_display_name($satir->customer_name);
+        $kartlar .= qrm_pro_render_review_card($kopya);
+    }
+
+    $istatistik = qrm_pro_review_stats();
+    $baslik     = qrm_ceviri_review(__('Misafirlerimiz Ne Diyor?', 'qrms'));
+
+    ob_start();
+    echo qrm_pro_render_style_block($settings);
+    ?>
+    <section class="qrm-wrap-full qrm-public-reviews" aria-label="<?php echo esc_attr($baslik); ?>">
+        <h3 class="qrm-public-reviews__title"><?php echo esc_html($baslik); ?></h3>
+        <?php if (!empty($istatistik['approved'])): ?>
+            <p class="qrm-public-reviews__summary">
+                <strong><?php echo esc_html(number_format((float) $istatistik['avg'], 1)); ?></strong> ★
+                · <?php echo esc_html(sprintf(qrm_ceviri_review(__('%d Değerlendirme', 'qrms')), (int) $istatistik['approved'])); ?>
+            </p>
+        <?php endif; ?>
+        <div class="qrm-public-reviews__list"><?php echo $kartlar; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kartlar esc_* ile üretilir. ?></div>
+    </section>
+    <?php
+    return ob_get_clean();
+}
+
+add_shortcode('qr_menu_public_reviews', function () {
+    return qrm_pro_render_public_reviews_block();
+});

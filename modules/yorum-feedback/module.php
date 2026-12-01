@@ -83,6 +83,11 @@ function qrms_module_yorum_feedback_init() {
 				'desc'  => __( 'Müşterilerin puan verip yorum bıraktığı form ile onaylanmış yorumların listesini birlikte gösterir.', 'qrms' ),
 			),
 			array(
+				'tag'   => 'qr_menu_public_reviews',
+				'title' => __( 'Onaylı Yorumlar Bloğu', 'qrms' ),
+				'desc'  => __( 'Onayladığınız yorumları (adet ve sıralama Puanlama & Ayarlar ekranından) gösterir. Puanlamalı form kısa kodunun üstünde zaten otomatik görünür; ayrı bir yere koymak isterseniz bunu kullanın.', 'qrms' ),
+			),
+			array(
 				'tag'   => 'qr_menu_contact',
 				'title' => __( 'İletişim Formu', 'qrms' ),
 				'desc'  => __( 'Yalnızca iletişim formu — puanlama ve yorum listesi olmadan. İletişim sayfanız için.', 'qrms' ),

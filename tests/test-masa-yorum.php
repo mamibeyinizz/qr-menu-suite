@@ -1180,3 +1180,25 @@ qrms_test(
 		qrms_assert_contains( "do_action( 'qrms_panel_header_actions' )", $shell, 'kabuk kancayı çağırır' );
 	}
 );
+
+echo "\nHerkese açık yorum bloğu ve form→yorum köprüsü\n";
+
+qrms_test(
+	'misafir adı kısaltılır, ayarlar varsayılan kapalı, blok formun üstünde basılır',
+	function () {
+		qrms_assert_same( 'Ayşe Y.', qrm_pro_mask_display_name( 'Ayşe Yılmaz' ), 'ad + soyad baş harfi' );
+		qrms_assert_same( 'Ayşe K.', qrm_pro_mask_display_name( 'Ayşe Nur Kaya' ), 'son soyadın baş harfi' );
+		qrms_assert_same( 'Mehmet', qrm_pro_mask_display_name( 'Mehmet' ), 'tek ad aynen' );
+		qrms_assert_same( '', qrm_pro_mask_display_name( '   ' ), 'boş' );
+
+		$v = qrm_pro_default_settings();
+		qrms_assert_same( 0, $v['public_reviews_show'], 'varsayılan kapalı' );
+		qrms_assert_same( 5, $v['public_reviews_count'], 'varsayılan adet' );
+		qrms_assert_same( 'rating_high', $v['public_reviews_sort'], 'varsayılan: en yüksek puan' );
+
+		$sf = file_get_contents( QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/frontend/shortcode-form.php' );
+		qrms_assert_contains( 'qrm_pro_render_public_reviews_block()', $sf, 'blok formdan önce' );
+		$ajax = file_get_contents( QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/ajax/submit-custom-form.php' );
+		qrms_assert_contains( 'qrm_cf_bridge_review($fields, $validated[\'data\'], (int) $submission_id)', $ajax, 'gönderim yorum kaydına köprülenir' );
+	}
+);

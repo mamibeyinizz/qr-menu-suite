@@ -1163,3 +1163,89 @@ function qrm_cf_notify_admin($form, $fields, $data) {
 function qrm_cf_mail_content_type() {
     return 'text/html';
 }
+
+
+/**
+ * Puanlamalı özel form gönderimini yorum kaydına da yazar.
+ *
+ * Özel formdaki rating_group (rating_1..5) + yorum metni (key: yorum / comment
+ * ya da ilk textarea) qrm_reviews tablosuna da düşer; böylece Yorumlar
+ * ekranındaki onay akışı, genel puan istatistikleri ve herkese açık yorum
+ * bloğu bu formla da çalışır. Puan yoksa hiçbir şey yazılmaz.
+ *
+ * @param array $fields Form alanları.
+ * @param array $data   Doğrulanmış gönderim verisi.
+ * @return int Yeni yorum id'si (0 = yazılmadı).
+ */
+function qrm_cf_bridge_review(array $fields, array $data, $submission_id = 0) {
+    global $wpdb;
+
+    if (!qrm_cf_has_rating_field($fields)) {
+        return 0;
+    }
+
+    $toplam = 0; $adet = 0; $puan = [];
+    for ($i = 1; $i <= 5; $i++) {
+        $v = isset($data['rating_' . $i]) ? (int) $data['rating_' . $i] : 0;
+        if ($v < 0 || $v > 5) $v = 0;
+        $puan[$i] = $v;
+        if ($v > 0) { $toplam += $v; $adet++; }
+    }
+    if ($adet === 0) {
+        return 0;
+    }
+    $ort = $toplam / $adet;
+
+    $isim = ''; $yorum = '';
+    foreach ($fields as $f) {
+        $key  = is_object($f) ? $f->field_key : $f['field_key'];
+        $type = is_object($f) ? $f->field_type : $f['field_type'];
+        if ($isim === '' && ($key === 'ad_soyad' || $key === 'isim') && isset($data[$key])) {
+            $isim = sanitize_text_field((string) $data[$key]);
+        }
+        if ($yorum === '' && ($key === 'yorum' || $key === 'comment' || $type === 'textarea') && isset($data[$key])) {
+            $yorum = sanitize_textarea_field((string) $data[$key]);
+        }
+    }
+
+    $ayar   = qrm_pro_get_settings();
+    $status = (!empty($ayar['auto_approve_rating']) && $ort >= (float) $ayar['auto_approve_rating']) ? 1 : 0;
+    $masa   = isset($data['_qrm_masa_slug']) ? (string) $data['_qrm_masa_slug'] : '';
+    if ($masa !== '' && preg_match('/^masa-(\d+)$/', $masa, $m)) {
+        $masa = $m[1];
+    }
+
+    $ok = $wpdb->insert(
+        $wpdb->prefix . 'qrm_reviews',
+        [
+            'rating'        => $ort,
+            'rating_1'      => $puan[1], 'rating_2' => $puan[2], 'rating_3' => $puan[3],
+            'rating_4'      => $puan[4], 'rating_5' => $puan[5],
+            'comment'       => $yorum,
+            'customer_name' => $isim,
+            'table_no'      => $masa,
+            'status'        => $status,
+            'form_source'   => 'review',
+        ],
+        ['%f', '%d', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%d', '%s']
+    );
+    if ($ok === false) {
+        return 0;
+    }
+    $review_id = (int) $wpdb->insert_id;
+    qrm_pro_flush_review_stats();
+
+    // Gönderim, Tüm Yorumlar listesinde (reviews-cf-bridge.php) ikinci kez
+    // görünmesin diye yorum kaydıyla eşleştirilir.
+    if ($submission_id > 0 && $review_id > 0) {
+        $tablo = qrm_cf_submissions_table();
+        $ham   = $wpdb->get_var($wpdb->prepare("SELECT data FROM $tablo WHERE id = %d", (int) $submission_id));
+        $dizi  = is_string($ham) ? json_decode($ham, true) : null;
+        if (is_array($dizi)) {
+            $dizi['_qrm_review_id'] = $review_id;
+            $wpdb->update($tablo, ['data' => wp_json_encode($dizi, JSON_UNESCAPED_UNICODE)], ['id' => (int) $submission_id], ['%s'], ['%d']);
+        }
+    }
+
+    return $review_id;
+}
