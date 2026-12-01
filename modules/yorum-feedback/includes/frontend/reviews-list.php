@@ -553,6 +553,15 @@ function qrm_pro_render_public_reviews_block($settings = null) {
     ob_start();
     echo qrm_pro_render_style_block($settings);
     ?>
+    <style>
+        /* Başlık ve özet sitenin kendi yazı rengini izler (koyu/aydınlık tema); sabit
+           koyu renk koyu zeminde okunmuyordu. Kartlar kendi açık zeminini korur. */
+        .qrm-public-reviews__title,
+        .qrm-public-reviews__summary { color: var(--qrms-t-text, var(--rma-text, inherit)); }
+        .qrm-public-reviews__title { margin: 0 0 6px; text-align: center; }
+        .qrm-public-reviews__summary { margin: 0 0 16px; text-align: center; opacity: .85; }
+        .qrm-public-reviews__list { display: grid; gap: 12px; }
+    </style>
     <section class="qrm-wrap-full qrm-public-reviews" aria-label="<?php echo esc_attr($baslik); ?>">
         <h3 class="qrm-public-reviews__title"><?php echo esc_html($baslik); ?></h3>
         <?php if (!empty($istatistik['approved'])): ?>
