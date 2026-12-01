@@ -808,7 +808,7 @@
 
 .rma-color-preview-kicker {
     color: var(--rma-a-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: .04em;
     margin: 0;
@@ -3986,3 +3986,11 @@ a.rma-vitrin-step-btn:focus {
         width: 100%;
     }
 }
+
+/* Mobil: uzun butonlar kart dışına taşmasın (ör. "Örnek şablon ekle …") */
+@media (max-width: 782px) {
+    .rma-admin .button { white-space: normal; height: auto; min-height: 40px; max-width: 100%; box-sizing: border-box; text-align: center; line-height: 1.35; padding-block: 8px; }
+}
+/* Renk girişleri: dokunma/tıklama hedefi */
+.rma-admin input[type="color"] { min-height: 36px; }
+@media (pointer: coarse) { .rma-admin input[type="color"] { min-height: 44px; } }
