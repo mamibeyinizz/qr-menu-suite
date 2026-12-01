@@ -389,3 +389,26 @@ function qrm_pro_schema_upgrade_handler() {
     wp_safe_redirect(wp_get_referer() ?: qrm_pro_admin_url('qrms-yf-yorumlar'));
     exit;
 }
+
+
+/**
+ * Üst çubukta "Kod Doğrula": müşterinin e-postayla gelen indirim kodunu
+ * (Kasa Doğrulama ekranı) her yönetim sayfasından tek dokunuşla sorgulatır.
+ */
+add_action('qrms_panel_header_actions', 'qrm_reward_header_kod_dogrula');
+function qrm_reward_header_kod_dogrula() {
+    if (!function_exists('qrm_reward_is_active') || !defined('QRM_REWARD_CAP')) {
+        return;
+    }
+    if (!current_user_can(QRM_REWARD_CAP) && !current_user_can('manage_options')) {
+        return;
+    }
+    $url = qrm_pro_admin_url('qrms-yf-odul', ['view' => 'kasa']);
+    ?>
+    <a class="qrms-shell__action" href="<?php echo esc_url($url); ?>" title="<?php esc_attr_e('İndirim kodunu doğrula', 'qrms'); ?>">
+        <span class="dashicons dashicons-tickets-alt" aria-hidden="true"></span>
+        <span class="qrms-shell__action-label"><?php esc_html_e('Kod Doğrula', 'qrms'); ?></span>
+        <span class="screen-reader-text"><?php esc_html_e('İndirim kodunu doğrula', 'qrms'); ?></span>
+    </a>
+    <?php
+}

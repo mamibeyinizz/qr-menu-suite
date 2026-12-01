@@ -424,7 +424,14 @@ class QRMS_Admin_Shell {
 					</div>
 					<?php self::render_ozellik_arama(); ?>
 					<div class="qrms-shell__header-end">
-						<?php self::render_account_control( $user, $role, 'header' ); ?>
+						<?php
+						/**
+						 * Üst çubuğa modüllerin hızlı eylem düğmeleri (hesap menüsünün solu).
+						 * Düğme çıktısı `.qrms-shell__action` sınıfını kullanmalıdır.
+						 */
+						do_action( 'qrms_panel_header_actions' );
+						self::render_account_control( $user, $role, 'header' );
+						?>
 					</div>
 				</header>
 				<div class="<?php echo esc_attr( $content_class ); ?>" id="qrms-shell-content">

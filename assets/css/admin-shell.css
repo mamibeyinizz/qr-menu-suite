@@ -559,6 +559,39 @@ body.qrms-premium-shell-active {
 
 .qrms-shell__header-end {
 	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+/* Modüllerin üst çubuk hızlı eylemleri (ör. ödül kodu doğrula). */
+.qrms-shell__action {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	padding: 0 14px;
+	border-radius: 999px;
+	background: var(--qrms-shell-cream);
+	border: 1px solid rgba(13, 43, 34, 0.12);
+	color: var(--qrms-shell-forest);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.qrms-shell__action:hover,
+.qrms-shell__action:focus-visible {
+	border-color: var(--qrms-shell-forest);
+	color: var(--qrms-shell-forest);
+}
+.qrms-shell__action:focus-visible {
+	outline: 2px solid var(--qrms-shell-forest);
+	outline-offset: 2px;
+}
+@media (max-width: 782px) {
+	.qrms-shell__action { width: 44px; padding: 0; justify-content: center; }
+	.qrms-shell__action-label { display: none; }
 }
 
 .qrms-shell__header-end .qrms-shell__account-wrap--header .qrms-shell__account-name {

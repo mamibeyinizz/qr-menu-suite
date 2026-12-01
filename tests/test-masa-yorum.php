@@ -1165,3 +1165,18 @@ qrms_test(
 		qrms_assert_contains( 'qrm_reward_issue_claim((int) $submission_id, (float) $avg)', $cf, 'özel form puanı geçirir' );
 	}
 );
+
+qrms_test(
+	'ödül yönetimi: kurulum tamamlanınca pencereye katlanır, üst çubukta kod doğrula, mobil taşma yok',
+	function () {
+		$rw   = file_get_contents( QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/admin/rewards.php' );
+		$menu = file_get_contents( QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/admin/menu.php' );
+		$shell = file_get_contents( QRMS_PLUGIN_DIR . 'includes/class-admin-shell.php' );
+
+		qrms_assert_contains( 'qrm-rw-setup-win', $rw, 'kurulum penceresi' );
+		qrms_assert_contains( '$kurulum_tamam', $rw, 'kurulum tamamsa ayar kartları katlanır' );
+		qrms_assert_false( false !== strpos( $rw, 'min-width:420px' ), 'sabit 420px genişlik kalmadı' );
+		qrms_assert_contains( "'qrms_panel_header_actions'", $menu, 'üst çubuk eylemi' );
+		qrms_assert_contains( "do_action( 'qrms_panel_header_actions' )", $shell, 'kabuk kancayı çağırır' );
+	}
+);

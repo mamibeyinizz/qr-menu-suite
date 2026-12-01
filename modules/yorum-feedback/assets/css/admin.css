@@ -1841,3 +1841,49 @@
 .qrm-reviews-screen .qrm-wf-note-row {
 	display: block;
 }
+
+
+/* Dar ekran taşmaları: uzun bağlantı/kod metni ve sabit genişlikli alanlar kartı
+   ekrandan taşırıyor, panel içeriği (overflow-x:hidden) cümleleri yarım kesiyordu. */
+@media screen and ( max-width: 782px ) {
+	.qrm-pro-wrap .qrm-card,
+	.qrm-pro-wrap .form-table,
+	.qrm-pro-wrap .form-table tbody,
+	.qrm-pro-wrap .form-table tr,
+	.qrm-pro-wrap .form-table th,
+	.qrm-pro-wrap .form-table td {
+		box-sizing: border-box;
+		max-width: 100%;
+		min-width: 0;
+	}
+
+	.qrm-pro-wrap code,
+	.qrm-pro-wrap .description,
+	.qrm-pro-wrap .qrm-card li,
+	.qrm-pro-wrap .qrm-card p {
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
+
+	.qrm-pro-wrap input[type="text"],
+	.qrm-pro-wrap input[type="email"],
+	.qrm-pro-wrap input[type="url"],
+	.qrm-pro-wrap input[type="tel"],
+	.qrm-pro-wrap input[type="search"],
+	.qrm-pro-wrap input[type="number"],
+	.qrm-pro-wrap select,
+	.qrm-pro-wrap textarea,
+	.qrm-pro-wrap .regular-text,
+	.qrm-pro-wrap .large-text {
+		box-sizing: border-box;
+		max-width: 100%;
+	}
+
+	/* Geniş tablolar kartın içinde yatay kayar; sayfayı taşırmaz. */
+	.qrm-pro-wrap table.widefat {
+		display: block;
+		max-width: 100%;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+}

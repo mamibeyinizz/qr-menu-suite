@@ -214,8 +214,12 @@ function qrm_reward_admin_setup_banner($settings) {
     $status = qrm_reward_setup_status($settings);
     $funnel = function_exists('qrm_reward_get_funnel_stats') ? qrm_reward_get_funnel_stats(30) : [];
     ?>
-    <div class="qrm-card" style="margin-top:16px; border-left:4px solid <?php echo $status['all_ok'] ? '#10b981' : '#f59e0b'; ?>;">
-        <h3 style="margin-top:0;">🚀 Hızlı Kurulum</h3>
+    <?php if ($status['all_ok']): ?>
+    <details class="qrm-card qrm-rw-setup-win" style="margin-top:16px; border-left:4px solid #10b981;">
+        <summary style="cursor:pointer; font-weight:600; font-size:15px;">🚀 Kurulum <span style="color:#166534; font-weight:600;">✅ tamamlandı</span> <span style="font-weight:400; opacity:.7; font-size:13px;">(görmek/değiştirmek için açın)</span></summary>
+    <?php endif; ?>
+    <div<?php echo $status['all_ok'] ? ' style="margin-top:14px;"' : ' class="qrm-card" style="margin-top:16px; border-left:4px solid #f59e0b;"'; ?>>
+        <?php if (!$status['all_ok']): ?><h3 style="margin-top:0;">🚀 Hızlı Kurulum</h3><?php endif; ?>
 
         <?php if ($status['all_ok']): ?>
             <div style="background:#dcfce7; border:1px solid #86efac; color:#166534; padding:16px 18px; border-radius:8px; font-size:15px; font-weight:600; margin-bottom:14px;">
@@ -248,6 +252,9 @@ function qrm_reward_admin_setup_banner($settings) {
         </p>
         <p class="description" style="margin-bottom:0;">"Test Et", 5 yıldızlık bir gönderimi <strong>kayıt oluşturmadan</strong> simüle eder ve popup'ın açılıp açılmayacağını söyler.</p>
     </div>
+    <?php if ($status['all_ok']): ?>
+    </details>
+    <?php endif; ?>
 
     <?php if (!empty($funnel)): ?>
     <div class="qrm-card" style="margin-top:16px;">
@@ -287,6 +294,7 @@ function qrm_reward_admin_setup_banner($settings) {
 // --- AYARLAR GÖRÜNÜMÜ: tek form, JS sekmeleri ---
 
 function qrm_reward_admin_settings_view($settings, $sub = 'kurulum') {
+    $kurulum_tamam = function_exists('qrm_reward_setup_status') ? !empty(qrm_reward_setup_status($settings)['all_ok']) : false;
     $templates = qrm_reward_get_templates();
     $default_template = qrm_reward_get_default_template();
     ?>
@@ -330,7 +338,11 @@ function qrm_reward_admin_settings_view($settings, $sub = 'kurulum') {
         <!-- ================= SEKME 1: KURULUM ================= -->
         <div class="qrm-rw-pane" data-pane="kurulum">
             <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start;">
-                <div style="flex:1 1 560px; min-width:420px;">
+                <div style="flex:1 1 560px; min-width:min(420px,100%);">
+                    <?php if ($kurulum_tamam): ?>
+                    <details class="qrm-rw-setup-win" style="margin-bottom:20px;">
+                        <summary style="cursor:pointer; font-weight:600; font-size:15px; padding:6px 0;">⚙ Kurulum ayarları <span style="color:#166534;">✅ tamamlandı</span> <span style="font-weight:400; opacity:.7; font-size:13px;">(Google linki, açma/kapama, metinler — düzenlemek için açın)</span></summary>
+                    <?php endif; ?>
                     <div class="qrm-card">
                         <h3>1️⃣ Google Değerlendirme Linki <span style="color:#b91c1c;">(zorunlu)</span></h3>
                         <p class="description">İşletmenizin Google değerlendirme sayfası. Aşağıdakilerden <strong>herhangi birini</strong> yapıştırabilirsiniz, biz doğru biçime çeviririz:</p>
@@ -401,6 +413,9 @@ function qrm_reward_admin_settings_view($settings, $sub = 'kurulum') {
                                 <td><input type="text" name="google_review_skip_text" class="regular-text" value="<?php echo esc_attr($settings['google_review_skip_text']); ?>"></td></tr>
                         </table>
                     </div>
+                    <?php if ($kurulum_tamam): ?>
+                    </details>
+                    <?php endif; ?>
                 </div>
                 <?php qrm_reward_admin_preview_box($default_template); ?>
             </div>
@@ -409,7 +424,7 @@ function qrm_reward_admin_settings_view($settings, $sub = 'kurulum') {
         <!-- ================= SEKME 2: POPUP ================= -->
         <div class="qrm-rw-pane" data-pane="popup" style="display:none;">
             <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start;">
-                <div style="flex:1 1 560px; min-width:420px;">
+                <div style="flex:1 1 560px; min-width:min(420px,100%);">
                     <div class="qrm-card">
                         <h3>⏱ Süreler ve Davranış</h3>
                         <table class="form-table">
