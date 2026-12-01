@@ -216,7 +216,7 @@ function qrm_reward_admin_setup_banner($settings) {
     ?>
     <?php if ($status['all_ok']): ?>
     <details class="qrm-card qrm-rw-setup-win" style="margin-top:16px; border-left:4px solid #10b981;">
-        <summary style="cursor:pointer; font-weight:600; font-size:15px;">🚀 Kurulum <span style="color:#166534; font-weight:600;">✅ tamamlandı</span> <span style="font-weight:400; opacity:.7; font-size:13px;">(görmek/değiştirmek için açın)</span></summary>
+        <summary style="cursor:pointer; font-weight:600; font-size:15px; display:block; line-height:1.5;">🚀 Kurulum <em style="font-style:normal; color:#166534;">✅ tamamlandı</em><br><small style="font-weight:400; opacity:.7; font-size:13px;">Görmek veya değiştirmek için açın</small></summary>
     <?php endif; ?>
     <div<?php echo $status['all_ok'] ? ' style="margin-top:14px;"' : ' class="qrm-card" style="margin-top:16px; border-left:4px solid #f59e0b;"'; ?>>
         <?php if (!$status['all_ok']): ?><h3 style="margin-top:0;">🚀 Hızlı Kurulum</h3><?php endif; ?>
@@ -341,7 +341,7 @@ function qrm_reward_admin_settings_view($settings, $sub = 'kurulum') {
                 <div style="flex:1 1 560px; min-width:min(420px,100%);">
                     <?php if ($kurulum_tamam): ?>
                     <details class="qrm-rw-setup-win" style="margin-bottom:20px;">
-                        <summary style="cursor:pointer; font-weight:600; font-size:15px; padding:6px 0;">⚙ Kurulum ayarları <span style="color:#166534;">✅ tamamlandı</span> <span style="font-weight:400; opacity:.7; font-size:13px;">(Google linki, açma/kapama, metinler — düzenlemek için açın)</span></summary>
+                        <summary style="cursor:pointer; font-weight:600; font-size:15px; padding:6px 0; display:block; line-height:1.5;">⚙ Kurulum ayarları <em style="font-style:normal; color:#166534;">✅ tamamlandı</em><br><small style="font-weight:400; opacity:.7; font-size:13px;">Google linki, açma/kapama ve metinler — düzenlemek için açın</small></summary>
                     <?php endif; ?>
                     <div class="qrm-card">
                         <h3>1️⃣ Google Değerlendirme Linki <span style="color:#b91c1c;">(zorunlu)</span></h3>
