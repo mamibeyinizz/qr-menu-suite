@@ -499,12 +499,18 @@ function qrm_reward_claim_ttl() {
  * @param int $review_id Yorum kimliği.
  * @return string İstemciye verilecek anahtar ('' = üretilemedi).
  */
-function qrm_reward_issue_claim($review_id) {
+function qrm_reward_issue_claim($review_id, $rating = null) {
     $review_id = (int) $review_id;
     if ($review_id <= 0) return '';
 
     $token = wp_generate_password(32, false);
-    set_transient(qrm_reward_claim_key($review_id), wp_hash($token), qrm_reward_claim_ttl());
+    $hash  = wp_hash($token);
+
+    // Özel form (qrm_cf_*) gönderimlerinde id qrm_reviews tablosunda değil
+    // gönderim tablosundadır; eşik doğrulaması için puan sunucuda hesaplanıp
+    // anahtarla birlikte saklanır (tabloya bakmak yanlış/eksik kayıt bulurdu).
+    $deger = ($rating === null) ? $hash : ['h' => $hash, 'r' => (float) $rating];
+    set_transient(qrm_reward_claim_key($review_id), $deger, qrm_reward_claim_ttl());
 
     return $token;
 }
@@ -554,15 +560,25 @@ function qrm_reward_verify_claim($review_id, $token, $settings = null) {
     }
 
     $saklanan = get_transient(qrm_reward_claim_key($review_id));
+    $kayit_puani = null;
+    if (is_array($saklanan)) {
+        $kayit_puani = isset($saklanan['r']) ? (float) $saklanan['r'] : null;
+        $saklanan    = isset($saklanan['h']) ? $saklanan['h'] : '';
+    }
     if (!is_string($saklanan) || $saklanan === '' || !hash_equals($saklanan, wp_hash($token))) {
         return new WP_Error('qrm_reward_claim', qrm_ceviri_review(__('Bu ödül talebi doğrulanamadı. Lütfen değerlendirmenizi yeniden gönderin.', 'qrms')));
     }
 
-    $table  = $wpdb->prefix . 'qrm_reviews';
-    $review = $wpdb->get_row($wpdb->prepare(
-        "SELECT id, rating FROM {$table} WHERE id = %d",
-        $review_id
-    ));
+    if ($kayit_puani !== null) {
+        // Özel form gönderimi: puan anahtar üretilirken sunucuda hesaplandı.
+        $review = (object) ['id' => $review_id, 'rating' => $kayit_puani];
+    } else {
+        $table  = $wpdb->prefix . 'qrm_reviews';
+        $review = $wpdb->get_row($wpdb->prepare(
+            "SELECT id, rating FROM {$table} WHERE id = %d",
+            $review_id
+        ));
+    }
 
     if (!$review) {
         return new WP_Error('qrm_reward_claim', qrm_ceviri_review(__('Değerlendirme bulunamadı.', 'qrms')));

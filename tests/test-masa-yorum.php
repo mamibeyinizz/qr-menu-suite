@@ -1152,3 +1152,16 @@ qrms_test(
 		qrms_assert_same( '#abc', qrm_pro_okunur_metin_rengi( 'bozuk', '#abc' ), 'geçersiz renkte dokunulmaz' );
 	}
 );
+
+qrms_test(
+	'ödül talebi: özel form gönderiminde puan anahtarla saklanır (qrm_reviews aramaz)',
+	function () {
+		$fn = file_get_contents( QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/rewards/functions.php' );
+		$cf = file_get_contents( QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/forms/functions.php' );
+
+		qrms_assert_contains( 'function qrm_reward_issue_claim($review_id, $rating = null)', $fn, 'puan parametresi' );
+		qrms_assert_contains( "'r' => (float) \$rating", $fn, 'puan saklanır' );
+		qrms_assert_contains( '$kayit_puani !== null', $fn, 'doğrulama saklanan puanı kullanır' );
+		qrms_assert_contains( 'qrm_reward_issue_claim((int) $submission_id, (float) $avg)', $cf, 'özel form puanı geçirir' );
+	}
+);

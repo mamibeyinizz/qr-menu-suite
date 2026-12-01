@@ -728,7 +728,7 @@ function qrm_cf_reward_response(array $fields, array $data, $submission_id) {
     $out['show_reward']  = $show_reward;
     $out['review_id']    = $show_reward ? (int) $submission_id : 0;
     $out['reward_claim'] = ($show_reward && function_exists('qrm_reward_issue_claim'))
-        ? qrm_reward_issue_claim((int) $submission_id)
+        ? qrm_reward_issue_claim((int) $submission_id, (float) $avg)
         : '';
 
     return $out;
