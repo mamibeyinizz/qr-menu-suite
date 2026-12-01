@@ -568,9 +568,10 @@ function qrm_cf_admin_builder_styles() {
         .qrm-fb-drag { cursor:grab; color:#94a3b8; }
         .qrm-fb-drag:active { cursor:grabbing; }
         .qrm-fb-icon-btn[disabled] { opacity:.35; cursor:default; }
-        .qrm-fb-item-type { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:#94a3b8; }
+        .qrm-fb-item-type { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:#64748b; }
         .qrm-fb-item-bar .spacer { flex:1; }
-        .qrm-fb-icon-btn { background:none; border:none; padding:3px; cursor:pointer; color:#64748b; border-radius:5px; display:inline-flex; transition:background .15s ease, color .15s ease; }
+        .qrm-fb-icon-btn { background:none; border:none; padding:3px; min-width:28px; min-height:28px; align-items:center; justify-content:center; cursor:pointer; color:#64748b; border-radius:5px; display:inline-flex; transition:background .15s ease, color .15s ease; }
+        @media (pointer:coarse) { .qrm-fb-icon-btn { min-width:44px; min-height:44px; } }
         .qrm-fb-icon-btn:hover { background:#e2e8f0; color:#1e293b; }
         .qrm-fb-icon-btn.danger:hover { background:#fee2e2; color:#b91c1c; }
 

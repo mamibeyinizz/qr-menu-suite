@@ -908,7 +908,7 @@
 
 .qrm-hour-label {
 	color: #50575e;
-	font-size: 11px;
+	font-size: 12px;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -930,7 +930,7 @@
 
 .qrm-hour-meta {
 	color: #50575e;
-	font-size: 11px;
+	font-size: 12px;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }

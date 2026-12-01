@@ -11,7 +11,10 @@
  */
 
 .qrms-wrap {
-	max-width: 640px;
+	/* 640 px yalnız tek sütunlu formlar içindi; veri tabloları, matris ve yan yana
+	   önizlemeli ayar ekranları bu şeride sıkışıp taşıyordu (2000 px ekranın %60'ı
+	   boş kalıyordu). Sihirbaz dar kalmaya devam eder. */
+	max-width: 1280px;
 	margin: 0 auto;
 	padding: 12px 4px 48px;
 	box-sizing: border-box;
@@ -1575,4 +1578,21 @@ a.qrms-hub-links-more:focus {
 /* Renk seçici dokunmatik ekranda yeterince büyük olsun. */
 @media ( pointer: coarse ) {
 	#qrms-shell-content input[type="color"] { min-height: 40px; min-width: 56px; }
+}
+
+
+.qrms-wrap.qrms-wizard {
+	max-width: 640px;
+}
+
+/* Geniş tablolar ve WordPress form tabloları dar/orta ekranda taşmasın:
+   kendi içinde kayar (panel içeriği overflow-x:hidden olduğundan aksi hâlde kesilir). */
+@media screen and ( max-width: 1100px ) {
+	#qrms-shell-content table.widefat,
+	#qrms-shell-content table.form-table {
+		display: block;
+		max-width: 100%;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
 }

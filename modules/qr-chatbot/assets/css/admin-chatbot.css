@@ -1645,3 +1645,13 @@
 .qmo-cb-style-demo.is-medal { background: #0b0e0c; border-radius: 50%; box-shadow: 0 0 0 1px #e8c766; color: #e8c766; }
 .qmo-cb-style-demo.is-medal .qmo-cb-style-glyph svg { width: 52px; height: 52px; }
 .qmo-cb-style-demo.is-foil { box-shadow: none; }
+
+
+/* Dar ekranda sihirbaz kartları ve adım şeridi taşmasın. */
+.qmo-cb-wizard-main,
+.qmo-cb-wizard-main > * { min-width: 0; }
+.qmo-cb-steps { overflow-x: auto; scrollbar-width: thin; }
+.qmo-cb-step { flex: 0 0 auto; white-space: nowrap; }
+@media screen and ( max-width: 600px ) {
+	.qmo-cb-wizard { grid-template-columns: minmax(0, 1fr); }
+}

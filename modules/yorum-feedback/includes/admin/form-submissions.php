@@ -332,7 +332,7 @@ function qrm_cf_admin_submissions_styles() {
         .qrm-sub-table td { vertical-align:top; line-height:1.5; }
         .qrm-sub-row-new td { background:#f8fbff; }
         .qrm-sub-row-new td:first-child { box-shadow:inset 3px 0 0 #2271b1; }
-        .qrm-sub-ip { display:block; font-size:11px; color:#a7aaad; margin-top:2px; }
+        .qrm-sub-ip { display:block; font-size:12px; color:#646970; margin-top:2px; }
         .qrm-sub-empty { color:#c3c4c7; }
         .qrm-sub-actions { display:flex; gap:5px; flex-wrap:wrap; }
         .qrm-sub-status-new { background:#dbeafe; color:#1e40af; }
