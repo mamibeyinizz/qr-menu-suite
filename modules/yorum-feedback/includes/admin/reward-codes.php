@@ -122,7 +122,7 @@ function qrm_reward_admin_codes_tab($settings) {
             <h3>🔍 Kod Sorgula</h3>
             <p class="description">Kasada hızlı kontrol için: kodu yazın, geçerli mi kullanılmış mı anında görün.</p>
             <p>
-                <input type="text" id="qrm-rw-lookup-input" class="regular-text" placeholder="QRM-XXXXXX" style="text-transform:uppercase;">
+                <input type="text" id="qrm-rw-lookup-input" aria-label="İndirim kodu" class="regular-text" placeholder="QRM-XXXXXX" style="text-transform:uppercase;">
                 <button type="button" class="button button-primary" id="qrm-rw-lookup-btn">Sorgula</button>
             </p>
             <div id="qrm-rw-lookup-result" style="display:none; padding:14px; border-radius:8px; font-size:14px;"></div>
@@ -136,14 +136,14 @@ function qrm_reward_admin_codes_tab($settings) {
                     <tr>
                         <th><label>E-posta (opsiyonel)</label></th>
                         <td>
-                            <input type="email" name="manual_email" class="regular-text" placeholder="bos birakilabilir">
+                            <input type="email" name="manual_email" aria-label="Müşteri e-postası" class="regular-text" placeholder="bos birakilabilir">
                             <p class="description">Boş bırakılırsa e-postasız kampanya kodu üretilir; doldurulursa kod aynı zamanda o adrese gönderilir ve "1 e-posta = 1 kod" kuralına dahil olur.</p>
                         </td>
                     </tr>
                     <tr>
                         <th><label>İndirim Şablonu</label></th>
                         <td>
-                            <select name="manual_template">
+                            <select name="manual_template" aria-label="İndirim şablonu">
                                 <option value="">Varsayılan (otomatik şablon)</option>
                                 <?php foreach ($templates as $t): ?>
                                     <option value="<?php echo esc_attr($t['id']); ?>"><?php echo esc_html(qrm_reward_template_label($t)); ?><?php echo $t['active'] ? '' : ' — pasif'; ?></option>

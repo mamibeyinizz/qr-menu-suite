@@ -61,7 +61,7 @@ function qrm_pro_admin_settings() {
                         <tr>
                             <th>Kriter <?php echo $i; ?></th>
                             <td>
-                                <input type="text" name="crit_<?php echo $i; ?>_name" value="<?php echo esc_attr($settings['crit_'.$i.'_name']); ?>" class="regular-text">
+                                <input type="text" name="crit_<?php echo $i; ?>_name" aria-label="<?php echo esc_attr(sprintf(__('Kriter %d adı', 'qrms'), $i)); ?>" value=""<?php echo esc_attr($settings['crit_'.$i.'_name']); ?>" class="regular-text">
                                 <label style="margin-left:10px;">
                                     <input type="checkbox" name="crit_<?php echo $i; ?>_active" value="1" <?php checked($settings['crit_'.$i.'_active'], 1); ?>> Aktif
                                 </label>

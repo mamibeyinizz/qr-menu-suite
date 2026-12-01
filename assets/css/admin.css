@@ -1563,3 +1563,16 @@ a.qrms-hub-links-more:focus {
 		padding: 10px 14px;
 	}
 }
+
+
+/* Kısa kod kartları dar ekranda taşmasın: tek sütun, kart içeriği daralabilir. */
+.qrms-sc-card { min-width: 0; box-sizing: border-box; }
+@media screen and ( max-width: 782px ) {
+	.qrms-sc-grid { grid-template-columns: minmax(0, 1fr); }
+	.qrms-sc-head { flex-wrap: wrap; }
+}
+
+/* Renk seçici dokunmatik ekranda yeterince büyük olsun. */
+@media ( pointer: coarse ) {
+	#qrms-shell-content input[type="color"] { min-height: 40px; min-width: 56px; }
+}

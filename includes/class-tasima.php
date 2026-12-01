@@ -1612,7 +1612,7 @@ class QRMS_Tasima {
 				<h2 class="qrms-card-title"><?php esc_html_e( 'İçe aktar', 'qrms' ); ?></h2>
 				<p class="qrms-muted"><?php esc_html_e( 'Aynı paketi tekrar yüklerseniz kayıtlar çoğalmaz, mevcut olanlar güncellenir. Görseller kaynak siteden indirilir; kaynak sitenin açık olması gerekir. İşlem adım adım ilerler, sayfayı kapatmayın.', 'qrms' ); ?></p>
 				<form id="qrms-tasima-ice" enctype="multipart/form-data">
-					<p><input type="file" name="paket" accept=".json,application/json" required></p>
+					<p><input type="file" name="paket" aria-label="İçe aktarılacak paket dosyası" accept=".json,application/json" required></p>
 					<?php self::grup_kutulari(); ?>
 					<p><button type="submit" class="button button-primary"><?php esc_html_e( 'İçe aktarmayı başlat', 'qrms' ); ?></button></p>
 					<p id="qrms-tasima-durum" role="status" aria-live="polite"></p>

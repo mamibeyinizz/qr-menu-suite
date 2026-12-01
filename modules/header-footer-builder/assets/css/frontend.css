@@ -1670,3 +1670,17 @@ body:has(.hfb-footer__call-wrap .hfb-footer__call--warn):not(.wp-admin) {
   min-width: 44px;
   min-height: 44px;
 }
+
+/* Dokunmatik ekranda sosyal ikonlar en az 44px hedef sunar (görsel daire 36px kalır). */
+@media (pointer: coarse) {
+  .hfb-header-wrap .hfb-social__link,
+  .hfb-footer-wrap .hfb-social__link {
+    position: relative;
+  }
+  .hfb-header-wrap .hfb-social__link::after,
+  .hfb-footer-wrap .hfb-social__link::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+}

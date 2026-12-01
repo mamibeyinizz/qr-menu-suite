@@ -250,3 +250,8 @@ html body .qrm-cf-scope .qrm-alert.qrm-error { border-left: 4px solid #ef4444; a
 @media (max-width: 480px) {
 	html body .qrm-cf-scope .qrm-rating-stars label { font-size: 36px; }
 }
+
+/* Adım noktaları dokunmatik ekranda 44px hedef. */
+@media (pointer: coarse) {
+	html body .qrm-cf-scope .qrm-step-dot { width: 44px; height: 44px; }
+}

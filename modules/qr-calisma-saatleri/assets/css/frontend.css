@@ -237,9 +237,9 @@
 	border: 1px solid var(--qrms-cs-gold);
 	border-radius: 20px;
 	color: var(--qrms-cs-gold);
-	font-size: 10px;
+	font-size: 11px;
 	font-weight: 600;
-	letter-spacing: 0.6px;
+	letter-spacing: 0.5px;
 	line-height: 1;
 	padding: 4px 8px;
 	text-transform: uppercase;

@@ -329,11 +329,11 @@ function qrms_login_ayar_sayfasi() {
 									<div class="qrms-lp-form">
 										<p>
 											<label><?php esc_html_e( 'Kullanıcı adı veya e-posta', 'qrms' ); ?></label>
-											<input type="text" value="restoran" readonly>
+											<input type="text" value="restoran" readonly aria-hidden="true" tabindex="-1">
 										</p>
 										<p>
 											<label><?php esc_html_e( 'Şifre', 'qrms' ); ?></label>
-											<input type="password" value="123456" readonly>
+											<input type="password" value="123456" readonly aria-hidden="true" tabindex="-1">
 										</p>
 										<p class="qrms-lp-hatirla">
 											<label><input type="checkbox" checked disabled> <?php esc_html_e( 'Beni hatırla', 'qrms' ); ?></label>
