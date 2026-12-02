@@ -441,7 +441,7 @@
 .qrms-mm .qrms-field input[type="range"] {
 	width: 100%;
 	max-width: 420px;
-	height: 24px;
+	height: 32px;
 	accent-color: #7c5cff;
 }
 
@@ -644,3 +644,5 @@
 		min-height: 44px;
 	}
 }
+
+@media (pointer: coarse) { .qrms-mm .qrms-field input[type="range"] { height: 44px; } }

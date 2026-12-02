@@ -708,7 +708,11 @@ function qrm_pro_admin_dashboard() {
                     $breakdown = [];
                     for($i=1; $i<=5; $i++) {
                         $c_act = $settings['crit_'.$i.'_active'];
-                        $c_name = $settings['crit_'.$i.'_name'];
+                        $c_name = trim((string) $settings['crit_'.$i.'_name']);
+                        if ($c_name === '') {
+                            /* translators: %d: kriter sırası. */
+                            $c_name = sprintf(__('Kriter %d', 'qrms'), $i);
+                        }
                         $c_val = $r->{'rating_'.$i};
                         if($c_act && $c_val > 0) {
                             $breakdown[] = ['name' => $c_name, 'value' => $c_val];

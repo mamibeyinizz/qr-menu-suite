@@ -1887,3 +1887,7 @@
 		-webkit-overflow-scrolling: touch;
 	}
 }
+
+/* Kriter etiketi ile değer arasında boşluk (örn. "Lezzet 5") */
+.qrm-reviews-screen .qrm-rv-criteria-name { margin-inline-end: 4px; }
+.qrm-reviews-screen .qrm-rv-criteria li { font-size: 12px; }

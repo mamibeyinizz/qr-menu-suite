@@ -1951,3 +1951,7 @@
 	display: block;
 	color: #3a2d06;
 }
+
+/* "neden?" bağlantısı: yeterli tıklama alanı */
+.qrms-an-empty-neden { display: inline-block; min-height: 32px; line-height: 32px; padding-inline: 6px; }
+@media (pointer: coarse) { .qrms-an-empty-neden { min-height: 44px; line-height: 44px; } }

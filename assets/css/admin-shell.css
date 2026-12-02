@@ -1343,3 +1343,11 @@ body[class*="qr-menu_page_qrms-yf-"] .qrms-shell__content > :is(.wrap, .qrms-wra
 	max-width: none;
 	width: 100%;
 }
+
+/* WordPress bildirim kapatma düğmesi: yeterli tıklama/dokunma alanı */
+#qrms-shell-content .notice-dismiss { width: 36px; height: 36px; padding: 0; }
+#qrms-shell-content .notice-dismiss::before { line-height: 36px; width: 36px; height: 36px; }
+@media (pointer: coarse) {
+	#qrms-shell-content .notice-dismiss { width: 44px; height: 44px; }
+	#qrms-shell-content .notice-dismiss::before { line-height: 44px; width: 44px; height: 44px; }
+}

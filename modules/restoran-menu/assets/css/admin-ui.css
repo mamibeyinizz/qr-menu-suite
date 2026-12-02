@@ -3998,3 +3998,11 @@ a.rma-vitrin-step-btn:focus {
 /* Kaydırma çubukları: yeterli dokunma yüksekliği */
 .rma-admin input[type="range"] { min-height: 32px; }
 @media (pointer: coarse) { .rma-admin input[type="range"] { min-height: 44px; } }
+
+/* Renk seçici metin kutusu: yeterli yükseklik */
+.rma-admin .wp-picker-container input.wp-color-picker,
+.rma-admin .wp-picker-container .wp-color-result { min-height: 36px; box-sizing: border-box; }
+@media (pointer: coarse) {
+	.rma-admin .wp-picker-container input.wp-color-picker,
+	.rma-admin .wp-picker-container .wp-color-result { min-height: 44px; }
+}
