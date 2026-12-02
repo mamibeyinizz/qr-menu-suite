@@ -1,0 +1,94 @@
+{
+ "A": {
+  "punto": 176,
+  "metin_kutusu": [
+   82,
+   494,
+   1005,
+   836
+  ],
+  "metin_genislik": 923,
+  "grup": [
+   84,
+   941,
+   996,
+   1320
+  ],
+  "grup_genislik": 913,
+  "kontrast_krem": 15.09,
+  "kontrast_altin": 7.46,
+  "logo_kutusu": [
+   360,
+   1528,
+   720,
+   1638
+  ],
+  "hap": [
+   193,
+   300,
+   887,
+   376
+  ],
+  "satir_adedi": 2,
+  "satir_araligi_px": 172,
+  "330px_satir_araligi": 52.6,
+  "pay_3x4": {
+   "ust": 60,
+   "alt": 42
+  },
+  "pay_1x1": {
+   "ust": 74,
+   "alt": 180
+  },
+  "yan_pay_min": 75,
+  "sag_ust_160_bos": true,
+  "jpg_kb": 255,
+  "gecti": true
+ },
+ "B": {
+  "punto": 190,
+  "metin_kutusu": [
+   111,
+   497,
+   969,
+   824
+  ],
+  "metin_genislik": 858,
+  "grup": [
+   84,
+   941,
+   996,
+   1320
+  ],
+  "grup_genislik": 913,
+  "kontrast_krem": 14.94,
+  "kontrast_altin": 7.38,
+  "logo_kutusu": [
+   360,
+   1528,
+   720,
+   1638
+  ],
+  "hap": [
+   193,
+   300,
+   887,
+   376
+  ],
+  "satir_adedi": 2,
+  "satir_araligi_px": 186,
+  "330px_satir_araligi": 56.8,
+  "pay_3x4": {
+   "ust": 60,
+   "alt": 42
+  },
+  "pay_1x1": {
+   "ust": 77,
+   "alt": 180
+  },
+  "yan_pay_min": 84,
+  "sag_ust_160_bos": true,
+  "jpg_kb": 253,
+  "gecti": true
+ }
+}

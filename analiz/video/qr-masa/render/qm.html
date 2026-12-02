@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>QR Masa Reels</title>
+<style>
+@font-face{font-family:Manrope;src:url(/assets/fonts/manrope-var-latin-ext.woff2) format('woff2');font-weight:200 800;unicode-range:U+0100-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Manrope;src:url(/assets/fonts/manrope-var-latin.woff2) format('woff2');font-weight:200 800;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#F4F1E8;font-family:Manrope,sans-serif}
+#root{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden}
+.abs{position:absolute}
+.tx{font-family:Manrope,sans-serif}
+#labelA{left:65px;top:270px;width:950px;height:60px;display:flex;align-items:center;font-size:36px;font-weight:800;letter-spacing:.14em}
+#hook{left:65px;top:400px;width:950px;font-size:96px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+#hook b{font-weight:800}
+#hookQR{left:65px;top:830px;width:230px;height:230px}
+#krokiWrap{left:0;top:330px;width:1080px;height:690px}
+#krokiWrap canvas{width:1080px;height:690px;display:block}
+.ph{left:65px;top:340px;width:950px;height:670px;border:5px dashed #C9A84C;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px;text-align:center}
+.ph .a{font-size:44px;font-weight:800;color:#C9A84C;line-height:1.15}
+.ph .b{font-size:40px;font-weight:600;color:#F4F1E8;line-height:1.2}
+#grid{left:65px;top:345px;width:950px;height:660px}
+.card{position:absolute;width:150px;height:130px;background:#F4F1E8;border-radius:14px;display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.card canvas{width:93px;height:93px;display:block}
+.card .l{font-size:30px;font-weight:800;color:#0D2B22;margin-top:1px;line-height:1.1}
+.cblk{left:65px;top:1040px;width:950px;height:196px;border-radius:28px;padding:0 36px;display:flex;flex-direction:column;justify-content:center;font-size:64px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+.bub{display:flex;align-items:center;gap:26px;height:150px;border-radius:75px;background:#F4F1E8;padding:0 44px 0 14px;box-shadow:0 14px 40px rgba(0,0,0,.28);width:790px;top:352px;color:#0D2B22;font-size:40px;font-weight:800;line-height:1.15}
+.bub .ic{flex:0 0 122px;height:122px;border-radius:61px;display:flex;align-items:center;justify-content:center}
+.bub svg,.dsc svg{width:64px;height:64px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dsc{width:96px;height:96px;border-radius:48px;display:flex;align-items:center;justify-content:center;top:372px}
+.qm,.badge{width:76px;height:76px;border-radius:38px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;line-height:1}
+.qm{background:#C9A84C;color:#0D2B22}
+.badge{width:68px;height:68px;border-radius:34px;font-size:40px;background:#0D2B22;color:#F4F1E8;border:4px solid #C9A84C}
+.logoph{left:360px;top:350px;width:360px;height:150px;border:5px dashed #1E3D2F;border-radius:24px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:40px;font-weight:800;color:#1E3D2F;line-height:1.1}
+#link{left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+#decor{left:0;top:1248px;width:1080px;height:672px}
+</style></head><body>
+<div id="root">
+  <div id="decor" class="abs"></div>
+  <div id="labelA" class="abs tx" data-role="label">QR MASA MODÜLÜ</div>
+  <div id="hookL" class="abs" style="inset:0">
+    <div id="hook" class="abs tx" data-role="hook"><span style="display:block">Her QR kod için</span><span style="display:block">ayrı <b id="ucretW">ücret</b> mi</span><span style="display:block">ödüyorsunuz?</span></div>
+    <canvas id="hookQR" class="abs" width="230" height="230"></canvas>
+  </div>
+  <div id="krokiWrap" class="abs"><canvas id="kc" width="1080" height="690"></canvas></div>
+  <div id="phs" class="abs ph tx" style="opacity:0"><div class="a tx" data-role="ph" id="phA"></div><div class="b tx" data-role="ph" id="phB"></div></div>
+  <div id="grid" class="abs"></div>
+  <svg id="link" class="abs" viewBox="0 0 1080 1920"><line id="lnk" x1="0" y1="0" x2="0" y2="0" stroke="#C9A84C" stroke-width="5" stroke-linecap="round" opacity="0"/></svg>
+  <div id="over"></div>
+  <div id="logoph" class="abs logoph tx" data-role="ph" style="opacity:0">LOGO DOSYASI<br>BEKLİYOR</div>
+</div>
+<script src="../timeline-qm.js"></script>
+<script type="module">
+import { buildKroki, qrCanvas, COL } from './kroki.js';
+const TL = window.TL, qr = await (await fetch('qr-data.json')).json();
+const KREM = '#F4F1E8', Z0 = '#0D2B22', Z1 = '#1E3D2F', GOLD = '#C9A84C';
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
+const eo = (k) => 1 - Math.pow(1 - clamp(k), 3);
+const win = (t, a, b, fi = 0.25, fo = 0.16) => clamp(Math.min((t - a) / fi, (b - t) / fo));
+const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+const mixC = (a, b, k) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], k)).toString(16).padStart(2, '0')).join(''); };
+const $ = (id) => document.getElementById(id);
+await document.fonts.load('800 40px Manrope'); await document.fonts.load('600 40px Manrope'); await document.fonts.load('700 40px Manrope'); await document.fonts.ready;
+
+const K = buildKroki({ canvas: $('kc'), w: 1080, h: 690, qr, nums: TL.tableNums, cam: { fov: 21.5, pos: [0, 24, 9], look: [0, 0, 0], offY: 80 } });
+// kanca QR
+{ const c = $('hookQR'), x = c.getContext('2d'); x.drawImage(qrCanvas(qr.ortak.m, 230, 2), 0, 0); }
+// panel / logo yer tutucuları
+const ICON = { zil: '<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/></svg>', canta: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg>', fis: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></svg>' };
+// ızgara
+const grid = $('grid'), cards = [];
+for (let i = 0; i < 30; i++) {
+  const d = document.createElement('div'); d.className = 'card tx'; d.dataset.role = 'card'; d.style.left = (i % 6) * 160 + 'px'; d.style.top = Math.floor(i / 6) * 134 + 'px';
+  const c = qrCanvas(qr.masalar[i + 1].m, 186, 1); d.appendChild(c); c.style.width = '93px'; c.style.height = '93px';
+  const l = document.createElement('div'); l.className = 'l'; l.textContent = 'Masa ' + (i + 1); d.appendChild(l); d.style.opacity = 0; grid.appendChild(d); cards.push(d);
+}
+// C plakaları
+const over = $('over'), cb = [];
+TL.C.forEach((c) => {
+  if (c.ucret && !TL.UCRET_CUMLESI) c = { ...c, lines: [c.lines[0]] };
+  const d = document.createElement('div'); d.className = 'abs cblk tx'; d.dataset.role = 'plate';
+  d.innerHTML = c.lines.map((l) => `<div>${l}</div>`).join(''); d.style.opacity = 0; over.appendChild(d); cb.push({ el: d, c });
+});
+// balonlar
+const bb = TL.bubbles.map((b, i) => {
+  const d = document.createElement('div'); d.className = 'abs bub tx'; d.dataset.role = 'bubble';
+  const dark = i % 2 === 0; // zümrüt / altın dönüşümlü
+  d.innerHTML = `<div class="ic" style="background:${dark ? Z0 : GOLD};stroke:${dark ? GOLD : Z0}">${ICON[b.icon]}</div><div>${b.text}</div>`;
+  d.style.left = b.side === 'L' ? '65px' : '225px'; d.style.opacity = 0; over.appendChild(d); return { el: d, b };
+});
+// kroki üstü: ? balonları, rozetler, S2 ikon diskleri
+const qms = TL.qmarks.tables.map((ti) => { const d = document.createElement('div'); d.className = 'abs qm tx'; d.dataset.role = 'badge'; d.textContent = '?'; d.style.opacity = 0; over.appendChild(d); return { el: d, ti }; });
+const badges = TL.tableNums.map((n, ti) => { const d = document.createElement('div'); d.className = 'abs badge tx'; d.dataset.role = 'badge'; d.textContent = n; d.style.opacity = 0; over.appendChild(d); return { el: d, ti }; });
+const dsc = TL.icons.map((ic, i) => { const d = document.createElement('div'); d.className = 'abs dsc'; const dk = i % 2 === 0; d.style.background = dk ? Z0 : GOLD; d.style.stroke = dk ? GOLD : Z0; d.style.left = ic.x - 48 + 'px'; d.innerHTML = ICON[ic.k]; d.style.opacity = 0; over.appendChild(d); return { el: d, ic }; });
+// dekor (D bölgesi): metinsiz ince halkalar
+$('decor').innerHTML = '<svg width="1080" height="672" viewBox="0 0 1080 672" fill="none" stroke="#C9A84C" stroke-width="3" opacity=".55"><circle cx="880" cy="420" r="150"/><circle cx="880" cy="420" r="230" opacity=".5"/><circle cx="880" cy="420" r="320" opacity=".25"/></svg>';
+
+const tp = (ti) => { const p = K.project(ti); return { x: p.x, y: p.y + 330 }; };
+let uniq = null;
+
+function setT(t) {
+  const loopK = clamp((t - (TL.DUR - TL.loopFade)) / TL.loopFade), keep = 1 - loopK;
+  // tema (0 açık, 1 koyu)
+  let th = 0; for (const c of TL.curtains) th = t >= c.at ? lerp(th, c.to, clamp((t - c.at) / TL.curtainDur)) : th;
+  document.body.style.background = $('root').style.background = mixC(KREM, Z0, th);
+  const dark = th > 0.5;
+  // A etiketi
+  const lab = $('labelA'); lab.style.color = th > 0.5 ? GOLD : Z1; lab.style.opacity = clamp((Math.abs(th - 0.5) - 0.3) * 8);
+  // kanca
+  const hookOp = Math.max(t < TL.hookOut[0] ? 1 : clamp((TL.hookOut[1] - t) / (TL.hookOut[1] - TL.hookOut[0])), loopK);
+  $('hookL').style.opacity = hookOp; $('hook').style.color = Z1; $('ucretW').style.color = Z0;
+  // kroki
+  let kop = 0; TL.krokiWin.forEach(([a, b, fi]) => { kop = Math.max(kop, win(t, a, b, fi, 0.3)); });
+  if (t >= TL.uniqueFrom !== uniq) { uniq = t >= TL.uniqueFrom; K.setUnique(uniq); }
+  K.setTheme(th);
+  K.tables.forEach((_, i) => K.ring(i, 0));
+  TL.bubbles.forEach((b) => { const ti = TL.tableNums.indexOf(b.masa), o = win(t, b.a, b.b, 0.25, 0.2); if (o > 0) K.ring(ti, o, lerp(0.82, 1, eo((t - b.a) / 0.4))); });
+  { const o = win(t, 22.7, 25, 0.35, 0.2); if (o > 0) K.ring(TL.tableNums.indexOf(5), o * 0.95, 1 + 0.03 * Math.sin((t - 22.7) * 5)); }
+  // S2 girişte hafif yükselme (0.3 sn)
+  $('krokiWrap').style.opacity = kop * keep; $('krokiWrap').style.transform = `translateY(${(1 - eo((t - 2.34) / 0.3)) * (t < 7 ? 18 : 0)}px)`;
+  K.render();
+  // yer tutucular
+  const ph = $('phs'); const [P1, P2] = TL.panelWin, w1 = win(t, P1[0], P1[1], P1[2], P1[3]), w2 = win(t, P2[0], P2[1], P2[2], P2[3]);
+  ph.style.opacity = Math.max(w1, w2) * keep;
+  $('phA').textContent = w2 > w1 ? 'PANEL KIRPMASI BEKLİYOR' : 'PANEL KIRPMASI BEKLİYOR';
+  $('phB').textContent = w2 > w1 ? 'Masalar ekranı (qrms-an-masalar)' : 'Toplu QR Oluştur formu (ön ek Masa, 1–30)';
+  // ızgara
+  const go = win(t, TL.gridWin[0], TL.gridWin[1], 0.05, 0.3);
+  const per = (TL.gridFill[1] - TL.gridFill[0]) / 30;
+  cards.forEach((c, i) => { const k = (t - (TL.gridFill[0] + i * per)) / 0.12; c.style.opacity = clamp(k) * go * keep; c.style.transform = `scale(${lerp(0.9, 1, eo(k))})`; });
+  // C plakaları
+  const pl = dark ? KREM : Z0, ink = dark ? Z0 : KREM;
+  cb.forEach(({ el, c }) => { const o = win(t, c.a, c.b, 0.2, 0.16); el.style.opacity = o * keep; el.style.background = pl; el.style.color = ink; });
+  // balonlar + bağlantı çizgisi
+  let lop = 0, lx1 = 0, ly1 = 0, lx2 = 0, ly2 = 0;
+  bb.forEach(({ el, b }) => {
+    const o = win(t, b.a, b.b, 0.25, 0.16); el.style.opacity = o * keep;
+    el.style.transform = `scale(${lerp(0.94, 1, eo((t - b.a) / 0.3))})`; el.style.transformOrigin = b.side === 'L' ? 'left center' : 'right center';
+    if (o > 0) { const p = tp(TL.tableNums.indexOf(b.masa)); const k = eo((t - b.a - 0.15) / 0.35);
+      lop = o * keep; lx1 = p.x; ly1 = 352 + 150; lx2 = lerp(lx1, p.x, 1); ly2 = lerp(ly1, p.y - 20, k);
+      lx1 = b.side === 'L' ? 65 + 75 : 1015 - 75 - 0; lx1 = b.side === 'L' ? 190 : 890; lx2 = lerp(lx1, p.x, k); }
+  });
+  const ln = $('lnk'); ln.setAttribute('x1', lx1); ln.setAttribute('y1', ly1); ln.setAttribute('x2', lx2); ln.setAttribute('y2', ly2); ln.setAttribute('opacity', lop);
+  // S2: ? balonları + ikon diskleri
+  qms.forEach(({ el, ti }, i) => { const p = tp(ti), o = win(t, TL.qmarks.a + i * 0.25, TL.qmarks.b, 0.2, 0.2); el.style.opacity = o * keep * kop; const s = lerp(0.6, 1, eo((t - TL.qmarks.a - i * 0.25) / 0.3)) * (1 + 0.04 * Math.sin(t * 6 + i)); el.style.left = p.x - 38 + 'px'; el.style.top = p.y - 120 + 'px'; el.style.transform = `scale(${s})`; });
+  dsc.forEach(({ el, ic }, i) => { const o = win(t, ic.a, ic.b, 0.2, 0.16); el.style.opacity = o * keep; el.style.transform = `translateY(${-(t - ic.a) * 24}px)`; });
+  // rozetler (yalnız S4)
+  badges.forEach(({ el, ti }) => { const p = tp(ti); el.style.opacity = win(t, 12.0, 18.7, 0.3, 0.15) * kop * keep; el.style.left = p.x - 34 + 'px'; el.style.top = p.y + 50 + 'px'; });
+  // logo yer tutucu (S6)
+  const lg = $('logoph'); lg.style.opacity = win(t, 22.5, 24.72, 0.3, 0.2) * keep; lg.style.color = Z1; lg.style.borderColor = Z1;
+}
+window.setT = setT; window.K = K; window.__ready = true;
+</script></body></html>
