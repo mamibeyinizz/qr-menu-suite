@@ -1603,3 +1603,20 @@ a.qrms-hub-links-more:focus {
 	max-width: 100%;
 	overflow-x: auto;
 }
+
+/* Çeviri durum tablosu (qrc-stats): geniş ekranda da kapsayıcıdan taşmadan kendi içinde kayar. */
+@media (min-width: 783px) {
+	#qrms-shell-content table.qrc-stats.qrc-cards {
+		display: block;
+		max-width: 100%;
+		overflow-x: auto;
+	}
+}
+
+/* Dosya ve renk girişleri: yeterli tıklama/dokunma alanı (tüm panel sayfaları) */
+#qrms-shell-content input[type="file"] { min-height: 36px; padding-block: 4px; }
+#qrms-shell-content input[type="color"] { min-width: 56px; min-height: 36px; padding: 2px; cursor: pointer; }
+@media (pointer: coarse) {
+	#qrms-shell-content input[type="file"] { min-height: 44px; }
+	#qrms-shell-content input[type="color"] { min-width: 64px; min-height: 44px; }
+}
