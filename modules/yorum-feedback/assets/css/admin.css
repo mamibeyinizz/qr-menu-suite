@@ -1891,3 +1891,6 @@
 /* Kriter etiketi ile değer arasında boşluk (örn. "Lezzet 5") */
 .qrm-reviews-screen .qrm-rv-criteria-name { margin-inline-end: 4px; }
 .qrm-reviews-screen .qrm-rv-criteria li { font-size: 12px; }
+
+/* Liste / Rapor sekmeleri: kısa etiketlerde de yeterli yatay hedef */
+.qrm-reviews-screen .nav-tab-wrapper .nav-tab { min-width: 56px; text-align: center; box-sizing: border-box; }
