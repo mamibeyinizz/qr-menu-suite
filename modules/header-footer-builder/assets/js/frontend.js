@@ -173,6 +173,14 @@
 
       if (!editor) {
         lockBodyScroll();
+        // aria-modal diyalog: odak kapat düğmesine taşınır (klavye/ekran okuyucu
+        // kullanıcısı panele ulaşabilsin). Geçiş bitmeden odaklanmak
+        // visibility:hidden yüzünden başarısız olabilir; stil hesaplandıktan sonra dene.
+        window.setTimeout(function () {
+          if (closeBtn && panel.classList.contains('is-open')) {
+            closeBtn.focus({ preventScroll: true });
+          }
+        }, 60);
       }
     }
 
@@ -182,8 +190,14 @@
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-label', toggle.getAttribute('data-label-open'));
 
+      var odakPanelde = panel.contains(document.activeElement);
+
       if (!editor) {
         unlockBodyScroll();
+      }
+
+      if (odakPanelde) {
+        toggle.focus({ preventScroll: true });
       }
 
       Array.prototype.forEach.call(
@@ -233,6 +247,49 @@
 
       closePanel();
     });
+
+    // Odak tuzağı: panel açıkken Tab/Shift+Tab panelin içinde döner.
+    panel.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab' || !panel.classList.contains('is-open')) {
+        return;
+      }
+      var odaklanabilir = panel.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      var gorunur = Array.prototype.filter.call(odaklanabilir, function (el) {
+        return el.offsetWidth > 0 || el.offsetHeight > 0 || el === document.activeElement;
+      });
+      if (!gorunur.length) {
+        return;
+      }
+      var ilk = gorunur[0];
+      var son = gorunur[gorunur.length - 1];
+      if (e.shiftKey && document.activeElement === ilk) {
+        e.preventDefault();
+        son.focus();
+      } else if (!e.shiftKey && document.activeElement === son) {
+        e.preventDefault();
+        ilk.focus();
+      }
+    });
+
+    // Ekran döndürme / pencere büyütme: hamburger gizlenince açık panel ve gövde
+    // kilidi takılı kalmasın.
+    window.addEventListener('resize', function () {
+      if (panel.classList.contains('is-open') && toggle.offsetWidth === 0 && toggle.offsetHeight === 0) {
+        closePanel();
+      }
+    });
+
+    // Geçerli sayfa bağlantısı ekran okuyucuya bildirilir.
+    Array.prototype.forEach.call(
+      wrap.querySelectorAll('.current-menu-item > a, .current_page_item > a'),
+      function (link) {
+        if (!link.hasAttribute('aria-current')) {
+          link.setAttribute('aria-current', 'page');
+        }
+      }
+    );
 
     if (header.classList.contains('hfb-header--sticky') && !editor) {
       var onScroll = function () {

@@ -412,6 +412,27 @@ class QRMS_Header_Footer_Builder {
 	 *
 	 * @return void
 	 */
+	/**
+	 * Google Fonts yükleniyorsa bağlantıyı erkenden kurar (ilk boyama gecikmesini azaltır).
+	 *
+	 * @param array<int,mixed> $urls          Kaynak ipuçları.
+	 * @param string           $relation_type İlişki türü.
+	 * @return array<int,mixed>
+	 */
+	public function font_resource_hints( $urls, $relation_type ) {
+		if ( 'preconnect' !== $relation_type || is_admin() || ! wp_style_is( 'hfb-fonts', 'enqueued' ) ) {
+			return $urls;
+		}
+
+		$urls[] = 'https://fonts.googleapis.com';
+		$urls[] = array(
+			'href'        => 'https://fonts.gstatic.com',
+			'crossorigin' => 'anonymous',
+		);
+
+		return $urls;
+	}
+
 	public function register_hooks() {
 		add_shortcode( 'hfb_header', array( $this, 'shortcode_header' ) );
 		add_shortcode( 'hfb_footer', array( $this, 'shortcode_footer' ) );
@@ -440,6 +461,7 @@ class QRMS_Header_Footer_Builder {
 		// küçük stil + tek satırlık betik her ön yüz sayfasında head'e girer.
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_tema_assets' ), 20 );
 		add_action( 'wp_head', array( $this, 'print_tema_head_script' ), 2 );
+		add_filter( 'wp_resource_hints', array( $this, 'font_resource_hints' ), 10, 2 );
 
 		if ( ! is_admin() ) {
 			return;

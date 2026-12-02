@@ -408,6 +408,7 @@
         }
 
         if (!response || !response.success || !response.data) {
+          lastPayload = null; // Başarısız istek önbelleğe alınmasın: aynı veriyle yeniden denenebilsin.
           setStatus(HFB_ADMIN.i18n && HFB_ADMIN.i18n.error ? HFB_ADMIN.i18n.error : 'Önizleme güncellenemedi.');
           return;
         }
@@ -427,6 +428,7 @@
         if (seq !== requestSeq) {
           return;
         }
+        lastPayload = null;
         setStatus(HFB_ADMIN.i18n && HFB_ADMIN.i18n.error ? HFB_ADMIN.i18n.error : 'Önizleme güncellenemedi.');
       });
   }
