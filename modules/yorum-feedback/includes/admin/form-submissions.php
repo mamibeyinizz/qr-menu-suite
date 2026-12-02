@@ -310,7 +310,7 @@ function qrm_cf_admin_submissions_styles() {
         .qrm-sub-counter-none { color:#646970; font-size:13px; }
         .qrm-sub-counter-total { color:#646970; font-size:13px; }
         .qrm-sub-filters { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-        .qrm-sub-filter { padding:5px 12px; border-radius:20px; text-decoration:none; font-size:13px; color:#50575e; transition:background .15s ease; }
+        .qrm-sub-filter { min-height:32px; box-sizing:border-box; display:inline-flex; align-items:center; padding:5px 12px; border-radius:20px; text-decoration:none; font-size:13px; color:#50575e; transition:background .15s ease; }
         .qrm-sub-filter:hover { background:#f1f5f9; color:#1d2327; }
         .qrm-sub-filter.active { background:#2271b1; color:#fff; }
 
