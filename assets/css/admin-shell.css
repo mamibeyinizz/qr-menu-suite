@@ -1375,3 +1375,21 @@ body[class*="qr-menu_page_qrms-cv-"] .qrms-shell__content > :is(.wrap, .qrms-wra
 	max-width: none;
 	width: 100%;
 }
+
+/* Sayfa 61–68: Karşılama Ekranı, Galeri, Çalışma Saatleri, Header & Footer — içerik %90, sağ/sol %5 */
+body[class*="qr-menu_page_qrms-ae-"] .qrms-shell__content,
+body.qr-menu_page_qrms-module-qr-galeri .qrms-shell__content,
+body.qr-menu_page_qrms-module-qr-calisma-saatleri .qrms-shell__content,
+body.qr-menu_page_qrms-module-header-footer-builder .qrms-shell__content {
+	padding-inline: 5%;
+	box-sizing: border-box;
+}
+body[class*="qr-menu_page_qrms-ae-"] .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon),
+body.qr-menu_page_qrms-module-qr-galeri .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon),
+body.qr-menu_page_qrms-module-qr-calisma-saatleri .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon),
+body.qr-menu_page_qrms-module-header-footer-builder .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon) {
+	box-sizing: border-box;
+	margin-inline: 0;
+	max-width: none;
+	width: 100%;
+}
