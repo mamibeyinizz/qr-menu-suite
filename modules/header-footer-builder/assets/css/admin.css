@@ -673,8 +673,11 @@
 .hfb-wrap .hfb-media-field .hfb-media-preview img {
   border: 1px solid #dcdcde;
   border-radius: 6px;
+  display: block;
   height: auto;
   max-width: 120px;
+  object-fit: contain;
+  width: auto;
 }
 
 .hfb-wrap .hfb-central-logo-notice__preview {
@@ -876,3 +879,8 @@
     top: 46px;
   }
 }
+
+/* Önizlemeyi tetikleyen alanlar: yeterli tıklama/dokunma yüksekliği */
+.hfb-preview-trigger:not([type="checkbox"]):not([type="radio"]) { min-height: 36px; box-sizing: border-box; }
+.hfb-preview-trigger[type="range"] { min-height: 32px; }
+@media (pointer: coarse) { .hfb-preview-trigger:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; } }

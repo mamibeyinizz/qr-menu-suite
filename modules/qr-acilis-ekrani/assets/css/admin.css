@@ -1246,3 +1246,7 @@
 		animation: none !important;
 	}
 }
+
+/* Kaydırma çubukları: yeterli dokunma yüksekliği */
+.qrms-ae-wrap .splash-range { min-height: 32px; }
+@media (pointer: coarse) { .qrms-ae-wrap .splash-range { min-height: 44px; } }
