@@ -23,6 +23,62 @@ trait QRMS_HFB_Admin {
 	 *
 	 * @return void
 	 */
+	/**
+	 * Header/footer menülerinde bağlantısı olmayan ("#" veya boş) öğeleri uyarır.
+	 *
+	 * Ön yüzde bu öğeler tıklanınca hiçbir yere gitmez; yönetici fark etmeden
+	 * "çalışmayan menü" olarak kalıyordu.
+	 *
+	 * @param array<string,mixed> $header_opts Header ayarları.
+	 * @param array<string,mixed> $footer_opts Footer ayarları.
+	 * @return void
+	 */
+	private function render_dead_link_notice( $header_opts, $footer_opts ) {
+		$menu_ids = array();
+		if ( ! empty( $header_opts['menu_id'] ) ) {
+			$menu_ids[] = (int) $header_opts['menu_id'];
+		}
+
+		$rows = ( isset( $footer_opts['layout']['rows'] ) && is_array( $footer_opts['layout']['rows'] ) ) ? $footer_opts['layout']['rows'] : array();
+		foreach ( $rows as $row ) {
+			foreach ( ( isset( $row['cols'] ) && is_array( $row['cols'] ) ) ? $row['cols'] : array() as $col ) {
+				foreach ( ( isset( $col['blocks'] ) && is_array( $col['blocks'] ) ) ? $col['blocks'] : array() as $block ) {
+					if ( is_array( $block ) && 'menu' === ( $block['type'] ?? '' ) && ! empty( $block['menu_id'] ) ) {
+						$menu_ids[] = (int) $block['menu_id'];
+					}
+				}
+			}
+		}
+
+		$dead = array();
+		foreach ( array_unique( array_filter( $menu_ids ) ) as $menu_id ) {
+			$items = wp_get_nav_menu_items( $menu_id );
+			if ( ! is_array( $items ) ) {
+				continue;
+			}
+			foreach ( $items as $item ) {
+				$url = isset( $item->url ) ? trim( (string) $item->url ) : '';
+				if ( '' === $url || '#' === $url ) {
+					$dead[] = (string) $item->title;
+				}
+			}
+		}
+
+		$dead = array_values( array_unique( array_filter( $dead, 'strlen' ) ) );
+		if ( ! $dead ) {
+			return;
+		}
+		?>
+		<div class="qrms-alert qrms-alert-warning" role="status">
+			<p>
+				<strong><?php esc_html_e( 'Bağlantısı olmayan menü öğeleri var:', 'qrms' ); ?></strong>
+				<?php echo esc_html( implode( ', ', array_slice( $dead, 0, 8 ) ) ); ?>
+				<?php esc_html_e( '— Bu öğelere tıklanınca hiçbir yere gidilmez. Görünüm → Menüler ekranından gerçek bir adres girin.', 'qrms' ); ?>
+			</p>
+		</div>
+		<?php
+	}
+
 	public function render_admin_page() {
 		if ( ! current_user_can( QRMS_Admin::CAPABILITY ) ) {
 			return;
@@ -67,6 +123,8 @@ trait QRMS_HFB_Admin {
 					<p><?php esc_html_e( 'Ayarlar kaydedildi.', 'qrms' ); ?></p>
 				</div>
 			<?php endif; ?>
+
+			<?php $this->render_dead_link_notice( $header_opts, $footer_opts ); ?>
 
 			<div class="hfb-layout">
 				<div class="hfb-layout__main">
