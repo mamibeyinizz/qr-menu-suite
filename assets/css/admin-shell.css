@@ -1331,3 +1331,15 @@ body[class*="qr-menu_page_qrms-mm-"] .qrms-shell__content > :is(.wrap, .qrms-wra
 		line-height: 1.3;
 	}
 }
+
+/* Sayfa 31–40: Yorumlar & Geri Bildirim — içerik %90, sağ/sol %5 */
+body[class*="qr-menu_page_qrms-yf-"] .qrms-shell__content {
+	padding-inline: 5%;
+	box-sizing: border-box;
+}
+body[class*="qr-menu_page_qrms-yf-"] .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon) {
+	box-sizing: border-box;
+	margin-inline: 0;
+	max-width: none;
+	width: 100%;
+}
