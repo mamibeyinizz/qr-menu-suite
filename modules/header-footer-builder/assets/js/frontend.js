@@ -330,6 +330,31 @@
       }
     );
 
+    // position:sticky yalnızca ebeveyni header'dan uzunsa yapışır. Header'ın ebeveyni
+    // .hfb-header-wrap ise header kadar kısadır: sticky hiçbir sayfada yapışmaz.
+    // Bu yüzden sticky açıkken header sabit (fixed) konuma alınır; wrap, header
+    // yüksekliğinde yer tutucu olarak kalır (içerik kaymaz).
+    function stickyDuzenle() {
+      if (!header.classList.contains('hfb-header--sticky') || editor) {
+        return;
+      }
+      var sabit = header.classList.contains('hfb-header--fixed');
+      if (sabit) {
+        wrap.style.minHeight = header.getBoundingClientRect().height + 'px';
+        return;
+      }
+      wrap.style.minHeight = header.getBoundingClientRect().height + 'px';
+      header.classList.add('hfb-header--fixed');
+    }
+
+    stickyDuzenle();
+    window.addEventListener('load', stickyDuzenle);
+    window.addEventListener('resize', function () {
+      if (header.classList.contains('hfb-header--fixed')) {
+        wrap.style.minHeight = header.getBoundingClientRect().height + 'px';
+      }
+    });
+
     if (header.classList.contains('hfb-header--sticky') && !editor) {
       var sonY = window.scrollY || 0;
       var gizleAktif = header.classList.contains('hfb-header--hide-on-scroll');

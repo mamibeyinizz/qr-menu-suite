@@ -1776,3 +1776,21 @@ a.hfb-announce__text {
     transition: none;
   }
 }
+
+/* Sticky, ebeveyni kısa olduğu için yapışamıyorsa JS header'ı sabit konuma alır. */
+.hfb-header--sticky.hfb-header--fixed {
+  left: 0;
+  position: fixed;
+  right: 0;
+  top: 0;
+}
+
+body.admin-bar .hfb-header--sticky.hfb-header--fixed {
+  top: 32px;
+}
+
+@media (max-width: 782px) {
+  body.admin-bar .hfb-header--sticky.hfb-header--fixed {
+    top: 46px;
+  }
+}

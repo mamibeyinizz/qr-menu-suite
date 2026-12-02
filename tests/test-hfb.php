@@ -2282,4 +2282,31 @@ qrms_test(
 	}
 );
 
+qrms_test(
+	'header ayarı kaydı: duyuru metni kırpılır, bağlantı temizlenir, onay kutuları işlenir',
+	function () {
+		$hfb = qrms_hfb();
+		$ref = new ReflectionMethod( $hfb, 'sanitize_header_input' );
+		$ref->setAccessible( true );
+
+		$out = $ref->invoke(
+			$hfb,
+			array(
+				'hfb_header_announce_enabled' => '1',
+				'hfb_header_announce_text'    => '<b>' . str_repeat( 'a', 300 ) . '</b>',
+				'hfb_header_announce_url'     => 'javascript:alert(1)',
+				'hfb_header_no_google_fonts'  => '1',
+			),
+			$hfb->get_header_options()
+		);
+
+		qrms_assert_same( 1, (int) $out['announce_enabled'], 'duyuru açık' );
+		qrms_assert_true( strlen( $out['announce_text'] ) <= 160, 'metin 160 karaktere kırpılır' );
+		qrms_assert_true( false === strpos( $out['announce_text'], '<' ), 'HTML temizlenir' );
+		qrms_assert_same( '', $out['announce_url'], 'tehlikeli bağlantı reddedilir' );
+		qrms_assert_same( 1, (int) $out['no_google_fonts'], 'Google Fonts kapatma kaydedilir' );
+		qrms_assert_same( 0, (int) $out['skip_link'], 'gönderilmeyen onay kutusu kapanır' );
+	}
+);
+
 echo "\nQR Çeviri (P1 yönetici verisi)\n";

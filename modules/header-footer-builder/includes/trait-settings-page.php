@@ -935,7 +935,8 @@ trait QRMS_HFB_Settings_Page {
 		}
 
 		if ( isset( $input['hfb_header_announce_url'] ) ) {
-			$opts['announce_url'] = esc_url_raw( trim( (string) $input['hfb_header_announce_url'] ) );
+			$url                  = esc_url_raw( trim( (string) $input['hfb_header_announce_url'] ), array( 'http', 'https' ) );
+			$opts['announce_url'] = preg_match( '#^https?://#i', $url ) ? $url : '';
 		}
 		$opts['lang_show']        = $this->sanitize_checkbox( $input, 'hfb_lang_show' );
 		$opts['lang_mobile_show'] = $this->sanitize_checkbox( $input, 'hfb_lang_mobile_show' );
