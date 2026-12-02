@@ -192,12 +192,15 @@ trait QRMS_HFB_Frontend {
 			QRMS_Helpers::asset_version( $base . 'css/frontend.css' )
 		);
 
-		wp_enqueue_style(
-			'hfb-fonts',
-			$this->google_fonts_url(),
-			array(),
-			null
-		);
+		$header_opts = $this->get_header_options();
+		if ( is_admin() || empty( $header_opts['no_google_fonts'] ) ) {
+			wp_enqueue_style(
+				'hfb-fonts',
+				$this->google_fonts_url(),
+				array(),
+				null
+			);
+		}
 	}
 
 	/**
@@ -290,6 +293,43 @@ trait QRMS_HFB_Frontend {
 	}
 
 	/**
+	 * Header üstü duyuru çubuğu (isteğe bağlı bağlantı, kapatılabilir).
+	 *
+	 * Kapatma tercihi tarayıcıda metnin özetiyle saklanır: metin değişince çubuk
+	 * yeniden görünür. Kapatılmışsa ilk boyamada JS gizler (içerik kayması olmasın
+	 * diye çubuk varsayılan görünür, kapatılmışsa hemen kaldırılır).
+	 *
+	 * @param array<string,mixed> $opts Header ayarları.
+	 * @return string
+	 */
+	private function render_announce_bar( $opts ) {
+		$text = isset( $opts['announce_text'] ) ? trim( (string) $opts['announce_text'] ) : '';
+		if ( empty( $opts['announce_enabled'] ) || '' === $text ) {
+			return '';
+		}
+
+		$text_out = $this->hfb_cevir_ui( $text );
+		$url      = ! empty( $opts['announce_url'] ) ? esc_url( (string) $opts['announce_url'] ) : '';
+		$dismiss  = ! empty( $opts['announce_dismiss'] );
+		$key      = substr( md5( $text ), 0, 10 );
+
+		$html  = '<div class="hfb-announce" role="region" aria-label="' . esc_attr( $this->hfb_cevir_ui( __( 'Duyuru', 'qrms' ) ) ) . '" data-hfb-announce="' . esc_attr( $key ) . '">';
+		$html .= '<div class="hfb-announce__inner">';
+		if ( '' !== $url ) {
+			$html .= '<a class="hfb-announce__text" href="' . $url . '">' . esc_html( $text_out ) . '</a>';
+		} else {
+			$html .= '<span class="hfb-announce__text">' . esc_html( $text_out ) . '</span>';
+		}
+		if ( $dismiss ) {
+			$html .= '<button type="button" class="hfb-announce__close" aria-label="' . esc_attr( $this->hfb_cevir_ui( __( 'Duyuruyu kapat', 'qrms' ) ) ) . '">'
+				. '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+		}
+		$html .= '</div></div>';
+
+		return $html;
+	}
+
+	/**
 	 * Header HTML çıktısı.
 	 *
 	 * @param array<string,mixed>      $opts      Header ayarları.
@@ -320,6 +360,9 @@ trait QRMS_HFB_Frontend {
 		if ( ! empty( $opts['sticky'] ) && ! empty( $opts['sticky_blur'] ) ) {
 			$classes .= ' hfb-header--sticky-blur';
 		}
+		if ( ! empty( $opts['sticky'] ) && ! empty( $opts['sticky_hide_on_scroll'] ) ) {
+			$classes .= ' hfb-header--hide-on-scroll';
+		}
 		if ( $this->elementor_is_edit_mode() ) {
 			$classes .= ' hfb-header--editor';
 		}
@@ -329,6 +372,10 @@ trait QRMS_HFB_Frontend {
 		ob_start();
 		?>
 		<div class="hfb-header-wrap" data-hfb="header"<?php echo $style ? ' style="' . esc_attr( $style ) . '"' : ''; ?>>
+			<?php if ( ! empty( $opts['skip_link'] ) && ! $this->elementor_is_edit_mode() ) : ?>
+				<a class="hfb-skip-link" href="#icerige-gec" data-hfb-skip><?php echo esc_html( $this->hfb_cevir_ui( __( 'İçeriğe geç', 'qrms' ) ) ); ?></a>
+			<?php endif; ?>
+			<?php echo $this->render_announce_bar( $opts ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_* içeride. ?>
 			<header class="<?php echo esc_attr( $classes ); ?>" role="banner">
 				<div class="hfb-header__inner">
 					<?php echo $mobile_lang; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

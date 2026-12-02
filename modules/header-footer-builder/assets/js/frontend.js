@@ -281,6 +281,45 @@
       }
     });
 
+    // "İçeriğe geç": ilk ana içerik alanını bulur; yoksa header'dan sonraki ilk öğeye gider.
+    var skip = wrap.querySelector('[data-hfb-skip]');
+    if (skip) {
+      skip.addEventListener('click', function (e) {
+        var hedef = document.querySelector('main, [role="main"], #main, #content, .site-main');
+        if (!hedef) {
+          var sonraki = wrap.nextElementSibling;
+          hedef = sonraki || null;
+        }
+        if (!hedef) {
+          return;
+        }
+        e.preventDefault();
+        if (!hedef.hasAttribute('tabindex')) {
+          hedef.setAttribute('tabindex', '-1');
+        }
+        hedef.focus({ preventScroll: false });
+      });
+    }
+
+    // Duyuru çubuğu: kapatma tercihi metnin özetiyle saklanır.
+    var duyuru = wrap.querySelector('[data-hfb-announce]');
+    if (duyuru && !editor) {
+      var duyuruAnahtar = 'hfb_announce_' + duyuru.getAttribute('data-hfb-announce');
+      var kapali = false;
+      try { kapali = localStorage.getItem(duyuruAnahtar) === '1'; } catch (err) {}
+      if (kapali) {
+        duyuru.parentNode.removeChild(duyuru);
+      } else {
+        var duyuruKapat = duyuru.querySelector('.hfb-announce__close');
+        if (duyuruKapat) {
+          duyuruKapat.addEventListener('click', function () {
+            try { localStorage.setItem(duyuruAnahtar, '1'); } catch (err) {}
+            duyuru.parentNode.removeChild(duyuru);
+          });
+        }
+      }
+    }
+
     // Geçerli sayfa bağlantısı ekran okuyucuya bildirilir.
     Array.prototype.forEach.call(
       wrap.querySelectorAll('.current-menu-item > a, .current_page_item > a'),
@@ -292,13 +331,36 @@
     );
 
     if (header.classList.contains('hfb-header--sticky') && !editor) {
+      var sonY = window.scrollY || 0;
+      var gizleAktif = header.classList.contains('hfb-header--hide-on-scroll');
       var onScroll = function () {
-        if (window.scrollY > 24) {
+        var y = window.scrollY || 0;
+        if (y > 24) {
           header.classList.add('is-scrolled');
         } else {
           header.classList.remove('is-scrolled');
         }
+
+        // Aşağı kaydırırken gizle, yukarı kaydırınca göster; menü açıkken veya
+        // odak header içindeyken (klavye) gizleme.
+        if (gizleAktif) {
+          var asagi = y > sonY + 6;
+          var yukari = y < sonY - 6;
+          if (asagi && y > 120 && !panel.classList.contains('is-open') && !header.contains(document.activeElement)) {
+            header.classList.add('is-hidden');
+          } else if (yukari || y <= 24) {
+            header.classList.remove('is-hidden');
+          }
+        }
+        sonY = y;
       };
+
+      if (gizleAktif) {
+        header.addEventListener('focusin', function () {
+          header.classList.remove('is-hidden');
+        });
+      }
+
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
     }

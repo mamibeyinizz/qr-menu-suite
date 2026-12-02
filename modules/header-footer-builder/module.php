@@ -74,6 +74,11 @@ function qrms_hfb_ceviri_katalogu( $metinler ) {
 		}
 	}
 
+	$header_opts = get_option( 'hfb_header_options', array() );
+	if ( is_array( $header_opts ) && ! empty( $header_opts['announce_text'] ) ) {
+		$ek[] = $header_opts['announce_text'];
+	}
+
 	$ek = array_filter( array_map( 'trim', array_map( 'strval', $ek ) ), 'strlen' );
 
 	return array_values( array_unique( array_merge( (array) $metinler, $ek ) ) );

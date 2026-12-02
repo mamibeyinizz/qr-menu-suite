@@ -924,6 +924,19 @@ trait QRMS_HFB_Settings_Page {
 
 		$opts['sticky']      = $this->sanitize_checkbox( $input, 'hfb_header_sticky' );
 		$opts['sticky_blur'] = $this->sanitize_checkbox( $input, 'hfb_header_sticky_blur' );
+		$opts['sticky_hide_on_scroll'] = $this->sanitize_checkbox( $input, 'hfb_header_sticky_hide_on_scroll' );
+		$opts['skip_link']             = $this->sanitize_checkbox( $input, 'hfb_header_skip_link' );
+		$opts['announce_enabled']      = $this->sanitize_checkbox( $input, 'hfb_header_announce_enabled' );
+		$opts['announce_dismiss']      = $this->sanitize_checkbox( $input, 'hfb_header_announce_dismiss' );
+		$opts['no_google_fonts']       = $this->sanitize_checkbox( $input, 'hfb_header_no_google_fonts' );
+
+		if ( isset( $input['hfb_header_announce_text'] ) ) {
+			$opts['announce_text'] = mb_substr( sanitize_text_field( (string) $input['hfb_header_announce_text'] ), 0, 160 );
+		}
+
+		if ( isset( $input['hfb_header_announce_url'] ) ) {
+			$opts['announce_url'] = esc_url_raw( trim( (string) $input['hfb_header_announce_url'] ) );
+		}
 		$opts['lang_show']        = $this->sanitize_checkbox( $input, 'hfb_lang_show' );
 		$opts['lang_mobile_show'] = $this->sanitize_checkbox( $input, 'hfb_lang_mobile_show' );
 

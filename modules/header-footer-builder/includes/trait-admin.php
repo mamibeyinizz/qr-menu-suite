@@ -253,6 +253,55 @@ trait QRMS_HFB_Admin {
 				</label>
 				<p class="description"><?php esc_html_e( 'Yalnızca sticky açıkken ve sayfa kaydırıldığında uygulanır.', 'qrms' ); ?></p>
 			</div>
+
+			<div class="qrms-field">
+				<label class="hfb-check-row">
+					<input type="checkbox" name="hfb_header_sticky_hide_on_scroll" value="1" class="hfb-preview-trigger" <?php checked( ! empty( $opts['sticky_hide_on_scroll'] ) ); ?> />
+					<span><?php esc_html_e( 'Aşağı kaydırırken header gizlensin, yukarı kaydırınca geri gelsin', 'qrms' ); ?></span>
+				</label>
+				<p class="description"><?php esc_html_e( 'Küçük ekranlarda içeriğe daha fazla yer bırakır. Yalnızca sticky açıkken çalışır.', 'qrms' ); ?></p>
+			</div>
+
+			<div class="qrms-field">
+				<label class="hfb-check-row">
+					<input type="checkbox" name="hfb_header_skip_link" value="1" class="hfb-preview-trigger" <?php checked( ! empty( $opts['skip_link'] ) ); ?> />
+					<span><?php esc_html_e( '"İçeriğe geç" bağlantısı (klavye ve ekran okuyucu için)', 'qrms' ); ?></span>
+				</label>
+				<p class="description"><?php esc_html_e( 'Yalnızca Tab ile odaklanınca görünür; menüyü atlayıp doğrudan sayfa içeriğine götürür.', 'qrms' ); ?></p>
+			</div>
+
+			<div class="qrms-field">
+				<label class="hfb-check-row">
+					<input type="checkbox" name="hfb_header_announce_enabled" value="1" class="hfb-preview-trigger" <?php checked( ! empty( $opts['announce_enabled'] ) ); ?> />
+					<span><?php esc_html_e( 'Header üstünde duyuru çubuğu göster', 'qrms' ); ?></span>
+				</label>
+			</div>
+
+			<div class="qrms-field">
+				<label class="qrms-label" for="hfb_header_announce_text"><?php esc_html_e( 'Duyuru metni', 'qrms' ); ?></label>
+				<input type="text" id="hfb_header_announce_text" name="hfb_header_announce_text" maxlength="160" class="qrms-input hfb-preview-trigger" value="<?php echo esc_attr( $opts['announce_text'] ); ?>" placeholder="<?php esc_attr_e( 'Örn: Bu hafta tüm tatlılarda %10 indirim', 'qrms' ); ?>" />
+				<p class="description"><?php esc_html_e( 'En fazla 160 karakter. Çeviri modülüyle diğer dillere çevrilir.', 'qrms' ); ?></p>
+			</div>
+
+			<div class="qrms-field">
+				<label class="qrms-label" for="hfb_header_announce_url"><?php esc_html_e( 'Duyuru bağlantısı (isteğe bağlı)', 'qrms' ); ?></label>
+				<input type="url" id="hfb_header_announce_url" name="hfb_header_announce_url" class="qrms-input hfb-preview-trigger" value="<?php echo esc_attr( $opts['announce_url'] ); ?>" placeholder="https://" />
+			</div>
+
+			<div class="qrms-field">
+				<label class="hfb-check-row">
+					<input type="checkbox" name="hfb_header_announce_dismiss" value="1" class="hfb-preview-trigger" <?php checked( ! empty( $opts['announce_dismiss'] ) ); ?> />
+					<span><?php esc_html_e( 'Ziyaretçi duyuruyu kapatabilsin (metin değişene kadar tekrar gösterilmez)', 'qrms' ); ?></span>
+				</label>
+			</div>
+
+			<div class="qrms-field">
+				<label class="hfb-check-row">
+					<input type="checkbox" name="hfb_header_no_google_fonts" value="1" class="hfb-preview-trigger" <?php checked( ! empty( $opts['no_google_fonts'] ) ); ?> />
+					<span><?php esc_html_e( 'Google Fonts yüklenmesin (gizlilik / hız)', 'qrms' ); ?></span>
+				</label>
+				<p class="description"><?php esc_html_e( 'Açıkken yazı tipleri ziyaretçinin cihazındaki sistem yazı tipine düşer; Google sunucusuna istek gitmez (KVKK açısından daha güvenli, sayfa daha hızlı açılır).', 'qrms' ); ?></p>
+			</div>
 		</div>
 
 		<div class="qrms-card hfb-step" data-step="3" data-step-title="<?php esc_attr_e( 'İkon ve Buton Renkleri', 'qrms' ); ?>" style="display:none;">

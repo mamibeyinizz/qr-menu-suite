@@ -1684,3 +1684,95 @@ body:has(.hfb-footer__call-wrap .hfb-footer__call--warn):not(.wp-admin) {
     inset: -4px;
   }
 }
+
+/* İçeriğe geç bağlantısı: yalnızca klavye odağında görünür ----------------- */
+.hfb-header-wrap .hfb-skip-link {
+  background: var(--hfb-gold, #c9a84c);
+  border-radius: 0 0 8px 0;
+  color: #0a0a0c;
+  font-size: 14px;
+  font-weight: 700;
+  left: 0;
+  padding: 10px 16px;
+  position: absolute;
+  text-decoration: none;
+  top: 0;
+  transform: translateY(-120%);
+  z-index: 2147483647;
+}
+
+.hfb-header-wrap .hfb-skip-link:focus,
+.hfb-header-wrap .hfb-skip-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  transform: translateY(0);
+}
+
+/* Duyuru çubuğu ----------------------------------------------------------- */
+.hfb-announce {
+  background: var(--hfb-gold, #c9a84c);
+  color: #0a0a0c;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.hfb-announce__inner {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 0 auto;
+  padding: 8px 48px;
+  position: relative;
+  text-align: center;
+}
+
+.hfb-announce__text {
+  color: inherit;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+a.hfb-announce__text {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hfb-announce__close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+}
+
+.hfb-announce__close:hover,
+.hfb-announce__close:focus-visible {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+/* Aşağı kaydırırken gizlenen header ---------------------------------------- */
+.hfb-header--hide-on-scroll {
+  transition: transform 0.28s ease;
+}
+
+.hfb-header--hide-on-scroll.is-hidden {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hfb-header--hide-on-scroll {
+    transition: none;
+  }
+}

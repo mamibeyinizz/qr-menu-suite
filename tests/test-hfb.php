@@ -2249,4 +2249,37 @@ qrms_test(
 	}
 );
 
+qrms_test(
+	'header: içeriğe geç bağlantısı, duyuru çubuğu ve kaydırınca gizleme seçenekleri',
+	function () {
+		$hfb  = qrms_hfb();
+		$opts = $hfb->get_header_options();
+
+		qrms_assert_contains( 'hfb-skip-link', $hfb->render_header( $opts ), 'varsayılan: içeriğe geç bağlantısı' );
+		qrms_assert_true( false === strpos( $hfb->render_header( $opts ), 'hfb-announce' ), 'duyuru varsayılan kapalı' );
+		qrms_assert_true( false === strpos( $hfb->render_header( $opts ), 'hide-on-scroll' ), 'gizleme varsayılan kapalı' );
+
+		$opts['skip_link'] = 0;
+		qrms_assert_true( false === strpos( $hfb->render_header( $opts ), 'hfb-skip-link' ), 'kapalıyken bağlantı yok' );
+
+		$opts['announce_enabled'] = 1;
+		$opts['announce_text']    = 'Bu hafta tatlılarda %10 indirim';
+		$opts['announce_url']     = 'https://example.com/kampanya';
+		$html                     = $hfb->render_header( $opts );
+		qrms_assert_contains( 'hfb-announce', $html, 'duyuru çubuğu basılır' );
+		qrms_assert_contains( 'Bu hafta tatlılarda', $html, 'duyuru metni' );
+		qrms_assert_contains( 'https://example.com/kampanya', $html, 'duyuru bağlantısı' );
+		qrms_assert_contains( 'hfb-announce__close', $html, 'kapatma düğmesi' );
+
+		$opts['announce_text'] = '';
+		qrms_assert_true( false === strpos( $hfb->render_header( $opts ), 'hfb-announce' ), 'metin boşsa çubuk yok' );
+
+		$opts['sticky']                = 1;
+		$opts['sticky_hide_on_scroll'] = 1;
+		qrms_assert_contains( 'hfb-header--hide-on-scroll', $hfb->render_header( $opts ), 'gizleme sınıfı' );
+		$opts['sticky'] = 0;
+		qrms_assert_true( false === strpos( $hfb->render_header( $opts ), 'hide-on-scroll' ), 'sticky kapalıyken gizleme yok' );
+	}
+);
+
 echo "\nQR Çeviri (P1 yönetici verisi)\n";
