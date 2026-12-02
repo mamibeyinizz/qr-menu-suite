@@ -1320,3 +1320,14 @@ body[class*="qr-menu_page_qrms-mm-"] .qrms-shell__content > :is(.wrap, .qrms-wra
 	max-width: none;
 	width: 100%;
 }
+
+/* Üst başlık yolu (kicker) mobilde kısaltılmasın: gerekirse satıra böl */
+@media (max-width: 782px) {
+	.qrms-shell__breadcrumb {
+		white-space: normal;
+		overflow: visible;
+		text-overflow: clip;
+		overflow-wrap: break-word;
+		line-height: 1.3;
+	}
+}

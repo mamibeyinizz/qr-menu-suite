@@ -1406,9 +1406,13 @@
 	color: var(--qrms-an-muted);
 	display: inline-block;
 	font-size: var(--qrms-an-fs-meta);
-	/* Uzun kategori/grup adı rozetin içinde sarar, tabloyu germez. */
-	overflow-wrap: anywhere;
+	/* Uzun kategori/grup adı kelime ortasından bölünmez; taşarsa "…" ile kısalır. */
+	max-width: 18ch;
+	overflow: hidden;
 	padding: 2px 9px;
+	text-overflow: ellipsis;
+	vertical-align: middle;
+	white-space: nowrap;
 }
 
 .qrms-an-rank {
