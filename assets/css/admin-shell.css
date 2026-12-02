@@ -1351,3 +1351,15 @@ body[class*="qr-menu_page_qrms-yf-"] .qrms-shell__content > :is(.wrap, .qrms-wra
 	#qrms-shell-content .notice-dismiss { width: 44px; height: 44px; }
 	#qrms-shell-content .notice-dismiss::before { line-height: 44px; width: 44px; height: 44px; }
 }
+
+/* Sayfa 41–50: AI Menü Asistanı — içerik %90, sağ/sol %5 */
+body[class*="qr-menu_page_qrms-chatbot-"] .qrms-shell__content {
+	padding-inline: 5%;
+	box-sizing: border-box;
+}
+body[class*="qr-menu_page_qrms-chatbot-"] .qrms-shell__content > :is(.wrap, .qrms-wrap, .qrms-yon) {
+	box-sizing: border-box;
+	margin-inline: 0;
+	max-width: none;
+	width: 100%;
+}
