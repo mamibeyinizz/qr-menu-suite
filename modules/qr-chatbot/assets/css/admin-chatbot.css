@@ -1655,3 +1655,7 @@
 @media screen and ( max-width: 600px ) {
 	.qmo-cb-wizard { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Renk girişleri: yeterli tıklama/dokunma alanı */
+.qmo-cb-wizard input[type="color"], .qmo-cb-card input[type="color"] { min-width: 56px; min-height: 36px; padding: 2px; cursor: pointer; }
+@media (pointer: coarse) { .qmo-cb-wizard input[type="color"], .qmo-cb-card input[type="color"] { min-width: 64px; min-height: 44px; } }
