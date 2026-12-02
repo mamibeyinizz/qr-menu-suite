@@ -263,3 +263,14 @@ html[data-qrms-tema="light"] .rma-nav-btn.active,
 html[data-qrms-tema="light"] .rma-badge.popular {
   color: var(--qrms-t-accent-text-on-fill) !important;
 }
+
+/* Sayfa başlığı (tema H1) koyu zeminde koyu kalıp okunmaz oluyordu. */
+html[data-qrms-eff="dark"] .page-header .entry-title,
+html[data-qrms-eff="dark"] .site-main > .page-header h1 {
+  color: #f5f0e8;
+}
+
+html[data-qrms-eff="light"] .page-header .entry-title,
+html[data-qrms-eff="light"] .site-main > .page-header h1 {
+  color: #1d1c19;
+}

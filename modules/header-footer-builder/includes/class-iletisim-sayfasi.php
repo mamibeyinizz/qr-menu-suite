@@ -357,6 +357,11 @@ final class QRMS_Iletisim_Sayfasi {
 			. '.qrms-il__map{border-radius:14px;height:320px;overflow:hidden}'
 			. '.qrms-il__map iframe{border:0;height:100%;width:100%}'
 			. '.qrms-il__empty{opacity:.8}'
+			// Sitenin temasına göre okunur renk: tema anahtarı html[data-qrms-eff] belirler;
+			// tema metin rengi koyu zeminde koyu kalabildiği için açıkça verilir.
+			. 'html[data-qrms-eff="dark"] .qrms-il{color:#f5f0e8}'
+			. 'html[data-qrms-eff="light"] .qrms-il{color:#1d1c19}'
+			. 'html[data-qrms-eff="dark"] .qrms-il__btn--call,html[data-qrms-eff="dark"] .qrms-il__btn--wa{color:#0a0a0c}'
 			. '@media (max-width:520px){.qrms-il__btn{flex:1 1 100%}.qrms-il__map{height:260px}}'
 			. '</style>';
 	}
