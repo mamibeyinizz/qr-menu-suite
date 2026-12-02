@@ -86,11 +86,14 @@ trait QRMS_HFB_Admin {
 
 		$saved = false;
 
-		if ( isset( $_POST['hfb_save'] ) && check_admin_referer( 'hfb_save_settings', 'hfb_nonce' ) ) {
+		if ( ( isset( $_POST['hfb_save'] ) || isset( $_POST['hfb_sync_pages'] ) ) && check_admin_referer( 'hfb_save_settings', 'hfb_nonce' ) ) {
 			// Alanların her biri sanitize_*_input() içinde tek tek temizlenir;
 			// burada yalnızca slash'lar çözülür.
 			$this->save_settings( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$saved = true;
+			if ( isset( $_POST['hfb_sync_pages'] ) ) {
+				QRMS_Iletisim_Sayfasi::sync( true );
+			}
 		}
 
 		$header_opts    = $this->get_header_options();
@@ -103,6 +106,7 @@ trait QRMS_HFB_Admin {
 			'footer'    => __( 'Footer', 'qrms' ),
 			'lang'      => __( 'Dil / Çeviri', 'qrms' ),
 			'hamburger' => __( 'Hamburger Menü', 'qrms' ),
+			'iletisim'  => __( 'İletişim Sayfası', 'qrms' ),
 		);
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -159,6 +163,10 @@ trait QRMS_HFB_Admin {
 
 						<div class="hfb-tab-panel<?php echo 'hamburger' === $tab ? ' is-active' : ''; ?>" id="hfb-panel-hamburger" role="tabpanel" aria-labelledby="hfb-tab-hamburger" data-hfb-panel="hamburger"<?php echo 'hamburger' === $tab ? '' : ' hidden'; ?>>
 							<?php $this->render_hamburger_fields( $header_opts, $hamburger_opts, $menus ); ?>
+						</div>
+
+						<div class="hfb-tab-panel<?php echo 'iletisim' === $tab ? ' is-active' : ''; ?>" id="hfb-panel-iletisim" role="tabpanel" aria-labelledby="hfb-tab-iletisim" data-hfb-panel="iletisim"<?php echo 'iletisim' === $tab ? '' : ' hidden'; ?>>
+							<?php QRMS_Iletisim_Sayfasi::render_admin_fields(); ?>
 						</div>
 
 						<p class="hfb-form__actions">

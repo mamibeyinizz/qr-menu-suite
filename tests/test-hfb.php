@@ -427,9 +427,10 @@ qrms_test(
 		$gruplar = QRMS_Shortcodes::all();
 		qrms_assert_true( isset( $gruplar['header-footer-builder'] ), 'modül kayıtlı' );
 		$kodlar = $gruplar['header-footer-builder'];
-		qrms_assert_same( 2, count( $kodlar ), 'iki kısa kod' );
+		qrms_assert_same( 3, count( $kodlar ), 'üç kısa kod' );
 		qrms_assert_same( 'hfb_header', $kodlar[0]['tag'], 'header tag' );
 		qrms_assert_same( 'hfb_footer', $kodlar[1]['tag'], 'footer tag' );
+		qrms_assert_same( 'qrms_iletisim', $kodlar[2]['tag'], 'iletişim tag' );
 	}
 );
 
@@ -2306,6 +2307,54 @@ qrms_test(
 		qrms_assert_same( '', $out['announce_url'], 'tehlikeli bağlantı reddedilir' );
 		qrms_assert_same( 1, (int) $out['no_google_fonts'], 'Google Fonts kapatma kaydedilir' );
 		qrms_assert_same( 0, (int) $out['skip_link'], 'gönderilmeyen onay kutusu kapanır' );
+	}
+);
+
+qrms_test(
+	'iletişim sayfası: numara biçimleri, kayıt temizliği ve kart çıktısı',
+	function () {
+		qrms_assert_same( '905422043587', QRMS_Iletisim_Sayfasi::whatsapp_number( '0542 204 35 87' ), '0 ile başlayan → 90' );
+		qrms_assert_same( '905422043587', QRMS_Iletisim_Sayfasi::whatsapp_number( '+90 542 204 35 87' ), '+90 korunur' );
+		qrms_assert_same( '905422043587', QRMS_Iletisim_Sayfasi::whatsapp_number( '5422043587' ), '10 haneli → 90 eklenir' );
+		qrms_assert_same( '', QRMS_Iletisim_Sayfasi::whatsapp_number( '123' ), 'kısa numara reddedilir' );
+		qrms_assert_same( '+908503466586', QRMS_Iletisim_Sayfasi::phone_digits( '+90 (850) 346 65 86' ), 'tel: temizliği' );
+
+		$out = QRMS_Iletisim_Sayfasi::sanitize(
+			array(
+				'qrms_il_phone'   => '0850 346 6586',
+				'qrms_il_email'   => 'yanlis-adres',
+				'qrms_il_lat'     => '41,0082',
+				'qrms_il_lng'     => '999',
+				'qrms_il_map_url' => 'javascript:alert(1)',
+				'qrms_il_address' => '<b>Moda Cad. No:1</b>',
+			),
+			QRMS_Iletisim_Sayfasi::defaults()
+		);
+		qrms_assert_same( '', $out['email'], 'geçersiz e-posta atılır' );
+		qrms_assert_same( '41.0082', $out['lat'], 'virgüllü enlem noktaya çevrilir' );
+		qrms_assert_same( '', $out['lng'], 'aralık dışı boylam atılır' );
+		qrms_assert_same( '', $out['map_url'], 'tehlikeli bağlantı reddedilir' );
+		qrms_assert_true( false === strpos( $out['address'], '<' ), 'adresteki HTML temizlenir' );
+		qrms_assert_same( 0, (int) $out['map_embed'], 'gönderilmeyen harita kutusu kapanır' );
+
+		$GLOBALS['qrms_test']['options']['qrms_iletisim_options'] = array(
+			'phone'     => '0850 346 6586',
+			'whatsapp'  => '0542 204 35 87',
+			'email'     => 'info@example.com',
+			'address'   => 'Moda Cad. No:1 Kadıköy',
+			'lat'       => '41.0082',
+			'lng'       => '28.9784',
+			'map_embed' => 1,
+		);
+		$html = QRMS_Iletisim_Sayfasi::render_shortcode();
+		qrms_assert_contains( 'tel:08503466586', $html, 'ara bağlantısı' );
+		qrms_assert_contains( 'https://wa.me/905422043587', $html, 'WhatsApp bağlantısı' );
+		qrms_assert_contains( 'mailto:info@example.com', $html, 'e-posta bağlantısı' );
+		qrms_assert_contains( 'Moda Cad. No:1 Kadıköy', $html, 'adres' );
+		qrms_assert_contains( 'output=embed', $html, 'harita gömülür' );
+		qrms_assert_contains( '41.0082%2C28.9784', $html, 'harita koordinatla aranır' );
+		qrms_assert_contains( 'query=41.0082%2C28.9784', $html, 'yol tarifi koordinatla' );
+		unset( $GLOBALS['qrms_test']['options']['qrms_iletisim_options'] );
 	}
 );
 

@@ -458,6 +458,11 @@ class QRMS_Header_Footer_Builder {
 						'title' => __( 'Footer', 'qrms' ),
 						'desc'  => __( 'Yapılandırılmış footer bileşenini sayfaya yerleştirir. Elementor Shortcode widget\'ında kullanın.', 'qrms' ),
 					),
+					array(
+						'tag'   => 'qrms_iletisim',
+						'title' => __( 'İletişim sayfası', 'qrms' ),
+						'desc'  => __( 'Telefon, WhatsApp, e-posta, adres ve haritadan oluşan iletişim kartını basar. Bilgiler Header & Footer → İletişim Sayfası sekmesinden girilir; sayfa otomatik oluşturulur.', 'qrms' ),
+					),
 				);
 			}
 		);

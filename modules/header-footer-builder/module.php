@@ -18,8 +18,10 @@ defined( 'ABSPATH' ) || exit;
  */
 function qrms_module_header_footer_builder_init() {
 	require_once __DIR__ . '/includes/class-header-footer-builder.php';
+	require_once __DIR__ . '/includes/class-iletisim-sayfasi.php';
 
 	QRMS_Header_Footer_Builder::init();
+	QRMS_Iletisim_Sayfasi::init();
 }
 
 /**
@@ -71,6 +73,16 @@ function qrms_hfb_ceviri_katalogu( $metinler ) {
 					$ek[] = $block['content'];
 				}
 			}
+		}
+	}
+
+	if ( class_exists( 'QRMS_Iletisim_Sayfasi' ) ) {
+		$il = QRMS_Iletisim_Sayfasi::get_options();
+		foreach ( QRMS_Iletisim_Sayfasi::catalog_strings() as $etiket ) {
+			$ek[] = $etiket;
+		}
+		if ( ! empty( $il['intro'] ) ) {
+			$ek[] = $il['intro'];
 		}
 	}
 

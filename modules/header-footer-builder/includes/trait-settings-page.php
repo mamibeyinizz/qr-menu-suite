@@ -1870,6 +1870,7 @@ trait QRMS_HFB_Settings_Page {
 		update_option( $this->header_option, $this->sanitize_header_input( $input, $this->get_header_options() ) );
 		update_option( $this->footer_option, $this->sanitize_footer_input( $input, $this->get_footer_options() ) );
 		update_option( $this->hamburger_option, $this->sanitize_hamburger_input( $input, $this->get_hamburger_options() ) );
+		update_option( QRMS_Iletisim_Sayfasi::OPTION, QRMS_Iletisim_Sayfasi::sanitize( $input, QRMS_Iletisim_Sayfasi::get_options() ) );
 
 		// Ortak yardımcı; modül tek başına (ortak dosya yüklenmeden) test
 		// edilirse sessizce atlanır. WP Rocket / LiteSpeed / W3TC uçları
