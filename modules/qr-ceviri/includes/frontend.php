@@ -35,7 +35,7 @@ if ( ! function_exists( 'rma_ceviri_varliklar' ) ) {
 			'rma-ceviri',
 			RMA_CEVIRI_URL . 'assets/css/ceviri.css',
 			array(),
-			RMA_CEVIRI_VERSION
+			QRMS_Helpers::asset_version( 'modules/qr-ceviri/assets/css/ceviri.css' )
 		);
 
 		$renk_metin = get_option( 'qrmenu_bg_color_text', '#111111' );
@@ -54,7 +54,7 @@ if ( ! function_exists( 'rma_ceviri_varliklar' ) ) {
 			'rma-ceviri',
 			RMA_CEVIRI_URL . 'assets/js/ceviri.js',
 			array(),
-			RMA_CEVIRI_VERSION,
+			QRMS_Helpers::asset_version( 'modules/qr-ceviri/assets/js/ceviri.js' ),
 			true
 		);
 
