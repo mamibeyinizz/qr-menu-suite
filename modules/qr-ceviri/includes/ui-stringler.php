@@ -448,6 +448,7 @@ if ( ! function_exists( 'rma_ceviri_modul_kaynak_metinleri' ) ) {
 				'Kapat',
 			),
 			'review'  => array(
+				'Bizi Değerlendirin',
 				'Devam Et →',
 				'← Geri',
 				'Gönder',

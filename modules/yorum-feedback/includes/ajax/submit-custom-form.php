@@ -99,6 +99,11 @@ function qrm_cf_ajax_submit() {
     // reward_claim/show_google/google_url).
     $reward_fields = qrm_cf_reward_response($fields, $validated['data'], $submission_id);
 
+    // Puanlamalı form gönderildi: hesap sonrası puanlama penceresi bu masada bir daha açılmaz.
+    if (function_exists('qrm_bill_panel_puan_verildi_isaretle') && qrm_cf_has_rating_field($fields)) {
+        qrm_bill_panel_puan_verildi_isaretle();
+    }
+
     wp_send_json(array_merge([
         'success' => true,
         'message' => qrm_ceviri_cf_form($form->id, 'success_message', $settings['success_message']),

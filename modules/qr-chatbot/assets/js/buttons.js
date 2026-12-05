@@ -215,6 +215,73 @@
 		}, sn * 1000 ) );
 	}
 
+	// ── Hesap sonrası puanlama paneli ─────────────────────────────────────
+	// Yapılandırma (qmoData.hesapPuan) yalnızca Yorum & Feedback modülü açık ve
+	// ayar etkinken gelir; yoksa hiçbir şey yapılmaz. Panel JS/CSS'i ancak
+	// hesap isteği başarılı olunca yüklenir. Her hata yutulur: hesap isteği
+	// akışı (buton durumu, bildirim) bu bloktan etkilenmez.
+	var puanBekliyor = false;
+
+	function varlikYukle( cfg ) {
+		return new Promise( function ( coz, red ) {
+			if ( window.qrmBillPanel ) {
+				coz();
+				return;
+			}
+			var v = cfg.ver ? '?ver=' + encodeURIComponent( cfg.ver ) : '';
+			if ( cfg.css ) {
+				var link = document.createElement( 'link' );
+				link.rel = 'stylesheet';
+				link.href = cfg.css + v;
+				document.head.appendChild( link );
+			}
+			var js = document.createElement( 'script' );
+			js.src = cfg.js + v;
+			js.async = true;
+			js.onload = function () { coz(); };
+			js.onerror = function () { red( new Error( 'bill-panel.js yüklenemedi' ) ); };
+			document.head.appendChild( js );
+		} );
+	}
+
+	function puanPaneliniPlanla() {
+		var cfg = ( typeof qmoData !== 'undefined' ) ? qmoData.hesapPuan : null;
+		if ( ! cfg || ! cfg.js || puanBekliyor ) {
+			return;
+		}
+
+		var anahtar = 'qrmHesapPuan:' + ( cfg.masa || '' );
+		try {
+			if ( window.sessionStorage.getItem( anahtar ) ) {
+				return;
+			}
+		} catch ( err ) {
+			// sessionStorage kapalıysa (gizli mod) yine de bir kez denenir.
+		}
+
+		puanBekliyor = true;
+		var bekle = new Promise( function ( coz ) {
+			setTimeout( coz, parseInt( cfg.gecikme, 10 ) || 1500 );
+		} );
+
+		Promise.all( [ varlikYukle( cfg ), bekle ] ).then( function () {
+			return window.qrmBillPanel.ac( cfg, istek );
+		} ).then( function ( acildi ) {
+			if ( acildi ) {
+				try {
+					window.sessionStorage.setItem( anahtar, '1' );
+				} catch ( err ) {
+					// yok say
+				}
+			}
+		} ).catch( function () {
+			// Yükleme hatası ağ sekmesinde görünür; panel hataları bill-panel.js'te
+			// konsola uyarı olarak yazılır (bu dosyada konsol çıktısı yazılmaz).
+		} ).then( function () {
+			puanBekliyor = false;
+		} );
+	}
+
 	document.addEventListener( 'click', function ( e ) {
 		var btn = e.target.closest( '[data-qmo-cagri]' );
 		// disabled kontrolü: yerel <button disabled> zaten click üretmez ama
@@ -241,6 +308,13 @@
 					? metin( 'hesapIletildi', 'Hesap talebiniz iletildi.' )
 					: metin( 'garsonIletildi', 'Garson çağrınız iletildi.' ), false );
 				cooldownBaslat( btn, yanit.data && yanit.data.cooldown );
+				if ( 'hesap' === tip ) {
+					try {
+						puanPaneliniPlanla();
+					} catch ( err ) {
+						// Puanlama paneli ikincil bir özelliktir; hesap akışını bozmaz.
+					}
+				}
 				return;
 			}
 			var mesaj = metin( 'istekIletilemedi', 'İstek iletilemedi, lütfen tekrar deneyin.' );

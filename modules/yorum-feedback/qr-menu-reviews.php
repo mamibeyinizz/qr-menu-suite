@@ -298,6 +298,7 @@ require_once QRM_PRO_PATH . 'includes/frontend/shortcode-form.php';
 // AJAX
 require_once QRM_PRO_PATH . 'includes/ajax/submit-review.php';
 require_once QRM_PRO_PATH . 'includes/ajax/load-reviews.php';
+require_once QRM_PRO_PATH . 'includes/ajax/bill-review-panel.php';
 require_once QRM_PRO_PATH . 'includes/ajax/rewards.php';
 require_once QRM_PRO_PATH . 'includes/ajax/submit-custom-form.php';
 require_once QRM_PRO_PATH . 'includes/ajax/review-workflow.php';
