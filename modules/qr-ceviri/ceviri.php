@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'RMA_CEVIRI_VERSION' ) ) {
-	define( 'RMA_CEVIRI_VERSION', '2.1.0' );
+	define( 'RMA_CEVIRI_VERSION', '2.1.1' );
 }
 if ( ! defined( 'RMA_CEVIRI_FILE' ) ) {
 	define( 'RMA_CEVIRI_FILE', __FILE__ );
