@@ -109,8 +109,6 @@ function qrms_ps_admin_sayfasi() {
 					<span class="qrms-label" id="qrms-ps-sw-etiket"><?php esc_html_e( 'Paket Sipariş açık', 'qrms' ); ?></span>
 				</div>
 				<p class="description qrms-ps-neden" id="qrms-ps-sw-neden" aria-live="polite"><?php echo '' === $numara ? esc_html__( 'Açmak için önce geçerli bir WhatsApp numarası girip kaydedin.', 'qrms' ) : ''; ?></p>
-				<?php // AŞAMA 2 bitince kaldırılacak: ön yüz paket akışı henüz yok. ?>
-				<p class="qrms-ps-uyari qrms-ps-asama2" role="note"><?php esc_html_e( 'Ön yüz akışı henüz etkin değil, açmadan önce Aşama 2\'yi bekleyin.', 'qrms' ); ?></p>
 				<p class="description"><?php esc_html_e( 'Açıkken masada olmayan ziyaretçiler yüzen WhatsApp düğmesini görmez. Masadaki müşteriler görmeye devam eder.', 'qrms' ); ?></p>
 			</section>
 

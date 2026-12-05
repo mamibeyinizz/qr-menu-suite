@@ -660,7 +660,12 @@ JSCODE;
             $cikti = qmo_sepet_menuye_ekle( $cikti );
         }
 
-        return $cikti;
+        /**
+         * Menü kısa kodunun son çıktısı (diğer modüller kendi kökünü ekler).
+         *
+         * @param string $cikti Menü HTML'i.
+         */
+        return (string) apply_filters( 'rma_menu_cikti', $cikti );
     }
 
     private function render_card( $id ) {

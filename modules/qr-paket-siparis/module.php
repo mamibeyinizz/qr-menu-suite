@@ -3,8 +3,8 @@
  * Modül: Paket Sipariş (qr-paket-siparis)
  *
  * Masada olmayan müşterinin WhatsApp üzerinden paket sipariş vermesi.
- * Bu aşamada yalnızca ayarlar ve görünürlük kuralı vardır; ön yüze hiçbir
- * CSS/JS/çıktı yazılmaz. Ayarlar `qrms_paket_siparis` option'ında durur.
+ * Ön yüz yalnızca menü kısa kodu basılırken ve yalnızca masa oturumu
+ * olmayan ziyaretçide yüklenir (bkz. includes/onyuz.php). Ayarlar `qrms_paket_siparis` option'ında durur.
  *
  * @package QR_Menu_Suite
  */
@@ -20,6 +20,14 @@ require_once __DIR__ . '/includes/ayarlar.php';
  */
 function qrms_module_qr_paket_siparis_init() {
 	qrms_ps_yuklendi( true );
+
+	require_once __DIR__ . '/includes/rest.php';
+	require_once __DIR__ . '/includes/onyuz.php';
+
+	add_action( 'rest_api_init', 'qrms_ps_rest_kaydet' );
+
+	// Tek giriş: menü kısa kodunun çıktısı. Uygun değilse hiçbir şey eklenmez.
+	add_filter( 'rma_menu_cikti', 'qrms_ps_menu_cikti' );
 
 	if ( is_admin() ) {
 		require_once __DIR__ . '/includes/admin-sayfa.php';
