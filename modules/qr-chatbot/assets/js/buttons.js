@@ -229,10 +229,11 @@
 				return;
 			}
 			var v = cfg.ver ? '?ver=' + encodeURIComponent( cfg.ver ) : '';
+			var vCss = cfg.cssVer ? '?ver=' + encodeURIComponent( cfg.cssVer ) : v;
 			if ( cfg.css ) {
 				var link = document.createElement( 'link' );
 				link.rel = 'stylesheet';
-				link.href = cfg.css + v;
+				link.href = cfg.css + vCss;
 				document.head.appendChild( link );
 			}
 			var js = document.createElement( 'script' );

@@ -100,6 +100,7 @@ function qrm_bill_panel_js_verisi($veri, $handle) {
         'js'      => QRMS_PLUGIN_URL . $js,
         'css'     => QRMS_PLUGIN_URL . $css,
         'ver'     => QRMS_Helpers::asset_version($js),
+        'cssVer'  => QRMS_Helpers::asset_version($css),
         'gecikme' => 1500,
         'masa'    => qrm_pro_request_masa_slug(),
         'baslik'  => qrm_ceviri_review(__('Bizi Değerlendirin', 'qrms')),
