@@ -1,0 +1,51 @@
+/**
+ * Paket Sipariş — yönetim ekranı.
+ *
+ * OKH-1: yazı boyutu yazılmaz (rol jetonları admin-type.css'te);
+ * boşluklar var(--qa-gap-…) jetonlarından; dokunma hedefi ≥ 44 px.
+ */
+.qrms-ps-wrap .qrms-ps-bolum { margin-bottom: var(--qa-gap-h2, 14px); }
+.qrms-ps-wrap .qrms-ps-bolum > .qrms-field + .qrms-field,
+.qrms-ps-wrap .qrms-ps-bolum > .qrms-field + .qrms-ps-anahtar-satir { margin-top: var(--qa-gap-h3, 10px); }
+
+/* Aç/kapa anahtarı — Acil Durum'daki qad-sw deseni; 44 px dokunma alanı. */
+.qrms-ps-anahtar-satir { display: flex; align-items: center; gap: var(--qa-gap-h3, 10px); }
+.qrms-ps-sw {
+	position: relative; flex-shrink: 0; width: 60px; min-height: 44px; padding: 0;
+	border: 0; background: transparent; cursor: pointer;
+}
+.qrms-ps-sw::before {
+	content: ""; position: absolute; left: 2px; top: 6px; width: 56px; height: 32px;
+	border-radius: 32px; background: #6b6f73; transition: background .2s;
+}
+.qrms-ps-sw span {
+	position: absolute; top: 10px; left: 6px; width: 24px; height: 24px; border-radius: 50%;
+	background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s;
+}
+.qrms-ps-sw.on::before { background: #00752a; }
+.qrms-ps-sw.on span { transform: translateX(24px); }
+.qrms-ps-sw:focus-visible { outline: 2px solid #2271b1; outline-offset: 2px; border-radius: 22px; }
+.qrms-ps-sw:disabled { cursor: not-allowed; }
+.qrms-ps-sw:disabled::before { background: #c3c4c7; }
+@media (prefers-reduced-motion: reduce) { .qrms-ps-sw::before, .qrms-ps-sw span { transition: none; } }
+
+.qrms-ps-neden:empty { display: none; }
+.qrms-ps-neden { color: #8a2424; }
+
+/* Onay/radyo satırları: tüm satır tıklanır, ≥ 44 px. */
+.qrms-ps-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.qrms-ps-secim { display: flex; align-items: center; gap: var(--qa-gap-h4, 8px); min-height: 44px; cursor: pointer; }
+.qrms-ps-secim input { margin: 0; }
+
+.qrms-ps-wrap textarea.qrms-input { width: 100%; max-width: 75ch; }
+
+/* Önizleme: WhatsApp balonuna benzer, düz metin. */
+.qrms-ps-onizleme {
+	max-width: 60ch; margin-top: var(--qa-gap-h4, 8px); padding: 12px 14px;
+	border-radius: 10px; background: #e7f6dd; color: #16231d; border: 1px solid #b9dca3;
+}
+.qrms-ps-onizleme-metin { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: inherit; }
+.qrms-ps-uyari { max-width: 75ch; margin: var(--qa-gap-h4, 8px) 0; padding: 8px 12px; border-left: 4px solid #b32d2e; background: #fcf0f1; color: #5c1314; }
+.qrms-ps-sayac.is-asim { color: #8a2424; font-weight: 700; }
+.qrms-ps-test { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--qa-gap-h4, 8px); }
+.qrms-ps-wrap .submit .button { min-height: 44px; }

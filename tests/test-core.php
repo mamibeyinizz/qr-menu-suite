@@ -3410,12 +3410,12 @@ qrm_pro_reviews_table_exists();
 echo "\nYardımcılar\n";
 
 qrms_test(
-	'on üç modül slug\'ı ve Türkçe isimleri tanımlı',
+	'on dört modül slug\'ı ve Türkçe isimleri tanımlı',
 	function () {
 		$modules = QRMS_Helpers::get_modules();
 
-		qrms_assert_same( 13, count( QRMS_Helpers::MODULE_SLUGS ), 'slug sayısı' );
-		qrms_assert_same( 13, count( $modules ), 'isim sayısı' );
+		qrms_assert_same( 14, count( QRMS_Helpers::MODULE_SLUGS ), 'slug sayısı' );
+		qrms_assert_same( 14, count( $modules ), 'isim sayısı' );
 		qrms_assert_same( 'Servis Paneli', QRMS_Helpers::get_module_name( 'qr-servis-paneli' ), 'servis paneli adı' );
 		qrms_assert_same( 'Menü Performansı', QRMS_Helpers::get_module_name( 'qr-menu-muhendisligi' ), 'menü mühendisliği adı' );
 		qrms_assert_same( array_values( QRMS_Helpers::MODULE_SLUGS ), array_keys( $modules ), 'slug listesi' );

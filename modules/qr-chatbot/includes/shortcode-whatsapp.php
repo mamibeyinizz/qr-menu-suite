@@ -83,6 +83,13 @@ if ( ! function_exists( 'qmo_wa_footer_bas' ) ) {
 			return;
 		}
 
+		// Paket Sipariş açıkken ve ziyaretçinin masa oturumu YOKKEN yüzen düğme
+		// basılmaz; masadaki müşteri düğmeyi her zaman görür. Kapalıyken aynı.
+		if ( function_exists( 'qrms_paket_siparis_aktif_mi' ) && qrms_paket_siparis_aktif_mi()
+			&& qrms_paket_siparis_ziyaretci_uygun_mu() ) {
+			return;
+		}
+
 		$numara = qmo_wa_numara_temizle( qmo_chatbot_ayar( 'qmo_wa_numara' ) );
 		if ( '' === $numara ) {
 			return;
