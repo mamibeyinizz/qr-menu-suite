@@ -98,6 +98,7 @@
 			var panel = dropdown.querySelector( '.qrmenu-options-panel' );
 			if ( panel ) {
 				panel.classList.remove( 'open' );
+				resetPanelPosition( panel );
 			}
 		} );
 
@@ -121,6 +122,10 @@
 		panel.style.bottom = '';
 		panel.style.maxHeight = '';
 		panel.style.maxWidth = '';
+		// positionOpenPanel() satır içi display:flex yazar; kalırsa kapalı panel
+		// görünür kalıp altındaki dokunuşları yakalar (mobil).
+		panel.style.display = '';
+		panel.style.visibility = '';
 	}
 
 	/**
