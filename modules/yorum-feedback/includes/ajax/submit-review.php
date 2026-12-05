@@ -203,5 +203,8 @@ function qrm_pro_ajax_submit_review() {
     }
     $settings = qrm_pro_get_settings();
     $result = qrm_pro_handle_review_submission($settings);
+    if (!$kaynak_iletisim && !empty($result['success']) && function_exists('qrm_bill_panel_puan_verildi_isaretle')) {
+        qrm_bill_panel_puan_verildi_isaretle();
+    }
     wp_send_json($result);
 }

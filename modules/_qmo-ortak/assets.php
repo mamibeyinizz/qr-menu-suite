@@ -326,6 +326,14 @@ if ( ! function_exists( 'qmo_js_verisi_ekle' ) ) {
 				: '';
 		}
 
+		/**
+		 * qmoData'ya modüllerin ek (hafif) yapılandırma eklemesine izin verir.
+		 *
+		 * @param array  $veri   Ön yüze iletilecek veri.
+		 * @param string $handle Script adı.
+		 */
+		$veri = apply_filters( 'qmo_js_verisi', $veri, $handle );
+
 		wp_localize_script( $handle, 'qmoData', $veri );
 	}
 }

@@ -209,6 +209,36 @@ function qrm_pro_admin_settings() {
             </div>
 
             <div class="qrm-card">
+                <h3><?php esc_html_e('Hesap Sonrası Puanlama', 'qrms'); ?></h3>
+                <p class="description">
+                    <?php esc_html_e('Müşteri menüde "Hesap İste" düğmesine bastıktan yaklaşık 1,5 saniye sonra puanlama formu alt panel olarak açılır. Aynı masa oturumunda en fazla bir kez açılır; müşteri puan verdiyse hiç açılmaz.', 'qrms'); ?>
+                </p>
+                <table class="form-table">
+                    <tr>
+                        <th><label for="qrm_bill_panel_enabled"><?php esc_html_e('Hesap istendikten sonra puanlama penceresini göster', 'qrms'); ?></label></th>
+                        <td>
+                            <label>
+                                <input type="checkbox" id="qrm_bill_panel_enabled" name="qrm_bill_panel_enabled" value="1" <?php checked(!empty($settings['qrm_bill_panel_enabled'])); ?>>
+                                <?php esc_html_e('Açık', 'qrms'); ?>
+                            </label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><label for="qrm_bill_panel_form"><?php esc_html_e('Pencerede gösterilecek form', 'qrms'); ?></label></th>
+                        <td>
+                            <select id="qrm_bill_panel_form" name="qrm_bill_panel_form">
+                                <option value="" <?php selected((string) $settings['qrm_bill_panel_form'], ''); ?>><?php esc_html_e('Ana yorum formu', 'qrms'); ?></option>
+                                <?php foreach (qrm_bill_panel_form_choices() as $bp_key => $bp_title) : ?>
+                                    <option value="<?php echo esc_attr($bp_key); ?>" <?php selected((string) $settings['qrm_bill_panel_form'], $bp_key); ?>><?php echo esc_html($bp_title); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <p class="description"><?php esc_html_e('Sayfada "Bizi Değerlendirin" gibi puanlamalı bir özel form kullanıyorsanız onu seçin.', 'qrms'); ?></p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="qrm-card">
                 <h3>Spam Koruması</h3>
                 <p class="description">
                     Aynı ziyaretçi (IP ve girdiği e-posta/telefon üzerinden tanınır) bu süre dolmadan
@@ -414,6 +444,10 @@ function qrm_pro_admin_save_settings() {
     $settings['auto_color_1'] = sanitize_hex_color($_POST['auto_color_1']) ?: $settings['auto_color_1'];
     $settings['auto_color_2'] = sanitize_hex_color($_POST['auto_color_2']) ?: $settings['auto_color_2'];
     $settings['auto_color_3'] = sanitize_hex_color($_POST['auto_color_3']) ?: $settings['auto_color_3'];
+
+    $settings['qrm_bill_panel_enabled'] = isset($_POST['qrm_bill_panel_enabled']) ? 1 : 0;
+    $bp_form = isset($_POST['qrm_bill_panel_form']) ? sanitize_key(wp_unslash($_POST['qrm_bill_panel_form'])) : '';
+    $settings['qrm_bill_panel_form'] = ($bp_form !== '' && array_key_exists($bp_form, qrm_bill_panel_form_choices())) ? $bp_form : '';
 
     // 0 = kapalı, üst sınır 1 gün.
     $settings['qrm_spam_cooldown_minutes'] = max(0, min(1440, intval($_POST['qrm_spam_cooldown_minutes'])));

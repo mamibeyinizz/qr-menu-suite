@@ -522,10 +522,17 @@ function qrm_pro_render_form_script($settings, $js_limit = 0, $has_list = true, 
         }
         <?php endif; ?>
 
-        document.addEventListener('DOMContentLoaded', function() {
+        function qrmBoot() {
             initReviewForm();
             <?php if ($has_list): ?>initReviewsList();<?php endif; ?>
-        });
+        }
+        // Betik sayfa yüklendikten sonra enjekte edilirse (hesap sonrası puanlama paneli)
+        // DOMContentLoaded çoktan geçmiştir; hemen çalıştır.
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', qrmBoot);
+        } else {
+            qrmBoot();
+        }
     })();
     <?php
     return qrm_pro_queue_form_script(ob_get_clean(), $script_id);

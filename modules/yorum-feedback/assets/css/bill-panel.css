@@ -1,0 +1,291 @@
+/**
+ * Hesap sonrası puanlama paneli — yalnızca panel açılırken yüklenir.
+ * Mobilde alt panel, geniş ekranda ortalanmış modal. Form renkleri
+ * formun kendi stil bloğundan gelir; burada yalnızca çerçeve vardır.
+ */
+html.qrm-bp-kilit {
+	overflow: hidden;
+}
+
+/* Çağrı bildirimi (10000) panelin üstünde kalsın; ödül penceresi (999999) da üstte. */
+.qrm-bp {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	padding-bottom: var( --qrm-bp-alt, 0px );
+	background: rgba( 15, 23, 42, 0.55 );
+	animation: qrm-bp-fade 0.2s ease both;
+}
+
+.qrm-bp__kutu {
+	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 560px;
+	/* Alt çağrı çubuğunun (JS ölçer: --qrm-bp-alt) üstünde durur, kapatmaz. */
+	max-height: calc( 100vh - var( --qrm-bp-alt, 0px ) - 12px );
+	max-height: calc( 100dvh - var( --qrm-bp-alt, 0px ) - 12px );
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	padding: 0;
+	border-radius: 18px 18px 0 0;
+	background: var( --qrm-bp-bg, #fff );
+	/* Site teması koyu olsa da panel zemini açıktır; yazı rengini miras bırakma. */
+	color: var( --qrm-bp-text, #1e293b );
+	box-shadow: 0 -8px 32px rgba( 0, 0, 0, 0.18 );
+	animation: qrm-bp-yukari 0.28s ease both;
+	outline: 0;
+}
+
+.qrm-bp__kutu *,
+.qrm-bp__kutu *::before,
+.qrm-bp__kutu *::after {
+	box-sizing: border-box;
+}
+
+.qrm-bp__kapat {
+	position: absolute;
+	top: 8px;
+	right: 10px;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba( 15, 23, 42, 0.08 );
+	color: var( --qrm-bp-text, #1e293b );
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.qrm-bp__kapat:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+/* Panel açıkken yüzen WhatsApp/chatbot balonları formun üstünü kapatmasın.
+   Çağrı bildirimi ve alt çağrı çubuğuna dokunulmaz. */
+body:has( .qrm-bp ) .qmo-wa-fab,
+body:has( .qrm-bp ) .gemini-chat-toggle-btn,
+body:has( .qrm-bp ) .gemini-teaser {
+	visibility: hidden;
+}
+
+/* Formun kendi kutu çerçevesi/gölgesi panelin içinde çift çerçeve yapmasın
+   (form stil blokları daha özgül olduğu için !important). */
+.qrm-bp__icerik .qrm-form-box,
+.qrm-bp__icerik .qrm-cf-form {
+	margin: 0 !important;
+	box-shadow: none !important;
+	border: 0 !important;
+	padding: 0 !important;
+	background: transparent !important;
+	border-radius: 0 !important;
+	scroll-margin-top: 48px;
+}
+
+.qrm-bp__icerik .qrm-wrap-full {
+	max-width: none;
+	margin: 0;
+}
+
+@media ( min-width: 640px ) {
+	.qrm-bp {
+		align-items: center;
+		padding: 24px;
+	}
+
+	.qrm-bp__kutu {
+		border-radius: 18px;
+		padding: 26px 22px 20px;
+		animation-name: qrm-bp-belir;
+	}
+}
+
+@keyframes qrm-bp-fade {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+@keyframes qrm-bp-yukari {
+	from { transform: translateY( 40px ); opacity: 0; }
+	to { transform: translateY( 0 ); opacity: 1; }
+}
+
+@keyframes qrm-bp-belir {
+	from { transform: scale( 0.96 ); opacity: 0; }
+	to { transform: scale( 1 ); opacity: 1; }
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.qrm-bp,
+	.qrm-bp__kutu {
+		animation: none;
+	}
+}
+
+
+/* ── İçerik: kayan alan + yapışkan gezinme ─────────────────────────────── */
+.qrm-bp__icerik {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+	padding: 14px 16px 0;
+}
+
+/* Başlık × ile çakışmasın; daha kompakt. */
+.qrm-bp__icerik h3 {
+	margin: 0 40px 12px !important;
+	font-size: 18px !important;
+	line-height: 1.25;
+	text-align: center;
+}
+
+.qrm-bp__icerik .qrm-cf-desc {
+	margin: 0 0 12px;
+	font-size: 13px;
+}
+
+/* Adım çubuğu: daha az yer, kırpılma yok. */
+.qrm-bp__icerik .qrm-steps-head {
+	margin-bottom: 12px !important;
+}
+
+.qrm-bp__icerik .qrm-steps-track {
+	padding: 6px 2px 2px;
+	overflow: visible;
+}
+
+.qrm-bp__icerik .qrm-step-item {
+	gap: 4px;
+}
+
+.qrm-bp__icerik .qrm-step-label {
+	min-height: 0;
+	font-size: 11px;
+}
+
+/* Puanlama satırları: 5 kriter kaydırmadan sığsın. */
+.qrm-bp__icerik .qrm-multi-rating {
+	padding: 12px !important;
+	gap: 8px !important;
+	margin-bottom: 0;
+}
+
+.qrm-bp__icerik .qrm-rating-row,
+.qrm-bp__icerik .qrm-rating-row.qrm-ac {
+	padding: 4px 10px !important;
+	justify-content: center;
+	gap: 0 12px;
+}
+
+.qrm-bp__icerik .qrm-rating-row > span:empty {
+	display: none;
+}
+
+.qrm-bp__icerik .qrm-rating-row > span {
+	font-size: 14px;
+	line-height: 1.3;
+}
+
+.qrm-bp__icerik .qrm-rating-stars {
+	gap: 6px;
+}
+
+.qrm-bp__icerik .qrm-rating-stars label {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 44px;
+	min-height: 44px;
+	font-size: 30px !important;
+}
+
+/* Hover büyütmesi dokunmatikte "takılı" kalıyor; yalnızca imleçli cihazda. */
+@media ( hover: none ) {
+	.qrm-bp__icerik .qrm-rating-stars label:hover {
+		transform: none;
+	}
+
+	.qrm-bp__icerik .qrm-rating-stars label:hover,
+	.qrm-bp__icerik .qrm-rating-stars label:hover ~ label {
+		color: #cbd5e1;
+	}
+
+	.qrm-bp__icerik .qrm-rating-stars input:checked ~ label {
+		color: #f59e0b;
+	}
+}
+
+/* DEVAM ET / GÖNDER her zaman görünür: içerik kayarken altta yapışık. */
+.qrm-bp__icerik .qrm-steps-nav {
+	position: sticky;
+	bottom: 0;
+	z-index: 2;
+	margin: 12px -16px 0 !important;
+	padding: 10px 16px calc( 12px + env( safe-area-inset-bottom, 0px ) );
+	background: var( --qrm-bp-bg, #fff );
+	box-shadow: 0 -6px 12px -8px rgba( 15, 23, 42, 0.25 );
+}
+
+.qrm-bp__icerik .qrm-btn,
+.qrm-bp__icerik .qrm-btn-secondary {
+	padding-top: 13px !important;
+	padding-bottom: 13px !important;
+	font-size: 15px;
+}
+
+/* Form kutusunun kendi dış boşlukları. */
+.qrm-bp__icerik .qrm-cf-scope,
+.qrm-bp__icerik .qrm-wrap-full {
+	margin: 0;
+	padding: 0;
+}
+
+/* Adım 2 (bilgi alanları): daha sıkı boşluklar, daha alçak alanlar. */
+.qrm-bp__icerik .qrm-input-row {
+	gap: 10px !important;
+}
+
+.qrm-bp__icerik .qrm-input-group {
+	margin-bottom: 4px !important;
+}
+
+.qrm-bp__icerik .qrm-input-group label {
+	margin-bottom: 4px !important;
+	font-size: 14px !important;
+}
+
+.qrm-bp__icerik input[type='text'],
+.qrm-bp__icerik input[type='email'],
+.qrm-bp__icerik input[type='tel'],
+.qrm-bp__icerik input[type='number'],
+.qrm-bp__icerik select {
+	padding: 11px 14px !important;
+	font-size: 16px !important; /* iOS odaklanınca yakınlaşmasın */
+}
+
+.qrm-bp__icerik textarea {
+	min-height: 84px !important;
+	height: 84px;
+	padding: 11px 14px !important;
+	font-size: 16px !important;
+}
+
+/* Etiketsiz satırda yıldızlar ortalansın. */
+.qrm-bp__icerik .qrm-rating-stars {
+	flex: 0 1 auto;
+	margin: 0 auto;
+}

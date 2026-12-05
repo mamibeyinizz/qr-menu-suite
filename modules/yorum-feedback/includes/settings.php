@@ -210,6 +210,10 @@ function qrm_pro_default_settings() {
         'auto_color_3' => '#f59e0b',
         // İletişim Formu (ayrı shortcode, yorum listesi/ortalama olmadan)
         'contact_form_title' => 'Bize Ulaşın',
+        // Hesap istendikten sonra puanlama penceresi (alt panel). Varsayılan açık.
+        // qrm_bill_panel_form: boş = ana yorum formu, doluysa puanlamalı özel formun anahtarı.
+        'qrm_bill_panel_enabled' => 1,
+        'qrm_bill_panel_form'    => '',
         // Spam koruması: aynı kişi kaç dakikada bir form gönderebilir (0 = kapalı).
         // Tüm formlar için geçerlidir; yetkili kullanıcılar (edit_posts) muaftır.
         'qrm_spam_cooldown_minutes' => 10,
