@@ -177,40 +177,68 @@ body:has( .qrm-bp ) .gemini-teaser {
 	font-size: 11px;
 }
 
-/* Puanlama satırları: 5 kriter kaydırmadan sığsın. */
+/* Puanlama satırları: solda kriter adı, sağda yıldızlar — tek satır, 5 kriter
+   kaydırmadan sığar. Ağır kutu/çerçeve yok, ince ayraç var. */
 .qrm-bp__icerik .qrm-multi-rating {
-	padding: 12px !important;
-	gap: 8px !important;
+	padding: 4px 0 !important;
+	gap: 0 !important;
 	margin-bottom: 0;
+	background: transparent !important;
+	border-radius: 0 !important;
 }
 
 .qrm-bp__icerik .qrm-rating-row,
 .qrm-bp__icerik .qrm-rating-row.qrm-ac {
-	padding: 4px 10px !important;
-	justify-content: center;
-	gap: 0 12px;
+	flex-wrap: nowrap !important;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 2px !important;
+	border: 0 !important;
+	border-bottom: 1px solid rgba( 15, 23, 42, 0.08 ) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
 }
 
-.qrm-bp__icerik .qrm-rating-row > span:empty {
-	display: none;
+.qrm-bp__icerik .qrm-rating-row:last-child {
+	border-bottom: 0 !important;
 }
 
 .qrm-bp__icerik .qrm-rating-row > span {
-	font-size: 14px;
-	line-height: 1.3;
+	flex: 1 1 0;
+	min-width: 0;
+	font-size: 14px !important;
+	font-weight: 600;
+	line-height: 1.25 !important;
+	text-align: left;
 }
 
 .qrm-bp__icerik .qrm-rating-stars {
-	gap: 6px;
+	flex: 0 0 auto;
+	margin: 0;
+	gap: 0;
 }
 
 .qrm-bp__icerik .qrm-rating-stars label {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-width: 44px;
-	min-height: 44px;
-	font-size: 30px !important;
+	width: 34px !important;
+	min-width: 34px;
+	height: 44px !important;
+	font-size: 26px !important;
+	line-height: 1 !important;
+}
+
+/* Çok dar ekranda etiket üstte, yıldızlar altta. */
+@media ( max-width: 340px ) {
+	.qrm-bp__icerik .qrm-rating-row {
+		flex-wrap: wrap !important;
+	}
+
+	.qrm-bp__icerik .qrm-rating-row > span {
+		flex-basis: 100%;
+	}
 }
 
 /* Hover büyütmesi dokunmatikte "takılı" kalıyor; yalnızca imleçli cihazda. */
@@ -282,10 +310,4 @@ body:has( .qrm-bp ) .gemini-teaser {
 	height: 84px;
 	padding: 11px 14px !important;
 	font-size: 16px !important;
-}
-
-/* Etiketsiz satırda yıldızlar ortalansın. */
-.qrm-bp__icerik .qrm-rating-stars {
-	flex: 0 1 auto;
-	margin: 0 auto;
 }

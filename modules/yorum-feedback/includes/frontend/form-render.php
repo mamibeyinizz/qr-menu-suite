@@ -45,6 +45,12 @@ function qrm_pro_render_rating_criteria($settings, &$ac_index) {
                 continue;
             }
             $c_name   = qrm_ceviri_option('qrm_settings.crit_' . $i . '_name', $settings['crit_' . $i . '_name']);
+            if (trim((string) $c_name) === '') {
+                // Ayarda ad boş bırakılmışsa etiketsiz (neyin puanlandığı belli olmayan)
+                // satır yerine varsayılan kriter adı gösterilir.
+                $varsayilan = qrm_pro_default_settings();
+                $c_name     = $varsayilan['crit_' . $i . '_name'];
+            }
             $ac_attr  = qrm_pro_auto_color_style($settings, $ac_index);
             $ac_class = $ac_attr ? ' qrm-ac' : '';
             echo '<div class="qrm-rating-row' . $ac_class . '"' . $ac_attr . '>
