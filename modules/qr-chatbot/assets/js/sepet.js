@@ -318,6 +318,9 @@
 	}
 
 	function ac() {
+		// Sepet başka betikten de yazılabilir (chatbot "Sepete Ekle");
+		// çekmece her açılışta güncel durumdan çizilir.
+		ciz();
 		ov.classList.add( 'qmo-on' );
 		dr.classList.add( 'qmo-on' );
 	}
