@@ -120,6 +120,8 @@ try {
 	await page.goto( `${ URL }/ayarlar` );
 	await page.selectOption( 'select[name="auto_approve_rating"]', '4' );
 	await page.selectOption( 'select[name="reviews_per_page"]', '5' );
+	// Spam/renk/vardiya/trend kartları "Gelişmiş" olarak katlı gelir; kullanıcı gibi aç.
+	for ( const s of await page.$$( 'details.qrm-set-adv > summary' ) ) await s.click();
 	await page.fill( 'input[name="qrm_spam_cooldown_minutes"]', '30' );
 	await page.evaluate( () => {
 		[ '#aa0001', '#aa0002', '#aa0003' ].forEach( ( c, i ) => { document.querySelector( `input[name="auto_color_${ i + 1 }"]` ).value = c; } );
@@ -181,7 +183,7 @@ try {
 	}
 	// Geçerli alanlar + adım etiketi hiç yok → etiketler korunur.
 	await page.goto( `${ URL }/form` );
-	await page.evaluate( () => document.querySelectorAll( '#qrm-fb-step-labels input' ).forEach( ( i ) => i.remove() ) );
+	await page.evaluate( () => document.querySelectorAll( '.qrm-fb-step-name' ).forEach( ( i ) => i.remove() ) );
 	await Promise.all( [ page.waitForNavigation(), page.click( 'button[name="qrm_cf_save_form"]' ) ] );
 	esit( ikinci.settings.qrm_review_form_layout.step_labels, ( await durum() ).settings.qrm_review_form_layout.step_labels, 'adım etiketi POST\'ta yoksa mevcut etiketler korunur' );
 

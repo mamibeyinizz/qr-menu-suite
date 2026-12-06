@@ -35,7 +35,14 @@ function qrm_pro_default_step_labels() {
 }
 
 /**
- * Yorum formu adım etiketi (qrm_step_labels + qrm_ceviri_review).
+ * Yorum formu adım etiketi. Tek kaynak: qrm_review_form_layout
+ * (step_labels + summary_label), çeviri qrm_ceviri_review ile.
+ *
+ * Kayıtlı düzen yokken (sabit sıra) etiket, düzenleyicinin gösterdiği adım
+ * numarasından okunur: puanlama 1, yorum 2, bilgiler 3. Kayıtlı düzende
+ * numaralı etiketi çağıran taraf okur; buradan yalnızca varsayılan döner.
+ * Geçiş (qrm_pro_migrate_step_labels) henüz çalışmadıysa eski
+ * qrm_step_labels değeri yedek olarak okunur.
  *
  * @param string $key     rating|comment|info|summary
  * @param array  $settings
@@ -43,9 +50,19 @@ function qrm_pro_default_step_labels() {
  */
 function qrm_pro_step_label($key, $settings) {
     $defaults = qrm_pro_default_step_labels();
-    $labels   = (isset($settings['qrm_step_labels']) && is_array($settings['qrm_step_labels']))
-        ? $settings['qrm_step_labels'] : [];
-    $raw = isset($labels[$key]) ? trim((string) $labels[$key]) : '';
+    $raw = '';
+    if (function_exists('qrm_pro_get_review_form_layout')) {
+        $layout = qrm_pro_get_review_form_layout($settings);
+        if ($key === 'summary') {
+            $raw = trim((string) $layout['summary_label']);
+        } elseif (!qrm_pro_review_form_layout_is_custom($layout)) {
+            $sn  = qrm_pro_fixed_step_no($key);
+            $raw = ($sn && isset($layout['step_labels'][$sn])) ? trim((string) $layout['step_labels'][$sn]) : '';
+        }
+    }
+    if ($raw === '' && isset($settings['qrm_step_labels'][$key]) && is_scalar($settings['qrm_step_labels'][$key])) {
+        $raw = trim((string) $settings['qrm_step_labels'][$key]);
+    }
     if ($raw === '' && isset($defaults[$key])) {
         $raw = $defaults[$key];
     }

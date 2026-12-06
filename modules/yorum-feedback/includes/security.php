@@ -36,7 +36,11 @@ function qrm_pro_make_captcha() {
     // Zaman tuzağı (qrm_pro_check_ts_token) formun 1 saate kadar açık
     // kalmasına izin veriyor; captcha ömrü o toleransla çelişmesin diye aynı
     // süreye ayarlandı.
-    set_transient('qrm_captcha_' . $id, (int) ($a + $b), HOUR_IN_SECONDS);
+    // Yönetici önizlemesi (qrm_cf_builder_preview) gönderilemez; her
+    // yenilemede veritabanına geçici kayıt yazılmasın.
+    if (empty($GLOBALS['qrm_pro_onizleme'])) {
+        set_transient('qrm_captcha_' . $id, (int) ($a + $b), HOUR_IN_SECONDS);
+    }
 
     return [
         'a'    => $a,

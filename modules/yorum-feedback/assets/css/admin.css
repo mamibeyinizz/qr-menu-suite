@@ -1894,3 +1894,33 @@
 
 /* Liste / Rapor sekmeleri: kısa etiketlerde de yeterli yatay hedef */
 .qrm-reviews-screen .nav-tab-wrapper .nav-tab { min-width: 56px; text-align: center; box-sizing: border-box; }
+
+/* --------------------------------------------------------------------------
+ * Ayarlar & Puanlama: bölümler, bölüm gezintisi, katlanır gelişmiş kartlar
+ * ------------------------------------------------------------------------ */
+.qrm-pro-wrap .qrm-set-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 24px; }
+.qrm-pro-wrap .qrm-set-nav a {
+	display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; box-sizing: border-box;
+	border: 1px solid #d5ddd8; border-radius: 999px; background: #fff; color: #173226;
+	font-weight: 700; text-decoration: none;
+}
+.qrm-pro-wrap .qrm-set-nav a:hover, .qrm-pro-wrap .qrm-set-nav a:focus-visible { border-color: #173226; background: #f2f6f3; }
+.qrm-pro-wrap .qrm-set-section { margin: 0 0 32px; scroll-margin-top: 120px; }
+.qrm-pro-wrap .qrm-set-section-title { margin: 0 0 4px; }
+.qrm-pro-wrap .qrm-set-section-desc { margin: 0 0 16px; color: #4b5a52; max-width: 70ch; }
+.qrm-pro-wrap details.qrm-set-adv > summary {
+	display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none;
+}
+.qrm-pro-wrap details.qrm-set-adv > summary::-webkit-details-marker { display: none; }
+.qrm-pro-wrap details.qrm-set-adv > summary::before {
+	content: ""; flex: 0 0 auto; width: 8px; height: 8px; margin-inline-end: 2px;
+	border-right: 2px solid #4b5a52; border-bottom: 2px solid #4b5a52; transform: rotate(-45deg); transition: transform .15s ease;
+}
+.qrm-pro-wrap details.qrm-set-adv[open] > summary::before { transform: rotate(45deg); }
+.qrm-pro-wrap details.qrm-set-adv > summary h3 { margin: 0; }
+.qrm-pro-wrap .qrm-set-adv-tag {
+	font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+	color: #4b5a52; background: #eef2ef; border-radius: 999px; padding: 3px 10px;
+}
+.qrm-pro-wrap details.qrm-set-adv[open] > summary { margin-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) { .qrm-pro-wrap details.qrm-set-adv > summary::before { transition: none; } }

@@ -52,6 +52,17 @@ function qrm_pro_admin_settings() {
         <form method="POST">
             <?php wp_nonce_field('qrm_save_review_form_settings'); ?>
 
+            <nav class="qrm-set-nav" aria-label="Ayar bölümleri">
+                <a href="#qrm-set-puanlama">Puanlama ve form</a>
+                <a href="#qrm-set-liste">Yorum listesi</a>
+                <a href="#qrm-set-onay">Onay ve gizlilik</a>
+                <a href="#qrm-set-guvenlik">Güvenlik</a>
+                <a href="#qrm-set-rapor">Raporlama</a>
+            </nav>
+
+            <section class="qrm-set-section" id="qrm-set-puanlama" aria-labelledby="qrm-set-puanlama-h">
+                <h2 class="qrm-set-section-title" id="qrm-set-puanlama-h">Puanlama ve form</h2>
+                <p class="qrm-set-section-desc">Müşterinin doldurduğu yorum formunda neyin sorulacağı ve formun nasıl görüneceği. Alanlar ve adımlar Formlar sayfasındaki düzenleyicide.</p>
             <div class="qrm-card-row">
                 <div class="qrm-card">
                     <h3>Puanlama Kriterleri</h3>
@@ -96,6 +107,104 @@ function qrm_pro_admin_settings() {
                                 </select>
                             </td>
                         </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="qrm-card">
+                <h3><?php esc_html_e('Yorum Görseli Yükleme', 'qrms'); ?></h3>
+                <p class="description">
+                    <?php esc_html_e('Müşteriler yorum formundan fotoğraf ekleyebilir. Kapalıyken form ve akış eskisiyle aynıdır.', 'qrms'); ?>
+                </p>
+                <table class="form-table">
+                    <tr>
+                        <th><?php esc_html_e('Görsel yükleme', 'qrms'); ?></th>
+                        <td>
+                            <label>
+                                <input type="checkbox" name="qrm_media_enabled" value="1" <?php checked(!empty($settings['qrm_media_enabled'])); ?>>
+                                <?php esc_html_e('Yorum formunda fotoğraf yüklemeye izin ver', 'qrms'); ?>
+                            </label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><label for="qrm_media_max_files"><?php esc_html_e('Azami dosya sayısı', 'qrms'); ?></label></th>
+                        <td>
+                            <input type="number" id="qrm_media_max_files" name="qrm_media_max_files" min="1" max="5" step="1"
+                                   class="small-text" value="<?php echo esc_attr((string) max(1, min(5, (int) $settings['qrm_media_max_files']))); ?>">
+                            <p class="description"><?php esc_html_e('Varsayılan 2, üst sınır 5.', 'qrms'); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><label for="qrm_media_max_mb"><?php esc_html_e('Dosya başına azami boyut (MB)', 'qrms'); ?></label></th>
+                        <td>
+                            <input type="number" id="qrm_media_max_mb" name="qrm_media_max_mb" min="1" max="8" step="1"
+                                   class="small-text" value="<?php echo esc_attr((string) max(1, min(8, (int) $settings['qrm_media_max_mb']))); ?>">
+                            <p class="description"><?php esc_html_e('Varsayılan 3 MB, üst sınır 8 MB. Yalnızca JPEG, PNG ve WebP.', 'qrms'); ?></p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="qrm-card">
+                <h3><?php esc_html_e('Hesap Sonrası Puanlama', 'qrms'); ?></h3>
+                <p class="description">
+                    <?php esc_html_e('Müşteri menüde "Hesap İste" düğmesine bastıktan yaklaşık 1,5 saniye sonra puanlama formu alt panel olarak açılır. Aynı masa oturumunda en fazla bir kez açılır; müşteri puan verdiyse hiç açılmaz.', 'qrms'); ?>
+                </p>
+                <table class="form-table">
+                    <tr>
+                        <th><label for="qrm_bill_panel_enabled"><?php esc_html_e('Hesap istendikten sonra puanlama penceresini göster', 'qrms'); ?></label></th>
+                        <td>
+                            <label>
+                                <input type="checkbox" id="qrm_bill_panel_enabled" name="qrm_bill_panel_enabled" value="1" <?php checked(!empty($settings['qrm_bill_panel_enabled'])); ?>>
+                                <?php esc_html_e('Açık', 'qrms'); ?>
+                            </label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><label for="qrm_bill_panel_form"><?php esc_html_e('Pencerede gösterilecek form', 'qrms'); ?></label></th>
+                        <td>
+                            <select id="qrm_bill_panel_form" name="qrm_bill_panel_form">
+                                <option value="" <?php selected((string) $settings['qrm_bill_panel_form'], ''); ?>><?php esc_html_e('Ana yorum formu', 'qrms'); ?></option>
+                                <?php foreach (qrm_bill_panel_form_choices() as $bp_key => $bp_title) : ?>
+                                    <option value="<?php echo esc_attr($bp_key); ?>" <?php selected((string) $settings['qrm_bill_panel_form'], $bp_key); ?>><?php echo esc_html($bp_title); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <p class="description"><?php esc_html_e('Sayfada "Bizi Değerlendirin" gibi puanlamalı bir özel form kullanıyorsanız onu seçin.', 'qrms'); ?></p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <details class="qrm-card qrm-set-adv">
+                <summary><h3>Otomatik Renklendirme</h3> <span class="qrm-set-adv-tag">Gelişmiş</span></summary>
+                <p class="description">Açıldığında formdaki tüm alanlar (puanlama kriterleri ve bilgi alanları) aşağıdaki üç rengi sırayla kullanır.</p>
+                <table class="form-table">
+                    <tr>
+                        <th><label>Aktif Et</label></th>
+                        <td><label><input type="checkbox" name="auto_color_enabled" value="1" <?php checked($settings['auto_color_enabled'], 1); ?>> Otomatik renklendirmeyi etkinleştir</label></td>
+                    </tr>
+                    <tr>
+                        <th><label>Renk 1</label></th>
+                        <td><input type="text" name="auto_color_1" class="qrm-color-picker" value="<?php echo esc_attr($settings['auto_color_1']); ?>"></td>
+                    </tr>
+                    <tr>
+                        <th><label>Renk 2</label></th>
+                        <td><input type="text" name="auto_color_2" class="qrm-color-picker" value="<?php echo esc_attr($settings['auto_color_2']); ?>"></td>
+                    </tr>
+                    <tr>
+                        <th><label>Renk 3</label></th>
+                        <td><input type="text" name="auto_color_3" class="qrm-color-picker" value="<?php echo esc_attr($settings['auto_color_3']); ?>"></td>
+                    </tr>
+                </table>
+            </details>
+            </section>
+
+            <section class="qrm-set-section" id="qrm-set-liste" aria-labelledby="qrm-set-liste-h">
+                <h2 class="qrm-set-section-title" id="qrm-set-liste-h">Yorum listesi</h2>
+                <p class="qrm-set-section-desc">Onaylanan yorumların menü sayfasında nasıl ve kaç tane gösterileceği.</p>
+                <div class="qrm-card">
+                    <h3>Liste ve puan özeti</h3>
+                    <table class="form-table">
                         <tr>
                             <th><label for="qrm_reviews_per_page">Sayfada Gösterilecek Yorum</label></th>
                             <td>
@@ -152,6 +261,16 @@ function qrm_pro_admin_settings() {
                                 <p class="description"><?php esc_html_e('Yalnızca önyüzdeki puan özeti widget\'ını etkiler. Yönetici yorum listesindeki kırılım her zaman görünür.', 'qrms'); ?></p>
                             </td>
                         </tr>
+                    </table>
+                </div>
+            </section>
+
+            <section class="qrm-set-section" id="qrm-set-onay" aria-labelledby="qrm-set-onay-h">
+                <h2 class="qrm-set-section-title" id="qrm-set-onay-h">Onay ve gizlilik</h2>
+                <p class="qrm-set-section-desc">Yorumların yayına çıkış kuralı ve kişisel verilerle ilgili tercihler.</p>
+                <div class="qrm-card">
+                    <h3>Yayın onayı</h3>
+                    <table class="form-table">
                         <tr>
                             <th><label for="qrm_auto_approve">Otomatik Onay</label></th>
                             <td>
@@ -161,101 +280,8 @@ function qrm_pro_admin_settings() {
                                 </select>
                             </td>
                         </tr>
-                        <tr>
-                            <th>Çok Adımlı Form</th>
-                            <td>
-                                <label><input type="checkbox" name="qrm_steps_summary_enabled" value="1" <?php checked(!empty($settings['qrm_steps_summary_enabled'])); ?>> Gönderimden önce özet adımı göster (opsiyonel 4. adım)</label>
-                                <p class="description">Kapalıyken form en fazla 3 adımda tamamlanır (puanlama → yorum → bilgiler).</p>
-                            </td>
-                        </tr>
-                        <?php
-                        $step_label_keys = ['rating' => 'Puanlama', 'comment' => 'Yorumunuz', 'info' => 'Bilgileriniz', 'summary' => 'Gönder'];
-                        $saved_labels = isset($settings['qrm_step_labels']) && is_array($settings['qrm_step_labels']) ? $settings['qrm_step_labels'] : [];
-                        foreach ($step_label_keys as $lk => $default_lbl): ?>
-                        <tr>
-                            <th><label for="qrm_step_label_<?php echo esc_attr($lk); ?>">Adım: <?php echo esc_html($default_lbl); ?></label></th>
-                            <td>
-                                <input type="text" id="qrm_step_label_<?php echo esc_attr($lk); ?>" name="qrm_step_labels[<?php echo esc_attr($lk); ?>]" class="regular-text"
-                                       value="<?php echo esc_attr(isset($saved_labels[$lk]) ? $saved_labels[$lk] : ''); ?>"
-                                       placeholder="<?php echo esc_attr($default_lbl); ?>">
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
                     </table>
                 </div>
-            </div>
-
-            <div class="qrm-card">
-                <h3>Otomatik Renklendirme</h3>
-                <p class="description">Açıldığında formdaki tüm alanlar (puanlama kriterleri ve bilgi alanları) aşağıdaki üç rengi sırayla kullanır.</p>
-                <table class="form-table">
-                    <tr>
-                        <th><label>Aktif Et</label></th>
-                        <td><label><input type="checkbox" name="auto_color_enabled" value="1" <?php checked($settings['auto_color_enabled'], 1); ?>> Otomatik renklendirmeyi etkinleştir</label></td>
-                    </tr>
-                    <tr>
-                        <th><label>Renk 1</label></th>
-                        <td><input type="text" name="auto_color_1" class="qrm-color-picker" value="<?php echo esc_attr($settings['auto_color_1']); ?>"></td>
-                    </tr>
-                    <tr>
-                        <th><label>Renk 2</label></th>
-                        <td><input type="text" name="auto_color_2" class="qrm-color-picker" value="<?php echo esc_attr($settings['auto_color_2']); ?>"></td>
-                    </tr>
-                    <tr>
-                        <th><label>Renk 3</label></th>
-                        <td><input type="text" name="auto_color_3" class="qrm-color-picker" value="<?php echo esc_attr($settings['auto_color_3']); ?>"></td>
-                    </tr>
-                </table>
-            </div>
-
-            <div class="qrm-card">
-                <h3><?php esc_html_e('Hesap Sonrası Puanlama', 'qrms'); ?></h3>
-                <p class="description">
-                    <?php esc_html_e('Müşteri menüde "Hesap İste" düğmesine bastıktan yaklaşık 1,5 saniye sonra puanlama formu alt panel olarak açılır. Aynı masa oturumunda en fazla bir kez açılır; müşteri puan verdiyse hiç açılmaz.', 'qrms'); ?>
-                </p>
-                <table class="form-table">
-                    <tr>
-                        <th><label for="qrm_bill_panel_enabled"><?php esc_html_e('Hesap istendikten sonra puanlama penceresini göster', 'qrms'); ?></label></th>
-                        <td>
-                            <label>
-                                <input type="checkbox" id="qrm_bill_panel_enabled" name="qrm_bill_panel_enabled" value="1" <?php checked(!empty($settings['qrm_bill_panel_enabled'])); ?>>
-                                <?php esc_html_e('Açık', 'qrms'); ?>
-                            </label>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><label for="qrm_bill_panel_form"><?php esc_html_e('Pencerede gösterilecek form', 'qrms'); ?></label></th>
-                        <td>
-                            <select id="qrm_bill_panel_form" name="qrm_bill_panel_form">
-                                <option value="" <?php selected((string) $settings['qrm_bill_panel_form'], ''); ?>><?php esc_html_e('Ana yorum formu', 'qrms'); ?></option>
-                                <?php foreach (qrm_bill_panel_form_choices() as $bp_key => $bp_title) : ?>
-                                    <option value="<?php echo esc_attr($bp_key); ?>" <?php selected((string) $settings['qrm_bill_panel_form'], $bp_key); ?>><?php echo esc_html($bp_title); ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                            <p class="description"><?php esc_html_e('Sayfada "Bizi Değerlendirin" gibi puanlamalı bir özel form kullanıyorsanız onu seçin.', 'qrms'); ?></p>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-
-            <div class="qrm-card">
-                <h3>Spam Koruması</h3>
-                <p class="description">
-                    Aynı ziyaretçi (IP ve girdiği e-posta/telefon üzerinden tanınır) bu süre dolmadan
-                    ikinci bir form gönderemez. Yorum, iletişim ve özel formların hepsinde geçerlidir.
-                    Yönetici ve editörler bu kısıttan muaftır.
-                </p>
-                <table class="form-table">
-                    <tr>
-                        <th><label for="qrm_spam_cooldown_minutes">Gönderimler arası bekleme</label></th>
-                        <td>
-                            <input type="number" id="qrm_spam_cooldown_minutes" name="qrm_spam_cooldown_minutes" min="0" max="1440" step="1"
-                                   class="small-text" value="<?php echo intval($settings['qrm_spam_cooldown_minutes']); ?>"> dakika
-                            <p class="description">Varsayılan 10 dakika. <code>0</code> yazarsanız kapanır (honeypot ve güvenlik sorusu çalışmaya devam eder).</p>
-                        </td>
-                    </tr>
-                </table>
-            </div>
 
             <div class="qrm-card">
                 <h3><?php esc_html_e('KVKK / Pazarlama İzni', 'qrms'); ?></h3>
@@ -307,43 +333,36 @@ function qrm_pro_admin_settings() {
                     </tr>
                 </table>
             </div>
+            </section>
 
-            <div class="qrm-card">
-                <h3><?php esc_html_e('Yorum Görseli Yükleme', 'qrms'); ?></h3>
+            <section class="qrm-set-section" id="qrm-set-guvenlik" aria-labelledby="qrm-set-guvenlik-h">
+                <h2 class="qrm-set-section-title" id="qrm-set-guvenlik-h">Güvenlik</h2>
+                <p class="qrm-set-section-desc">Aynı kişinin arka arkaya form göndermesini sınırlar.</p>
+            <details class="qrm-card qrm-set-adv">
+                <summary><h3>Spam Koruması</h3> <span class="qrm-set-adv-tag">Gelişmiş</span></summary>
                 <p class="description">
-                    <?php esc_html_e('Müşteriler yorum formundan fotoğraf ekleyebilir. Kapalıyken form ve akış eskisiyle aynıdır.', 'qrms'); ?>
+                    Aynı ziyaretçi (IP ve girdiği e-posta/telefon üzerinden tanınır) bu süre dolmadan
+                    ikinci bir form gönderemez. Yorum, iletişim ve özel formların hepsinde geçerlidir.
+                    Yönetici ve editörler bu kısıttan muaftır.
                 </p>
                 <table class="form-table">
                     <tr>
-                        <th><?php esc_html_e('Görsel yükleme', 'qrms'); ?></th>
+                        <th><label for="qrm_spam_cooldown_minutes">Gönderimler arası bekleme</label></th>
                         <td>
-                            <label>
-                                <input type="checkbox" name="qrm_media_enabled" value="1" <?php checked(!empty($settings['qrm_media_enabled'])); ?>>
-                                <?php esc_html_e('Yorum formunda fotoğraf yüklemeye izin ver', 'qrms'); ?>
-                            </label>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><label for="qrm_media_max_files"><?php esc_html_e('Azami dosya sayısı', 'qrms'); ?></label></th>
-                        <td>
-                            <input type="number" id="qrm_media_max_files" name="qrm_media_max_files" min="1" max="5" step="1"
-                                   class="small-text" value="<?php echo esc_attr((string) max(1, min(5, (int) $settings['qrm_media_max_files']))); ?>">
-                            <p class="description"><?php esc_html_e('Varsayılan 2, üst sınır 5.', 'qrms'); ?></p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><label for="qrm_media_max_mb"><?php esc_html_e('Dosya başına azami boyut (MB)', 'qrms'); ?></label></th>
-                        <td>
-                            <input type="number" id="qrm_media_max_mb" name="qrm_media_max_mb" min="1" max="8" step="1"
-                                   class="small-text" value="<?php echo esc_attr((string) max(1, min(8, (int) $settings['qrm_media_max_mb']))); ?>">
-                            <p class="description"><?php esc_html_e('Varsayılan 3 MB, üst sınır 8 MB. Yalnızca JPEG, PNG ve WebP.', 'qrms'); ?></p>
+                            <input type="number" id="qrm_spam_cooldown_minutes" name="qrm_spam_cooldown_minutes" min="0" max="1440" step="1"
+                                   class="small-text" value="<?php echo intval($settings['qrm_spam_cooldown_minutes']); ?>"> dakika
+                            <p class="description">Varsayılan 10 dakika. <code>0</code> yazarsanız kapanır (honeypot ve güvenlik sorusu çalışmaya devam eder).</p>
                         </td>
                     </tr>
                 </table>
-            </div>
+            </details>
+            </section>
 
-            <div class="qrm-card">
-                <h3><?php esc_html_e('Rapor Vardiyaları', 'qrms'); ?></h3>
+            <section class="qrm-set-section" id="qrm-set-rapor" aria-labelledby="qrm-set-rapor-h">
+                <h2 class="qrm-set-section-title" id="qrm-set-rapor-h">Raporlama</h2>
+                <p class="qrm-set-section-desc">Rapor ekranındaki vardiya kırılımı ve puan düşüşü uyarısı.</p>
+            <details class="qrm-card qrm-set-adv">
+                <summary><h3><?php esc_html_e('Rapor Vardiyaları', 'qrms'); ?></h3> <span class="qrm-set-adv-tag">Gelişmiş</span></summary>
                 <p class="description">
                     <?php esc_html_e('Tüm Yorumlar → Rapor ekranındaki vardiya kırılımı bu saatlere göre hesaplanır. Bitiş saati hariçtir; gece yarısını geçen aralıklar (ör. 23–06) desteklenir.', 'qrms'); ?>
                 </p>
@@ -377,10 +396,10 @@ function qrm_pro_admin_settings() {
                         <?php endforeach; ?>
                     </tbody>
                 </table>
-            </div>
+            </details>
 
-            <div class="qrm-card">
-                <h3><?php esc_html_e('Trend & Düşüş Uyarısı', 'qrms'); ?></h3>
+            <details class="qrm-card qrm-set-adv">
+                <summary><h3><?php esc_html_e('Trend & Düşüş Uyarısı', 'qrms'); ?></h3> <span class="qrm-set-adv-tag">Gelişmiş</span></summary>
                 <p class="description">
                     <?php esc_html_e('Rapor ekranındaki kriter trendleri ve son 7 günlük düşüş uyarısı bu eşiğe göre çalışır.', 'qrms'); ?>
                 </p>
@@ -396,7 +415,8 @@ function qrm_pro_admin_settings() {
                         </td>
                     </tr>
                 </table>
-            </div>
+            </details>
+            </section>
 
             <p class="submit">
                 <input type="submit" name="qrm_save_settings" class="button button-primary button-large" value="Kaydet">
@@ -511,17 +531,7 @@ function qrm_pro_admin_save_settings() {
     $settings['public_reviews_sort']      = array_key_exists($prs_raw, qrm_pro_reviews_sort_options()) ? $prs_raw : 'rating_high';
     $settings['public_reviews_only_text'] = isset($_POST['public_reviews_only_text']) ? 1 : 0;
 
-    $settings['qrm_steps_summary_enabled'] = isset($_POST['qrm_steps_summary_enabled']) ? 1 : 0;
-    if (isset($_POST['qrm_step_labels']) && is_array($_POST['qrm_step_labels'])) {
-        $labels = [];
-        foreach ($_POST['qrm_step_labels'] as $key => $val) {
-            $key = sanitize_key($key);
-            if ($key !== '') {
-                $labels[$key] = sanitize_text_field(wp_unslash($val));
-            }
-        }
-        $settings['qrm_step_labels'] = $labels;
-    }
+    // Adım etiketleri ve özet adımı Formlar > Ana Yorum Formu düzenleyicisinde (qrm_review_form_layout).
 
     update_option('qrm_settings', $settings);
     qrm_pro_flush_trend_drop_cache();

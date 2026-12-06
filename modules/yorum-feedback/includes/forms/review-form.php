@@ -74,7 +74,7 @@ function qrm_pro_get_review_form_fields() {
  * yolunu kullanır.
  *
  * @param array|null $settings
- * @return array{step_labels:array,field_steps:array,widgets:array}
+ * @return array{step_labels:array,field_steps:array,widgets:array,summary_label:string}
  */
 function qrm_pro_get_review_form_layout($settings = null) {
     if ($settings === null) {
@@ -92,12 +92,17 @@ function qrm_pro_get_review_form_layout($settings = null) {
  */
 function qrm_pro_sanitize_review_form_layout($raw) {
     $out = [
-        'step_labels' => [],
-        'field_steps' => [],
-        'widgets'     => [],
+        'step_labels'   => [],
+        'field_steps'   => [],
+        'widgets'       => [],
+        'summary_label' => '',
     ];
     if (!is_array($raw)) {
         return $out;
+    }
+
+    if (isset($raw['summary_label']) && is_scalar($raw['summary_label'])) {
+        $out['summary_label'] = sanitize_text_field((string) $raw['summary_label']);
     }
 
     if (isset($raw['step_labels']) && is_array($raw['step_labels'])) {
@@ -354,4 +359,128 @@ function qrm_pro_save_review_form_fields($rows) {
     }
 
     return $saved;
+}
+
+/**
+ * Yorum formunun eski (sabit) adım sırasında bir adım tipinin düzenleyicideki
+ * adım numarası. Düzenleyici, kayıtlı düzen yokken de puanlamayı 1., yorumu 2.,
+ * bilgi alanlarını 3. adımda gösterir; etiketler bu numaralarla saklanır.
+ *
+ * @param string $type rating|comment|info
+ * @return int 0 = eşlenmez
+ */
+function qrm_pro_fixed_step_no($type) {
+    $map = ['rating' => 1, 'comment' => 2, 'info' => 3];
+    return isset($map[$type]) ? $map[$type] : 0;
+}
+
+/**
+ * Tek seferlik geçiş: Ayarlar & Puanlama'daki eski adım etiketleri
+ * (qrm_settings.qrm_step_labels) form düzenine (qrm_review_form_layout)
+ * taşınır, eski anahtar silinir. Düzende o adım için zaten bir etiket varsa
+ * ona dokunulmaz (ön yüz o etiketi gösteriyordu). Veri kaybı olmaz.
+ *
+ * @return bool Geçiş yapıldıysa true.
+ */
+function qrm_pro_migrate_step_labels() {
+    if (!function_exists('qrm_pro_get_settings')) {
+        return false;
+    }
+    $settings = qrm_pro_get_settings();
+    if (!array_key_exists('qrm_step_labels', $settings)) {
+        return false;
+    }
+    $eski = is_array($settings['qrm_step_labels']) ? $settings['qrm_step_labels'] : [];
+    $layout = qrm_pro_get_review_form_layout($settings);
+    $custom = qrm_pro_review_form_layout_is_custom($layout);
+
+    $adim = [];
+    foreach (['rating', 'comment', 'info'] as $tip) {
+        $adim[$tip] = qrm_pro_fixed_step_no($tip);
+    }
+    if ($custom) {
+        $adim['rating']  = isset($layout['widgets']['rating_group']) ? (int) $layout['widgets']['rating_group'] : 0;
+        $adim['comment'] = isset($layout['field_steps']['comment']) ? (int) $layout['field_steps']['comment'] : 2;
+        $adim['info']    = 0;
+        foreach ((array) qrm_pro_get_review_form_fields() as $f) {
+            if ($f->field_type === 'textarea' || empty($f->is_active)) {
+                continue;
+            }
+            $adim['info'] = isset($layout['field_steps'][$f->field_key]) ? (int) $layout['field_steps'][$f->field_key] : 3;
+            break;
+        }
+    }
+
+    foreach ($adim as $tip => $sn) {
+        $metin = isset($eski[$tip]) ? trim(sanitize_text_field((string) $eski[$tip])) : '';
+        if ($metin === '' || $sn < 1) {
+            continue;
+        }
+        $sn = qrm_pro_sanitize_step_no($sn);
+        if (!isset($layout['step_labels'][$sn]) || trim((string) $layout['step_labels'][$sn]) === '') {
+            $layout['step_labels'][$sn] = $metin;
+        }
+    }
+    $ozet = isset($eski['summary']) ? trim(sanitize_text_field((string) $eski['summary'])) : '';
+    if ($ozet !== '' && $layout['summary_label'] === '') {
+        $layout['summary_label'] = $ozet;
+    }
+
+    unset($settings['qrm_step_labels']);
+    $settings['qrm_review_form_layout'] = qrm_pro_sanitize_review_form_layout($layout);
+    update_option('qrm_settings', $settings);
+    return true;
+}
+add_action('admin_init', 'qrm_pro_migrate_step_labels');
+
+/**
+ * Kullanılan adım numaralarını 1..n ardışık hâle getirir; boş adımlar düşer.
+ * Etiketler adımlarıyla birlikte taşınır, boş adımın etiketi atılır.
+ *
+ * @param int[] $used   Alan/widget'ların adım numaraları (tekrar olabilir).
+ * @param array $labels Eski numara => etiket.
+ * @return array{map:array<int,int>,labels:array<int,string>}
+ */
+function qrm_pro_compact_steps(array $used, array $labels = []) {
+    $nums = [];
+    foreach ($used as $n) {
+        $nums[qrm_pro_sanitize_step_no($n)] = true;
+    }
+    $nums = array_keys($nums);
+    sort($nums, SORT_NUMERIC);
+
+    $map = [];
+    $out = [];
+    foreach ($nums as $i => $eski) {
+        $yeni = $i + 1;
+        $map[$eski] = $yeni;
+        if (isset($labels[$eski]) && is_scalar($labels[$eski])) {
+            $out[$yeni] = sanitize_text_field((string) $labels[$eski]);
+        }
+    }
+    return ['map' => $map, 'labels' => $out];
+}
+
+/**
+ * Yorum formu düzeninde boş adımları atar (alan/widget içermeyen adımlar).
+ * Düzen hiç adım içermiyorsa (sabit sıra) etiketler olduğu gibi kalır.
+ *
+ * @param array $layout
+ * @return array
+ */
+function qrm_pro_compact_review_layout(array $layout) {
+    $layout = qrm_pro_sanitize_review_form_layout($layout);
+    $used   = array_merge(array_values($layout['field_steps']), array_values($layout['widgets']));
+    if (!$used) {
+        return $layout;
+    }
+    $c = qrm_pro_compact_steps($used, $layout['step_labels']);
+    foreach ($layout['field_steps'] as $k => $n) {
+        $layout['field_steps'][$k] = $c['map'][$n];
+    }
+    foreach ($layout['widgets'] as $k => $n) {
+        $layout['widgets'][$k] = $c['map'][$n];
+    }
+    $layout['step_labels'] = $c['labels'];
+    return $layout;
 }

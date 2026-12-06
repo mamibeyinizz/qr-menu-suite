@@ -277,6 +277,7 @@ require_once QRM_PRO_PATH . 'includes/admin/reward-cashier.php';
 require_once QRM_PRO_PATH . 'includes/admin/reward-codes.php';
 require_once QRM_PRO_PATH . 'includes/admin/forms-list.php';
 require_once QRM_PRO_PATH . 'includes/admin/custom-form-builder.php';
+require_once QRM_PRO_PATH . 'includes/admin/form-preview.php';
 require_once QRM_PRO_PATH . 'includes/admin/form-submissions.php';
 
 // Ön yüz

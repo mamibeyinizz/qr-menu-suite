@@ -320,29 +320,27 @@ qrms_test(
 );
 
 qrms_test(
-	'builder önizlemesi çok adımlı formu tek seferde bir adım gösterecek şekilde gezinir',
+	'builder: adımlar düzenlenebilir başlıklı kartlar; önizleme sunucuda çizilen gerçek form',
 	function () {
 		$src = file_get_contents( QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/admin/custom-form-builder.php' );
-		qrms_assert_contains( 'function syncPreviewStepNav', $src, 'önizleme adım gezinme fonksiyonu var' );
-		qrms_assert_contains( 'previewStepIdx', $src, 'aktif önizleme adımı takip ediliyor' );
-		qrms_assert_contains( "g.hidden = (sn !== previewStepIdx);", $src, 'önizlemede yalnızca aktif adım görünür' );
-		qrms_assert_contains( 'qrm-fb-preview-stepnav', $src, 'önizleme gezinme çubuğu basılıyor' );
-	}
-);
+		qrms_assert_contains( "name=\"qrm_cf_settings[step_labels][' + sn + ']\"", $src, 'adım adı kartın başlığında düzenlenir' );
+		qrms_assert_contains( 'data-step-add=', $src, 'her adım kartında "Alan ekle" var' );
+		qrms_assert_contains( 'data-step-remove=', $src, 'boş adım kartı kaldırılabilir' );
+		qrms_assert_contains( 'id="qrm-fb-add-step"', $src, 'yeni adım düğmesi tuvalde' );
+		qrms_assert_contains( 'id="qrm-fb-live-iframe"', $src, 'canlı önizleme iframe\'i var' );
+		qrms_assert_contains( "fd.append('action', 'qrm_cf_builder_preview');", $src, 'önizleme sunucudan istenir' );
+		qrms_assert_contains( "fd.delete('_wpnonce');", $src, 'önizleme isteği kayıt nonce\'unu taşımaz' );
+		qrms_assert_contains( '_qrmGoToStep', $src, 'önizlemede adım çipleri gerçek sihirbazı kullanır' );
+		qrms_assert_false( false !== strpos( $src, 'qrm-fb-preview-stepnav' ), 'eski taklit adım gezinmesi kaldırıldı' );
+		qrms_assert_false( false !== strpos( $src, 'syncPreviewStepNav' ), 'eski taklit önizleme JS\'i kaldırıldı' );
 
-qrms_test(
-	'önizlemede adım geçişi ve gezinme butonları animasyonlu; adım başlığı etiketi taşır',
-	function () {
-		$src = file_get_contents( QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/admin/custom-form-builder.php' );
-		qrms_assert_contains( '@keyframes qrmFbStepIn', $src, 'adım içeriği animasyon keyframe\'i var' );
-		qrms_assert_contains( '@keyframes qrmFbBtnIn', $src, 'buton animasyon keyframe\'i var' );
-		qrms_assert_contains( ".qrm-fb-previewing .qrm-fb-step-group:not([hidden]) { animation: qrmFbStepIn", $src, 'adım içeriği görünürken animasyon oynuyor' );
-		qrms_assert_contains( 'qrm-fb-nav-animate', $src, 'buton animasyonu JS ile yeniden tetikleniyor' );
-		qrms_assert_contains( "var titleText  = sn + '. Adım' + (stepLabel ? ' › ' + esc(stepLabel) : '');", $src, 'adım başlığı etiketle birleşiyor' );
-
-		// Eski ayrı "N / toplam — etiket" göstergesi kaldırıldı; adım
-		// bilgisi artık yalnızca birleşik başlıkta ("N. Adım › Etiket") durur.
-		qrms_assert_false( false !== strpos( $src, 'qrm-fb-preview-stepnav-label' ), 'ayrı adım göstergesi kaldırıldı' );
+		$prev = file_get_contents( QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/admin/form-preview.php' );
+		qrms_assert_contains( "add_action('wp_ajax_qrm_cf_builder_preview'", $prev, 'yalnızca giriş yapmış kullanıcıya açık uç' );
+		qrms_assert_false( false !== strpos( $prev, 'wp_ajax_nopriv_' ), 'ziyaretçiye açık önizleme ucu yok' );
+		qrms_assert_contains( "current_user_can('manage_options')", $prev, 'yetki denetimi' );
+		qrms_assert_contains( "check_ajax_referer('qrm_cf_builder_preview', 'nonce')", $prev, 'nonce denetimi' );
+		qrms_assert_contains( 'qrm_pro_render_review_form(', $prev, 'ana form ön yüzle aynı fonksiyonla çizilir' );
+		qrms_assert_contains( 'qrm_cf_render_form(', $prev, 'özel form ön yüzle aynı fonksiyonla çizilir' );
 	}
 );
 

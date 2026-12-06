@@ -239,7 +239,6 @@ function qrm_pro_default_settings() {
 
         // Çok adımlı yorum formu (v4.4.0)
         'qrm_steps_summary_enabled' => 0,
-        'qrm_step_labels' => [],
 
         // --- Google Review Ödül Sistemi (v4.1.0) ---
         // Not: google_review_url / google_review_threshold gibi mevcut ayarlar
@@ -359,6 +358,9 @@ if (!function_exists('qrm_ceviri_adim_etiketleri_katalogu')) {
                 $layout = qrm_pro_get_review_form_layout($settings);
                 if (!empty($layout['step_labels']) && is_array($layout['step_labels'])) {
                     $ek = array_merge($ek, array_values($layout['step_labels']));
+                }
+                if (!empty($layout['summary_label'])) {
+                    $ek[] = $layout['summary_label'];
                 }
             }
         }
