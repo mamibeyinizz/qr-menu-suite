@@ -412,6 +412,59 @@ class QRMS_Hizli_Ayarlar {
 	}
 
 	/* ------------------------------------------------------------------ *
+	 * Önbellek
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * GWS Cache (LiteSpeed Cache 7.9.1 türevi, ad alanı GWSCache) sayfa önbelleği temizleyici var mı?
+	 *
+	 * Kaynak: eklentinin Purge sınıfı — `purge_all_lscache()` genel statik yöntemdir ve
+	 * yönetim çubuğundaki "Purge cached pages" ile aynı işi yapar (tüm önbellekli sayfalar).
+	 * "Purge everything" (nesne önbelleği + opcode + CSS/JS) bilerek ÇAĞRILMAZ: bir ayar
+	 * anahtarı için gereğinden geniş ve yavaştır.
+	 *
+	 * @return bool
+	 */
+	private static function gws_var_mi() {
+		return class_exists( '\GWSCache\Purge' ) && is_callable( array( '\GWSCache\Purge', 'purge_all_lscache' ) );
+	}
+
+	/**
+	 * Müşteri tarafını etkileyen değişiklikten sonra önbellekleri temizler.
+	 *
+	 * @return string[] Çağrılan temizleyiciler (yanıtta ve testlerde kanıt olarak döner).
+	 */
+	public static function onbellek_temizle() {
+		$yapilan = array();
+
+		if ( function_exists( 'qmo_tum_onbellek_temizle' ) ) {
+			// Projenin ortak temizleyicisi (nesne önbelleği, WP Rocket, LiteSpeed, W3TC, Super Cache).
+			qmo_tum_onbellek_temizle();
+			$yapilan[] = 'qmo';
+		}
+
+		if ( self::gws_var_mi() ) {
+			call_user_func( array( '\GWSCache\Purge', 'purge_all_lscache' ), 'Hızlı Ayarlar' );
+			$yapilan[] = 'gws-cache';
+		}
+
+		return $yapilan;
+	}
+
+	/**
+	 * Bilinen bir sayfa önbelleği temizleyicisi yok mu? (varsa panel not gösterir)
+	 *
+	 * @return bool
+	 */
+	private static function onbellek_notu_gerekli_mi() {
+		return ! self::gws_var_mi()
+			&& ! function_exists( 'rocket_clean_domain' )
+			&& ! function_exists( 'litespeed_purge_all' )
+			&& ! function_exists( 'w3tc_flush_all' )
+			&& ! function_exists( 'wp_cache_clear_cache' );
+	}
+
+	/* ------------------------------------------------------------------ *
 	 * AJAX
 	 * ------------------------------------------------------------------ */
 
@@ -484,10 +537,7 @@ class QRMS_Hizli_Ayarlar {
 				return;
 			}
 
-			if ( $e['musteri'] && function_exists( 'qmo_tum_onbellek_temizle' ) ) {
-				// Projenin ortak önbellek temizleyicisi (WP Rocket / LiteSpeed / W3TC / Super Cache).
-				qmo_tum_onbellek_temizle();
-			}
+			$temizlenen = $e['musteri'] ? self::onbellek_temizle() : array();
 
 			/**
 			 * Hızlı Ayarlar bir anahtarı değiştirdi.
@@ -501,8 +551,9 @@ class QRMS_Hizli_Ayarlar {
 
 		wp_send_json_success(
 			array(
-				'anahtar' => $anahtar,
-				'acik'    => $acik,
+				'anahtar'    => $anahtar,
+				'acik'       => $acik,
+				'onbellek'   => $temizlenen,
 				/* translators: 1: ayar adı, 2: Açık/Kapalı */
 				'mesaj'   => sprintf( __( '%1$s: %2$s', 'qrms' ), $e['etiket'], $acik ? __( 'Açık', 'qrms' ) : __( 'Kapalı', 'qrms' ) ),
 			)
@@ -556,7 +607,7 @@ class QRMS_Hizli_Ayarlar {
 				'sonuc'    => __( '%d ayar bulundu.', 'qrms' ),
 				'vazgec'   => __( 'Vazgeç', 'qrms' ),
 				'onayla'   => __( 'Evet, değiştir', 'qrms' ),
-				'acikSay'  => __( '%1$d / %2$d açık', 'qrms' ),
+				'acikSay'  => __( '%1$d açık / %2$d kapalı', 'qrms' ),
 			)
 		);
 	}
@@ -598,6 +649,10 @@ class QRMS_Hizli_Ayarlar {
 				</div>
 			</div>
 
+			<?php if ( self::onbellek_notu_gerekli_mi() ) : ?>
+				<p class="qhz-not"><?php esc_html_e( 'Müşteri tarafı değişikliği önbellek nedeniyle geç görünebilir.', 'qrms' ); ?></p>
+			<?php endif; ?>
+
 			<div class="qhz-bildirim" id="qhz-bildirim" role="status" aria-live="polite" aria-atomic="true"></div>
 
 			<?php
@@ -617,10 +672,10 @@ class QRMS_Hizli_Ayarlar {
 					}
 				}
 				?>
-				<details class="qhz-grup" open style="--qhz-vurgu:<?php echo esc_attr( $grup['accent'] ); ?>" data-qhz-grup>
+				<details class="qhz-grup" style="--qhz-vurgu:<?php echo esc_attr( $grup['accent'] ); ?>" data-qhz-grup="<?php echo esc_attr( $grup['key'] ); ?>">
 					<summary class="qhz-grup-ozet">
 						<h3 class="qhz-grup-baslik"><?php echo esc_html( $grup['title'] ); ?></h3>
-						<span class="qhz-grup-sayi" data-qhz-sayi><?php echo esc_html( sprintf( __( '%1$d / %2$d açık', 'qrms' ), $acik, $toplam ) ); ?></span>
+						<span class="qhz-grup-sayi" data-qhz-sayi><?php echo esc_html( sprintf( __( '%1$d açık / %2$d kapalı', 'qrms' ), $acik, $toplam - $acik ) ); ?></span>
 					</summary>
 					<ul class="qhz-liste">
 						<?php foreach ( $satirlar as $anahtar => $e ) : ?>

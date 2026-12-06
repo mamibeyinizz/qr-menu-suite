@@ -549,3 +549,62 @@ qrms_test(
 		qrms_assert_same( null, get_option( 'x_opt', null ), 'hiçbir şey yazılmadı' );
 	}
 );
+
+qrms_test(
+	'gruplar varsayılan KAPALI çizilir; başlıkta "N açık / M kapalı" özeti ve grup anahtarı var',
+	function () {
+		qrms_hz_hazirla();
+		update_option( 'qmo_sepet_aktif', 1 );
+		$html = QRMS_Hizli_Ayarlar::render();
+
+		qrms_assert_false( (bool) preg_match( '/<details[^>]*\sopen[\s>]/', $html ), 'hiçbir details open değil' );
+		qrms_assert_true( (bool) preg_match( '/data-qhz-grup="menu-yonetimi"/', $html ), 'grup anahtarı' );
+		qrms_assert_true( (bool) preg_match( '/data-qhz-sayi>\d+ açık \/ \d+ kapalı</', $html ), 'özet biçimi' );
+
+		$js = file_get_contents( QRMS_PLUGIN_DIR . 'assets/js/hizli-ayarlar.js' );
+		qrms_assert_contains( 'localStorage', $js, 'durum localStorage\'da' );
+	}
+);
+
+qrms_test(
+	'önbellek: bilinen sayfa önbelleği yoksa panel "geç görünebilir" notunu gösterir',
+	function () {
+		qrms_hz_hazirla();
+		qrms_assert_false( class_exists( '\GWSCache\Purge', false ), 'bu testte GWS Cache yok' );
+		qrms_assert_contains( 'önbellek nedeniyle geç görünebilir', QRMS_Hizli_Ayarlar::render(), 'not gösterildi' );
+	}
+);
+
+// GWS Cache'in gerçek sınıf imzası (eklenti kaynağı: src/purge.cls.php, ad alanı GWSCache,
+// public static purge_all_lscache($reason)). Test, çağrıyı kaydeden bir kopya tanımlar.
+if ( ! class_exists( '\GWSCache\Purge', false ) ) {
+	eval( 'namespace GWSCache; class Purge { public static $calls = array(); public static function purge_all_lscache( $reason = false ) { self::$calls[] = $reason; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged
+}
+
+qrms_test(
+	'önbellek: müşteri tarafı anahtarı GWS Cache sayfa önbelleğini GERÇEKTEN temizler; yönetici-tarafı/değişmeyen temizlemez',
+	function () {
+		qrms_hz_hazirla();
+		\GWSCache\Purge::$calls = array();
+
+		$yanit = qrms_hz_istek( 'rm-banner-ok', '0' );
+		qrms_assert_same( 1, count( \GWSCache\Purge::$calls ), 'GWS purge_all_lscache bir kez çağrıldı' );
+		qrms_assert_true( in_array( 'gws-cache', $yanit['data']['onbellek'], true ), 'yanıt hangi temizleyicinin çalıştığını bildirir' );
+
+		qrms_hz_istek( 'rm-banner-ok', '0' );
+		qrms_assert_same( 1, count( \GWSCache\Purge::$calls ), 'değer değişmedi: tekrar çağrılmadı' );
+
+		qrms_hz_istek( 'sp-ses', '0' );
+		qrms_assert_same( 1, count( \GWSCache\Purge::$calls ), 'yalnız personel panelini etkileyen anahtar: çağrılmadı' );
+
+		qrms_hz_istek( 'rm-banner-ok', '1' );
+		qrms_assert_same( 2, count( \GWSCache\Purge::$calls ), 'her müşteri tarafı değişikliğinde çağrılır' );
+
+		qrms_assert_false( false !== strpos( QRMS_Hizli_Ayarlar::render(), 'önbellek nedeniyle geç görünebilir' ), 'GWS varken not gösterilmez' );
+
+		// Reddedilen istek önbelleği temizlemez.
+		$GLOBALS['qrms_test']['can'] = false;
+		qrms_hz_istek( 'rm-banner-ok', '0' );
+		qrms_assert_same( 2, count( \GWSCache\Purge::$calls ), 'yetkisiz istek: temizlik yok' );
+	}
+);

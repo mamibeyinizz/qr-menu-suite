@@ -116,8 +116,14 @@ const BASE = `http://127.0.0.1:${ sunucu.address().port }`;
 
 const tarayici = await chromium.launch();
 
-async function ac( genislik, yukseklik = 900 ) {
+const GRUPLAR = [ 'menu-yonetimi', 'analiz', 'musteri-deneyimi', 'gorunum' ];
+
+async function ac( genislik, yukseklik = 900, hepsiAcik = true ) {
 	const ctx = await tarayici.newContext( { viewport: { width: genislik, height: yukseklik }, deviceScaleFactor: 1, hasTouch: genislik < 700 } );
+	if ( hepsiAcik ) {
+		// Gruplar varsayılan KAPALI; satır testleri için kullanıcı tercihi "açık" önceden yazılır.
+		await ctx.addInitScript( ( g ) => { try { window.localStorage.setItem( 'qrmsHizliGruplar', JSON.stringify( Object.fromEntries( g.map( ( k ) => [ k, true ] ) ) ) ); } catch ( e ) {} }, GRUPLAR );
+	}
 	const sf = await ctx.newPage();
 	const hatalar = [];
 	sf.on( 'pageerror', ( e ) => hatalar.push( String( e ) ) );
@@ -127,9 +133,51 @@ async function ac( genislik, yukseklik = 900 ) {
 
 const aria = ( sf, k ) => sf.locator( `[data-anahtar="${ k }"]` ).getAttribute( 'aria-checked' );
 
+/* ------------------------- 0) Gruplar: varsayılan kapalı, özet, arama, kalıcılık ------------------------- */
+console.log( '\nHızlı Ayarlar — gruplar (varsayılan kapalı, localStorage)' );
+{
+	const { ctx, sf } = await ac( 1250, 900, false );
+	const acikSayisi = () => sf.locator( '[data-qhz-grup][open]' ).count();
+
+	dogru( 4 === await sf.locator( '[data-qhz-grup]' ).count() && 0 === await acikSayisi(), 'ilk açılışta tüm gruplar KAPALI' );
+	const ozet = await sf.locator( '[data-qhz-grup="menu-yonetimi"] [data-qhz-sayi]' ).innerText();
+	dogru( /^\d+ açık \/ \d+ kapalı$/.test( ozet ), 'grup başlığında "N açık / M kapalı" özeti: ' + ozet );
+	dogru( await sf.locator( '[data-anahtar="rm-sepet"]' ).isHidden(), 'kapalı grubun satırları görünmez' );
+
+	await sf.locator( '[data-qhz-grup="menu-yonetimi"] summary' ).click();
+	dogru( 1 === await acikSayisi(), 'başlığa tıklayınca grup açılır' );
+	await sf.reload();
+	dogru( await sf.locator( '[data-qhz-grup="menu-yonetimi"]' ).evaluate( ( g ) => g.open ) && 1 === await acikSayisi(), 'yenileme sonrası açık grup açık, diğerleri kapalı (localStorage)' );
+
+	// Özet sayacı anahtar değişince güncellenir.
+	const once = await sf.locator( '[data-qhz-grup="menu-yonetimi"] [data-qhz-sayi]' ).innerText();
+	await sf.locator( '[data-anahtar="rm-banner-ok"]' ).click();
+	await sf.waitForFunction( ( o ) => document.querySelector( '[data-qhz-grup="menu-yonetimi"] [data-qhz-sayi]' ).textContent !== o && ! document.querySelector( '[data-anahtar="rm-banner-ok"]' ).hasAttribute( 'aria-busy' ), once );
+	dogru( once !== await sf.locator( '[data-qhz-grup="menu-yonetimi"] [data-qhz-sayi]' ).innerText(), 'özet sayaç anahtarla birlikte güncellendi' );
+
+	// Arama eşleşen grupları otomatik açar; kullanıcı tercihini bozmaz.
+	await sf.fill( '#qhz-ara', 'whatsapp' );
+	dogru( await sf.locator( '[data-qhz-grup="musteri-deneyimi"]' ).evaluate( ( g ) => g.open && ! g.hidden ), 'arama eşleşen grubu otomatik açtı' );
+	dogru( await sf.locator( '#qhz-cb-whatsapp' ).isVisible(), 'eşleşen satır görünür' );
+	await sf.fill( '#qhz-ara', '' );
+	await sf.waitForTimeout( 150 );
+	dogru( await sf.locator( '[data-qhz-grup="musteri-deneyimi"]' ).evaluate( ( g ) => ! g.open ) && await sf.locator( '[data-qhz-grup="menu-yonetimi"]' ).evaluate( ( g ) => g.open ), 'arama temizlenince kullanıcının kayıtlı durumu geri gelir' );
+	await sf.reload();
+	dogru( 1 === await acikSayisi(), 'arama sırasında açılan grup kalıcı kaydedilmedi' );
+
+	// Üst arama çapası kapalı grubu açar ve odaklar.
+	await sf.goto( BASE + '/#qhz-hf-sticky' );
+	dogru( await sf.evaluate( () => document.activeElement.getAttribute( 'data-anahtar' ) === 'hf-sticky' ), 'çapa kapalı grubu açıp anahtara odaklanır' );
+	await ctx.close();
+}
+
 /* ------------------------- 1) Çizim + kalıcılık ------------------------- */
 console.log( '\nHızlı Ayarlar — masaüstü (1250 px)' );
 {
+	// Önceki bölümün sunucu durumu ve istek günlüğü sıfırlanır.
+	for ( const k of Object.keys( durum ) ) { delete durum[ k ]; }
+	istekler.length = 0;
+
 	const { ctx, sf, hatalar } = await ac( 1250 );
 
 	dogru( await sf.locator( '[data-qhz-grup]' ).count() >= 4, 'gruplar çizildi (' + await sf.locator( '[data-qhz-grup]' ).count() + ')' );

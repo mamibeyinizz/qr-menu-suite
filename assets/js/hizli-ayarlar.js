@@ -19,6 +19,58 @@
 	var bos = document.getElementById( 'qhz-bos' );
 	var ara = document.getElementById( 'qhz-ara' );
 	var zamanlayici = 0;
+	var ANAHTAR = 'qrmsHizliGruplar';
+	var sessiz = false;
+
+	/* Grup açık/kapalı durumu (varsayılan: kapalı) tarayıcıda saklanır. */
+	function oku() {
+		try {
+			return JSON.parse( window.localStorage.getItem( ANAHTAR ) ) || {};
+		} catch ( e ) {
+			return {};
+		}
+	}
+
+	function yaz( durum ) {
+		try {
+			window.localStorage.setItem( ANAHTAR, JSON.stringify( durum ) );
+		} catch ( e ) {
+			// Depolama kapalı: durum yalnız bu oturumda kalır.
+		}
+	}
+
+	function gruplar() {
+		return kok.querySelectorAll( '[data-qhz-grup]' );
+	}
+
+	// Program tarafından açılıp kapanmalar (arama, çapa) kullanıcı tercihi sayılmaz.
+	function programatik( g, ac ) {
+		sessiz = true;
+		g.open = ac;
+		window.setTimeout( function () {
+			sessiz = false;
+		}, 60 );
+	}
+
+	function saklaniyiUygula() {
+		var d = oku();
+		Array.prototype.forEach.call( gruplar(), function ( g ) {
+			programatik( g, true === d[ g.getAttribute( 'data-qhz-grup' ) ] );
+		} );
+	}
+
+	Array.prototype.forEach.call( gruplar(), function ( g ) {
+		g.addEventListener( 'toggle', function () {
+			if ( sessiz || ( ara && ara.value.trim() ) ) {
+				return;
+			}
+			var d = oku();
+			d[ g.getAttribute( 'data-qhz-grup' ) ] = g.open;
+			yaz( d );
+		} );
+	} );
+
+	saklaniyiUygula();
 
 	function duyur( metin, hata ) {
 		if ( ! bildirim ) {
@@ -63,7 +115,7 @@
 			var yer = g.querySelector( '[data-qhz-sayi]' );
 
 			if ( yer ) {
-				yer.textContent = cfg.acikSay.replace( '%1$d', acik.length ).replace( '%2$d', tum.length );
+				yer.textContent = cfg.acikSay.replace( '%1$d', acik.length ).replace( '%2$d', tum.length - acik.length );
 			}
 		} );
 	}
@@ -214,10 +266,14 @@
 
 			g.hidden = gorunen === 0;
 			if ( q && gorunen > 0 ) {
-				g.open = true;
+				programatik( g, true );
 			}
 			toplam += gorunen;
 		} );
+
+		if ( ! q ) {
+			saklaniyiUygula();
+		}
 
 		if ( bos ) {
 			bos.hidden = ! ( q && toplam === 0 );
@@ -248,7 +304,7 @@
 
 		var g = satir.closest( 'details' );
 		if ( g ) {
-			g.open = true;
+			programatik( g, true );
 		}
 		satir.scrollIntoView( { block: 'center' } );
 
