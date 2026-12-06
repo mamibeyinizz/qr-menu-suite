@@ -751,4 +751,8 @@ body.qrms-premium-shell-active.qrms-premium-shell-hybrid.qa-list-screen #screen-
 	body.qa-list-screen .wrap > h1.wp-heading-inline {
 		margin-bottom: 8px;
 	}
+
+	body.qa-list-screen .wrap > a.page-title-action {
+		margin-top: 10px;
+	}
 }
