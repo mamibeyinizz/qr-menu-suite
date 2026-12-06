@@ -32,6 +32,11 @@ body:has(.qrms-contact-fullwidth) {
 	padding-right: max(var(--qrm-form-gutter, 16px), env(safe-area-inset-right));
 }
 
+/* Yorum listesi ile altındaki "Bizi Değerlendirin" formu arasında nefes payı. */
+html body .qrm-public-reviews {
+	margin-bottom: var(--qrm-reviews-gap, 40px);
+}
+
 /* Yorum formu / yorum listesi (boxed): sayfa kenarıyla kart arasında DIŞ boşluk.
    Faturadaki panel (.qrm-bp__icerik) bu sınıfı kullanmaz, daralmaz. */
 html body .qrm-wrap-gutter {
