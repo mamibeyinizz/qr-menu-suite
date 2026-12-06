@@ -439,6 +439,7 @@ body.qa-list-screen .search-box input[type="search"] {
 		gap: 0 16px;
 	}
 
+	body.qa-list-screen #qrms-shell-content .wp-list-table .row-actions > span,
 	body.qa-list-screen .wp-list-table .row-actions > span {
 		font-size: 0;
 	}
@@ -619,6 +620,7 @@ body.qa-list-screen .wrap .subsubsub {
 	}
 }
 
+body.qa-list-screen #qrms-shell-content .subsubsub li,
 body.qa-list-screen .wrap .subsubsub li {
 	font-size: 0;
 	margin: 0;

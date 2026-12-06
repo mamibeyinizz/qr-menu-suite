@@ -310,3 +310,14 @@ body.qrms-premium-shell-active #qrms-shell-content :is(.qrms-yon > summary, .rma
 	padding-inline: var(--qa-kutu-x);
 	padding-block: var(--qa-kutu-y);
 }
+
+/* Hızlı düzenle düğmesi (button.button-link) satır bağlantılarıyla aynı görünür; kabuk içindeki tüm listelerde. */
+body.qrms-premium-shell-active #qrms-shell-content .row-actions button.button-link {
+	color: var(--qa-link);
+	font: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	text-decoration: none;
+}
+body.qrms-premium-shell-active #qrms-shell-content .row-actions button.button-link:hover,
+body.qrms-premium-shell-active #qrms-shell-content .row-actions button.button-link:focus { color: var(--qa-gold-ink); }
