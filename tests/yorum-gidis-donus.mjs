@@ -126,8 +126,8 @@ try {
 	} );
 	await Promise.all( [ page.waitForNavigation(), page.click( 'input[name="qrm_save_settings"]' ) ] );
 	const eksikOnce = ( await durum() ).settings;
-	const eksikAnahtar = [ 'auto_approve_rating', 'reviews_per_page', 'auto_color_1', 'auto_color_2', 'auto_color_3', 'qrm_spam_cooldown_minutes' ];
-	esit( [ 4, '5', '#aa0001', '#aa0002', '#aa0003', 30 ], eksikAnahtar.map( ( k ) => eksikOnce[ k ] ), 'değerler kaydedildi' );
+	const eksikAnahtar = [ 'form_title', 'btn_color', 'btn_text_color', 'theme_style', 'auto_approve_rating', 'reviews_per_page', 'auto_color_1', 'auto_color_2', 'auto_color_3', 'qrm_spam_cooldown_minutes' ];
+	esit( [ 'Bizi değerlendirin', '#123456', eksikOnce.btn_text_color, eksikOnce.theme_style, 4, '5', '#aa0001', '#aa0002', '#aa0003', 30 ], eksikAnahtar.map( ( k ) => eksikOnce[ k ] ), 'değerler kaydedildi' );
 	await page.goto( `${ URL }/ayarlar` );
 	await page.evaluate( ( ad ) => ad.forEach( ( n ) => document.querySelectorAll( `[name="${ n }"]` ).forEach( ( e ) => e.remove() ) ), eksikAnahtar );
 	await Promise.all( [ page.waitForNavigation(), page.click( 'input[name="qrm_save_settings"]' ) ] );

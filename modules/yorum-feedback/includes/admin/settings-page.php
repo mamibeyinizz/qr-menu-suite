@@ -419,10 +419,15 @@ function qrm_pro_admin_settings() {
 function qrm_pro_admin_save_settings() {
     $settings = qrm_pro_get_settings();
 
-    $settings['form_title']          = sanitize_text_field(wp_unslash($_POST['form_title']));
-    $settings['btn_color']           = sanitize_hex_color($_POST['btn_color']) ?: $settings['btn_color'];
-    $settings['btn_text_color']      = sanitize_hex_color($_POST['btn_text_color']) ?: $settings['btn_text_color'];
-    $settings['theme_style']         = sanitize_text_field(wp_unslash($_POST['theme_style']));
+    // Eksik POST alanı mevcut değeri korur.
+    if (isset($_POST['form_title'])) {
+        $settings['form_title'] = sanitize_text_field(wp_unslash($_POST['form_title']));
+    }
+    $settings['btn_color']      = (isset($_POST['btn_color']) ? sanitize_hex_color(wp_unslash($_POST['btn_color'])) : '') ?: $settings['btn_color'];
+    $settings['btn_text_color'] = (isset($_POST['btn_text_color']) ? sanitize_hex_color(wp_unslash($_POST['btn_text_color'])) : '') ?: $settings['btn_text_color'];
+    if (isset($_POST['theme_style'])) {
+        $settings['theme_style'] = sanitize_text_field(wp_unslash($_POST['theme_style']));
+    }
     // Eksik POST alanı mevcut değeri korur (0'a/boşa çekilmez).
     if (isset($_POST['auto_approve_rating'])) {
         $settings['auto_approve_rating'] = intval($_POST['auto_approve_rating']);
