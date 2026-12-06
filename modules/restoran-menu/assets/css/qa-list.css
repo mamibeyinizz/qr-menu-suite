@@ -111,11 +111,13 @@ body.qa-list-screen .wp-list-table tbody tr:last-child th {
 	border-bottom: 0;
 }
 
-/* Başlık bağlantısı: 44 px dokunma yüksekliği, metin dikey ortalı. */
+/* Başlık bağlantısı: 44 px dokunma yüksekliği, metin dikey ortalı.
+   font-size !important: WordPress çekirdeğinin .row-title kuralı (14px !important)
+   normal yazar kurallarını geçer; OKH-1 gövde boyutu (15px) için zorunlu. */
 body.qa-list-screen .wp-list-table .row-title {
 	align-items: center;
 	display: inline-flex;
-	font-size: var(--qa-fs-govde, 15px);
+	font-size: var(--qa-fs-govde, 15px) !important;
 	font-weight: 700;
 	line-height: 1.3;
 	min-height: 44px;
@@ -161,6 +163,14 @@ body.qa-list-screen .wp-list-table tbody .column-primary {
 	}
 }
 
+/* Telefonda satır açma düğmesi (▼) başlık hücresinin sağ kenarına oturur; uzun
+   başlık metnini kesmesin diye hücrenin sağ boşluğu düğme genişliği kadar açılır. */
+@media screen and (max-width: 782px) {
+	body.qa-list-screen .wp-list-table tbody .column-title {
+		padding-right: 44px;
+	}
+}
+
 body.qa-list-screen .wp-list-table .row-actions {
 	color: var(--qrms-rm-ink-muted, rgba(13, 43, 34, 0.62));
 	font-size: var(--qa-fs-yardim, 13px);
@@ -171,6 +181,23 @@ body.qa-list-screen .wp-list-table .row-actions {
 	position: absolute;
 	bottom: 2px;
 	visibility: hidden;
+}
+
+/* Masaüstü: eylemler başlığın sağında, başlık hücresinin boşluğunda durur.
+   Eskiden başlığın alt satırının üstüne biniyor, metni kapatıyor ve başlığın
+   ortasına tıklamayı Hızlı Düzenleme'ye yönlendiriyordu. */
+@media screen and (min-width: 783px) {
+	body.qa-list-screen .wp-list-table tbody .column-title {
+		padding-right: 176px;
+	}
+
+	body.qa-list-screen .wp-list-table .row-actions {
+		bottom: auto;
+		left: auto;
+		right: 12px;
+		top: 50%;
+		transform: translateY(-50%);
+	}
 }
 
 body.qa-list-screen .wp-list-table tbody tr:hover .row-actions,

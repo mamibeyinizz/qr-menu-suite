@@ -27,7 +27,9 @@
 	function snapshot(form) {
 		var parts = [];
 		new FormData(form).forEach(function (value, key) {
-			parts.push(key + '=' + (typeof value === 'string' ? value : '[file]'));
+			// Dosya girdisi: seçilen dosyanın adı/boyutu imzaya girer; aksi halde
+			// dosya seçmek formu kirli işaretlemez.
+			parts.push(key + '=' + (typeof value === 'string' ? value : 'file:' + value.name + ':' + value.size));
 		});
 		return parts.join('&');
 	}

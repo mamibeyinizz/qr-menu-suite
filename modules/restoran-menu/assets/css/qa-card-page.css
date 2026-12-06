@@ -34,6 +34,13 @@ body.qa-card-screen .rma-nav {
 	scrollbar-width: none;
 }
 
+/* Önizleme düğmeleri tıklamaya kapalı kalır (admin-ui.css), ama nav kendisi
+   dokunma hedefi olmalı; yoksa parmak kaydırması navı değil altındaki bölümü
+   yakalar ve çubuk yatay kaydırılamaz. Dikey kaydırma sayfaya devredilir. */
+body.qa-card-screen .rma-nav-preview .rma-nav {
+	pointer-events: auto;
+}
+
 /* H2 / H3 hiyerarşisi: H2 > H3 > gövde (OKH-1 R2, R3). */
 body.qa-card-screen h2 {
 	font-size: var(--qa-fs-bolum, 20px);
