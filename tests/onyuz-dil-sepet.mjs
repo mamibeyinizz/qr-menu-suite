@@ -33,7 +33,9 @@ const FIKSTUR = `<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="/modules/qr-ceviri/assets/css/ceviri.css">
 <link rel="stylesheet" href="/modules/qr-chatbot/assets/css/sepet.css">
-<style>body{margin:0;font-family:sans-serif;background:#111;color:#eee}
+<link rel="stylesheet" href="/modules/_qmo-ortak/assets/css/floating-layer-states.css">
+<link rel="stylesheet" href="/modules/yorum-feedback/assets/css/bill-panel.css">
+<style>html{scroll-behavior:smooth}body{margin:0;font-family:sans-serif;background:#111;color:#eee}
 header{height:70px;display:flex;align-items:center;padding:0 8px}
 #alttaki{position:absolute;left:10px;top:120px;width:220px;height:60px}
 #uzun{height:2400px;position:relative}#iz{position:absolute;top:1000px;left:10px;width:50px;height:20px;background:#0a0}
@@ -45,8 +47,9 @@ header{height:70px;display:flex;align-items:center;padding:0 8px}
 <button class="qrmenu-current-btn" type="button" aria-haspopup="listbox" aria-label="Dil seç"><div class="qrmenu-current-left"><span class="qrmenu-current-flag">🇹🇷</span><span class="qrmenu-current-text">Türkçe</span></div><span class="qrmenu-arrow" aria-hidden="true">▼</span></button>
 <div class="qrmenu-options-panel" role="listbox">${ DILLER.map( ( [ k, f, n ] ) => `<button type="button" role="option" aria-selected="${ k === 'tr' }" onclick="qrmenuTranslate('${ k }','${ f }','${ n }')"><span class="qrmenu-opt-flag">${ f }</span><span class="qrmenu-opt-text">${ n }</span></button>` ).join( '' ) }</div>
 </div></header>
-<div id="uzun"><div id="iz"></div></div><div id="cagri"></div><div class="gemini-shortcode-container"><div class="gemini-chat-toggle-btn" id="chatbot" role="button" tabindex="0"></div>
+<div id="uzun"><div id="iz"></div></div><div id="cagri" class="qmo-cagri-bar"></div><div class="gemini-shortcode-container"><div class="gemini-chat-toggle-btn" id="chatbot" role="button" tabindex="0"></div>
 <div class="gemini-chat-overlay"><div class="gemini-chat-log"></div><div class="gemini-chat-input-area"><textarea class="gemini-chat-input"></textarea><button type="button" class="gemini-chat-send"></button></div></div></div>
+<div class="rma-modal-overlay" id="modal" style="position:fixed;inset:0;z-index:999990;background:rgba(0,0,0,.6);display:none"><div class="rma-modal-box" style="position:absolute;left:0;right:0;bottom:0;height:60vh;background:#1b1b1b"><textarea class="qmo-not" id="mnot" style="position:absolute;left:12px;right:12px;bottom:90px;height:90px"></textarea><div id="mqty" style="position:absolute;left:12px;bottom:40px;width:200px;height:44px;background:#333"></div></div></div>
 <button id="alttaki" type="button" onclick="window.__alttaki=(window.__alttaki||0)+1">Alttaki düğme</button>
 <div class="qmo-sepet-root" id="qmo-sepet-root">
 <div class="qmo-bar" id="qmo-bar" role="button" tabindex="0" aria-label="Sepeti aç"><svg class="qmo-bar-ikon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 3h3l3 12h10l2-8H6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="qmo-bar-badge" id="qmo-badge">0</span><span class="qmo-bar-r" id="qmo-bar-tot">0 ₺</span></div>
@@ -246,17 +249,80 @@ try {
 	dogrula( '2' === gc.rozet && /430/.test( gc.toplam ) && ! gc.cekmece, 'çekmece açılmadan çubuk "2 · 430 ₺" (' + gc.rozet + ' · ' + gc.toplam + ')' );
 	dogrula( gc.buyu, 'asistandan eklemede hap büyüme animasyonu aldı' );
 
+	console.log( '2c) Hap katman çakışmaları (ürün modalı, dil paneli, çağrı paneli, çekmece)' );
+	await sayfa.goto( ADRES, { waitUntil: 'load' } );
+	await sayfa.evaluate( ( s ) => { sessionStorage.removeItem( 'rma_dil' ); sessionStorage.setItem( 'qmo_sepet:bahce-6', JSON.stringify( s ) ); }, SEPET );
+	await sayfa.reload( { waitUntil: 'load' } );
+	const barGoruntu = () => sayfa.evaluate( () => {
+		const bar = document.getElementById( 'qmo-bar' ); const b = bar.getBoundingClientRect();
+		const x = b.left + b.width / 2; const y = b.top + b.height / 2;
+		const e = document.elementFromPoint( x, y );
+		return { gorunur: getComputedStyle( bar ).visibility !== 'hidden' && getComputedStyle( bar ).display !== 'none', ustte: !! e && !! e.closest( '#qmo-bar' ), ust: e ? ( e.id || e.className ) : '' };
+	} );
+	let g = await barGoruntu();
+	dogrula( g.gorunur && g.ustte, 'modal kapalıyken hap görünür ve en üstte' );
+
+	// Ürün detay modalı (menü): not alanı ve miktar satırı hapla çakışan bölgede.
+	const hapKutu = await sayfa.evaluate( () => { const b = document.getElementById( 'qmo-bar' ).getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; } );
+	for ( const sinif of [ 'rma-modal-overlay', 'qrms-detail-overlay' ] ) {
+		await sayfa.evaluate( ( c ) => { const m = document.getElementById( 'modal' ); m.className = c + ' open'; m.style.display = 'block'; }, sinif );
+		await sayfa.waitForTimeout( 450 );   // sepet.js yoklama aralığı (400 ms) da çalışsın
+		g = await barGoruntu();
+		const kapali = await sayfa.evaluate( ( hr ) => {
+			// Probe: öğenin hapla (kapalıyken ölçülen) kesişim bölgesinin ortası — hap görünürse orayı o yakalar.
+			const nokta = ( id ) => {
+				const r = document.getElementById( id ).getBoundingClientRect();
+				const l = Math.max( r.left, hr.l ); const rr = Math.min( r.right, hr.r ); const t = Math.max( r.top, hr.t ); const b = Math.min( r.bottom, hr.b );
+				if ( l >= rr || t >= b ) { return { id: 'kesisim-yok' }; }
+				return document.elementFromPoint( ( l + rr ) / 2, ( t + b ) / 2 );
+			};
+			return { not: nokta( 'mnot' ).id, qty: nokta( 'mqty' ).id };
+		}, hapKutu );
+		dogrula( ! g.gorunur, 'modal açıkken (' + sinif + ') hap görünür değil' );
+		dogrula( 'mnot' === kapali.not && 'mqty' === kapali.qty, 'modal açıkken "Ürün notu" ve miktar satırı hapla kapanmıyor (' + kapali.not + ', ' + kapali.qty + ')' );
+		await sayfa.evaluate( () => { const m = document.getElementById( 'modal' ); m.className = ''; m.style.display = 'none'; } );
+		await sayfa.waitForTimeout( 450 );
+		g = await barGoruntu();
+		dogrula( g.gorunur && g.ustte, 'modal kapanınca (' + sinif + ') hap geri gelir' );
+	}
+
+	// Dil paneli açıkken hap görünmez (999999 katman).
+	await sayfa.locator( 'button.qrmenu-current-btn' ).tap();
+	g = await barGoruntu();
+	dogrula( ! g.gorunur, 'dil paneli açıkken hap görünür değil' );
+	await sayfa.locator( 'button.qrmenu-current-btn' ).tap();
+	g = await barGoruntu();
+	dogrula( g.gorunur, 'dil paneli kapanınca hap geri gelir' );
+
+	// Hesap/garson sonrası puanlama paneli (.qrm-bp, z-index 9999).
+	await sayfa.evaluate( () => document.body.insertAdjacentHTML( 'beforeend', '<div class="qrm-bp" id="bp" style="position:fixed;left:0;right:0;bottom:64px;height:300px;z-index:9999;background:#fff"></div>' ) );
+	g = await barGoruntu();
+	dogrula( ! g.gorunur, 'çağrı/puanlama paneli açıkken hap görünür değil' );
+	await sayfa.evaluate( () => document.getElementById( 'bp' ).remove() );
+	g = await barGoruntu();
+	dogrula( g.gorunur, 'panel kapanınca hap geri gelir' );
+
+	// Sepet çekmecesi: hap çekmecenin ALTINDA kalır (üstüne binmez).
+	await sayfa.locator( '#qmo-bar' ).tap();
+	await sayfa.waitForTimeout( 400 );
+	g = await barGoruntu();
+	dogrula( ! g.ustte, 'çekmece açıkken hap çekmecenin üstüne binmez (üstteki: ' + g.ust + ')' );
+	await sayfa.locator( '#qmo-x' ).tap();
+
 	console.log( '3) Çekmece: kaydırma kilidi + başlık + Yanına ekleyin' );
 	await sayfa.evaluate( () => {
 		const k = 'qmo_sepet:bahce-6';
 		const s = JSON.parse( sessionStorage.getItem( k ) );
 		for ( let i = 0; i < 8; i++ ) { s.push( { id: 'Ürün ' + i, pid: 200 + i, ad: 'Ürün ' + i, fiyat: 50, adet: 1, not: '', img: '' } ); }
 		sessionStorage.setItem( k, JSON.stringify( s ) );
-		window.scrollTo( 0, 600 );
 	} );
 	await sayfa.reload( { waitUntil: 'load' } );
-	await sayfa.evaluate( () => window.scrollTo( 0, 600 ) );
-	await sayfa.waitForTimeout( 100 );
+	// Gerçek sayfa kaydırması (tekerlek); html'de scroll-behavior:smooth var — yerleşmesini bekle.
+	await sayfa.mouse.move( 200, 300 );
+	await sayfa.mouse.wheel( 0, 937 );
+	await sayfa.waitForTimeout( 1200 );
+	await sayfa.evaluate( () => window.__y0 = window.scrollY );
+	dogrula( await sayfa.evaluate( () => window.scrollY > 0 ), 'gerçek sayfa kaydırması var (scrollY ' + await sayfa.evaluate( () => window.scrollY ) + ')' );
 	const izTop = () => sayfa.evaluate( () => Math.round( document.getElementById( 'iz' ).getBoundingClientRect().top ) );
 	const onceY = await sayfa.evaluate( () => window.scrollY );
 	const onceIz = await izTop();
@@ -283,7 +349,7 @@ try {
 	} );
 	dogrula( '20px' === bas.px && '700' === bas.w && /Manrope/.test( bas.f ) && ! /Playfair|serif$/.test( bas.f.split( ',' )[ 0 ] ), 'başlık 20px Manrope 700 (' + bas.px + ' ' + bas.w + ')' );
 	dogrula( kontrast( bas.renk, 'rgb(10,10,12)' ) >= 12, 'başlık beyaza yakın (' + bas.renk + ')' );
-	dogrula( /^10\s+ürün$/.test( bas.sub ), 'alt satır "N ürün": "' + bas.sub + '"' );
+	dogrula( /^9\s+ürün$/.test( bas.sub ), 'alt satır "N ürün": "' + bas.sub + '"' );
 
 	await sayfa.waitForSelector( '.qmo-ups-c', { timeout: 3000 } );
 	await sayfa.locator( '.qmo-ups' ).scrollIntoViewIfNeeded();
@@ -305,7 +371,8 @@ try {
 	await sayfa.locator( '#qmo-x' ).tap();
 	await sayfa.waitForTimeout( 100 );
 	dogrula( ! ( await sayfa.evaluate( () => document.getElementById( 'qmo-dr' ).classList.contains( 'qmo-on' ) ) ), 'kapat düğmesi çekmeceyi kapatır' );
-	dogrula( onceY === await sayfa.evaluate( () => window.scrollY ), 'kapanınca scroll konumu aynen geri (' + onceY + ')' );
+	await sayfa.waitForTimeout( 800 );
+	dogrula( onceY === await sayfa.evaluate( () => window.scrollY ), 'kapanınca scrollY aynen geri (' + onceY + ' → ' + await sayfa.evaluate( () => window.scrollY ) + ')' );
 	dogrula( await sayfa.evaluate( () => getComputedStyle( document.body ).position !== 'fixed' && ! document.body.style.top ), 'kilit tamamen kalktı' );
 
 	console.log( '4) Dil listesi içinde kaydırma' );

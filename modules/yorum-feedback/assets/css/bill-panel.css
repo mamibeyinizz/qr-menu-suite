@@ -73,9 +73,10 @@ html.qrm-bp-kilit {
 	outline-offset: 2px;
 }
 
-/* Panel açıkken yüzen WhatsApp/chatbot balonları formun üstünü kapatmasın.
+/* Panel açıkken yüzen WhatsApp/chatbot balonları ve sepet hapı formun üstünü kapatmasın.
    Çağrı bildirimi ve alt çağrı çubuğuna dokunulmaz. */
 body:has( .qrm-bp ) .qmo-wa-fab,
+body:has( .qrm-bp ) .qmo-bar,
 body:has( .qrm-bp ) .gemini-chat-toggle-btn,
 body:has( .qrm-bp ) .gemini-teaser {
 	visibility: hidden;

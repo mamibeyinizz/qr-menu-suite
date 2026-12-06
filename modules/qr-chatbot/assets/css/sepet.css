@@ -127,12 +127,7 @@
 	100% { transform: scale(1); }
 }
 
-/* Modal (999990) alt sayfa; çubuk zaten 2147482700. Sepette ürün varken
-   çubuk görünür kalır — alt sayfa içeriği çubuğun altında kalmasın. */
-body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .rma-modal-box,
-body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
-	padding-bottom: 88px;
-}
+/* Ürün detay modalı açıkken hap gizlenir (floating-layer-states.css). */
 
 .qmo-bar-ikon {
 	flex: 0 0 auto;

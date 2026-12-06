@@ -93,9 +93,8 @@ qrms_test(
 		$css = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/assets/css/sepet.css' );
 		qrms_assert_contains( 'z-index: 2147482700', $css, '#297 sepet çubuğu z-index korunur' );
 		qrms_assert_contains( 'z-index: 2147482702', $css, '#297 çekmece z-index korunur' );
-		qrms_assert_contains( 'body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .rma-modal-box', $css, 'modal alt boşluk çubuğa yer açar' );
 		$layers = file_get_contents( QRMS_PLUGIN_DIR . 'modules/_qmo-ortak/assets/css/floating-layer-states.css' );
-		qrms_assert_false( false !== strpos( $layers, 'body:has(.rma-modal-overlay.open) .qmo-bar' ), 'ortak katman modalda sepeti gizlemez' );
+		qrms_assert_contains( 'body:has(.rma-modal-overlay.open) .qmo-bar', $layers, 'ürün modalı açıkken hap gizlenir (not/miktar satırını kapatmasın)' );
 		$chat = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/assets/css/chatbot.css' );
 		qrms_assert_contains( '--gm-z: 2147482800', $chat, 'chatbot FAB sepetin üstünde kalır' );
 		qrms_assert_contains( 'qmoSepet.endpoint', $js, 'sipariş qmoSepet.endpoint üzerinden gider' );

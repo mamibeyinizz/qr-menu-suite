@@ -40,12 +40,14 @@ body:has(.rma-panel-sheet.open) #qmo-sepet-root .qmo-dr .qmo-send {
 	pointer-events: none !important;
 }
 
-/* Ürün modalı (999990) chatbot FAB (2147482800) altında kalır — FAB gizlenir.
-   Sepet çubuğu/çekmece (#297: 2147482700/2702) modalın üstünde kasıtlıdır:
-   modalda sepete ekleyince toplam okunur ve çekmece açılır. */
+/* Ürün modalı (999990) chatbot FAB (2147482800) ve sepet hapı (2147482700)
+   altında kalır — ikisi de gizlenir; hap modalın not alanını ve miktar satırını
+   kapatmasın. Modal kapanınca geri gelir. Toplam, modaldan "Sepete Ekle" sonrası
+   çekmeceden/hapta okunur. */
 body:has(.rma-modal-overlay.open) .gemini-teaser,
 body:has(.rma-modal-overlay.open) .gemini-chat-toggle-btn,
 body:has(.rma-modal-overlay.open) .gemini-chat-overlay.gemini-acik,
+body:has(.rma-modal-overlay.open) .qmo-bar,
 body:has(.rma-modal-overlay.open) .qmo-toast,
 body:has(.rma-modal-overlay.open) .hfb-footer__call-wrap:has(.qmo-cagri-bar),
 body:has(.rma-modal-overlay.open) .hfb-footer__call-wrap:has(.hfb-footer__call--warn),
@@ -57,6 +59,7 @@ body:has(.rma-modal-overlay.open) .qmo-cagri-bar {
 body:has(.qrms-detail-overlay.open) .gemini-teaser,
 body:has(.qrms-detail-overlay.open) .gemini-chat-toggle-btn,
 body:has(.qrms-detail-overlay.open) .gemini-chat-overlay.gemini-acik,
+body:has(.qrms-detail-overlay.open) .qmo-bar,
 body:has(.qrms-detail-overlay.open) .qmo-toast,
 body:has(.qrms-detail-overlay.open) .hfb-footer__call-wrap:has(.qmo-cagri-bar),
 body:has(.qrms-detail-overlay.open) .hfb-footer__call-wrap:has(.hfb-footer__call--warn),
@@ -79,6 +82,12 @@ body:has(.qmo-dr.qmo-on) .gemini-chat-overlay.gemini-acik {
 body:has(#qrmRewardPopup:not([hidden])) .gemini-teaser,
 body:has(#qrmRewardPopup:not([hidden])) .gemini-chat-toggle-btn,
 body:has(#qrmRewardPopup:not([hidden])) .qmo-bar {
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+
+/* Dil listesi (999999) açıkken hap listenin köşesine binmesin. */
+body:has(.qrmenu-options-panel.open) .qmo-bar {
 	visibility: hidden !important;
 	pointer-events: none !important;
 }
