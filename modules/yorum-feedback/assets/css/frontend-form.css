@@ -37,6 +37,15 @@ html body .qrm-public-reviews {
 	margin-bottom: var(--qrm-reviews-gap, 40px);
 }
 
+/* Özel form (yorum formu "Bizi Değerlendirin" dahil), kutulu düzende: telefonda
+   kart ekran kenarına yapışmasın. Tam genişlik (fullbleed) formlar kendi gutter'ını taşır. */
+@media (max-width: 767px) {
+	html body .qrm-cf-scope:not(.qrm-form-fullbleed) {
+		padding-left: max(var(--qrm-form-gutter, 16px), env(safe-area-inset-left));
+		padding-right: max(var(--qrm-form-gutter, 16px), env(safe-area-inset-right));
+	}
+}
+
 /* Yorum formu / yorum listesi (boxed): sayfa kenarıyla kart arasında DIŞ boşluk.
    Faturadaki panel (.qrm-bp__icerik) bu sınıfı kullanmaz, daralmaz. */
 html body .qrm-wrap-gutter {

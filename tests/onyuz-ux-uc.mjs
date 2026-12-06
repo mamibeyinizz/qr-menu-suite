@@ -70,7 +70,7 @@ ${ blok( 'a', 'Menü', [ 'Menü', 'Galeri', 'İletişim' ] ) }${ blok( 'b', 'Kur
 }
 
 
-function formSayfasi() {
+function formSayfasi( kutulu ) {
 	const satir = ( ad ) => `<div class="qrm-rating-row"><span>${ ad }</span><div class="qrm-rating-stars">${ [ 5, 4, 3, 2, 1 ].map( ( n ) => `<input type="radio" id="${ ad }${ n }" name="${ ad }" value="${ n }"><label for="${ ad }${ n }"></label>` ).join( '' ) }</div></div>`;
 	return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="${ M }yorum-feedback/assets/css/frontend-form.css">
@@ -86,7 +86,7 @@ function formSayfasi() {
 .qrm-cf-scope-1 .qrm-rating-stars label{cursor:pointer;font-size:30px;color:#cbd5e1;line-height:1;margin:0}
 .qrm-cf-scope-1 .qrm-rating-stars label:before{content:'★'}
 .qrm-cf-scope-1 .qrm-rating-stars input:checked ~ label{color:#f59e0b}</style></head><body>
-<div class="qrm-cf-scope qrm-cf-scope-1 qrm-form-fullbleed"><div class="qrm-cf-form"><form class="qrm-cf-form-el"><div class="qrm-multi-rating">${ satir( 'Hizmet' ) }${ satir( 'Lezzet ve sunum' ) }${ satir( 'Temizlik' ) }</div></form></div></div>
+<div class="qrm-cf-scope qrm-cf-scope-1${ kutulu ? '' : ' qrm-form-fullbleed' }"><div class="qrm-cf-form"><form class="qrm-cf-form-el"><div class="qrm-multi-rating">${ satir( 'Hizmet' ) }${ satir( 'Lezzet ve sunum' ) }${ satir( 'Temizlik' ) }</div></form></div></div>
 </body></html>`;
 }
 
@@ -101,7 +101,7 @@ const sunucu = http.createServer( ( q, r ) => {
 		html = sepetSayfasi( u.searchParams.get( 'tema' ) || '' );
 	}
 	if ( u.pathname === '/form' ) {
-		html = formSayfasi();
+		html = formSayfasi( u.searchParams.get( 'kutulu' ) === '1' );
 	}
 	if ( u.pathname === '/footer' ) {
 		html = footerSayfasi( u.searchParams.get( 'mod' ) || 'mobile' );
@@ -222,6 +222,16 @@ try {
 	const y = await s.evaluate( () => { const k = ( id ) => document.querySelector( '#' + id + ' .qrm-form-box' ).getBoundingClientRect(); return { a: k( 'a' ), b: k( 'b' ), vw: innerWidth }; } );
 	dogrula( y.a.left >= 16 && y.vw - y.a.right >= 16, 'yorum formu kartı ekran kenarından ≥16px dışarıda boşluklu (' + Math.round( y.a.left ) + ' / ' + Math.round( y.vw - y.a.right ) + ')' );
 	dogrula( y.b.left === 0 && y.b.right === y.vw, 'fatura paneli içindeki form daralmaz' );
+
+	await s.goto( ADRES + '/form?kutulu=1', { waitUntil: 'load' } );
+	await foto( 'form-kutulu' );
+	const kb = await s.evaluate( () => { const r = document.querySelector( '.qrm-cf-form' ).getBoundingClientRect(); return { sol: r.left, sag: innerWidth - r.right, sw: document.documentElement.scrollWidth, vw: innerWidth }; } );
+	dogrula( kb.sol >= 16 && kb.sag >= 16 && kb.sw <= kb.vw, 'kutulu özel form (yorum formu) telefonda kenardan ≥16px içeride (' + Math.round( kb.sol ) + ' / ' + Math.round( kb.sag ) + ')' );
+	const masaustu = await tarayici.newContext( { viewport: { width: 1200, height: 800 } } );
+	const mp = await masaustu.newPage();
+	await mp.goto( ADRES + '/form?kutulu=1', { waitUntil: 'load' } );
+	dogrula( 0 === await mp.evaluate( () => parseFloat( getComputedStyle( document.querySelector( '.qrm-cf-scope' ) ).paddingLeft ) ), 'masaüstünde kutulu formda ek dolgu yok (tema kendi boşluğunu verir)' );
+	await masaustu.close();
 
 	console.log( '4) Footer menü akordiyonu' );
 	const btn = ( i ) => s.locator( '.hfb-acc__btn' ).nth( i );
