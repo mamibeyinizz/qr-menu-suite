@@ -1420,10 +1420,43 @@ qrms_test(
 	'WhatsApp görünürlüğü: herkes / yalnızca QR / yalnızca QR dışı',
 	function () {
 		qrms_assert_true( qmo_wa_gorunsun_mu( 'herkes', true ) && qmo_wa_gorunsun_mu( 'herkes', false ), 'herkes' );
-		qrms_assert_true( qmo_wa_gorunsun_mu( 'qr', true ), 'qr: oturumlu görür' );
-		qrms_assert_false( qmo_wa_gorunsun_mu( 'qr', false ), 'qr: oturumsuz görmez' );
+		qrms_assert_false( qmo_wa_gorunsun_mu( 'qr', true ) || qmo_wa_gorunsun_mu( 'qr', false ), 'eski qr değeri: kimseye basılmaz' );
 		qrms_assert_false( qmo_wa_gorunsun_mu( 'qr_disi', true ), 'qr_disi: oturumlu görmez' );
 		qrms_assert_true( qmo_wa_gorunsun_mu( 'qr_disi', false ), 'qr_disi: oturumsuz görür' );
+	}
+);
+
+qrms_test(
+	'WhatsApp yüzen düğmesi masa oturumu olan müşteride basılmaz, oturumsuzda mevcut kural sürer',
+	function () {
+		$GLOBALS['qrms_test']['options'][ QMO_Oturum::OPT_KEY ]  = 'test-hmac-anahtari-whatsapp-icin-yeterince-uzun';
+		$GLOBALS['qrms_test']['options']['qmo_wa_aktif']         = 'yes';
+		$GLOBALS['qrms_test']['options']['qmo_wa_numara']        = '05321234567';
+		$GLOBALS['qrms_test']['options']['qmo_wa_gorunurluk']    = 'herkes';
+
+		$_COOKIE[ QMO_Oturum::COOKIE ] = QMO_Oturum::token_uret( 'masa-12' );
+		ob_start();
+		qmo_wa_footer_bas();
+		$oturumlu = ob_get_clean();
+		qrms_assert_false( false !== strpos( $oturumlu, 'qmo-wa-fab' ), 'masa oturumunda (herkes ayarında bile) düğme yok' );
+
+		unset( $_COOKIE[ QMO_Oturum::COOKIE ] );
+		ob_start();
+		qmo_wa_footer_bas();
+		$oturumsuz = ob_get_clean();
+		qrms_assert_true( false !== strpos( $oturumsuz, 'qmo-wa-fab' ), 'oturumsuz ziyaretçide düğme basılır' );
+
+		$GLOBALS['qrms_test']['options']['qmo_wa_gorunurluk'] = 'qr_disi';
+		ob_start();
+		qmo_wa_footer_bas();
+		$qr_disi = ob_get_clean();
+		qrms_assert_true( false !== strpos( $qr_disi, 'qmo-wa-fab' ), 'qr_disi: oturumsuzda basılır' );
+
+		$GLOBALS['qrms_test']['options']['qmo_wa_gorunurluk'] = 'qr';
+		ob_start();
+		qmo_wa_footer_bas();
+		$eski_qr = ob_get_clean();
+		qrms_assert_false( false !== strpos( $eski_qr, 'qmo-wa-fab' ), 'kayıtlı eski qr değeri: düğme hiç basılmaz' );
 	}
 );
 
@@ -1439,7 +1472,8 @@ qrms_test(
 		qrms_assert_contains( "'qmo_wa_numara'                => 'qmo_wa_numara_temizle'", $kaydet, 'numara temizleyiciyle kaydedilir' );
 		qrms_assert_contains( 'name="qmo_wa_gorunurluk"', str_replace( "'qmo_wa_gorunurluk',", 'name="qmo_wa_gorunurluk"', $sayfa ), 'görünürlük seçeneği admin sayfasında' );
 		qrms_assert_contains( 'https://wa.me/', $php, 'wa.me bağlantısı' );
-		qrms_assert_contains( 'data-qmo-oturum="1"', $php, 'yalnızca-QR düğmesi önbellek uzlaştırmasına bağlı' );
+		qrms_assert_false( false !== strpos( $sayfa, "'qr'      =>" ), 'yönetici ekranında "yalnızca QR" seçeneği yok' );
+		qrms_assert_contains( "'qr_disi' =>", $sayfa, 'qr_disi seçeneği duruyor' );
 		qrms_assert_contains( 'M17.472 14.382', $php, 'resmi WhatsApp glifi' );
 	}
 );

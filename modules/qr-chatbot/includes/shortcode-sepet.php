@@ -215,23 +215,28 @@ if ( ! function_exists( 'qmo_sepet_shortcode' ) ) {
 			)
 		);
 
+		// Hap, chatbot düğmesinin KARŞI kenarında durur (chatbot sağdaysa sol, soldaysa sağ).
+		// Aynı kenara düşerse sepet.js onu chatbot düğmesinin üstüne istifler.
+		$bar_sag = function_exists( 'qmo_chatbot_ayar' ) && 'left' === qmo_chatbot_ayar( 'qmo_chatbot_position' );
+
 		ob_start();
 		?>
 		<div class="qmo-sepet-root" id="qmo-sepet-root">
 
-			<div class="qmo-bar" id="qmo-bar" role="button" tabindex="0" aria-label="<?php echo esc_attr( qmo_ceviri_cart( __( 'Sepeti aç', 'qrms' ) ) ); ?>">
-				<div class="qmo-bar-l">
-					<span class="qmo-bar-badge" id="qmo-badge">0</span>
-					<span id="qmo-bar-txt"><?php echo esc_html( qmo_ceviri_cart( __( 'Sepet', 'qrms' ) ) ); ?></span>
-				</div>
-				<div class="qmo-bar-r" id="qmo-bar-tot"><?php echo esc_html( function_exists( 'rma_ceviri_fiyat' ) ? rma_ceviri_fiyat( 0 ) : '0 ₺' ); ?></div>
+			<div class="qmo-bar<?php echo $bar_sag ? ' qmo-bar--sag' : ''; ?>" id="qmo-bar" role="button" tabindex="0" aria-label="<?php echo esc_attr( qmo_ceviri_cart( __( 'Sepeti aç', 'qrms' ) ) ); ?>">
+				<svg class="qmo-bar-ikon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg>
+				<span class="qmo-bar-badge" id="qmo-badge">0</span>
+				<span class="qmo-bar-r" id="qmo-bar-tot"><?php echo esc_html( function_exists( 'rma_ceviri_fiyat' ) ? rma_ceviri_fiyat( 0 ) : '0 ₺' ); ?></span>
 			</div>
 
 			<div class="qmo-ov" id="qmo-ov"></div>
 
 			<div class="qmo-dr" id="qmo-dr" role="dialog" aria-label="<?php echo esc_attr( qmo_ceviri_cart( __( 'Sepet', 'qrms' ) ) ); ?>">
 				<div class="qmo-dr-h">
-					<h3 id="qmo-dr-title"><?php echo esc_html( qmo_ceviri_cart( __( 'Sepetiniz', 'qrms' ) ) ); ?></h3>
+					<div class="qmo-dr-bas">
+						<h3 id="qmo-dr-title"><?php echo esc_html( qmo_ceviri_cart( __( 'Sepetiniz', 'qrms' ) ) ); ?></h3>
+						<span class="qmo-dr-sub" id="qmo-dr-sub"></span>
+					</div>
 					<button type="button" class="qmo-x" id="qmo-x" aria-label="<?php echo esc_attr( qmo_ceviri_cart( __( 'Kapat', 'qrms' ) ) ); ?>">×</button>
 				</div>
 

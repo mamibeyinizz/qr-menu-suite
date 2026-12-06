@@ -122,7 +122,6 @@ function qmo_chatbot_sayfa_gorunurluk() {
 						$wa_gorunurluk,
 						array(
 							'herkes'  => __( 'Herkes', 'qrms' ),
-							'qr'      => __( 'Yalnızca QR ile gelenler', 'qrms' ),
 							'qr_disi' => __( 'Yalnızca QR dışından gelenler', 'qrms' ),
 						)
 					);

@@ -425,21 +425,12 @@
 		} ).catch( function () {} );
 	}
 
+	// Çubuğu (adet + toplam) sepet.js çizer: fiyat biçimi orada tek yerde durur.
+	// Burada yalnızca "sepet değişti" olayı yollanır.
 	function sepetCubuguGuncelle() {
-		var bar = document.getElementById( 'qmo-bar' );
-		if ( ! bar ) {
-			return;
-		}
-		var s = sepetOku();
-		var adet = 0;
-		s.forEach( function ( x ) {
-			adet += x.adet || 0;
-		} );
-		var badge = document.getElementById( 'qmo-badge' );
-		if ( badge ) {
-			badge.textContent = adet;
-		}
-		bar.classList.toggle( 'qmo-on', adet > 0 );
+		try {
+			window.dispatchEvent( new CustomEvent( 'qmo:sepet-degisti', { detail: { kaynak: 'chatbot' } } ) );
+		} catch ( e ) {}
 	}
 
 	function sepeteEkle( urun ) {

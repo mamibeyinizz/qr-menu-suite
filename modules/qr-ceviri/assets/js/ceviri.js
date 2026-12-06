@@ -232,7 +232,8 @@
 		if ( ! target || ! target.closest ) {
 			return false;
 		}
-		return !! target.closest( '.hfb-mobile-panel' );
+		// Dil listesinin kendi içindeki kaydırma (29 dil) paneli kapatmamalı.
+		return !! target.closest( '.hfb-mobile-panel, .qrmenu-options-panel' );
 	}
 
 	window.addEventListener(
