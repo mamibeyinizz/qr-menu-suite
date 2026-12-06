@@ -25,6 +25,15 @@
 
 /* ---- Kök ---------------------------------------------------------- */
 
+/* Sayfa başlığı telefonda 22 px (OKH-1); kabuğun clamp'i 16 px'e iniyordu. */
+@media screen and (max-width: 782px) {
+	body.qa-list-screen.qrms-premium-shell-active .qrms-shell__title {
+		font-size: 22px;
+		overflow-wrap: break-word;
+		white-space: normal;
+	}
+}
+
 body.qa-list-screen .wrap {
 	max-width: 100%;
 }
