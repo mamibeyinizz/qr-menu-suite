@@ -619,6 +619,8 @@ body.qa-list-screen .wrap .subsubsub {
 	body.qa-list-screen .wrap .subsubsub {
 		flex-wrap: nowrap;
 		overflow-x: auto;
+		/* Bağlantıların -13px dikey kenar boşluğu (44 px dokunma alanı) kırpılmasın. */
+		padding: 13px 0 25px;
 		scrollbar-width: none;
 		-webkit-overflow-scrolling: touch;
 	}
