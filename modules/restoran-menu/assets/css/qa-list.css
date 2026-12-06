@@ -435,7 +435,7 @@ body.qa-list-screen .search-box input[type="search"] {
 
 	/* WordPress mobilde tabloyu block yapar ama tbody/thead table-row-group kalır ve
 	   içeriğe göre daralır: satırlar kartın sağında kırpılıyordu. */
-	body.qa-list-screen .wp-list-table > :is(thead, tbody, tfoot) {
+	body.qa-list-screen .wp-list-table > :is(thead, tbody) {
 		display: block;
 		width: 100%;
 	}
