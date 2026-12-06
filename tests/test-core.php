@@ -1019,6 +1019,33 @@ qrms_test(
 );
 
 qrms_test(
+	'kart düzenli Menü sayfaları ve slider listesi ortak kalıbı kullanır',
+	function () {
+		$base  = QRMS_PLUGIN_DIR . 'modules/restoran-menu/';
+		$pages = file_get_contents( $base . 'includes/trait-admin-pages.php' );
+		$slide = file_get_contents( $base . 'includes/admin-cpt-slide.php' );
+		$css   = preg_replace( '#/\*.*?\*/#s', '', file_get_contents( $base . 'assets/css/qa-card-page.css' ) );
+
+		foreach ( array( 'qrms-rm-kampanya', 'qrms-rm-kampanya-banner', 'qrms-rm-one-cikanlar', 'qrms-rm-secenekler', 'qrms-rm-gorunum', 'qrms-rm-diger' ) as $slug ) {
+			qrms_assert_contains( "'" . $slug . "'", $pages, 'kart sayfası listede: ' . $slug );
+		}
+		qrms_assert_contains( 'qa-card-screen', $pages, 'kart body sınıfı' );
+		qrms_assert_contains( "'qa-card-page'", $pages, 'kart stil kaydı' );
+		qrms_assert_contains( 'qa-card-page.js', $pages, 'kart script kaydı' );
+		qrms_assert_contains( 'qa-list-screen', $slide, 'slider liste body sınıfı' );
+		qrms_assert_contains( "'qa-list'", $slide, 'slider liste stil kaydı' );
+		qrms_assert_contains( 'font-size: 22px;', $css, 'telefonda H1 22 px' );
+		qrms_assert_contains( 'qrms-premium-shell-active .qrms-shell__title', $css, 'H1 kabuk başlığına bağlı' );
+		qrms_assert_contains( 'qa-card-page__tab--on', $css, 'aktif sekme sınıfı' );
+		qrms_assert_false( (bool) preg_match( '/font-size:\s*(1[01]|[0-9])px/', $css ), '12 px altı metin kuralı yok' );
+
+		$js = file_get_contents( $base . 'assets/js/qa-card-page.js' );
+		qrms_assert_contains( 'qaSaving', $js, 'gönderen form kendi uyarısını tetiklemez' );
+		qrms_assert_contains( 'beforeunload', $js, 'kaydedilmemiş değişiklik uyarısı' );
+	}
+);
+
+qrms_test(
 	'sihirbaz canlı önizlemesi masaüstünde sticky, overflow ata kırmaz',
 	function () {
 		$css = file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/assets/css/admin-ui.css' );

@@ -1261,6 +1261,52 @@ trait RMA_Admin_Pages_Trait {
     }
 
     /**
+     * Kart düzenli Menü sayfaları (sekme slug'ları). Yeni kart sayfası eklenirse buraya yazılır.
+     */
+    private function qa_card_pages() {
+        return array(
+        'qrms-rm-kampanya',
+        'qrms-rm-kampanya-banner',
+        'qrms-rm-one-cikanlar',
+        'qrms-rm-secenekler',
+        'qrms-rm-gorunum',
+        'qrms-rm-diger',
+        );
+    }
+
+    /**
+     * @param string $classes Admin body classes.
+     * @return string
+     */
+    public function qa_card_body_class( $classes ) {
+        return $classes . ' qa-card-screen ';
+    }
+
+    /**
+     * qa-card-page.css: shell'den sonra yüklenir (başlık ve sekme ölçüsü).
+     *
+     * @return void
+     */
+    private function enqueue_qa_card_assets() {
+        $deps = class_exists( 'QRMS_Admin_Shell' ) && QRMS_Admin_Shell::is_active() ? array( 'qrms-admin-type' ) : array();
+
+        wp_enqueue_style(
+            'qa-card-page',
+            RMA_PLUGIN_URL . 'assets/css/qa-card-page.css',
+            $deps,
+            $this->asset_version( 'assets/css/qa-card-page.css' )
+        );
+
+        wp_enqueue_script(
+            'qa-card-page',
+            RMA_PLUGIN_URL . 'assets/js/qa-card-page.js',
+            array(),
+            $this->asset_version( 'assets/js/qa-card-page.js' ),
+            true
+        );
+    }
+
+    /**
      * @param string $classes Admin body classes.
      * @return string
      */
@@ -1351,6 +1397,13 @@ trait RMA_Admin_Pages_Trait {
         // Yalnızca eklentinin kendi ekranlarında yükle — diğer tüm admin
         // sayfalarına gereksiz script/stil enjeksiyonu engellenir.
         $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+        // Kart düzenli Menü sayfaları: ortak qa-card-page kalıbı (qa-card-page.css / .js).
+        $card_page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) );
+        if ( $screen && in_array( $card_page, $this->qa_card_pages(), true ) ) {
+            add_filter( 'admin_body_class', array( $this, 'qa_card_body_class' ) );
+            $this->enqueue_qa_card_assets();
+        }
 
         // Menü Yönetimi → Kategoriler (taksonomi listesi): aynı QA liste ailesi.
         if ( $screen && 'edit-tags' === $screen->base && 'rma_category' === $screen->taxonomy ) {
