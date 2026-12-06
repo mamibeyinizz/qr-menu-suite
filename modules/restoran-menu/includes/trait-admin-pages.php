@@ -1405,8 +1405,8 @@ trait RMA_Admin_Pages_Trait {
             $this->enqueue_qa_card_assets();
         }
 
-        // Menü Yönetimi → Kategoriler (taksonomi listesi): aynı QA liste ailesi.
-        if ( $screen && 'edit-tags' === $screen->base && 'rma_category' === $screen->taxonomy ) {
+        // Menü Yönetimi → Kategoriler, Alerjenler, Malzemeler (taksonomi listeleri): aynı QA liste ailesi.
+        if ( $screen && 'edit-tags' === $screen->base && in_array( $screen->taxonomy, array( 'rma_category', 'rma_allergen', 'rma_ingredient' ), true ) ) {
             add_filter( 'admin_body_class', array( $this, 'qa_list_body_class' ) );
             $this->enqueue_qa_list_assets( array() );
         }

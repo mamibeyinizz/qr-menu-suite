@@ -433,6 +433,13 @@ body.qa-list-screen .search-box input[type="search"] {
 		visibility: visible;
 	}
 
+	/* WordPress mobilde tabloyu block yapar ama tbody/thead table-row-group kalır ve
+	   içeriğe göre daralır: satırlar kartın sağında kırpılıyordu. */
+	body.qa-list-screen .wp-list-table > :is(thead, tbody, tfoot) {
+		display: block;
+		width: 100%;
+	}
+
 	body.qa-list-screen .wp-list-table .row-actions {
 		display: flex;
 		flex-wrap: wrap;
@@ -583,6 +590,7 @@ body.qa-list-screen #screen-meta {
 body.qa-list-screen #screen-meta-links {
 	margin-bottom: 8px;
 	text-align: right;
+	top: calc(var(--qrms-shell-header-h, 64px) + 8px);
 }
 
 body.qa-list-screen #screen-meta-links .screen-meta-toggle {
