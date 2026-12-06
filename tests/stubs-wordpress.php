@@ -181,6 +181,24 @@ function update_option( $name, $value, $autoload = null ) {
 }
 
 /**
+ * Option ekler (yalnızca yoksa; varsa false döner).
+ *
+ * @param string $name       Option adı.
+ * @param mixed  $value      Değer.
+ * @param string $deprecated Kullanılmıyor.
+ * @param string $autoload   'yes' | 'no'.
+ * @return bool
+ */
+function add_option( $name, $value = '', $deprecated = '', $autoload = 'yes' ) {
+	if ( array_key_exists( $name, $GLOBALS['qrms_test']['options'] ) ) {
+		return false;
+	}
+	$GLOBALS['qrms_test']['options'][ $name ] = $value;
+
+	return true;
+}
+
+/**
  * Option siler.
  *
  * @param string $name Option adı.
@@ -3096,3 +3114,4 @@ require_once QRMS_PLUGIN_DIR . 'includes/class-admin-shell-auth.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-qrms-login.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-query-monitor.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-qrms-hata-sayfalari.php';
+require_once QRMS_PLUGIN_DIR . 'includes/class-hizli-ayarlar.php';
