@@ -993,6 +993,32 @@ qrms_test(
 );
 
 qrms_test(
+	'menü yönetimi liste ailesi: ürün ve kategori ekranında ortak qa-list kalıbı',
+	function () {
+		$base  = QRMS_PLUGIN_DIR . 'modules/restoran-menu/';
+		$css   = file_get_contents( $base . 'assets/css/qa-list.css' );
+		$css   = preg_replace( '#/\*.*?\*/#s', '', $css );
+		$pages = file_get_contents( $base . 'includes/trait-admin-pages.php' );
+		$shell = file_get_contents( $base . 'assets/css/admin-shell-bridge.css' );
+
+		qrms_assert_contains( 'body.qa-list-screen .tablenav', $css, 'araç çubuğu kökü' );
+		qrms_assert_contains( 'height: auto;', $css, 'araç çubuğu WP 30px sabitini ezer' );
+		qrms_assert_contains( 'body.qa-list-screen .wp-list-table tfoot', $css, 'tfoot tekrarı gizli' );
+		qrms_assert_contains( 'position: sticky;', $css, 'başlık yapışkan' );
+		qrms_assert_contains( 'min-height: 44px', $css, 'dokunma hedefi' );
+		qrms_assert_contains( 'white-space: nowrap', $css, 'tarih tek satır (satır ≤ 72 px)' );
+		qrms_assert_contains( 'qa-list-screen', $pages, 'liste body sınıfı PHP tarafında' );
+		qrms_assert_contains( "'qa-list'", $pages, 'qa-list stil kaydı' );
+		qrms_assert_contains( 'qa-list.js', $pages, 'qa-list script kaydı' );
+		qrms_assert_contains( "'edit-tags' === \$screen->base", $pages, 'kategori ekranı kapsamda' );
+		qrms_assert_false(
+			(bool) preg_match( '/rma-premium-products-list[^{]*\.tablenav\s*\{/', $shell ),
+			'eski tablenav zinciri bridge\'den kaldırıldı'
+		);
+	}
+);
+
+qrms_test(
 	'sihirbaz canlı önizlemesi masaüstünde sticky, overflow ata kırmaz',
 	function () {
 		$css = file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/assets/css/admin-ui.css' );

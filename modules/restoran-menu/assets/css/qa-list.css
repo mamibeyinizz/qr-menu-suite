@@ -1,0 +1,348 @@
+/* =====================================================================
+   QA LİSTE AİLESİ — Menü Yönetimi liste ekranları (ortak kalıp)
+
+   Kapsam: body.qa-list-screen (PHP tarafından eklenir). Ürünler listesi
+   (edit.php?post_type=rma_menu_item) ve Kategoriler (edit-tags.php).
+   WordPress çekirdek markup'ı değişmez; aşağıdaki BEM adları çekirdek
+   sınıflarına eşlenir:
+
+     .qa-list          → .wp-list-table (tablo kartı)
+     .qa-list__bar    → .tablenav (üst/alt araç çubuğu, sayfalama dahil)
+     .qa-list__row    → tbody tr
+     .qa-list__cell   → tbody td / th
+     .qa-list__head   → thead th
+     .qa-list__actions→ .row-actions (satır içi eylemler, gizli)
+     .qa-list__pages  → .tablenav-pages
+     .qa-list__switch → .rma-switch (Göster/Gizle)
+     .qa-list__check  → .check-column
+
+   Eski `body...rma-premium-products-list ...` zinciri bu dosyaya taşındı
+   (admin-shell-bridge.css'ten kaldırıldı).
+
+   Yazı: OKH-1 rolleri (var(--qa-fs-*), admin-type.css). Renkler kabuk
+   değişkenlerinden; yoksa sabit yedek.
+===================================================================== */
+
+/* ---- Kök ---------------------------------------------------------- */
+
+body.qa-list-screen .wrap {
+	max-width: 100%;
+}
+
+/* ---- Tablo kartı (.qa-list) -------------------------------------- */
+
+body.qa-list-screen .wp-list-table {
+	background: #fff;
+	border: 1px solid var(--qrms-rm-border, rgba(13, 43, 34, 0.12));
+	border-collapse: separate;
+	border-radius: 12px;
+	border-spacing: 0;
+	box-shadow: var(--qrms-rm-shadow, 0 1px 2px rgba(13, 43, 34, 0.06));
+	color: var(--qrms-rm-forest-mid, #173226);
+	margin: 0 0 12px;
+	max-width: 100%;
+	overflow: visible;
+	table-layout: auto;
+	width: 100%;
+}
+
+/* Alt başlık tekrarı gizli: üstteki thead tek başlıktır. */
+body.qa-list-screen .wp-list-table tfoot {
+	display: none;
+}
+
+/* Başlık satırı sayfa kaydırılırken kartın üstünde kalır. */
+body.qa-list-screen .wp-list-table thead th,
+body.qa-list-screen .wp-list-table thead td {
+	background: var(--qrms-rm-offwhite, #f4f1e8);
+	border-bottom: 1px solid var(--qrms-rm-border, rgba(13, 43, 34, 0.12));
+	color: var(--qrms-rm-forest, #0d2b22);
+	font-size: var(--qa-fs-ust, 12px);
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	line-height: 1.3;
+	padding: 12px 14px;
+	position: sticky;
+	text-align: left;
+	text-transform: uppercase;
+	top: var(--qrms-shell-header-h, 0px);
+	z-index: 2;
+}
+
+body.qa-list-screen .wp-list-table thead:first-child th:first-child {
+	border-top-left-radius: 12px;
+}
+
+body.qa-list-screen .wp-list-table thead th:last-child {
+	border-top-right-radius: 12px;
+}
+
+/* ---- Satır (.qa-list__row / .qa-list__cell) ----------------------- */
+
+body.qa-list-screen .wp-list-table tbody tr {
+	transition: background-color 0.12s ease;
+}
+
+body.qa-list-screen .wp-list-table tbody tr:hover,
+body.qa-list-screen .wp-list-table tbody tr:focus-within {
+	background: rgba(244, 241, 232, 0.65);
+}
+
+body.qa-list-screen .wp-list-table tbody td,
+body.qa-list-screen .wp-list-table tbody th {
+	border-bottom: 1px solid rgba(13, 43, 34, 0.06);
+	font-size: var(--qa-fs-govde, 15px);
+	line-height: 1.4;
+	padding: 10px 14px;
+	vertical-align: middle;
+}
+
+body.qa-list-screen .wp-list-table tbody tr:last-child td,
+body.qa-list-screen .wp-list-table tbody tr:last-child th {
+	border-bottom: 0;
+}
+
+/* Başlık bağlantısı: 44 px dokunma yüksekliği, metin dikey ortalı. */
+body.qa-list-screen .wp-list-table .row-title {
+	align-items: center;
+	display: inline-flex;
+	font-size: var(--qa-fs-govde, 15px);
+	font-weight: 700;
+	line-height: 1.3;
+	min-height: 44px;
+	text-decoration: none;
+}
+
+/* Tarih/durum gibi yardımcı hücreler tek satır kalır (satır ≤ 72 px). */
+body.qa-list-screen .wp-list-table .column-date,
+body.qa-list-screen .wp-list-table .column-rma_tukendi,
+body.qa-list-screen .wp-list-table .column-rma_status {
+	font-size: var(--qa-fs-yardim, 13px);
+	white-space: nowrap;
+}
+
+body.qa-list-screen .wp-list-table .column-rma_status,
+body.qa-list-screen .wp-list-table .column-rma_tukendi {
+	text-align: center;
+}
+
+/* Seçim sütunu: 44 px hedef, kutu ortada. Tıklama JS ile kutuya aktarılır. */
+body.qa-list-screen .wp-list-table .check-column {
+	padding: 0;
+	text-align: center;
+	width: 44px;
+}
+
+body.qa-list-screen .wp-list-table .check-column input[type="checkbox"] {
+	margin: 0;
+	vertical-align: middle;
+}
+
+/* Satır eylemleri: açılmadıkça yer kaplamaz (layout'a girmez). */
+body.qa-list-screen .wp-list-table tbody .column-title,
+body.qa-list-screen .wp-list-table tbody .column-primary {
+	position: relative;
+}
+
+/* Masaüstünde WordPress'in yanıt verici "ayrıntı" düğmesi gizli kalır.
+   !important: kabuğun genel düğme kuralı (#qrms-shell-content button…) daha özgül. */
+@media screen and (min-width: 783px) {
+	body.qa-list-screen .wp-list-table .toggle-row {
+		display: none !important;
+	}
+}
+
+body.qa-list-screen .wp-list-table .row-actions {
+	color: var(--qrms-rm-ink-muted, rgba(13, 43, 34, 0.62));
+	font-size: var(--qa-fs-yardim, 13px);
+	gap: 4px;
+	left: 14px;
+	opacity: 0;
+	pointer-events: none;
+	position: absolute;
+	bottom: 2px;
+	visibility: hidden;
+}
+
+body.qa-list-screen .wp-list-table tbody tr:hover .row-actions,
+body.qa-list-screen .wp-list-table tbody tr:focus-within .row-actions {
+	opacity: 1;
+	pointer-events: auto;
+	visibility: visible;
+}
+
+body.qa-list-screen .wp-list-table .row-actions a {
+	color: var(--qrms-rm-forest-mid, #173226);
+	display: inline-flex;
+	align-items: center;
+	min-height: 28px;
+}
+
+body.qa-list-screen .wp-list-table .row-actions a:hover,
+body.qa-list-screen .wp-list-table .row-actions a:focus {
+	color: var(--qrms-rm-gold-ink, #7f6419);
+}
+
+/* Göster/Gizle anahtarı: görünen boyut 44×24, dokunma alanı 44×44. */
+body.qa-list-screen .rma-switch {
+	height: 44px;
+	margin-top: 0;
+	vertical-align: middle;
+	width: 44px;
+}
+
+body.qa-list-screen .rma-slider {
+	top: 10px;
+	bottom: 10px;
+}
+
+/* ---- Araç çubuğu (.qa-list__bar = .tablenav) --------------------- */
+
+body.qa-list-screen .tablenav {
+	align-items: center;
+	background: #fff;
+	border: 1px solid var(--qrms-rm-border, rgba(13, 43, 34, 0.12));
+	border-radius: 12px;
+	box-shadow: var(--qrms-rm-shadow, 0 1px 2px rgba(13, 43, 34, 0.06));
+	box-sizing: border-box;
+	clear: both;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	height: auto;
+	margin: 0 0 12px;
+	max-width: 100%;
+	padding: 12px 14px;
+}
+
+body.qa-list-screen .tablenav.top {
+	margin-bottom: 16px;
+}
+
+body.qa-list-screen .tablenav::after {
+	content: none;
+}
+
+body.qa-list-screen .tablenav .alignleft,
+body.qa-list-screen .tablenav .actions,
+body.qa-list-screen .tablenav .bulkactions {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	float: none;
+	gap: 8px;
+	margin: 0;
+}
+
+body.qa-list-screen .tablenav .actions select,
+body.qa-list-screen .tablenav .actions .button {
+	border-radius: 8px;
+	font-size: var(--qa-fs-buton, 14px);
+	font-weight: 700;
+	margin: 0;
+	min-height: 40px;
+}
+
+body.qa-list-screen .tablenav .actions .button {
+	border-color: var(--qrms-rm-border, rgba(13, 43, 34, 0.12));
+	color: var(--qrms-rm-forest-mid, #173226);
+}
+
+body.qa-list-screen .tablenav .actions .button:hover,
+body.qa-list-screen .tablenav .actions .button:focus {
+	border-color: rgba(201, 168, 76, 0.55);
+	color: var(--qrms-rm-forest, #0d2b22);
+}
+
+body.qa-list-screen .tablenav .displaying-num {
+	color: var(--qrms-rm-ink-muted, rgba(13, 43, 34, 0.62));
+	font-size: var(--qa-fs-yardim, 13px);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Sayfalama: araç çubuğunun sağında, taşmadan sarılır. */
+body.qa-list-screen .tablenav .tablenav-pages {
+	align-items: center;
+	color: var(--qrms-rm-ink-muted, rgba(13, 43, 34, 0.62));
+	display: flex;
+	float: none;
+	flex-wrap: wrap;
+	font-size: var(--qa-fs-yardim, 13px);
+	gap: 6px;
+	margin: 0 0 0 auto;
+}
+
+body.qa-list-screen .tablenav .tablenav-pages .button,
+body.qa-list-screen .tablenav .tablenav-pages a {
+	min-height: 36px;
+	min-width: 36px;
+}
+
+/* ---- Arama kutusu ------------------------------------------------- */
+
+body.qa-list-screen .search-box {
+	align-items: center;
+	display: flex;
+	float: none;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 0 auto;
+}
+
+body.qa-list-screen .search-box input[type="search"] {
+	font-size: var(--qa-fs-alan, 16px);
+	min-height: 40px;
+}
+
+/* ---- Dar ekran (telefon ≤ 782 px) --------------------------------- */
+
+@media screen and (max-width: 782px) {
+	body.qa-list-screen .tablenav {
+		padding: 10px 12px;
+	}
+
+	body.qa-list-screen .tablenav .alignleft,
+	body.qa-list-screen .tablenav .actions,
+	body.qa-list-screen .tablenav .bulkactions,
+	body.qa-list-screen .tablenav .tablenav-pages,
+	body.qa-list-screen .search-box {
+		width: 100%;
+	}
+
+	body.qa-list-screen .tablenav .actions select,
+	body.qa-list-screen .tablenav .actions .button,
+	body.qa-list-screen .search-box input[type="search"],
+	body.qa-list-screen .search-box input[type="submit"].button {
+		min-height: 44px;
+		width: 100%;
+	}
+
+	body.qa-list-screen .tablenav .tablenav-pages {
+		justify-content: center;
+		margin: 0;
+	}
+
+	body.qa-list-screen .tablenav .tablenav-pages .button,
+	body.qa-list-screen .tablenav .tablenav-pages a {
+		min-height: 44px;
+		min-width: 44px;
+	}
+
+	/* Telefonda WordPress tabloyu blok olarak yerleştirir; sticky başlık
+	   kartın içinde yanlış yere oturur. Başlık burada akışta kalır. */
+	body.qa-list-screen .wp-list-table thead th,
+	body.qa-list-screen .wp-list-table thead td {
+		position: static;
+	}
+
+	/* Telefonda satır eylemleri dokunma ile açılır (tr:focus-within). */
+	body.qa-list-screen .wp-list-table .row-actions a {
+		min-height: 44px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.qa-list-screen .wp-list-table tbody tr {
+		transition: none;
+	}
+}

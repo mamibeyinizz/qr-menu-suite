@@ -1257,7 +1257,39 @@ trait RMA_Admin_Pages_Trait {
      * @return string
      */
     public function products_list_body_class( $classes ) {
-        return $classes . ' rma-premium-products-list ';
+        return $classes . ' rma-premium-products-list qa-list-screen ';
+    }
+
+    /**
+     * @param string $classes Admin body classes.
+     * @return string
+     */
+    public function qa_list_body_class( $classes ) {
+        return $classes . ' qa-list-screen ';
+    }
+
+    /**
+     * Menü Yönetimi liste ekranlarında ortak QA liste ailesi (qa-list.css / qa-list.js).
+     * Ürün listesi ve kategori ekranı bu kalıbı kullanır.
+     *
+     * @return void
+     */
+    private function enqueue_qa_list_assets( array $deps ) {
+
+        wp_enqueue_style(
+            'qa-list',
+            RMA_PLUGIN_URL . 'assets/css/qa-list.css',
+            $deps,
+            $this->asset_version( 'assets/css/qa-list.css' )
+        );
+
+        wp_enqueue_script(
+            'qa-list',
+            RMA_PLUGIN_URL . 'assets/js/qa-list.js',
+            array(),
+            $this->asset_version( 'assets/js/qa-list.js' ),
+            true
+        );
     }
 
     /**
@@ -1319,6 +1351,13 @@ trait RMA_Admin_Pages_Trait {
         // Yalnızca eklentinin kendi ekranlarında yükle — diğer tüm admin
         // sayfalarına gereksiz script/stil enjeksiyonu engellenir.
         $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+        // Menü Yönetimi → Kategoriler (taksonomi listesi): aynı QA liste ailesi.
+        if ( $screen && 'edit-tags' === $screen->base && 'rma_category' === $screen->taxonomy ) {
+            add_filter( 'admin_body_class', array( $this, 'qa_list_body_class' ) );
+            $this->enqueue_qa_list_assets( array() );
+        }
+
         if ( ! $screen || $screen->post_type !== 'rma_menu_item' ) return;
 
         $page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) );
@@ -1393,6 +1432,12 @@ trait RMA_Admin_Pages_Trait {
                     $this->asset_version( 'assets/css/admin-shell-bridge.css' )
                 );
             }
+
+            $qa_deps = array( 'rma-admin-list' );
+            if ( class_exists( 'QRMS_Admin_Shell' ) && QRMS_Admin_Shell::is_active() ) {
+                $qa_deps[] = 'rma-admin-shell-bridge';
+            }
+            $this->enqueue_qa_list_assets( $qa_deps );
 
             // Hızlı Düzenle görsel seçici (wp.media) + satır açma kancası.
             wp_enqueue_media();

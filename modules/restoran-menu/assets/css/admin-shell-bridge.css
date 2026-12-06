@@ -2718,149 +2718,6 @@ body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item
 	opacity: 0.85;
 }
 
-/* —— Tablenav —— */
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .tablenav {
-	background: #fff;
-	border: 1px solid var(--qrms-rm-border);
-	border-radius: 12px;
-	box-shadow: var(--qrms-rm-shadow);
-	box-sizing: border-box;
-	clear: both;
-	margin: 0 0 12px;
-	max-width: 100%;
-	padding: 12px 14px;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .tablenav.top {
-	margin-bottom: 16px;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .tablenav .actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px 10px;
-	margin-bottom: 8px;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .tablenav .actions select,
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .tablenav .actions .button {
-	border-radius: 8px;
-	min-height: 40px;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .tablenav .actions .button {
-	border-color: var(--qrms-rm-border);
-	color: var(--qrms-rm-forest-mid);
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .tablenav .actions .button:hover,
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .tablenav .actions .button:focus {
-	border-color: rgba(201, 168, 76, 0.55);
-	color: var(--qrms-rm-forest);
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .tablenav .tablenav-pages {
-	color: var(--qrms-rm-ink-muted);
-	float: none;
-	margin-top: 4px;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .search-box input[type="search"] {
-	border: 1px solid var(--qrms-rm-border);
-	border-radius: 8px;
-	min-height: 40px;
-	padding: 8px 12px;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .search-box input[type="submit"].button {
-	background: var(--qrms-rm-forest);
-	border-color: var(--qrms-rm-forest);
-	border-radius: 8px;
-	color: var(--qrms-rm-offwhite);
-	min-height: 40px;
-	padding: 0 16px;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .search-box input[type="submit"].button:hover,
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .search-box input[type="submit"].button:focus {
-	background: var(--qrms-rm-forest-mid);
-	border-color: var(--qrms-rm-gold);
-}
-
-/* —— Tablo —— */
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table {
-	background: #fff;
-	border: 1px solid var(--qrms-rm-border);
-	border-collapse: separate;
-	border-radius: 12px;
-	border-spacing: 0;
-	box-shadow: var(--qrms-rm-shadow);
-	color: var(--qrms-rm-forest-mid);
-	margin-bottom: 16px;
-	max-width: 100%;
-	overflow: hidden;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table thead th,
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table thead td {
-	background: var(--qrms-rm-offwhite);
-	border-bottom: 1px solid var(--qrms-rm-border);
-	color: var(--qrms-rm-forest);
-	font-size: 12px;
-	font-weight: 700;
-	letter-spacing: 0.04em;
-	padding: 12px 10px;
-	text-transform: uppercase;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table tbody tr {
-	transition: background-color 0.12s ease;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table tbody tr:hover,
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table tbody tr:focus-within {
-	background: rgba(244, 241, 232, 0.65);
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table tbody td,
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table tbody th {
-	border-bottom: 1px solid rgba(13, 43, 34, 0.06);
-	padding: 12px 10px;
-	vertical-align: middle;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table tbody tr:last-child td,
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table tbody tr:last-child th {
-	border-bottom: 0;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table .row-actions {
-	color: var(--qrms-rm-ink-muted);
-	font-size: 12px;
-	gap: 4px;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table .row-actions a {
-	color: var(--qrms-rm-forest-mid);
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table .row-actions a:hover,
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table .row-actions a:focus {
-	color: var(--qrms-rm-gold);
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table .check-column {
-	padding-left: 12px;
-	width: 2.5em;
-}
-
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table .column-rma_status,
-body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wp-list-table .column-rma_tukendi {
-	text-align: center;
-}
-
 /* Kontrollü yatay scroll — sayfa değil, tablo alanı */
 
 body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list form#posts-filter {
@@ -2877,6 +2734,7 @@ body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item
 		width: 100%;
 	}
 
+@media screen and (max-width: 782px) {
 	body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .wrap > a.page-title-action {
 		justify-content: center;
 		text-align: center;
@@ -2884,10 +2742,6 @@ body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item
 	}
 }
 
-@media screen and (max-width: 782px) {
-	body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .tablenav {
-		padding: 10px 12px;
-	}
 
 	body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .tablenav .actions select,
 	body.qrms-premium-shell-active.qrms-premium-shell-hybrid.post-type-rma_menu_item.edit-php.rma-premium-products-list .tablenav .actions .button,
