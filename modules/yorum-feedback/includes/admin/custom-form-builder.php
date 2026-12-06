@@ -685,7 +685,8 @@ function qrm_cf_admin_builder_styles() {
         .qrm-fb-live-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
         .qrm-fb-live-steps, .qrm-fb-live-size { display:flex; gap:6px; flex-wrap:wrap; }
         .qrm-fb-live-bar .button { min-height:36px; font-weight:600; }
-        .qrm-fb-live-bar .button.is-active { background:#173226; border-color:#173226; color:#fff; }
+        /* Kabuğun genel .button rengi (admin-type.css) burada koyu zemin üstüne koyu yazı basıyordu. */
+        #qrm-fb-live .qrm-fb-live-bar .button.is-active, #qrm-fb-live .qrm-fb-live-bar .button.is-active:hover { background:#173226 !important; border-color:#173226 !important; color:#fff !important; }
         .qrm-fb-live-status { margin:0 0 8px; font-size:13px; color:#4b5a52; min-height:1px; }
         .qrm-fb-live-status:empty { display:none; }
         .qrm-fb-live-frame { background:#f1f5f9; border-radius:10px; padding:12px; transition:max-width .2s ease; }
