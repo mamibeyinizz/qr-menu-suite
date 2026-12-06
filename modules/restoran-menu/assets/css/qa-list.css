@@ -16,8 +16,8 @@
      .qa-list__switch → .rma-switch (Göster/Gizle)
      .qa-list__check  → .check-column
 
-   Eski `body...rma-premium-products-list ...` zinciri bu dosyaya taşındı
-   (admin-shell-bridge.css'ten kaldırıldı).
+   Ürün listesinin eski `body...rma-premium-products-list ...` zinciri bu
+   dosyaya taşındı; admin-shell-bridge.css'te kalan kural yok.
 
    Yazı: OKH-1 rolleri (var(--qa-fs-*), admin-type.css). Renkler kabuk
    değişkenlerinden; yoksa sabit yedek.
@@ -297,29 +297,67 @@ body.qa-list-screen .search-box input[type="search"] {
 /* ---- Dar ekran (telefon ≤ 782 px) --------------------------------- */
 
 @media screen and (max-width: 782px) {
+	/* Araç çubuğu: her grup kendi satırında; toplu işlem = seçim + Uygula
+	   tek satır (44 px), tarih filtresi ikinci satır. Üst çubuk ~116 px. */
 	body.qa-list-screen .tablenav {
+		gap: 8px;
 		padding: 10px 12px;
 	}
 
-	body.qa-list-screen .tablenav .alignleft,
-	body.qa-list-screen .tablenav .actions,
+	body.qa-list-screen .tablenav br.clear {
+		display: none;
+	}
+
 	body.qa-list-screen .tablenav .bulkactions,
-	body.qa-list-screen .tablenav .tablenav-pages,
-	body.qa-list-screen .search-box {
+	body.qa-list-screen .tablenav .alignleft.actions {
+		display: grid;
+		flex: 1 1 100%;
+		gap: 8px;
+		grid-template-columns: minmax(0, 1fr) 96px;
 		width: 100%;
 	}
 
-	body.qa-list-screen .tablenav .actions select,
-	body.qa-list-screen .tablenav .actions .button,
-	body.qa-list-screen .search-box input[type="search"],
-	body.qa-list-screen .search-box input[type="submit"].button {
+	/* Seçenek olmayan (boş) gruplar yer kaplamaz. */
+	body.qa-list-screen .tablenav .alignleft.actions:not(:has(select)) {
+		display: none;
+	}
+
+	body.qa-list-screen .tablenav .actions select {
+		min-width: 0;
+		width: 100%;
+	}
+
+	body.qa-list-screen .tablenav .actions .button {
+		min-height: 44px;
+		width: 96px;
+	}
+
+	/* WP çekirdeği sayfalamaya 15 px üst boşluk verir; telefonda sıfırlanır. */
+	body.qa-list-screen .tablenav .tablenav-pages {
+		flex: 1 1 100%;
+		justify-content: flex-end;
+		margin: 0 !important;
+	}
+
+	/* Arama: alan + Ara tek satırda, 44 px. */
+	body.qa-list-screen .search-box {
+		display: grid;
+		gap: 8px;
+		grid-template-columns: minmax(0, 1fr) auto;
+		margin: 8px 0 0;
+		width: 100%;
+	}
+
+	body.qa-list-screen .search-box input[type="search"] {
 		min-height: 44px;
 		width: 100%;
 	}
 
-	body.qa-list-screen .tablenav .tablenav-pages {
-		justify-content: center;
-		margin: 0;
+	body.qa-list-screen .search-box input[type="submit"].button {
+		min-height: 44px;
+		min-width: 96px;
+		padding: 0 14px;
+		white-space: nowrap;
 	}
 
 	body.qa-list-screen .tablenav .tablenav-pages .button,
@@ -329,13 +367,28 @@ body.qa-list-screen .search-box input[type="search"] {
 	}
 
 	/* Telefonda WordPress tabloyu blok olarak yerleştirir; sticky başlık
-	   kartın içinde yanlış yere oturur. Başlık burada akışta kalır. */
+	   kartın içinde yanlış yere oturur. Sticky kapatılır ama hücre yine
+	   konumlu kalır: "Tümünü seç" etiketi (absolute) yalnızca kendi hücresini
+	   kaplar. position:static olsaydı etiket tüm tabloyu örter ve düğmeleri
+	   engellerdi. */
 	body.qa-list-screen .wp-list-table thead th,
 	body.qa-list-screen .wp-list-table thead td {
-		position: static;
+		position: relative;
+		top: auto;
 	}
 
-	/* Telefonda satır eylemleri dokunma ile açılır (tr:focus-within). */
+	/* Telefonda satır eylemleri her zaman görünür, başlığın altında akar.
+	   Başlığa dokunmak düzenleme ekranını açtığı için hover/odak ile
+	   açılan gizleme burada kullanılamaz. Hedefler 44 px. */
+	body.qa-list-screen .wp-list-table .row-actions {
+		bottom: auto;
+		left: auto;
+		opacity: 1;
+		pointer-events: auto;
+		position: static;
+		visibility: visible;
+	}
+
 	body.qa-list-screen .wp-list-table .row-actions a {
 		min-height: 44px;
 	}
@@ -345,4 +398,226 @@ body.qa-list-screen .search-box input[type="search"] {
 	body.qa-list-screen .wp-list-table tbody tr {
 		transition: none;
 	}
+}
+
+/* ---- Taşınan kurallar: sayfa başlığı, geri bağlantı, alt menü, Ürün Ekle ---- */
+
+body.qa-list-screen {
+	--qrms-rm-forest: #0d2b22;
+	--qrms-rm-forest-mid: #173226;
+	--qrms-rm-forest-soft: #1e3d2f;
+	--qrms-rm-gold: #c9a84c;
+	--qrms-rm-gold-light: #e8c766;
+	--qrms-rm-offwhite: #f4f1e8;
+	--qrms-rm-ink-muted: rgba(13, 43, 34, 0.62);
+	--qrms-rm-border: rgba(13, 43, 34, 0.1);
+	--qrms-rm-shadow: 0 1px 2px rgba(13, 43, 34, 0.06), 0 8px 24px rgba(13, 43, 34, 0.05);
+}
+
+body.qa-list-screen .qrms-shell__content--hybrid {
+	background: var(--qrms-rm-offwhite);
+	min-width: 0;
+}
+
+body.qa-list-screen .qrms-subpage-nav {
+	align-items: flex-start;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0 0 16px;
+	max-width: 100%;
+}
+
+body.qa-list-screen .qrms-subpage-sep,
+body.qa-list-screen .qrms-subpage-current {
+	display: none;
+}
+
+body.qa-list-screen .qrms-back-link {
+	background: #fff;
+	border: 1px solid var(--qrms-rm-border);
+	border-radius: 999px;
+	box-shadow: var(--qrms-rm-shadow);
+	color: var(--qrms-rm-forest-mid);
+	display: inline-flex;
+	font-size: 14px;
+	font-weight: 600;
+	gap: 6px;
+	min-height: 44px;
+	padding: 0 16px 0 12px;
+	text-decoration: none;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.qa-list-screen .qrms-back-link:hover,
+body.qa-list-screen .qrms-back-link:focus {
+	background: var(--qrms-rm-offwhite);
+	border-color: rgba(201, 168, 76, 0.45);
+	color: var(--qrms-rm-forest);
+}
+
+body.qa-list-screen .qrms-back-link:focus-visible {
+	outline: 2px solid var(--qrms-rm-gold);
+	outline-offset: 2px;
+}
+
+body.qa-list-screen .qrms-back-link .dashicons {
+	color: var(--qrms-rm-gold);
+}
+
+body.qa-list-screen .wrap > h1.wp-heading-inline {
+	border: 0;
+	clip: rect(1px, 1px, 1px, 1px);
+	clip-path: inset(50%);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
+}
+
+body.qa-list-screen .wrap {
+	box-sizing: border-box;
+	margin-top: 0;
+	max-width: 100%;
+	min-width: 0;
+	position: relative;
+}
+
+body.qa-list-screen .wrap > hr.wp-header-end {
+	display: none;
+}
+
+body.qa-list-screen .wrap > a.page-title-action {
+	background: var(--qrms-rm-forest);
+	border: 1px solid var(--qrms-rm-forest);
+	border-radius: 999px;
+	box-shadow: var(--qrms-rm-shadow);
+	color: var(--qrms-rm-offwhite);
+	display: inline-flex;
+	align-items: center;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
+	margin: 0 0 16px;
+	min-height: 44px;
+	padding: 10px 20px;
+	text-decoration: none;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.qa-list-screen .wrap > a.page-title-action:hover,
+body.qa-list-screen .wrap > a.page-title-action:focus {
+	background: var(--qrms-rm-forest-mid);
+	border-color: var(--qrms-rm-gold);
+	color: #fff;
+}
+
+body.qa-list-screen .wrap > a.page-title-action:focus-visible {
+	outline: 2px solid var(--qrms-rm-gold-light);
+	outline-offset: 2px;
+}
+
+body.qa-list-screen #screen-meta {
+	margin: 0 0 12px;
+	max-width: 100%;
+}
+
+body.qa-list-screen #screen-meta-links {
+	margin-bottom: 8px;
+}
+
+body.qa-list-screen #screen-options-link-wrap a,
+body.qa-list-screen #contextual-help-link-wrap a {
+	border-radius: 8px;
+	color: var(--qrms-rm-forest-mid);
+}
+
+body.qa-list-screen .wrap .subsubsub {
+	border-bottom: 1px solid var(--qrms-rm-border);
+	color: var(--qrms-rm-ink-muted);
+	display: flex;
+	flex-wrap: wrap;
+	float: none;
+	gap: 4px 12px;
+	margin: 0 0 16px;
+	padding: 0 0 12px;
+}
+
+body.qa-list-screen .wrap .subsubsub a {
+	border-radius: 999px;
+	color: var(--qrms-rm-forest-mid);
+	display: inline-block;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.3;
+	padding: 8px 14px;
+	text-decoration: none;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+body.qa-list-screen .wrap .subsubsub a:hover,
+body.qa-list-screen .wrap .subsubsub a:focus {
+	background: rgba(201, 168, 76, 0.12);
+	color: var(--qrms-rm-forest);
+}
+
+body.qa-list-screen .wrap .subsubsub a.current {
+	background: var(--qrms-rm-forest);
+	color: var(--qrms-rm-offwhite);
+}
+
+body.qa-list-screen .wrap .subsubsub .count {
+	color: inherit;
+	font-weight: 500;
+	opacity: 0.85;
+}
+
+body.qa-list-screen form#posts-filter {
+	max-width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+@media screen and (max-width: 1023px) {
+	body.qa-list-screen .qrms-back-link {
+			justify-content: center;
+			width: 100%;
+		}
+
+	body.qa-list-screen .tablenav .actions select,
+		body.qa-list-screen .tablenav .actions .button,
+		body.qa-list-screen .search-box input[type="search"],
+		body.qa-list-screen .search-box input[type="submit"].button {
+			min-height: 44px;
+			width: 100%;
+		}
+
+	body.qa-list-screen .search-box {
+			float: none;
+			margin: 8px 0 0;
+			width: 100%;
+		}
+
+	body.qa-list-screen .wrap .subsubsub a {
+			min-height: 44px;
+		}
+}
+
+@media screen and (max-width: 782px) {
+	body.qa-list-screen .wrap > a.page-title-action {
+			justify-content: center;
+			text-align: center;
+			width: 100%;
+		}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.qa-list-screen .qrms-back-link,
+		body.qa-list-screen .wrap > a.page-title-action,
+		body.qa-list-screen .wrap .subsubsub a,
+		body.qa-list-screen .wp-list-table tbody tr {
+			transition: none;
+		}
 }

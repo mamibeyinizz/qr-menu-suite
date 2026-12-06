@@ -1257,7 +1257,7 @@ trait RMA_Admin_Pages_Trait {
      * @return string
      */
     public function products_list_body_class( $classes ) {
-        return $classes . ' rma-premium-products-list qa-list-screen ';
+        return $classes . ' qa-list-screen ';
     }
 
     /**
