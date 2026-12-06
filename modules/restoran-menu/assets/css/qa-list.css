@@ -441,9 +441,10 @@ body.qa-list-screen .search-box input[type="search"] {
 	}
 
 	body.qa-list-screen .wp-list-table .row-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 16px;
+		display: grid;
+		gap: 0 20px;
+		grid-template-columns: repeat(2, max-content);
+		justify-content: start;
 	}
 
 	body.qa-list-screen #qrms-shell-content .wp-list-table .row-actions > span,
@@ -628,6 +629,13 @@ body.qa-list-screen .wrap .subsubsub {
 	body.qa-list-screen .wrap .subsubsub::-webkit-scrollbar {
 		display: none;
 	}
+
+	/* Sağdaki gizli öğeler solma ile belli olur (yatay kaydırılabilir). */
+	body.qa-list-screen .wrap .subsubsub {
+		-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+		mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+		padding-right: 36px;
+	}
 }
 
 body.qa-list-screen #qrms-shell-content .subsubsub li,
@@ -754,5 +762,32 @@ body.qrms-premium-shell-active.qrms-premium-shell-hybrid.qa-list-screen #screen-
 
 	body.qa-list-screen .wrap > a.page-title-action {
 		margin-top: 10px;
+	}
+}
+
+/* Taksonomi listeleri (Kategoriler, Alerjenler, Malzemeler): arama formu kendi kartında. */
+body.qa-list-screen.edit-tags-php .wrap > form.search-form {
+	background: #fff;
+	border: 1px solid var(--qrms-rm-border, rgba(13, 43, 34, 0.12));
+	border-radius: 12px;
+	box-shadow: var(--qrms-rm-shadow, 0 1px 2px rgba(13, 43, 34, 0.06));
+	box-sizing: border-box;
+	float: none;
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	width: 100%;
+}
+
+body.qa-list-screen.edit-tags-php .wrap > form.search-form p.search-box {
+	justify-content: flex-start;
+	margin: 0;
+	width: 100%;
+}
+
+@media screen and (max-width: 782px) {
+	body.qa-list-screen.edit-tags-php .wrap > form.search-form p.search-box {
+		display: grid;
+		gap: 8px;
+		grid-template-columns: minmax(0, 1fr) auto;
 	}
 }
