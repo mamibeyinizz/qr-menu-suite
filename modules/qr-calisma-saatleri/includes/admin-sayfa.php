@@ -249,7 +249,7 @@ function qrms_cs_admin_sayfasi() {
 								name="qrms_cs_renk[font]"
 								data-css-var="<?php echo esc_attr( QRMS_CS_FONT_VAR ); ?>"
 							>
-								<option value=""<?php selected( '', $font ); ?>><?php esc_html_e( 'Temadan devral', 'qrms' ); ?></option>
+								<option value="" <?php selected( '', $font ); ?>><?php esc_html_e( 'Temadan devral', 'qrms' ); ?></option>
 								<?php foreach ( qrms_cs_font_options() as $secenek ) : ?>
 									<option
 										value="<?php echo esc_attr( $secenek ); ?>"

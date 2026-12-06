@@ -61,7 +61,7 @@ function qrm_pro_admin_settings() {
                         <tr>
                             <th>Kriter <?php echo $i; ?></th>
                             <td>
-                                <input type="text" name="crit_<?php echo $i; ?>_name" aria-label="<?php echo esc_attr(sprintf(__('Kriter %d adı', 'qrms'), $i)); ?>" value=""<?php echo esc_attr($settings['crit_'.$i.'_name']); ?>" class="regular-text">
+                                <input type="text" name="crit_<?php echo $i; ?>_name" aria-label="<?php echo esc_attr(sprintf(__('Kriter %d adı', 'qrms'), $i)); ?>" value="<?php echo esc_attr($settings['crit_'.$i.'_name']); ?>" class="regular-text">
                                 <label style="margin-left:10px;">
                                     <input type="checkbox" name="crit_<?php echo $i; ?>_active" value="1" <?php checked($settings['crit_'.$i.'_active'], 1); ?>> Aktif
                                 </label>
@@ -436,7 +436,16 @@ function qrm_pro_admin_save_settings() {
     $settings['rating_display_mode'] = in_array($rdm, ['breakdown', 'single'], true) ? $rdm : 'breakdown';
 
     for ($i = 1; $i <= 5; $i++) {
-        $settings['crit_'.$i.'_name']   = sanitize_text_field(wp_unslash($_POST['crit_'.$i.'_name']));
+        // Boş/eksik POST adı silmez: önceki ad, o da yoksa varsayılan korunur.
+        $crit_name = isset($_POST['crit_'.$i.'_name']) ? trim(sanitize_text_field(wp_unslash($_POST['crit_'.$i.'_name']))) : '';
+        if ($crit_name === '') {
+            $crit_name = trim((string) ($settings['crit_'.$i.'_name'] ?? ''));
+        }
+        if ($crit_name === '') {
+            $crit_defaults = isset($crit_defaults) ? $crit_defaults : qrm_pro_default_settings();
+            $crit_name     = $crit_defaults['crit_'.$i.'_name'];
+        }
+        $settings['crit_'.$i.'_name']   = $crit_name;
         $settings['crit_'.$i.'_active'] = isset($_POST['crit_'.$i.'_active']) ? 1 : 0;
     }
 
