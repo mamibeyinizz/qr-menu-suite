@@ -3,10 +3,11 @@
  * WhatsApp sohbet düğmesi.
  *
  * Müşteri düğmeye dokununca restoranın WhatsApp hattında hazır bir mesajla
- * sohbet açılır (wa.me). Yönetici numarayı, görünürlüğü (herkes / yalnızca QR
- * masa oturumu / QR dışı ziyaretçi) ve konumu (chatbotun karşısı, altı, üstü)
- * Chatbot → Görünürlük sayfasından seçer. Evden sipariş verecek müşteriler için
- * "QR dışı" seçeneği, masadakiler için "yalnızca QR" seçeneği kullanılır.
+ * sohbet açılır (wa.me). Yönetici numarayı, görünürlüğü (herkes / QR dışı
+ * ziyaretçi) ve konumu (chatbotun karşısı, altı, üstü) Chatbot → Görünürlük
+ * sayfasından seçer. Masa oturumu olan müşteriye düğme HİÇ basılmaz (Garson,
+ * Hesap ve chatbot zaten var); eski "yalnızca QR" ('qr') değeri de düğmeyi
+ * hiç basmaz.
  *
  * @package QR_Menu_Suite
  */
@@ -44,7 +45,7 @@ if ( ! function_exists( 'qmo_wa_numara_temizle' ) ) {
 /**
  * WhatsApp düğmesi bu istekte basılsın mı?
  *
- * @param string $gorunurluk herkes | qr | qr_disi.
+ * @param string $gorunurluk herkes | qr_disi | qr (eski değer: hiç basılmaz).
  * @param bool   $oturum_var Geçerli masa oturumu var mı.
  * @return bool
  */
@@ -52,7 +53,7 @@ if ( ! function_exists( 'qmo_wa_gorunsun_mu' ) ) {
 	function qmo_wa_gorunsun_mu( $gorunurluk, $oturum_var ) {
 		switch ( $gorunurluk ) {
 			case 'qr':
-				return (bool) $oturum_var;
+				return false;
 			case 'qr_disi':
 				return ! $oturum_var;
 			default:
@@ -93,6 +94,11 @@ if ( ! function_exists( 'qmo_wa_footer_bas' ) ) {
 			$gorunurluk = 'herkes';
 		}
 		$oturum = function_exists( 'qmo_oturum' ) ? qmo_oturum() : false;
+		// Masa oturumu olan müşteride Garson, Hesap ve chatbot zaten var: yüzen
+		// WhatsApp düğmesi gereksiz kalabalık. Yalnızca oturumsuz ziyaretçiye basılır.
+		if ( $oturum ) {
+			return;
+		}
 		if ( ! qmo_wa_gorunsun_mu( $gorunurluk, (bool) $oturum ) ) {
 			return;
 		}
@@ -132,7 +138,7 @@ if ( ! function_exists( 'qmo_wa_footer_bas' ) ) {
 			.qmo-wa-fab:focus-visible{outline:3px solid #fff;outline-offset:3px}
 			@media (prefers-reduced-motion:reduce){.qmo-wa-fab{transition:none}}
 		</style>
-		<a class="qmo-wa-fab <?php echo $sag ? 'is-right' : 'is-left'; ?>" href="<?php echo esc_url( $href ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( $etiket ); ?>" title="<?php echo esc_attr( $etiket ); ?>" style="--qmo-wa-size:<?php echo (int) $boyut; ?>px;--qmo-wa-bottom:<?php echo (int) $alt; ?>px"<?php echo 'qr' === $gorunurluk ? ' data-qmo-oturum="1"' : ''; ?>>
+		<a class="qmo-wa-fab <?php echo $sag ? 'is-right' : 'is-left'; ?>" href="<?php echo esc_url( $href ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( $etiket ); ?>" title="<?php echo esc_attr( $etiket ); ?>" style="--qmo-wa-size:<?php echo (int) $boyut; ?>px;--qmo-wa-bottom:<?php echo (int) $alt; ?>px">
 			<?php echo qmo_wa_ikon_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sabit SVG. ?>
 		</a>
 		<?php

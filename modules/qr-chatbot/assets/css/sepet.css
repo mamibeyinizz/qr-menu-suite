@@ -74,27 +74,37 @@
 	min-height: 44px;
 }
 
-/* Alt sabit sepet çubuğu */
+/* Sepet çubuğu: içeriğe göre daralan hap düğme (sol alt, Garson/Hesap çubuğunun
+   hemen üstü). İkon + altın adet rozeti + kalın toplam; sepet boşken gizli. */
 .qmo-bar {
 	position: fixed;
 	left: 12px;
-	right: 12px;
+	right: auto;
 	bottom: calc(74px + env(safe-area-inset-bottom, 0px));
 	z-index: 2147482700;
 	display: none;
 	align-items: center;
-	justify-content: space-between;
-	gap: 10px;
-	padding: 11px 16px;
-	border: 1px solid rgba(201, 168, 76, 0.35);
-	border-radius: 14px;
+	justify-content: flex-start;
+	gap: 8px;
+	height: 46px;
+	padding: 0 16px 0 12px;
+	border: 1px solid rgba(201, 168, 76, 0.5);
+	border-radius: 999px;
 	background: rgba(12, 12, 15, 0.97);
-	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+	color: var(--qmo-txt, #f5f5f0);
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
 	cursor: pointer;
 	transition: opacity 0.18s ease, transform 0.18s ease;
 	box-sizing: border-box;
+	width: auto;
 	min-width: 0;
 	max-width: calc(100% - 24px);
+	-webkit-tap-highlight-color: transparent;
+}
+
+.qmo-bar.qmo-bar--sag {
+	left: auto;
+	right: 12px;
 }
 
 .qmo-bar.qmo-gizle {
@@ -104,25 +114,24 @@
 }
 
 .qmo-bar.qmo-on {
-	display: flex;
+	display: inline-flex;
 }
 
-/* Modal (999990) alt sayfa; çubuk zaten 2147482700. Sepette ürün varken
-   çubuk görünür kalır — alt sayfa içeriği çubuğun altında kalmasın. */
-body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .rma-modal-box,
-body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
-	padding-bottom: 88px;
+.qmo-bar.qmo-buyu {
+	animation: qmo-bar-buyu 0.25s ease-out;
 }
 
-.qmo-bar-l {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	color: var(--qmo-txt);
-	font-weight: 600;
-	font-size: 14px;
-	min-width: 0;
-	overflow-wrap: anywhere;
+@keyframes qmo-bar-buyu {
+	0% { transform: scale(1); }
+	50% { transform: scale(1.06); }
+	100% { transform: scale(1); }
+}
+
+/* Ürün detay modalı açıkken hap gizlenir (floating-layer-states.css). */
+
+.qmo-bar-ikon {
+	flex: 0 0 auto;
+	color: var(--qmo-gold2);
 }
 
 .qmo-bar-badge {
@@ -137,12 +146,13 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	color: #0f0d08;
 	font-weight: 800;
 	font-size: 13px;
+	box-sizing: border-box;
 }
 
 .qmo-bar-r {
-	color: var(--qmo-gold2);
-	font-weight: 700;
-	font-size: 14px;
+	color: var(--qmo-txt, #f5f5f0);
+	font-weight: 800;
+	font-size: 15px;
 	white-space: nowrap;
 }
 
@@ -171,6 +181,7 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	border-radius: 20px 20px 0 0;
 	border-top: 1px solid rgba(201, 168, 76, 0.35);
 	max-height: 82vh;
+	overscroll-behavior: contain;
 	display: flex;
 	flex-direction: column;
 	box-sizing: border-box;
@@ -190,13 +201,26 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	min-width: 0;
 }
 
+.qmo-dr-bas {
+	min-width: 0;
+}
+
 .qmo-dr-h h3 {
 	margin: 0;
-	color: var(--qmo-gold2);
-	font: 700 18px "Playfair Display", serif;
-	letter-spacing: 0.3px;
+	color: var(--qmo-txt);
+	font: 700 20px/1.2 "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+	letter-spacing: 0;
 	min-width: 0;
 	overflow-wrap: anywhere;
+}
+
+.qmo-dr-sub {
+	display: block;
+	margin-top: 2px;
+	color: var(--qmo-mut);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.3;
 }
 
 .qmo-x {
@@ -216,6 +240,8 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 
 .qmo-list {
 	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
 	padding: 0 16px;
 	flex: 1;
 }
@@ -448,18 +474,22 @@ body:has(.qmo-bar.qmo-on:not(.qmo-gizle)) .qrms-detail-box {
 	.qmo-dr {
 		transition: none;
 	}
+
+	.qmo-bar.qmo-buyu {
+		animation: none;
+	}
 }
 
 /* Akıllı upsell: "Yanına ekleyin" */
 .qmo-ups { margin: 14px 0 6px; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, 0.14); }
-.qmo-ups-t { margin: 0 0 8px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; opacity: .75; font-weight: 700; }
+.qmo-ups-t { margin: 0 0 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--qmo-mut); font-weight: 700; }
 .qmo-ups-c { display: flex; align-items: center; gap: 10px; background: var(--qmo-card); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; animation: qmo-ups-in .35s ease both; }
 .qmo-ups-c img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; }
 .qmo-ups-m { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.qmo-ups-n { font-weight: 600; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.qmo-ups-p { font-size: .82rem; opacity: .8; }
-.qmo-ups-b { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; transition: transform .15s ease, background .2s ease; }
-.qmo-ups-b:hover, .qmo-ups-b:focus-visible { transform: scale(1.08); background: rgba(255, 255, 255, 0.08); }
-.qmo-ups-b:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.qmo-ups-n { color: var(--qmo-txt); font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qmo-ups-p { color: var(--qmo-gold2); font-weight: 700; font-size: 13px; }
+.qmo-ups-b { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--qmo-gold); background: rgba(201, 168, 76, 0.14); color: var(--qmo-gold2); font-size: 1.4rem; line-height: 1; cursor: pointer; transition: transform .15s ease, background .2s ease; }
+.qmo-ups-b:hover, .qmo-ups-b:focus-visible { transform: scale(1.08); background: rgba(201, 168, 76, 0.28); }
+.qmo-ups-b:focus-visible { outline: 2px solid var(--qmo-gold2); outline-offset: 2px; }
 @keyframes qmo-ups-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .qmo-ups-c { animation: none; } .qmo-ups-b { transition: none; } }
