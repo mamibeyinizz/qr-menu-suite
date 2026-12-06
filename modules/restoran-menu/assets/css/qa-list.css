@@ -737,3 +737,8 @@ body.qa-list-screen form#posts-filter {
 		min-height: 40px;
 	}
 }
+
+/* Ekran ayarları düğmesi sabit başlığın altında tam görünür (üst kenarı kesilmesin). */
+body.qrms-premium-shell-active.qrms-premium-shell-hybrid.qa-list-screen #screen-meta-links {
+	top: calc(var(--qrms-shell-header-h, 64px) + 12px);
+}
