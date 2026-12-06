@@ -414,7 +414,7 @@ function qrm_cf_admin_handle_system_form_save($system) {
     $notices = [];
 
     $raw_fields = isset($_POST['qrm_cf_fields_json']) ? wp_unslash($_POST['qrm_cf_fields_json']) : '';
-    $fields     = json_decode($raw_fields, true);
+    $fields     = $raw_fields !== '' ? json_decode($raw_fields, true) : null;
     if (!is_array($fields)) {
         $fields = [];
     }
@@ -422,8 +422,16 @@ function qrm_cf_admin_handle_system_form_save($system) {
     $parsed = qrm_pro_builder_state_to_review_save($fields);
     $title  = isset($_POST['qrm_cf_title']) ? wp_unslash($_POST['qrm_cf_title']) : '';
 
-    $step_labels = [];
+    // Boş/geçersiz alan verisi (JS çalışmadı, kesik POST) mevcut düzeni ve alanları ezmez.
+    if ($system === 'review' && empty($parsed['rows'])) {
+        $notices[] = ['type' => 'error', 'text' => 'Form verisi alınamadı, değişiklikler kaydedilmedi.'];
+        return ['form_id' => 0, 'notices' => $notices];
+    }
+
+    // POST'ta adım etiketi hiç yoksa mevcut etiketler korunur.
+    $step_labels = qrm_pro_get_review_form_layout()['step_labels'];
     if (isset($_POST['qrm_cf_settings']['step_labels']) && is_array($_POST['qrm_cf_settings']['step_labels'])) {
+        $step_labels = [];
         foreach (wp_unslash($_POST['qrm_cf_settings']['step_labels']) as $n => $label) {
             $n = (int) $n;
             if ($n < 1) {
