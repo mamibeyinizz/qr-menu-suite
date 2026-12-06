@@ -180,13 +180,13 @@ body.qrms-premium-shell-active #qrms-shell-content .tablenav-pages a.button { co
 	body.qrms-premium-shell-active .qrms-shell__titles { min-width: 0; flex: 1 1 auto; }
 	body.qrms-premium-shell-active .qrms-shell__bc-ust { display: none; }
 	body.qrms-premium-shell-active .qrms-shell__breadcrumb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-	/* Başlık kelimenin ortasından bölünmesin ("Entegrasyon/lar"): kelime sığana dek
-	   küçülür, çok uzun tek kelime olursa en son çare olarak kırılır. */
+	/* Başlık telefonda 22 px sabit (OKH-1); kelime ortasından bölünmez, çok uzun
+	   tek kelime olursa en son çare olarak kırılır. */
 	body.qrms-premium-shell-active .qrms-shell__title {
 		overflow-wrap: break-word;
 		word-break: normal;
 		hyphens: manual;
-		font-size: clamp(15px, 4.2vw, 22px);
+		font-size: 22px;
 	}
 	/* Üst çubuktaki hesap rozeti telefonda yalnız avatar: yan boşluklar daraltılır ki
 	   başlığa yer kalsın. */

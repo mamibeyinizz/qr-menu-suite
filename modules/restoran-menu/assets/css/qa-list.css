@@ -207,15 +207,23 @@ body.qa-list-screen .wp-list-table tbody tr:focus-within .row-actions {
 	visibility: visible;
 }
 
-body.qa-list-screen .wp-list-table .row-actions a {
+body.qa-list-screen .wp-list-table .row-actions a,
+body.qa-list-screen .wp-list-table .row-actions button.button-link {
 	color: var(--qrms-rm-forest-mid, #173226);
 	display: inline-flex;
 	align-items: center;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 700;
 	min-height: 28px;
+	padding: 0;
+	text-decoration: none;
 }
 
 body.qa-list-screen .wp-list-table .row-actions a:hover,
-body.qa-list-screen .wp-list-table .row-actions a:focus {
+body.qa-list-screen .wp-list-table .row-actions a:focus,
+body.qa-list-screen .wp-list-table .row-actions button.button-link:hover,
+body.qa-list-screen .wp-list-table .row-actions button.button-link:focus {
 	color: var(--qrms-rm-gold-ink, #7f6419);
 }
 
@@ -425,7 +433,18 @@ body.qa-list-screen .search-box input[type="search"] {
 		visibility: visible;
 	}
 
-	body.qa-list-screen .wp-list-table .row-actions a {
+	body.qa-list-screen .wp-list-table .row-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 16px;
+	}
+
+	body.qa-list-screen .wp-list-table .row-actions > span {
+		font-size: 0;
+	}
+
+	body.qa-list-screen .wp-list-table .row-actions a,
+	body.qa-list-screen .wp-list-table .row-actions button.button-link {
 		min-height: 44px;
 	}
 }
@@ -562,6 +581,12 @@ body.qa-list-screen #screen-meta {
 
 body.qa-list-screen #screen-meta-links {
 	margin-bottom: 8px;
+	text-align: right;
+}
+
+body.qa-list-screen #screen-meta-links .screen-meta-toggle {
+	float: none;
+	margin: 0;
 }
 
 body.qa-list-screen #screen-options-link-wrap a,
@@ -576,9 +601,28 @@ body.qa-list-screen .wrap .subsubsub {
 	display: flex;
 	flex-wrap: wrap;
 	float: none;
-	gap: 4px 12px;
+	gap: 4px 8px;
 	margin: 0 0 16px;
 	padding: 0 0 12px;
+}
+
+@media screen and (max-width: 782px) {
+	body.qa-list-screen .wrap .subsubsub {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	body.qa-list-screen .wrap .subsubsub::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+body.qa-list-screen .wrap .subsubsub li {
+	font-size: 0;
+	margin: 0;
+	white-space: nowrap;
 }
 
 body.qa-list-screen .wrap .subsubsub a {
@@ -656,4 +700,30 @@ body.qa-list-screen form#posts-filter {
 		body.qa-list-screen .wp-list-table tbody tr {
 			transition: none;
 		}
+}
+
+/* Arama kutusu araç çubuğu kartının üst şeridi: tek kart görünümü (masaüstü). */
+@media screen and (min-width: 783px) {
+	body.qa-list-screen form#posts-filter > p.search-box {
+		background: #fff;
+		border: 1px solid var(--qrms-rm-border, rgba(13, 43, 34, 0.12));
+		border-bottom: 0;
+		border-radius: 12px 12px 0 0;
+		box-shadow: var(--qrms-rm-shadow, 0 1px 2px rgba(13, 43, 34, 0.06));
+		box-sizing: border-box;
+		justify-content: flex-start;
+		margin: 0;
+		padding: 12px 14px 0;
+		width: 100%;
+	}
+
+	body.qa-list-screen form#posts-filter > p.search-box ~ .tablenav.top {
+		border-top: 0;
+		border-radius: 0 0 12px 12px;
+		box-shadow: none;
+	}
+
+	body.qa-list-screen form#posts-filter > p.search-box input[type="submit"].button {
+		min-height: 40px;
+	}
 }
