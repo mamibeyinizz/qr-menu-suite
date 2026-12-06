@@ -630,6 +630,8 @@ body.qa-list-screen .wrap .subsubsub {
 
 body.qa-list-screen #qrms-shell-content .subsubsub li,
 body.qa-list-screen .wrap .subsubsub li {
+	align-items: center;
+	display: flex;
 	font-size: 0;
 	margin: 0;
 	white-space: nowrap;
@@ -741,4 +743,10 @@ body.qa-list-screen form#posts-filter {
 /* Ekran ayarları düğmesi sabit başlığın altında tam görünür (üst kenarı kesilmesin). */
 body.qrms-premium-shell-active.qrms-premium-shell-hybrid.qa-list-screen #screen-meta-links {
 	top: calc(var(--qrms-shell-header-h, 64px) + 12px);
+}
+
+@media screen and (max-width: 782px) {
+	body.qa-list-screen .wrap > h1.wp-heading-inline {
+		margin-bottom: 8px;
+	}
 }
