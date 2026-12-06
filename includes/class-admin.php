@@ -1111,6 +1111,7 @@ class QRMS_Admin {
 				'class'       => '',
 				'notice'      => '',
 				'stats'       => array(),
+				'extra'       => '',
 				'cards'       => array(),
 				'card_groups' => array(),
 			),
@@ -1135,6 +1136,10 @@ class QRMS_Admin {
 			<?php endif; ?>
 
 			<?php self::render_hub_stats( (array) $args['stats'] ); ?>
+
+			<?php if ( '' !== $args['extra'] ) : ?>
+				<?php echo $args['extra']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- çağıranın kendi escape edilmiş HTML'i (Hızlı Ayarlar). ?>
+			<?php endif; ?>
 
 			<?php if ( ! empty( $args['card_groups'] ) ) : ?>
 				<?php foreach ( $args['card_groups'] as $group ) : ?>
@@ -2229,6 +2234,7 @@ class QRMS_Admin {
 				'class'       => 'qrms-overview',
 				'notice'      => $notice,
 				'stats'       => self::get_overview_stats( $active ),
+				'extra'       => QRMS_Hizli_Ayarlar::render(),
 				'card_groups' => $groups,
 			)
 		);

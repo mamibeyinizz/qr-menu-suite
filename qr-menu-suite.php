@@ -38,6 +38,7 @@ require_once QRMS_PLUGIN_DIR . 'includes/class-acil-durum.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-tasima.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-smtp.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-ozellik-arama.php';
+require_once QRMS_PLUGIN_DIR . 'includes/class-hizli-ayarlar.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-yon-bilgisi.php';
 
 /**
@@ -50,6 +51,7 @@ function qrms_bootstrap() {
 	QRMS_Module_Loader::init();
 	QRMS_Wizard::init();
 	QRMS_Admin::init();
+	QRMS_Hizli_Ayarlar::init();
 	QRMS_Brand_Identity::init();
 	QRMS_Admin_Shell::init();
 	QRMS_Admin_Shell_Auth::init();

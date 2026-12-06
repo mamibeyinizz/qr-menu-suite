@@ -182,6 +182,16 @@ class QRMS_Ozellik_Arama {
 			$ekle( __( 'Filtre Kullanımı', 'qrms' ), $grup_an, $urunler . '#qrms-an-filters', '', 'filtre alerjen diyet vegan glutensiz' );
 		}
 
+		// 5) Hızlı Ayarlar: her anahtar Genel Bakış'ta kendi satırına çapalanır (veri okumaz, yalnız kayıt defteri).
+		$hizli_grup = __( 'Hızlı Ayarlar', 'qrms' );
+		$hizli_url  = $sayfa( QRMS_Admin::MENU_SLUG );
+		foreach ( QRMS_Hizli_Ayarlar::kayit() as $hizli_anahtar => $hizli ) {
+			if ( ! in_array( $hizli['modul'], $aktif, true ) ) {
+				continue;
+			}
+			$ekle( $hizli['etiket'], $hizli_grup, $hizli_url . '#qhz-' . $hizli_anahtar, $hizli['aciklama'], $hizli['kelime'] . ' aç kapat anahtar' );
+		}
+
 		/**
 		 * Özellik arama dizini (son süzme).
 		 *
