@@ -423,8 +423,13 @@ function qrm_pro_admin_save_settings() {
     $settings['btn_color']           = sanitize_hex_color($_POST['btn_color']) ?: $settings['btn_color'];
     $settings['btn_text_color']      = sanitize_hex_color($_POST['btn_text_color']) ?: $settings['btn_text_color'];
     $settings['theme_style']         = sanitize_text_field(wp_unslash($_POST['theme_style']));
-    $settings['auto_approve_rating'] = intval($_POST['auto_approve_rating']);
-    $settings['reviews_per_page']    = sanitize_text_field(wp_unslash($_POST['reviews_per_page']));
+    // Eksik POST alanı mevcut değeri korur (0'a/boşa çekilmez).
+    if (isset($_POST['auto_approve_rating'])) {
+        $settings['auto_approve_rating'] = intval($_POST['auto_approve_rating']);
+    }
+    if (isset($_POST['reviews_per_page'])) {
+        $settings['reviews_per_page'] = sanitize_text_field(wp_unslash($_POST['reviews_per_page']));
+    }
     $pagination_mode = isset($_POST['qrm_reviews_pagination_mode'])
         ? sanitize_key(wp_unslash($_POST['qrm_reviews_pagination_mode']))
         : 'loadmore';
@@ -450,16 +455,18 @@ function qrm_pro_admin_save_settings() {
     }
 
     $settings['auto_color_enabled'] = isset($_POST['auto_color_enabled']) ? 1 : 0;
-    $settings['auto_color_1'] = sanitize_hex_color($_POST['auto_color_1']) ?: $settings['auto_color_1'];
-    $settings['auto_color_2'] = sanitize_hex_color($_POST['auto_color_2']) ?: $settings['auto_color_2'];
-    $settings['auto_color_3'] = sanitize_hex_color($_POST['auto_color_3']) ?: $settings['auto_color_3'];
+    $settings['auto_color_1'] = (isset($_POST['auto_color_1']) ? sanitize_hex_color(wp_unslash($_POST['auto_color_1'])) : '') ?: $settings['auto_color_1'];
+    $settings['auto_color_2'] = (isset($_POST['auto_color_2']) ? sanitize_hex_color(wp_unslash($_POST['auto_color_2'])) : '') ?: $settings['auto_color_2'];
+    $settings['auto_color_3'] = (isset($_POST['auto_color_3']) ? sanitize_hex_color(wp_unslash($_POST['auto_color_3'])) : '') ?: $settings['auto_color_3'];
 
     $settings['qrm_bill_panel_enabled'] = isset($_POST['qrm_bill_panel_enabled']) ? 1 : 0;
     $bp_form = isset($_POST['qrm_bill_panel_form']) ? sanitize_key(wp_unslash($_POST['qrm_bill_panel_form'])) : '';
     $settings['qrm_bill_panel_form'] = ($bp_form !== '' && array_key_exists($bp_form, qrm_bill_panel_form_choices())) ? $bp_form : '';
 
     // 0 = kapalı, üst sınır 1 gün.
-    $settings['qrm_spam_cooldown_minutes'] = max(0, min(1440, intval($_POST['qrm_spam_cooldown_minutes'])));
+    if (isset($_POST['qrm_spam_cooldown_minutes'])) {
+        $settings['qrm_spam_cooldown_minutes'] = max(0, min(1440, intval($_POST['qrm_spam_cooldown_minutes'])));
+    }
 
     if (function_exists('qrm_pro_sanitize_shifts_from_post')) {
         $settings['qrm_shifts'] = qrm_pro_sanitize_shifts_from_post(

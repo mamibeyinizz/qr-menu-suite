@@ -116,6 +116,24 @@ try {
 	const sonra = ( await durum() ).settings;
 	esit( [ 1, 2, 3, 4, 5 ].map( ( i ) => once[ `crit_${ i }_name` ] ), [ 1, 2, 3, 4, 5 ].map( ( i ) => sonra[ `crit_${ i }_name` ] ), 'kriter adı alanları eksik POST adları korur' );
 
+	console.log( '\nEksik POST alanları (aşama 2)' );
+	await page.goto( `${ URL }/ayarlar` );
+	await page.selectOption( 'select[name="auto_approve_rating"]', '4' );
+	await page.selectOption( 'select[name="reviews_per_page"]', '5' );
+	await page.fill( 'input[name="qrm_spam_cooldown_minutes"]', '30' );
+	await page.evaluate( () => {
+		[ '#aa0001', '#aa0002', '#aa0003' ].forEach( ( c, i ) => { document.querySelector( `input[name="auto_color_${ i + 1 }"]` ).value = c; } );
+	} );
+	await Promise.all( [ page.waitForNavigation(), page.click( 'input[name="qrm_save_settings"]' ) ] );
+	const eksikOnce = ( await durum() ).settings;
+	const eksikAnahtar = [ 'auto_approve_rating', 'reviews_per_page', 'auto_color_1', 'auto_color_2', 'auto_color_3', 'qrm_spam_cooldown_minutes' ];
+	esit( [ 4, '5', '#aa0001', '#aa0002', '#aa0003', 30 ], eksikAnahtar.map( ( k ) => eksikOnce[ k ] ), 'değerler kaydedildi' );
+	await page.goto( `${ URL }/ayarlar` );
+	await page.evaluate( ( ad ) => ad.forEach( ( n ) => document.querySelectorAll( `[name="${ n }"]` ).forEach( ( e ) => e.remove() ) ), eksikAnahtar );
+	await Promise.all( [ page.waitForNavigation(), page.click( 'input[name="qrm_save_settings"]' ) ] );
+	const eksikSonra = ( await durum() ).settings;
+	esit( eksikAnahtar.map( ( k ) => eksikOnce[ k ] ), eksikAnahtar.map( ( k ) => eksikSonra[ k ] ), 'alanlar POST\'ta yoksa mevcut değerler korunur' );
+
 	console.log( '\nAna Yorum Formu düzenleyicisi — alanlar, adımlar, adım etiketleri' );
 	await page.goto( `${ URL }/form` );
 	await goruntu( page, 'form' );
