@@ -187,17 +187,22 @@ async function kontrol2(b) {
 				acikMi = await p.evaluate(() => getComputedStyle(document.querySelector('#the-list tr:first-child .row-actions')).opacity);
 			} catch (e) { /* başlık üzerine gelinemedi: kontrol başarısız sayılır */ }
 			kontrol(`${w}px: işlem bağlantıları satır üzerine gelince açılır`, acikMi === '1', `opacity=${acikMi}`);
+			// Satır üstündeyken başlık kutusunun ızgara noktalarını tara: nokta .row-title
+			// dışındaki bir öğeye (örn. gizli işlem kutusu) düşüyorsa tıklama başlığa ulaşmaz.
 			const kesisim = await p.evaluate(() => {
 				const tr = document.querySelector('#the-list tr:first-child');
 				const t = tr.querySelector('.row-title').getBoundingClientRect();
 				const a = tr.querySelector('.row-actions').getBoundingClientRect();
-				// Nokta: başlığın alt kenarına yakın orta; işlem kutusunun eskiden bindiği yer.
-				const cx = t.left + t.width / 2, cy = t.bottom - 8;
-				const ustte = document.elementFromPoint(cx, cy);
+				let nokta = 0, engel = 0;
+				for (let fx = 0.05; fx <= 0.95; fx += 0.1) for (let fy = 0.1; fy <= 0.9; fy += 0.1) {
+					const el = document.elementFromPoint(t.left + t.width * fx, t.top + t.height * fy);
+					nokta++;
+					if (!el || !el.closest('.row-title')) engel++;
+				}
 				const ortusur = !(a.right <= t.left || a.left >= t.right || a.bottom <= t.top || a.top >= t.bottom);
-				return { ustte: !!ustte && !!ustte.closest('.row-title'), ortusur };
+				return { nokta, engel, ortusur };
 			});
-			kontrol(`${w}px: satır üstündeyken başlığın ortasına tıklama bağlantıyı açar (eylemler değil)`, kesisim.ustte, JSON.stringify(kesisim));
+			kontrol(`${w}px: satır üstündeyken başlığın hiçbir noktası tıklamayı başka öğeye vermez`, kesisim.engel === 0, `${kesisim.engel}/${kesisim.nokta} nokta engelli`);
 			kontrol(`${w}px: işlem kutusu başlıkla üst üste binmez`, !kesisim.ortusur);
 		}
 		if (w <= 782) {
