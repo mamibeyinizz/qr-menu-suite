@@ -97,7 +97,11 @@ a.qmo-banner-slide:focus-visible {
     display: contents;
 }
 
-.qmo-banner-img {
+/* Özgüllük bilerek yüksek: Elementor'un `.elementor img{height:auto}` ve tema
+   reset'inin `img{height:auto}` kuralları (0,1,1) tek sınıflı seçiciyi (0,1,0)
+   eziyordu; görsel slayttan kısa kalıp altta boş şerit bırakıyor, alt köşeler
+   yuvarlak görünmüyordu. */
+.qmo-banner-root .qmo-banner-img {
     /* Akıştan çıkarılır: intrinsic en-boy oranı slaydın kutusunu
        büyütmez.
 
@@ -114,6 +118,7 @@ a.qmo-banner-slide:focus-visible {
     display: block;
     height: 100%;
     left: 0;
+    max-width: none;
     object-fit: cover;
     object-position: center;
     position: absolute;
@@ -173,6 +178,27 @@ a.qmo-banner-slide:focus-visible {
     overflow: hidden;
     transition: opacity 0.4s ease;
     width: 100%;
+}
+
+/* Peek açıkken slayt, viewport'tan DAR (gutter düşülmüş) olduğu için viewport'un
+   oranı slayta uymuyordu: yükseklik tam genişliğe göre, görsel dar genişliğe göre
+   hesaplanıyor, altta boş şerit kalıyordu. Oran artık slaydın kendisinde; viewport
+   ve track içeriğe göre yükselir, görsel kırpılmadan ve dört köşesi yuvarlak oturur. */
+.qmo-banner-root.is-peek:not(.is-fade) .qmo-banner-viewport,
+.qmo-banner-root.is-peek:not(.is-fade) .qmo-banner-track {
+    aspect-ratio: auto;
+    height: auto;
+}
+
+.qmo-banner-root.is-peek:not(.is-fade) .qmo-banner-slide {
+    aspect-ratio: var(--qmo-banner-oran, 16 / 9);
+    height: auto;
+}
+
+@media (max-width: 720px) {
+    .qmo-banner-root.is-peek:not(.is-fade) .qmo-banner-slide {
+        aspect-ratio: var(--qmo-banner-oran-mobil, var(--qmo-banner-oran, 16 / 9));
+    }
 }
 
 /* Komşu şeritler hafifçe geri çekilir; odak ortadaki slaytta kalır.

@@ -26,8 +26,10 @@ body:has(.qrms-contact-fullwidth) {
 	right: auto;
 	margin-left: -50vw;
 	margin-right: 0;
-	padding-left: 0;
-	padding-right: 0;
+	/* Kart ekran kenarına yapışmasın: çalışma saatleri kartı gibi yan boşluk.
+	   Kutu 100vw kalır (border-box); yalnızca kartın kendisi gutter kadar içeri alınır. */
+	padding-left: max(var(--qrm-form-gutter, 16px), env(safe-area-inset-left));
+	padding-right: max(var(--qrm-form-gutter, 16px), env(safe-area-inset-right));
 }
 
 .qrm-wrap-full.qrm-form-fullbleed,
@@ -214,6 +216,16 @@ html body .qrm-cf-scope .qrm-rating-stars input:checked + label {
 html body .qrm-cf-scope .qrm-rating-stars input:focus-visible + label { outline: 3px solid var(--qm-acc); outline-offset: 3px; border-radius: 10px; }
 html body .qrm-cf-scope .qrm-rating-row { padding: 14px 16px; border-radius: 16px; background: var(--qm-soft); border: 1px solid var(--qm-line); margin-bottom: 10px; }
 
+/* Puanlama Kriterleri: dış panel (.qrm-multi-rating) zaten kutu; içindeki satırlar
+   ikinci kez kutulanıp iç içe geçmesin (324px → 284px'e daralıp yıldızları alt satıra
+   itiyordu). Satır: ad solda, yıldızlar sağda; sığmazsa ad üstte, yıldızlar tam genişlikte. */
+html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-row:not(.qrm-ac) {
+	padding: 0; background: none; border: 0; margin-bottom: 0;
+}
+html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-row > span { flex: 1 1 140px; min-width: 0; line-height: 1.3; }
+html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-stars { flex: 0 0 auto; margin-left: auto; }
+html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-stars label { font-size: 32px; min-width: 40px; min-height: 44px; }
+
 /* Düğmeler */
 html body .qrm-cf-scope .qrm-btn {
 	position: relative; overflow: hidden; min-height: 54px; border-radius: 16px;
@@ -249,6 +261,10 @@ html body .qrm-cf-scope .qrm-alert.qrm-error { border-left: 4px solid #ef4444; a
 }
 @media (max-width: 480px) {
 	html body .qrm-cf-scope .qrm-rating-stars label { font-size: 36px; }
+	/* Dar ekran: ad üstte, 5 yıldız satırı eşit aralıkla tam genişlikte (row-reverse'te de soldan sağa 1→5). */
+	html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-row > span { flex-basis: 100%; }
+	html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-stars { display: flex; width: 100%; margin-left: 0; gap: 0; }
+	html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-stars label { flex: 1 1 0; min-width: 0; font-size: 34px; }
 }
 
 /* Adım noktaları dokunmatik ekranda 44px hedef. */

@@ -537,6 +537,42 @@
             });
         });
 
+        /* Yayında / Kapalı: ön yüz yalnızca yayındaki kampanyayı basar. Sunucu
+           yanıtı gelene kadar anahtar kilitlenir; hata olursa eski konumuna döner. */
+        $list.on('change', '[data-satir-aktif]', function () {
+            var $cb = $(this);
+            var $item = $cb.closest('li[data-banner-id]');
+            var istenen = $cb.prop('checked');
+
+            $cb.prop('disabled', true);
+            var istek = {
+                action: 'qmo_banner_satir_kaydet',
+                nonce: nonce,
+                banner: $item.data('banner-id'),
+                aktif: istenen ? '1' : '0'
+            };
+
+            $.post(AJAX_URL, istek).done(function (r) {
+                if (!r || !r.success) {
+                    $cb.prop('checked', !istenen);
+                    bannerDurum((r && r.data && r.data.message) || 'Kaydedilemedi', true);
+                    return;
+                }
+                var aktif = !!r.data.aktif;
+                $cb.prop('checked', aktif);
+                $item.find('[data-satir-aktif-etiket]').text(aktif ? 'Yayında' : 'Kapalı');
+                $item.find('.rma-kb-rozet').first()
+                    .toggleClass('is-yayinda', aktif).toggleClass('is-taslak', !aktif)
+                    .text(aktif ? 'Yayında' : 'Taslak');
+                bannerDurum(r.data.message || 'Kaydedildi');
+            }).fail(function () {
+                $cb.prop('checked', !istenen);
+                bannerDurum('Kaydedilemedi', true);
+            }).always(function () {
+                $cb.prop('disabled', false);
+            });
+        });
+
         var frame = null;
 
         $list.on('click', '[data-satir-gorsel-sec]', function (e) {

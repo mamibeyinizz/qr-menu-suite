@@ -1024,6 +1024,108 @@ body.hfb-scroll-locked {
   font-weight: var(--hfb-footer-menu-title-weight, 600);
 }
 
+/* Açılır/kapanır menü bloğu (akordiyon). JS yokken liste açık kalır: kapatma kuralları
+   yalnızca JS'in eklediği .is-acc-ready altındadır. */
+.hfb-footer-wrap .hfb-acc__heading {
+  margin: 0;
+}
+
+.hfb-footer-wrap .hfb-acc__btn {
+  -webkit-appearance: none;
+  align-items: center;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 12px;
+  justify-content: space-between;
+  letter-spacing: inherit;
+  margin: 0;
+  min-height: 44px;
+  padding: 0;
+  text-align: inherit;
+  text-transform: inherit;
+  width: 100%;
+}
+
+.hfb-footer-wrap .hfb-acc__btn:hover,
+.hfb-footer-wrap .hfb-acc__btn:focus,
+.hfb-footer-wrap .hfb-acc__btn:active {
+  background: transparent !important;
+  color: inherit;
+}
+
+.hfb-footer-wrap .hfb-acc__btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.hfb-footer-wrap .hfb-acc__chev {
+  border-bottom: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  flex: 0 0 auto;
+  height: 8px;
+  margin-right: 4px;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.25s ease;
+  width: 8px;
+}
+
+.hfb-footer-wrap .hfb-fb--acc.is-open .hfb-acc__chev {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+/* Liste: kapalıyken yüksekliği 0 (grid 0fr → 1fr), içerik odaklanamaz/okunamaz. */
+.hfb-footer-wrap.is-acc-ready .hfb-acc__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s ease;
+}
+
+.hfb-footer-wrap.is-acc-ready .hfb-acc__inner {
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 0;
+  transition: visibility 0s linear 0.25s;
+  visibility: hidden;
+}
+
+.hfb-footer-wrap.is-acc-ready .hfb-fb--acc.is-open .hfb-acc__panel {
+  grid-template-rows: 1fr;
+}
+
+.hfb-footer-wrap.is-acc-ready .hfb-fb--acc.is-open .hfb-acc__inner {
+  padding-top: 0.25rem;
+  transition-delay: 0s;
+  visibility: visible;
+}
+
+/* "Yalnızca mobilde": geniş ekranda (JS .is-acc-off ekler) liste hep açık, başlık düz yazı. */
+.hfb-footer-wrap.is-acc-off .hfb-acc__panel {
+  grid-template-rows: 1fr;
+}
+
+.hfb-footer-wrap.is-acc-off .hfb-acc__inner {
+  overflow: visible;
+  padding-top: 0.25rem;
+  visibility: visible;
+}
+
+.hfb-footer-wrap.is-acc-off .hfb-acc__btn {
+  cursor: default;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.hfb-footer-wrap.is-acc-off .hfb-acc__chev {
+  display: none;
+}
+
 .hfb-footer-wrap .hfb-footer__menu {
   display: flex;
   flex-direction: column;
@@ -1327,6 +1429,12 @@ body.hfb-scroll-locked {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hfb-footer-wrap .hfb-acc__panel,
+  .hfb-footer-wrap .hfb-acc__inner,
+  .hfb-footer-wrap .hfb-acc__chev {
+    transition: none !important;
+  }
+
   .hfb-footer__call-wrap:has(.qmo-cagri-bar) .hfb-footer__call-btn {
     transition: none;
   }

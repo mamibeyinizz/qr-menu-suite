@@ -569,10 +569,14 @@ trait QRMS_HFB_Frontend {
 
 		$call  = $this->render_footer_call_buttons( $opts );
 		$style = $this->footer_css_vars( $opts );
+		$acc   = $this->footer_accordion_mode( $opts );
+		if ( 'off' !== $acc ) {
+			$this->enqueue_header_script();
+		}
 
 		ob_start();
 		?>
-		<div class="hfb-footer-wrap" data-hfb="footer"<?php echo $style ? ' style="' . esc_attr( $style ) . '"' : ''; ?>>
+		<div class="hfb-footer-wrap" data-hfb="footer"<?php echo 'off' !== $acc ? ' data-hfb-acc="' . esc_attr( $acc ) . '"' : ''; ?><?php echo $style ? ' style="' . esc_attr( $style ) . '"' : ''; ?>>
 			<footer class="hfb-footer" role="contentinfo">
 				<div class="hfb-footer__cq">
 					<?php foreach ( $rows as $row_id => $row ) : ?>
@@ -633,7 +637,7 @@ trait QRMS_HFB_Frontend {
 			case 'image':
 				return $this->render_footer_block_image( $block );
 			case 'menu':
-				return $this->render_footer_block_menu( $block, $uid );
+				return $this->render_footer_block_menu( $block, $uid, $opts );
 			case 'hours':
 				return $this->render_footer_block_hours( $opts );
 			case 'contact':
@@ -736,7 +740,7 @@ trait QRMS_HFB_Frontend {
 	 * @param string              $uid   Menü id'lerini bu bloğa özel yapan anahtar.
 	 * @return string
 	 */
-	private function render_footer_block_menu( $block, $uid ) {
+	private function render_footer_block_menu( $block, $uid, $opts = array() ) {
 		$menu_id = isset( $block['menu_id'] ) ? (int) $block['menu_id'] : 0;
 		$title   = isset( $block['title'] ) ? trim( (string) $block['title'] ) : '';
 		$title   = '' !== $title ? $this->hfb_cevir_ui( $title ) : '';
@@ -746,7 +750,20 @@ trait QRMS_HFB_Frontend {
 			return '';
 		}
 
-		$html  = '<nav class="hfb-fb hfb-fb--menu" aria-label="' . esc_attr( '' !== $title ? $title : $this->hfb_cevir_ui( __( 'Hızlı Menü', 'qrms' ) ) ) . '">';
+		$aria = esc_attr( '' !== $title ? $title : $this->hfb_cevir_ui( __( 'Hızlı Menü', 'qrms' ) ) );
+
+		// Açılır/kapanır (akordiyon): yalnızca başlık VE liste varsa. JS yokken liste açık
+		// kalır (içerik gizlenmez); kapatma CSS'i JS'in eklediği .is-acc-ready sınıfına bağlıdır.
+		if ( 'off' !== $this->footer_accordion_mode( $opts ) && '' !== $title && $nav ) {
+			$pid  = 'hfb-acc-' . sanitize_key( $uid );
+			$html = '<nav class="hfb-fb hfb-fb--menu hfb-fb--acc" aria-label="' . $aria . '">';
+			$html .= '<h3 class="hfb-footer__heading hfb-acc__heading"><button type="button" class="hfb-acc__btn" aria-expanded="false" aria-controls="' . esc_attr( $pid ) . '"><span class="hfb-acc__label">' . esc_html( $title ) . '</span><span class="hfb-acc__chev" aria-hidden="true"></span></button></h3>';
+			$html .= '<div class="hfb-acc__panel" id="' . esc_attr( $pid ) . '"><div class="hfb-acc__inner">' . $nav . '</div></div>';
+			$html .= '</nav>';
+			return $html;
+		}
+
+		$html  = '<nav class="hfb-fb hfb-fb--menu" aria-label="' . $aria . '">';
 		if ( '' !== $title ) {
 			$html .= '<h3 class="hfb-footer__heading">' . esc_html( $title ) . '</h3>';
 		}
@@ -756,6 +773,17 @@ trait QRMS_HFB_Frontend {
 		$html .= '</nav>';
 
 		return $html;
+	}
+
+	/**
+	 * Footer menü akordiyon modu: off | mobile | always (geçersiz değer → varsayılan).
+	 *
+	 * @param array<string,mixed> $opts Footer ayarları.
+	 * @return string
+	 */
+	private function footer_accordion_mode( $opts ) {
+		$mod = isset( $opts['menu_accordion'] ) ? (string) $opts['menu_accordion'] : (string) $this->footer_defaults['menu_accordion'];
+		return in_array( $mod, array( 'off', 'mobile', 'always' ), true ) ? $mod : 'mobile';
 	}
 
 	/**

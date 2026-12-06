@@ -914,6 +914,16 @@ trait QRMS_HFB_Admin {
 			<summary class="hfb-el-group__summary"><?php esc_html_e( 'Menü', 'qrms' ); ?></summary>
 			<div class="hfb-el-group__body">
 				<p class="description"><?php esc_html_e( 'Hangi menünün gösterileceğini ve başlığını Yerleşim adımındaki ilgili blokta seçersiniz; buradaki görünüm TÜM Menü bloklarında aynıdır.', 'qrms' ); ?></p>
+				<div class="qrms-field">
+					<label class="qrms-label" for="hfb_footer_menu_accordion"><?php esc_html_e( 'Açılır / kapanır menü', 'qrms' ); ?></label>
+					<?php $acc = isset( $opts['menu_accordion'] ) ? (string) $opts['menu_accordion'] : 'mobile'; ?>
+					<select id="hfb_footer_menu_accordion" name="hfb_footer_menu_accordion" class="qrms-input hfb-preview-trigger">
+						<option value="mobile" <?php selected( $acc, 'mobile' ); ?>><?php esc_html_e( 'Yalnızca mobilde (geniş ekranda hep açık)', 'qrms' ); ?></option>
+						<option value="always" <?php selected( $acc, 'always' ); ?>><?php esc_html_e( 'Her ekranda', 'qrms' ); ?></option>
+						<option value="off" <?php selected( $acc, 'off' ); ?>><?php esc_html_e( 'Kapalı (liste hep açık)', 'qrms' ); ?></option>
+					</select>
+					<p class="description"><?php esc_html_e( 'Açıkken Menü bloklarının başlığına dokununca bağlantı listesi açılır/kapanır. Başlığı boş bırakılan Menü bloğu açılır kapanır olmaz.', 'qrms' ); ?></p>
+				</div>
 				<?php
 				$this->hfb_typo_block(
 					'hfb_footer_',

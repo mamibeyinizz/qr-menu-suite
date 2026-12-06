@@ -380,6 +380,52 @@ qrms_test(
 );
 
 qrms_test(
+	'footer menü akordiyonu: varsayılan mobil; başlıklı menü akordiyon basılır; kapalıyken düz liste',
+	function () {
+		$hfb = qrms_hfb();
+		$f   = $hfb->get_footer_options();
+		qrms_assert_same( 'mobile', $f['menu_accordion'], 'varsayılan: yalnızca mobil' );
+
+		$f['layout'] = array(
+			'rows' => array(
+				'row_1' => array(
+					'cols' => array(
+						'col_1' => array(
+							'align'  => 'left',
+							'blocks' => array(
+								'blk_1' => array( 'type' => 'menu', 'menu_id' => 7, 'title' => 'Menü' ),
+							),
+						),
+					),
+				),
+			),
+		);
+		$html = $hfb->render_footer( $f );
+		qrms_assert_contains( 'hfb-acc__btn', $html, 'akordiyon düğmesi' );
+		qrms_assert_contains( 'aria-expanded="false"', $html, 'kapalı başlar' );
+		qrms_assert_contains( 'data-hfb-acc="mobile"', $html, 'mod işaretlenir' );
+
+		$f['menu_accordion'] = 'off';
+		$html = $hfb->render_footer( $f );
+		qrms_assert_false( false !== strpos( $html, 'hfb-acc__btn' ), 'kapalıyken akordiyon yok' );
+		qrms_assert_contains( 'hfb-footer__heading', $html, 'başlık düz metin kalır' );
+	}
+);
+
+qrms_test(
+	'footer akordiyon ayarı: yalnızca off/mobile/always kabul edilir',
+	function () {
+		$hfb = qrms_hfb();
+		foreach ( array( 'off', 'mobile', 'always' ) as $mod ) {
+			$o = $hfb->sanitize_footer_input( array( 'hfb_footer_menu_accordion' => $mod ), $hfb->get_footer_options() );
+			qrms_assert_same( $mod, $o['menu_accordion'], $mod );
+		}
+		$o = $hfb->sanitize_footer_input( array( 'hfb_footer_menu_accordion' => '<b>x</b>' ), $hfb->get_footer_options() );
+		qrms_assert_same( 'mobile', $o['menu_accordion'], 'geçersiz değer varsayılana döner' );
+	}
+);
+
+qrms_test(
 	'aynı menü iki kez basılır ama id\'ler çakışmaz',
 	function () {
 		$hfb          = qrms_hfb();

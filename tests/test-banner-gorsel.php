@@ -277,6 +277,34 @@ qrms_test(
 );
 
 qrms_test(
+	'ajax satır anahtarı: kampanya yayından kalkar / geri gelir; ön yüz yalnızca yayındakini basar',
+	function () {
+		$h = new RMA_Test_Banner_Gorsel_Harness();
+		qrms_banner_gorsel_ek( 99 );
+		$banner = QMO_Banner_CPT::olustur_kayit( array( 'baslik' => 'Anahtar', 'gorsel_id' => 99 ) );
+		$GLOBALS['qrms_test']['can'] = true;
+
+		$_POST = array( 'nonce' => wp_create_nonce( 'qmo_banner_satir_kaydet' ), 'banner' => (string) $banner, 'aktif' => '0' );
+		$h->ajax_banner_satir_kaydet();
+		qrms_assert_true( $GLOBALS['qrms_test']['json']['success'], 'kapatma başarılı' );
+		qrms_assert_same( 'draft', get_post_status( $banner ), 'taslağa alındı (silinmedi)' );
+		qrms_assert_false( $GLOBALS['qrms_test']['json']['data']['aktif'], 'yanıt aktif=false' );
+		qrms_assert_same( 99, (int) get_post_meta( $banner, QMO_Banner_CPT::META_IMAGE, true ), 'görsel korunur' );
+
+		$_POST['aktif'] = '1';
+		$h->ajax_banner_satir_kaydet();
+		qrms_assert_same( 'publish', get_post_status( $banner ), 'yeniden yayında' );
+		qrms_assert_true( $GLOBALS['qrms_test']['json']['data']['aktif'], 'yanıt aktif=true' );
+
+		$GLOBALS['qrms_test']['can'] = false;
+		$_POST['aktif'] = '0';
+		$h->ajax_banner_satir_kaydet();
+		qrms_assert_same( 'publish', get_post_status( $banner ), 'yetkisiz istek durumu değiştirmez' );
+		$GLOBALS['qrms_test']['can'] = true;
+	}
+);
+
+qrms_test(
 	'canvas üretimi: PNG attachment + banner META_IMAGE; başarısız kayıtta başarı yok',
 	function () {
 		$h = new RMA_Test_Banner_Gorsel_Harness();

@@ -317,6 +317,11 @@ class QRMS_Header_Footer_Builder {
 			'contact_item_font_size_desktop' => 14,
 			'contact_item_font_size_mobile'  => 13,
 
+			// Menü blokları açılır/kapanır (akordiyon): off | mobile | always.
+			// Varsayılan 'mobile': dar ekranda başlığa dokununca liste açılır, geniş ekranda
+			// her zaman açıktır. Yönetimden (Footer → Elemanlar → Menü) değiştirilir.
+			'menu_accordion'             => 'mobile',
+
 			// Telif Hakkı elemanı.
 			'copyright'                  => '© ' . gmdate( 'Y' ) . ' ' . get_bloginfo( 'name' ),
 			'copyright_font_family'      => 'Playfair Display',

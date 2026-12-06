@@ -391,11 +391,66 @@
     }
   }
 
+  /* Footer menü akordiyonu: başlık düğmesi listeyi açar/kapatır. JS yokken liste açıktır;
+     .is-acc-ready sınıfı eklenince CSS kapalı başlatır. "mobile" modunda footer sütunu
+     768px'in üstündeyse .is-acc-off listeyi hep açık tutar (aria-expanded da buna uyar). */
+  function footerAkordiyon(root) {
+    var wraps = (root && root.querySelectorAll ? root : document).querySelectorAll('.hfb-footer-wrap[data-hfb-acc]');
+    Array.prototype.forEach.call(wraps, function (wrap) {
+      if (wrap.dataset.hfbAccReady) {
+        return;
+      }
+      wrap.dataset.hfbAccReady = '1';
+      var mod = wrap.getAttribute('data-hfb-acc');
+      var blocks = wrap.querySelectorAll('.hfb-fb--acc');
+      if (!blocks.length) {
+        return;
+      }
+
+      function esitle() {
+        var cq = wrap.querySelector('.hfb-footer__cq') || wrap;
+        var genis = cq.getBoundingClientRect().width > 768;
+        var kapali = 'mobile' === mod && genis;
+        wrap.classList.toggle('is-acc-off', kapali);
+        Array.prototype.forEach.call(blocks, function (b) {
+          var btn = b.querySelector('.hfb-acc__btn');
+          if (btn) {
+            btn.setAttribute('aria-expanded', (kapali || b.classList.contains('is-open')) ? 'true' : 'false');
+            btn.tabIndex = kapali ? -1 : 0;
+          }
+        });
+      }
+
+      Array.prototype.forEach.call(blocks, function (b) {
+        var btn = b.querySelector('.hfb-acc__btn');
+        if (!btn) {
+          return;
+        }
+        btn.addEventListener('click', function () {
+          if (wrap.classList.contains('is-acc-off')) {
+            return;
+          }
+          var acik = b.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', acik ? 'true' : 'false');
+        });
+      });
+
+      wrap.classList.add('is-acc-ready');
+      esitle();
+      if (window.ResizeObserver) {
+        new ResizeObserver(esitle).observe(wrap.querySelector('.hfb-footer__cq') || wrap);
+      } else {
+        window.addEventListener('resize', esitle);
+      }
+    });
+  }
+
   function boot(scope) {
     var root = scope && scope.querySelectorAll ? scope : document;
     var wraps = root.querySelectorAll('.hfb-header-wrap');
 
     Array.prototype.forEach.call(wraps, initHeaderWrap);
+    footerAkordiyon(root);
   }
 
   if (document.readyState === 'loading') {

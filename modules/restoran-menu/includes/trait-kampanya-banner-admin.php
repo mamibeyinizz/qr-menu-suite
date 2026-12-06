@@ -467,6 +467,13 @@ trait RMA_Kampanya_Banner_Admin_Trait {
                                 <?php endif; ?>
 
                                 <span class="rma-kb-satir-eylemler">
+                                    <label class="rma-kb-satir-aktif">
+                                        <span class="rma-switch">
+                                            <input type="checkbox" data-satir-aktif aria-label="Kampanyayı yayında göster"<?php checked( $yayinda ); ?>>
+                                            <span class="rma-slider" aria-hidden="true"></span>
+                                        </span>
+                                        <span class="rma-kb-satir-aktif-etiket" data-satir-aktif-etiket><?php echo $yayinda ? 'Yayında' : 'Kapalı'; ?></span>
+                                    </label>
                                     <button type="button" class="button rma-kb-satir-btn" data-satir-gorsel-sec>
                                         <?php echo $gorsel_id ? 'Görseli değiştir' : 'Görsel seç'; ?>
                                     </button>
@@ -887,12 +894,42 @@ trait RMA_Kampanya_Banner_Admin_Trait {
         }
 
         $degisti = false;
+        $kirp    = false;
+
+        // Yayında / Kapalı anahtarı: yalnızca publish <-> draft. Ön yüz yalnızca
+        // yayındaki kampanyaları basar (QMO_Banner_CPT::get_published_banners),
+        // yani kapalı kampanya silinmeden gösterimden kalkar.
+        if ( isset( $_POST['aktif'] ) ) {
+            $mevcut = get_post_status( $banner_id );
+            if ( ! in_array( $mevcut, array( 'publish', 'draft', 'pending' ), true ) ) {
+                wp_send_json_error( array( 'message' => 'Bu kampanyanın durumu buradan değiştirilemez.' ), 400 );
+                return;
+            }
+            $yeni = '1' === (string) wp_unslash( $_POST['aktif'] ) ? 'publish' : 'draft';
+            if ( $yeni !== $mevcut ) {
+                if ( 'publish' === $yeni && ! current_user_can( 'publish_post', $banner_id ) ) {
+                    wp_send_json_error( array( 'message' => 'Kampanyayı yayına alma yetkiniz yok.' ), 403 );
+                    return;
+                }
+                // save_meta kancası wp_update_post ile yeniden tetiklenebilir; nonce alanı
+                // olmadığı için erken döner, yine de özyineleme riskine karşı kaldırılır.
+                remove_action( 'save_post_' . QMO_Banner_CPT::POST_TYPE, array( 'QMO_Banner_CPT', 'save_meta' ) );
+                $sonuc = wp_update_post( array( 'ID' => $banner_id, 'post_status' => $yeni ), true );
+                add_action( 'save_post_' . QMO_Banner_CPT::POST_TYPE, array( 'QMO_Banner_CPT', 'save_meta' ) );
+                if ( is_wp_error( $sonuc ) ) {
+                    wp_send_json_error( array( 'message' => 'Durum değiştirilemedi.' ), 500 );
+                    return;
+                }
+            }
+            $degisti = true;
+        }
 
         if ( isset( $_POST['odak'] ) && class_exists( 'QMO_Banner_Kirpma' ) ) {
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- odak() beyaz listeye çeker.
             $odak = QMO_Banner_Kirpma::odak( wp_unslash( $_POST['odak'] ) );
             update_post_meta( $banner_id, QMO_Banner_Kirpma::META_ODAK, $odak );
             $degisti = true;
+            $kirp    = true;
         }
 
         if ( isset( $_POST['gorsel'] ) ) {
@@ -901,9 +938,11 @@ trait RMA_Kampanya_Banner_Admin_Trait {
             if ( $gorsel_id > 0 && QMO_Banner_CPT::is_valid_image( $gorsel_id ) ) {
                 update_post_meta( $banner_id, QMO_Banner_CPT::META_IMAGE, $gorsel_id );
                 $degisti = true;
+                $kirp    = true;
             } elseif ( 0 === $gorsel_id ) {
                 delete_post_meta( $banner_id, QMO_Banner_CPT::META_IMAGE );
                 $degisti = true;
+                $kirp    = true;
             } else {
                 wp_send_json_error( array( 'message' => 'Seçilen görsel geçerli değil.' ), 400 );
                 return;
@@ -917,7 +956,7 @@ trait RMA_Kampanya_Banner_Admin_Trait {
 
         // Kırpma CPT ekranındaki akışın aynısı: aktif oranların hepsi için
         // üretilir, hata olursa kayıt yine durur ve satırda uyarı çıkar.
-        if ( class_exists( 'QMO_Banner_Kirpma' ) ) {
+        if ( $kirp && class_exists( 'QMO_Banner_Kirpma' ) ) {
             QMO_Banner_Kirpma::banner_kirp( $banner_id );
         }
 
@@ -929,7 +968,8 @@ trait RMA_Kampanya_Banner_Admin_Trait {
             array(
                 'thumb'    => $this->banner_satir_onizleme( $gorsel, $ayar['oran'], $odak ),
                 'odak_css' => class_exists( 'QMO_Banner_Kirpma' ) ? QMO_Banner_Kirpma::odak_css( $odak ) : 'center center',
-                'message'  => 'Kaydedildi',
+                'aktif'    => 'publish' === get_post_status( $banner_id ),
+                'message'  => isset( $_POST['aktif'] ) ? ( 'publish' === get_post_status( $banner_id ) ? 'Kampanya yayında' : 'Kampanya kapatıldı' ) : 'Kaydedildi',
             )
         );
     }

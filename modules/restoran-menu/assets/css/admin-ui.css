@@ -3493,6 +3493,17 @@ a.rma-vitrin-step-btn:focus {
     min-height: 32px;
 }
 
+.rma-kb-satir-aktif {
+    align-items: center;
+    color: var(--rma-a-text, inherit);
+    cursor: pointer;
+    display: inline-flex;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-right: 6px;
+}
+
 .rma-kb-satir-eylemler {
     display: flex;
     flex-wrap: wrap;

@@ -92,6 +92,34 @@
     line-height: 1.3;
 }
 
+/* Yönetimdeki "Kayar Başlık" ölçüleri (yazı boyu, dolgu, kalınlık) canlıda hiç
+   uygulanmıyordu: temanın `[type=button],button{font-size:1rem;padding:.5rem 1rem}`
+   reset'i tek sınıflı `.rma-nav-btn` ile aynı özgüllükte ve sonra yüklendiği için
+   kazanıyordu — kategori yazısı ayarlanan 0.83rem yerine 16px basılıyordu.
+   `.rma-nav .rma-nav-btn` özgüllüğü yükseltir. Aktif düğmenin yatay dolgusu
+   (`.rma-nav-btn.active`, +4px) bozulmasın diye yatay dolgu :not(.active) altında.
+   Okunabilirlik tabanı: 14px'in altına inmez. */
+.rma-nav .rma-nav-btn {
+    padding-top: var(--rma-nav-btn-pv);
+    padding-bottom: var(--rma-nav-btn-pv);
+    font-size: max(var(--rma-nav-font-size), .875rem);
+    font-weight: var(--rma-nav-font-weight);
+}
+
+.rma-nav .rma-nav-btn:not(.active) {
+    padding-left: var(--rma-nav-btn-ph);
+    padding-right: var(--rma-nav-btn-ph);
+}
+
+/* Telefonda şeridin üst/alt boşluğu en çok 8px: 12px+12px dolgu 44px'lik
+   düğmeyle birlikte çubuğu gereksiz yükseltiyordu. Daha küçük ayar korunur. */
+@media (max-width: 720px) {
+    .rma-wrap .rma-nav {
+        padding-top: min(var(--rma-nav-pt), 8px);
+        padding-bottom: min(var(--rma-nav-pb), 8px);
+    }
+}
+
 .rma-nav-btn:hover { color: var(--rma-text); }
 /* Tema (Hello Elementor) `button:hover/:focus{background-color:#c36}` kuralı
    kategori etiketini pembeye boyuyordu: arka plan tema hover'ına bırakılmaz. */

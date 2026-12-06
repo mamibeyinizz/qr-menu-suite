@@ -88,9 +88,12 @@
 	gap: 8px;
 	height: 46px;
 	padding: 0 16px 0 12px;
-	border: 1px solid rgba(201, 168, 76, 0.5);
+	border: 1px solid var(--qmo-gold);
 	border-radius: 999px;
-	background: rgba(12, 12, 15, 0.97);
+	/* Zemin, yazı ve vurgu TEMA değişkenlerinden gelir (koyu temada eskisiyle aynı
+	   değerler; açık temada beyaz zemin + koyu yazı). Sabit koyu zemin + temanın koyu
+	   yazısı açık temada toplamı görünmez yapıyordu. */
+	background: var(--qmo-bg);
 	color: var(--qmo-txt, #f5f5f0);
 	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
 	cursor: pointer;
@@ -143,7 +146,7 @@
 	padding: 0 7px;
 	border-radius: 12px;
 	background: var(--qmo-gold);
-	color: #0f0d08;
+	color: var(--qrms-t-accent-text-on-fill, #0f0d08);
 	font-weight: 800;
 	font-size: 13px;
 	box-sizing: border-box;
@@ -248,7 +251,7 @@
 
 .qmo-it {
 	background: var(--qmo-card);
-	border: 1px solid rgba(255, 255, 255, 0.05);
+	border: 1px solid color-mix(in srgb, var(--qmo-mut) 25%, transparent);
 	border-radius: 14px;
 	padding: 12px;
 	margin-bottom: 10px;
@@ -355,8 +358,8 @@
 	width: 100%;
 	box-sizing: border-box;
 	margin-top: 9px;
-	background: #0e0e11;
-	border: 1px solid rgba(255, 255, 255, 0.08);
+	background: var(--qmo-bg);
+	border: 1px solid color-mix(in srgb, var(--qmo-mut) 40%, transparent);
 	border-radius: 9px;
 	color: var(--qmo-txt);
 	font: 400 13px/1.4 "Manrope", sans-serif;
@@ -366,7 +369,7 @@
 }
 
 .qmo-not::placeholder {
-	color: #6c6c66;
+	color: var(--qmo-mut);
 }
 
 /* Alt toplam bloğu */
@@ -455,8 +458,8 @@
 	transform: translateX(-50%);
 	bottom: calc(140px + env(safe-area-inset-bottom, 0px));
 	z-index: 2147482703;
-	background: #16161a;
-	border: 1px solid rgba(201, 168, 76, 0.5);
+	background: var(--qmo-bg);
+	border: 1px solid var(--qmo-gold);
 	color: var(--qmo-txt);
 	padding: 11px 18px;
 	border-radius: 12px;
@@ -483,7 +486,7 @@
 /* Akıllı upsell: "Yanına ekleyin" */
 .qmo-ups { margin: 14px 0 6px; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, 0.14); }
 .qmo-ups-t { margin: 0 0 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--qmo-mut); font-weight: 700; }
-.qmo-ups-c { display: flex; align-items: center; gap: 10px; background: var(--qmo-card); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; animation: qmo-ups-in .35s ease both; }
+.qmo-ups-c { display: flex; align-items: center; gap: 10px; background: var(--qmo-card); border: 1px solid color-mix(in srgb, var(--qmo-mut) 25%, transparent); border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; animation: qmo-ups-in .35s ease both; }
 .qmo-ups-c img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; }
 .qmo-ups-m { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .qmo-ups-n { color: var(--qmo-txt); font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

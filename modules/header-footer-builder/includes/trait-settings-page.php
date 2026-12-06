@@ -1088,6 +1088,11 @@ trait QRMS_HFB_Settings_Page {
 			$opts['contact_title'] = sanitize_text_field( (string) $input['hfb_footer_contact_title'] );
 		}
 
+		if ( isset( $input['hfb_footer_menu_accordion'] ) ) {
+			$mod = sanitize_key( (string) $input['hfb_footer_menu_accordion'] );
+			$opts['menu_accordion'] = in_array( $mod, array( 'off', 'mobile', 'always' ), true ) ? $mod : $defaults['menu_accordion'];
+		}
+
 		$opts['image_radius'] = $this->sanitize_checkbox( $input, 'hfb_footer_image_radius' );
 
 		if ( isset( $input['hfb_footer_image_max_width_desktop'] ) ) {
