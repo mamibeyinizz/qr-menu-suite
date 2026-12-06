@@ -32,6 +32,13 @@ body:has(.qrms-contact-fullwidth) {
 	padding-right: max(var(--qrm-form-gutter, 16px), env(safe-area-inset-right));
 }
 
+/* Yorum formu / yorum listesi (boxed): sayfa kenarıyla kart arasında DIŞ boşluk.
+   Faturadaki panel (.qrm-bp__icerik) bu sınıfı kullanmaz, daralmaz. */
+html body .qrm-wrap-gutter {
+	padding-left: max(var(--qrm-form-gutter, 16px), env(safe-area-inset-left));
+	padding-right: max(var(--qrm-form-gutter, 16px), env(safe-area-inset-right));
+}
+
 .qrm-wrap-full.qrm-form-fullbleed,
 .qrm-cf-scope.qrm-form-fullbleed {
 	width: 100vw !important;

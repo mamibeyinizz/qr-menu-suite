@@ -39,7 +39,7 @@ function qrm_pro_shortcode() {
     ob_start();
     echo qrm_pro_render_style_block($settings);
     ?>
-    <div class="qrm-wrap-full">
+    <div class="qrm-wrap-full qrm-wrap-gutter">
 
         <?php
         $show_stats = isset($settings['show_overall_stats']) ? $settings['show_overall_stats'] : 1;

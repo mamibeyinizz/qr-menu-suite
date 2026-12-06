@@ -33,6 +33,12 @@ const sayfalar = {
 ${ [ 0, 1, 2 ].map( ( i ) => `<div class="qmo-banner-slide${ 0 === i ? ' is-active' : '' }"><img class="qmo-banner-img" src="/img.svg" width="1600" height="900" alt=""></div>` ).join( '' ) }
 </div></div></div></div></body></html>`,
 
+	'/yorum': `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="${ M }yorum-feedback/assets/css/frontend-form.css">
+<style>body{margin:0;background:#000}.qrm-wrap-full{width:100%;max-width:800px;margin:0 auto;box-sizing:border-box}.qrm-form-box{background:#fff;padding:20px;border-radius:14px;height:200px}</style></head><body>
+<div class="qrm-wrap-full qrm-wrap-gutter" id="a"><div class="qrm-form-box"></div></div>
+<div class="qrm-bp__icerik"><div class="qrm-wrap-full" id="b"><div class="qrm-form-box"></div></div></div></body></html>`,
+
 	'/nav': `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>:root{--rma-nav-btn-ph:16px;--rma-nav-btn-pv:10px;--rma-nav-btn-gap:4px;--rma-nav-font-size:.83rem;--rma-nav-font-weight:600;--rma-nav-pt:12px;--rma-nav-pb:12px;--rma-nav-bg:#0a0a0a;--rma-nav-border:#333;--rma-nav-text:#ddd;--rma-nav-active:#c9a84c;--rma-text:#fff}body{margin:0;background:#111}</style>
 <link rel="stylesheet" href="${ M }restoran-menu/assets/css/rma-nav.css">
@@ -210,6 +216,12 @@ try {
 	dogrula( f.rows.every( ( x ) => x.stSol - x.satirSol <= 1 && x.satirSag - x.stSag <= 1 ), 'yıldız satırı tam genişlikte (kayma yok)' );
 	dogrula( f.rows.every( ( x ) => x.w.every( ( w ) => Math.abs( w - x.w[ 0 ] ) < 1 ) && x.minH >= 44 ), 'beş yıldız eşit genişlikte, dokunma hedefi ≥44px' );
 	dogrula( f.rows.every( ( x ) => x.siralamaSoldanSaga ), 'yıldızlar sağdan sola 5→1 (DOM sırası ters, görsel 1→5)' );
+
+	await s.goto( ADRES + '/yorum', { waitUntil: 'load' } );
+	await foto( 'yorum-formu' );
+	const y = await s.evaluate( () => { const k = ( id ) => document.querySelector( '#' + id + ' .qrm-form-box' ).getBoundingClientRect(); return { a: k( 'a' ), b: k( 'b' ), vw: innerWidth }; } );
+	dogrula( y.a.left >= 16 && y.vw - y.a.right >= 16, 'yorum formu kartı ekran kenarından ≥16px dışarıda boşluklu (' + Math.round( y.a.left ) + ' / ' + Math.round( y.vw - y.a.right ) + ')' );
+	dogrula( y.b.left === 0 && y.b.right === y.vw, 'fatura paneli içindeki form daralmaz' );
 
 	console.log( '4) Footer menü akordiyonu' );
 	const btn = ( i ) => s.locator( '.hfb-acc__btn' ).nth( i );

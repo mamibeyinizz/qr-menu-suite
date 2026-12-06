@@ -562,7 +562,7 @@ function qrm_pro_render_public_reviews_block($settings = null) {
         .qrm-public-reviews__summary { margin: 0 0 16px; text-align: center; opacity: .85; }
         .qrm-public-reviews__list { display: grid; gap: 12px; }
     </style>
-    <section class="qrm-wrap-full qrm-public-reviews" aria-label="<?php echo esc_attr($baslik); ?>">
+    <section class="qrm-wrap-full qrm-wrap-gutter qrm-public-reviews" aria-label="<?php echo esc_attr($baslik); ?>">
         <h3 class="qrm-public-reviews__title"><?php echo esc_html($baslik); ?></h3>
         <?php if (!empty($istatistik['approved'])): ?>
             <p class="qrm-public-reviews__summary">
