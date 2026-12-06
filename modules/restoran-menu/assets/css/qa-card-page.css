@@ -1,0 +1,92 @@
+/* =====================================================================
+   QA KART SAYFASI — Menü Yönetimi kart düzenli sayfaları
+
+   Kapsam: body.qa-card-screen (PHP: qa_card_pages()). Kalıp:
+     .qa-card-page__head   sayfa başlığı (H1 = shell başlığı)
+     .qa-card-page__tabs   sekme şeridi (shell .qrms-modnav)
+     .qa-card-page__tab    sekme; --on aktif sekme (altın gösterge)
+     .qa-card              bölüm kartı (H2 + içerik + eylem)
+     .qa-card__stat        istatistik kutusu
+     .qa-card-page__empty  boş durum (kesikli kutu)
+
+   Ölçüler OKH-1 (docs/okunabilirlik-ve-hiyerarsi-kurali.md):
+     H1 26 / 22 (≤782 px) · H2 20 / 18 · H3 17 · gövde 15 · en küçük metin 12 px.
+   Sayfa kendi biçimini korur; kart kalıbı yalnızca başlık ölçülerini ve
+   en küçük metin/boşluk kurallarını ortaklaştırır.
+   ===================================================================== */
+
+/* H1: kabuğun telefon ölçüsü clamp(15px, 4.2vw, 22px) idi (390 px'te 16,4 px).
+   Kart sayfalarında 22 px sabit; uzun başlık satıra sarar. */
+@media screen and (max-width: 782px) {
+	body.qa-card-screen.qrms-premium-shell-active .qrms-shell__title,
+	body.qa-list-screen.qrms-premium-shell-active .qrms-shell__title {
+		font-size: 22px;
+		overflow-wrap: break-word;
+		white-space: normal;
+	}
+}
+
+/* Kategori çubuğu önizlemesi (.rma-nav) dar ekranda yatay kayar; düğmeler
+   kart dışına sarkıp kırpılmaz, önizleme içinde kaydırılır. */
+body.qa-card-screen .rma-nav {
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: none;
+}
+
+/* Önizleme düğmeleri tıklamaya kapalı kalır (admin-ui.css), ama nav kendisi
+   dokunma hedefi olmalı; yoksa parmak kaydırması navı değil altındaki bölümü
+   yakalar ve çubuk yatay kaydırılamaz. Dikey kaydırma sayfaya devredilir. */
+body.qa-card-screen .rma-nav-preview .rma-nav {
+	pointer-events: auto;
+}
+
+/* H2 / H3 hiyerarşisi: H2 > H3 > gövde (OKH-1 R2, R3). */
+body.qa-card-screen h2 {
+	font-size: var(--qa-fs-bolum, 20px);
+}
+
+body.qa-card-screen h3,
+body.qa-card-screen .rma-section-title,
+body.qa-card-screen .qmo-slider-product-title {
+	font-size: var(--qa-fs-kart, 17px);
+	font-weight: 700;
+}
+
+/* En küçük metin 12 px (OKH-1 R1). Renk önizlemesinin (.rma-cp-*) yardımcı
+   metinleri 10–11 px idi. */
+body.qa-card-screen .rma-cp-filter,
+body.qa-card-screen .rma-cp-desc,
+body.qa-card-screen .rma-cp-modal-label {
+	font-size: var(--qa-fs-ust, 12px);
+}
+
+/* Sekme: aktif sekmenin altın göstergesi tek sınıfa bağlıdır. Gösterge
+   kabuğun .is-current kuralıyla aynıdır; sınıf, kart sayfası kodunun
+   hedefidir (JS, qa-card-page.js, sınıfı işaretler). */
+body.qa-card-screen .qa-card-page__tab--on::after {
+	background: var(--qrms-modnav-accent, #c9a84c);
+	border-radius: 2px;
+	bottom: 6px;
+	content: "";
+	height: 2px;
+	left: 14px;
+	position: absolute;
+	right: 14px;
+}
+
+/* Boş durum */
+body.qa-card-screen .qa-card-page__empty {
+	border: 1px dashed var(--qrms-rm-border, rgba(13, 43, 34, 0.18));
+	border-radius: 12px;
+	color: var(--qrms-rm-ink-muted, rgba(13, 43, 34, 0.7));
+	font-size: var(--qa-fs-govde, 15px);
+	padding: 16px;
+	text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.qa-card-screen .qa-card-page__tab--on::after {
+		transition: none;
+	}
+}

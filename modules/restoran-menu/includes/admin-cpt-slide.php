@@ -168,12 +168,24 @@ class QMO_Slide_CPT {
     }
 
     public static function admin_scripts( $hook ) {
+        // Slider listesi (edit.php?post_type=qmo_slide): Menü Yönetimi liste ailesi.
+        if ( 'edit.php' === $hook && 'qmo_slide' === sanitize_key( wp_unslash( $_GET['post_type'] ?? '' ) ) ) {
+            add_filter( 'admin_body_class', [ __CLASS__, 'list_body_class' ] );
+            wp_enqueue_style( 'qa-list', RMA_PLUGIN_URL . 'assets/css/qa-list.css', [], filemtime( RMA_PLUGIN_DIR . 'assets/css/qa-list.css' ) );
+            wp_enqueue_script( 'qa-list', RMA_PLUGIN_URL . 'assets/js/qa-list.js', [], filemtime( RMA_PLUGIN_DIR . 'assets/js/qa-list.js' ), true );
+            return;
+        }
+
         if ( ! in_array( $hook, [ 'post.php', 'post-new.php' ], true ) ) return;
 
         $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
         if ( ! $screen || $screen->post_type !== 'qmo_slide' ) return;
 
         QMO_Kombin_Meta::enqueue_select2_assets( 'QMO_SLIDE' );
+    }
+
+    public static function list_body_class( $classes ) {
+        return $classes . ' qa-list-screen ';
     }
 
     public static function add_columns( $columns ) {
