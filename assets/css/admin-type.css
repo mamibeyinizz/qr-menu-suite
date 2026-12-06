@@ -78,7 +78,7 @@ body.qrms-premium-shell-active #qrms-shell-content :is(h4, h5, h6):not([class*="
 }
 
 /* 6 — Gövde */
-body.qrms-premium-shell-active #qrms-shell-content :is(p, li, dd):not([class*="onizleme"] *):not([class*="preview"] *) {
+body.qrms-premium-shell-active #qrms-shell-content :is(p, li:not(.subsubsub li), dd):not([class*="onizleme"] *):not([class*="preview"] *) {
 	font-size: var(--qa-fs-govde); font-weight: 400; line-height: 1.55; text-wrap: pretty;
 }
 
