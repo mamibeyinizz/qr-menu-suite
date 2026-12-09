@@ -546,6 +546,8 @@ if ( ! function_exists( 'rma_ceviri_modul_kaynak_metinleri' ) ) {
 				'Bilgileriniz',
 				'%d. Adım',
 				'%1$d. adım: %2$s',
+				'Her kriteri 1–5 yıldızla puanlayın.',
+				'%1$d/%2$d puanlandı',
 			),
 			'gallery' => array(
 				'Tümü',

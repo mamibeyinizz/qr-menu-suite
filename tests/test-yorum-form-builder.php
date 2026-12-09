@@ -513,3 +513,145 @@ qrms_test(
 		qrms_assert_contains( 'qrm-table-scroll', $consent, 'KVKK tablosu kaydırılır' );
 	}
 );
+
+// --- Puanlama formu UX düzeltmeleri (yönerge, ilerleme, etiket, kontrast, halka, alt çubuk) ---
+
+/**
+ * WCAG göreli parlaklık kontrast oranı (#rrggbb).
+ *
+ * @param string $a Renk.
+ * @param string $b Renk.
+ * @return float
+ */
+function qrms_test_kontrast( $a, $b ) {
+	$lum = function ( $hex ) {
+		$hex = ltrim( $hex, '#' );
+		$sum = 0;
+		foreach ( array( 0.2126, 0.7152, 0.0722 ) as $k => $w ) {
+			$v    = hexdec( substr( $hex, $k * 2, 2 ) ) / 255;
+			$sum += $w * ( $v <= 0.03928 ? $v / 12.92 : pow( ( $v + 0.055 ) / 1.055, 2.4 ) );
+		}
+		return $sum;
+	};
+	$x = $lum( $a );
+	$y = $lum( $b );
+	return ( max( $x, $y ) + 0.05 ) / ( min( $x, $y ) + 0.05 );
+}
+
+qrms_test(
+	'puanlama kriterleri: yönerge, aria-live ilerleme alanı ve radiogroup işaretlemesi',
+	function () {
+		$settings = qrm_pro_default_settings();
+		$aktif    = 0;
+		for ( $i = 1; $i <= 5; $i++ ) {
+			$settings[ 'crit_' . $i . '_active' ] = ( $i <= 3 ) ? 1 : 0;
+			$aktif                                += ( $i <= 3 ) ? 1 : 0;
+		}
+		$ac   = 0;
+		$html = qrm_pro_render_rating_criteria( $settings, $ac );
+
+		qrms_assert_contains( 'class="qrm-rating-hint">Her kriteri 1–5 yıldızla puanlayın.</p>', $html, 'yönerge metni' );
+		qrms_assert_contains( 'class="qrm-rating-progress" aria-live="polite"', $html, 'ilerleme alanı aria-live=polite' );
+		qrms_assert_contains( '>0/3 puanlandı</p>', $html, 'başlangıç sayacı aktif kriter sayısını kullanır' );
+		qrms_assert_contains( 'data-tpl="%1$d/%2$d puanlandı"', $html, 'JS şablonu çevrilmiş kalıptan gelir' );
+		qrms_assert_same( 3, substr_count( $html, 'role="radiogroup"' ), 'her kriter satırı radiogroup' );
+		qrms_assert_contains( 'aria-labelledby="cr_name_2"', $html, 'grup adı kriter adından' );
+		qrms_assert_contains( '<span id="cr_name_1">', $html, 'kriter adı span id taşır (özet JS span okur)' );
+		qrms_assert_false( false !== strpos( $html, 'disabled' ), 'DEVAM ET/yıldızlar devre dışı bırakılmaz' );
+	}
+);
+
+qrms_test(
+	'adı girilmemiş adım: "2. Adım" yerine içeriğe göre çevrilebilir varsayılan; girilen ad aynen kalır',
+	function () {
+		$alan = function ( $tip ) {
+			return (object) array(
+				'id'          => 1,
+				'field_key'   => 'k_' . $tip,
+				'field_type'  => $tip,
+				'is_required' => 0,
+			);
+		};
+		$etiket = array( 'step_labels' => array( 1 => 'Puanlayın' ) );
+
+		qrms_assert_same( 'Yorumunuz', qrm_cf_step_label( 2, $etiket, array( $alan( 'textarea' ), $alan( 'text' ) ) ), 'yorum alanı olan 2. adım' );
+		qrms_assert_same( 'Bilgileriniz', qrm_cf_step_label( 2, $etiket, array( $alan( 'text' ) ) ), 'yalnız bilgi alanı' );
+		qrms_assert_same( 'Puanlama', qrm_cf_step_label( 1, array(), array( $alan( 'rating_group' ) ) ), 'puanlama widget adımı' );
+		qrms_assert_same( 'Puanlayın', qrm_cf_step_label( 1, $etiket, array( $alan( 'rating_group' ) ) ), 'girilen ad kazanır' );
+		qrms_assert_same( '2. Adım', qrm_cf_step_label( 2, $etiket ), 'alan bilgisi yoksa eski numaralı yedek' );
+		qrms_assert_same( '2. Adım', qrm_cf_step_label( 2, $etiket, array( $alan( 'google_reward' ) ) ), 'içeriği belirsiz adım numaralı kalır' );
+		qrms_assert_same( '3. Adım', qrm_cf_step_label( 3, array() ), 'mevcut kalıp davranışı korunur' );
+
+		$adimlar = qrm_cf_build_steps(
+			array(
+				(object) array( 'id' => 1, 'field_key' => 'puan', 'field_type' => 'rating_group', 'step_no' => 1 ),
+				(object) array( 'id' => 2, 'field_key' => 'yorum', 'field_type' => 'textarea', 'step_no' => 2 ),
+			),
+			array( 'step_labels' => array( 1 => 'Puanlayın' ) )
+		);
+		qrms_assert_same( 'Puanlayın', $adimlar['steps'][0]['label'], 'layout.step_labels tek kaynak: 1. adım girilen ad' );
+		qrms_assert_same( 'Yorumunuz', $adimlar['steps'][1]['label'], 'boş 2. adım Yorumunuz' );
+	}
+);
+
+qrms_test(
+	'seçilmemiş yıldız zemine karşı ≥3:1, seçili renk ve 44px hedef korunur',
+	function () {
+		$css = qrm_pro_input_css( array( 'panel_bg' => '#f8fafc' ) );
+		qrms_assert_true( 1 === preg_match( '/\.qrm-rating-stars label \{[^}]*color: (#[0-9a-f]{6});/', $css, $m ), 'pasif renk okunur' );
+		qrms_assert_true( qrms_test_kontrast( $m[1], '#f8fafc' ) >= 3.0, 'açık panel: ' . $m[1] . ' ≥ 3:1' );
+		qrms_assert_true( qrms_test_kontrast( $m[1], '#ffffff' ) >= 3.0, 'beyaz kart ≥ 3:1' );
+		qrms_assert_true( qrms_test_kontrast( $m[1], '#e8f5ee' ) >= 3.0, 'otomatik renk tonlu satır ≥ 3:1' );
+		qrms_assert_contains( 'input:checked ~ label, .qrm-rating-stars label:hover, .qrm-rating-stars label:hover ~ label', $css, 'seçili/hover seçicisi değişmedi' );
+		qrms_assert_contains( 'color: #f59e0b;', $css, 'seçili yıldız #f59e0b' );
+		qrms_assert_contains( 'min-width:44px; min-height:44px;', $css, 'dokunma alanı ≥44px' );
+
+		$koyu = qrm_pro_input_css( array( 'panel_bg' => '#374151' ) );
+		qrms_assert_true( 1 === preg_match( '/\.qrm-rating-stars label \{[^}]*color: (#[0-9a-f]{6});/', $koyu, $k ), 'koyu pasif renk okunur' );
+		qrms_assert_true( qrms_test_kontrast( $k[1], '#374151' ) >= 3.0, 'koyu panel: ' . $k[1] . ' ≥ 3:1' );
+	}
+);
+
+qrms_test(
+	'adım çubuğu halesi kırpılmaz; alt çubuk boşluğu ölçülen değişkenden; kapsamlı @media geçerli',
+	function () {
+		$css = qrm_pro_steps_css( array(
+			'btn_color'      => '#10b981',
+			'btn_text_color' => '#ffffff',
+			'border_color'   => '#e2e8f0',
+			'theme_style'    => 'light',
+		) );
+		qrms_assert_contains( 'padding:14px 12px; margin:-10px;', $css, 'track dolgusu hale için büyütüldü, negatif kenar boşluğuyla yerleşim sabit' );
+		qrms_assert_contains( 'html.qrm-has-bar body', $css, 'alt çubuk boşluğu' );
+		qrms_assert_contains( 'var(--qrm-bar-h, 0px)', $css, 'çubuk yüksekliği ölçülen değişkenden' );
+		qrms_assert_contains( 'scroll-padding-bottom', $css, 'odak/kaydırma çubuğun altında kalmaz' );
+		qrms_assert_contains( '.qrm-rating-row.is-flash{animation:none;}', $css, 'vurgu hareket azaltmaya saygılı' );
+
+		$kapsamli = qrm_pro_rating_group_css( array(), '.qrm-cf-scope-9' );
+		qrms_assert_false( false !== strpos( $kapsamli, '.qrm-cf-scope-9 @media' ), '@media seçici gibi kapsamlanmaz' );
+		qrms_assert_contains( '@media(max-width:600px) { .qrm-cf-scope-9 .qrm-multi-rating{', $kapsamli, '@media içindeki kurallar kapsamlanır' );
+	}
+);
+
+qrms_test(
+	'sihirbaz JS: eksik kriter kaydırma+vurgu, canlı ilerleme, alt çubuk ölçümü; asistan butonu gizleme CSS\'i',
+	function () {
+		$js = qrm_pro_steps_wizard_js();
+		qrms_assert_contains( 'function flashRow(row)', $js, 'vurgu fonksiyonu' );
+		qrms_assert_contains( "reduced ? 'auto' : 'smooth'", $js, 'kaydırma hareket azaltmaya saygılı' );
+		qrms_assert_contains( 'flashRow(rows[i]);', $js, 'eksik kriterde çağrılır' );
+		qrms_assert_contains( "metin('rateRequired'", $js, 'mevcut hata mesajı korunur' );
+		qrms_assert_contains( 'function qrmInitRatingGuide(form)', $js, 'ilerleme başlatıcı' );
+		qrms_assert_contains( "classList.add('qrm-has-review-form')", $js, 'body sınıfı' );
+		qrms_assert_contains( "setProperty('--qrm-bar-h'", $js, 'çubuk yüksekliği ölçülür' );
+		qrms_assert_false( false !== strpos( $js, 'nextBtn.disabled' ), 'DEVAM ET devre dışı bırakılmaz' );
+
+		$chat = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/assets/css/chatbot.css' );
+		qrms_assert_contains( 'body.qrm-has-review-form .gemini-chat-toggle-btn', $chat, 'form sayfasında asistan butonu gizlenir' );
+		qrms_assert_contains( 'body:has(.qrm-multi-rating:not(.qrm-bp__icerik .qrm-multi-rating)) .gemini-chat-toggle-btn', $chat, ':has yedeği (ilk boyama) fatura panelini saymaz' );
+
+		$kat = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-ceviri/includes/ui-stringler.php' );
+		qrms_assert_contains( "'Her kriteri 1–5 yıldızla puanlayın.'", $kat, 'yönerge çeviri kataloğunda' );
+		qrms_assert_contains( "'%1\$d/%2\$d puanlandı'", $kat, 'ilerleme kalıbı çeviri kataloğunda' );
+	}
+);
