@@ -216,6 +216,7 @@ body:has( .qrm-bp ) .gemini-teaser {
 
 .qrm-bp__icerik .qrm-rating-stars {
 	flex: 0 0 auto;
+	width: auto;
 	margin: 0;
 	gap: 0;
 }
@@ -250,7 +251,7 @@ body:has( .qrm-bp ) .gemini-teaser {
 
 	.qrm-bp__icerik .qrm-rating-stars label:hover,
 	.qrm-bp__icerik .qrm-rating-stars label:hover ~ label {
-		color: #cbd5e1;
+		color: #7c8aa0;
 	}
 
 	.qrm-bp__icerik .qrm-rating-stars input:checked ~ label {

@@ -36,9 +36,21 @@ function qrm_pro_render_google_cta($settings, $avg) {
  * @return string
  */
 function qrm_pro_render_rating_criteria($settings, &$ac_index) {
+    $aktif = 0;
+    for ($i = 1; $i <= 5; $i++) {
+        if (!empty($settings['crit_' . $i . '_active'])) {
+            $aktif++;
+        }
+    }
+    $ilerleme_kalibi = qrm_ceviri_review(__('%1$d/%2$d puanlandı', 'qrms'));
+
     ob_start();
     ?>
     <div class="qrm-multi-rating">
+        <div class="qrm-rating-guide">
+            <p class="qrm-rating-hint"><?php echo esc_html(qrm_ceviri_review(__('Her kriteri 1–5 yıldızla puanlayın.', 'qrms'))); ?></p>
+            <p class="qrm-rating-progress" aria-live="polite" data-tpl="<?php echo esc_attr($ilerleme_kalibi); ?>"><?php echo esc_html(sprintf($ilerleme_kalibi, 0, $aktif)); ?></p>
+        </div>
         <?php
         for ($i = 1; $i <= 5; $i++) {
             if (empty($settings['crit_' . $i . '_active'])) {
@@ -53,8 +65,8 @@ function qrm_pro_render_rating_criteria($settings, &$ac_index) {
             }
             $ac_attr  = qrm_pro_auto_color_style($settings, $ac_index);
             $ac_class = $ac_attr ? ' qrm-ac' : '';
-            echo '<div class="qrm-rating-row' . $ac_class . '"' . $ac_attr . '>
-                    <span>' . esc_html($c_name) . '</span>
+            echo '<div class="qrm-rating-row' . $ac_class . '"' . $ac_attr . ' role="radiogroup" aria-labelledby="cr_name_' . $i . '">
+                    <span id="cr_name_' . $i . '">' . esc_html($c_name) . '</span>
                     <div class="qrm-rating-stars">
                         <input type="radio" id="cr_' . $i . '_5" name="rating_' . $i . '" value="5"><label for="cr_' . $i . '_5"></label>
                         <input type="radio" id="cr_' . $i . '_4" name="rating_' . $i . '" value="4"><label for="cr_' . $i . '_4"></label>
@@ -227,6 +239,32 @@ function qrm_pro_auto_color_style($settings, &$ac_index) {
 }
 
 /**
+ * Seçilmemiş yıldız rengi. Açık/bilinmeyen zeminde #7c8aa0 (#f8fafc üzerinde
+ * 3,35:1, beyazda 3,50:1); koyu panelde (#374151 vb.) eski açık ton (6,9:1)
+ * zaten yeterli kontrast verir, koyu temada düşürülmez.
+ *
+ * @param string $panel_bg Yıldızın oturduğu zemin (#rgb / #rrggbb).
+ * @return string
+ */
+function qrm_pro_yildiz_pasif_rengi($panel_bg) {
+    $hex = ltrim(trim((string) $panel_bg), '#');
+    if (strlen($hex) === 3) {
+        $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+    }
+    if (preg_match('/^[0-9a-f]{6}$/i', $hex)) {
+        $lum = 0;
+        foreach ([0.2126, 0.7152, 0.0722] as $k => $w) {
+            $v = hexdec(substr($hex, $k * 2, 2)) / 255;
+            $lum += $w * ($v <= 0.03928 ? $v / 12.92 : pow(($v + 0.055) / 1.055, 2.4));
+        }
+        if ($lum < 0.18) {
+            return '#cbd5e1';
+        }
+    }
+    return '#7c8aa0';
+}
+
+/**
  * PAYLAŞILAN FORM STİLLERİ (v4.2.0)
  *
  * Yıldız puanlama, giriş alanları, buton, uyarı kutusu, captcha ve telefon alanı
@@ -259,6 +297,8 @@ function qrm_pro_input_css($v, $scope = '') {
 
     // Ortak giriş alanı gövdesi: text / tel / textarea ve (yeni) email, number, date, select
     // aynı görünümü paylaşır. Yeni bir alan tipi eklemek için seçici listesine eklemek yeter.
+    $star_off = qrm_pro_yildiz_pasif_rengi($panel);
+
     $input_body = "width: 100%; padding: 14px 16px; border: 1px solid $border; border-radius: $r; font-size: 15px; background: $in_bg; color: $text; font-family: inherit; transition: border-color .2s ease, box-shadow .2s ease;";
     $input_focus = "outline:none; border-color: $btn; box-shadow: 0 0 0 3px {$btn}22;";
 
@@ -266,7 +306,9 @@ function qrm_pro_input_css($v, $scope = '') {
         // --- Yıldız puanlama ---
         ['.qrm-rating-stars', 'display: inline-flex; flex-direction: row-reverse; gap: 2px;'],
         ['.qrm-rating-stars input', 'position:absolute; opacity:0; width:1px; height:1px;'],
-        ['.qrm-rating-stars label', 'cursor: pointer; font-size: 30px; color: #cbd5e1; transition: color .15s ease, transform .15s ease; line-height: 1; margin:0;'],
+        // Pasif yıldız zemine karşı ≥3:1 (WCAG 1.4.11); seçili/hover #f59e0b değişmedi.
+        // Dokunma alanı en az 44px: glif ortalanır, kutu büyür.
+        ['.qrm-rating-stars label', 'cursor: pointer; font-size: 30px; color: ' . $star_off . '; transition: color .15s ease, transform .15s ease; line-height: 1; margin:0; min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center;'],
         ['.qrm-rating-stars label:before', "content: '★';"],
         ['.qrm-rating-stars label:hover', 'transform: scale(1.15);'],
         ['.qrm-rating-stars input:checked ~ label, .qrm-rating-stars label:hover, .qrm-rating-stars label:hover ~ label', 'color: #f59e0b;'],
@@ -343,9 +385,14 @@ function qrm_pro_rating_group_css($v, $scope = '') {
 
     $rules = [
         ['.qrm-multi-rating', "width:100%; box-sizing:border-box; display:flex; flex-direction:column; gap:16px; margin-bottom:8px; padding:22px 20px; background:$panel; border-radius:$r;"],
-        ['.qrm-rating-row', 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 16px; border-radius:10px; transition:background .2s ease;'],
-        ['.qrm-rating-row > span', 'font-weight:600; font-size:15px; line-height:30px;'],
+        ['.qrm-rating-row', 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px 16px; border-radius:10px; transition:background .2s ease;'],
+        ['.qrm-rating-row > span', 'font-weight:600; font-size:15px; line-height:1.3;'],
         ['.qrm-rating-row.qrm-ac', 'padding:10px 12px; background:var(--qrm-ac-soft, transparent); border-left:4px solid var(--qrm-ac, transparent);'],
+
+        // Yönerge + canlı ilerleme (aria-live alanı).
+        ['.qrm-rating-guide', 'display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:2px 12px;'],
+        ['.qrm-rating-hint, .qrm-rating-progress', 'margin:0; font-size:13px; line-height:1.4; opacity:.8;'],
+        ['.qrm-rating-progress', 'font-weight:600; font-variant-numeric:tabular-nums;'],
 
         // Adım gezinmesi: son alanla buton arasına, önceki dar 6px yerine
         // gerçek bir nefes payı.
@@ -359,7 +406,9 @@ function qrm_pro_rating_group_css($v, $scope = '') {
         ['.qrm-btn-secondary:hover', "background:$panel !important; border-color:currentColor !important; transform:translateY(-1px);"],
         ['.qrm-btn-secondary:active', 'transform:translateY(0);'],
 
-        ['@media(max-width:600px)', '.qrm-multi-rating{padding:18px 16px; gap:14px;} .qrm-rating-row{gap:6px 12px;}'],
+        // Dar ekran: ad üstte, yıldızlar altta ve aynı sol kenardan başlar. Yıldız kutusu
+        // 44px, glif ortalı: kutu içindeki boşluk kadar negatif kenar boşluğu glifi ad ile hizalar.
+        ['@media(max-width:600px)', '.qrm-multi-rating{padding:18px 16px; gap:12px;} .qrm-rating-row{gap:0 12px;} .qrm-rating-row > span{flex:1 1 100%;} .qrm-rating-row .qrm-rating-stars{display:flex; flex:1 1 100%; justify-content:flex-end; gap:6px; margin-left:-7px; width:calc(100% + 7px);}'],
     ];
 
     return qrm_pro_css_rules($rules, $scope);
@@ -404,6 +453,18 @@ function qrm_pro_css_rules($rules, $scope = '') {
     $out = '';
     foreach ($rules as $rule) {
         list($selectors, $declarations) = $rule;
+        if ($scope !== '' && strpos(ltrim($selectors), '@media') === 0) {
+            // @media bloğu: kapsam, içteki her kuralın seçicisine eklenir
+            // (önceden "$scope @media…" üretilip geçersiz CSS olarak düşüyordu).
+            $declarations = preg_replace_callback('/([^{}]+)\{([^{}]*)\}/', function ($m) use ($scope) {
+                $parts = array_map(function ($sel) use ($scope) {
+                    return $scope . ' ' . trim($sel);
+                }, explode(',', $m[1]));
+                return implode(', ', $parts) . '{' . $m[2] . '}';
+            }, $declarations);
+            $out .= $selectors . ' { ' . $declarations . " }\n";
+            continue;
+        }
         if ($scope !== '') {
             $parts = array_map(function ($sel) use ($scope) {
                 return $scope . ' ' . trim($sel);

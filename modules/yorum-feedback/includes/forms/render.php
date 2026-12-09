@@ -352,6 +352,7 @@ function qrm_cf_render_form_script($form, $s) {
             });
         }
         qrmInitRewardGating(form);
+        qrmInitRatingGuide(form);
 
         function showMessage(type, text) {
             msgBox.innerHTML = '<div class="qrm-alert qrm-' + type + '"></div>';

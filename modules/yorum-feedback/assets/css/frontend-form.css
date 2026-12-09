@@ -282,10 +282,14 @@ html body .qrm-cf-scope .qrm-alert.qrm-error { border-left: 4px solid #ef4444; a
 }
 @media (max-width: 480px) {
 	html body .qrm-cf-scope .qrm-rating-stars label { font-size: 36px; }
-	/* Dar ekran: ad üstte, 5 yıldız satırı eşit aralıkla tam genişlikte (row-reverse'te de soldan sağa 1→5). */
+	/* Dar ekran: ad üstte, yıldızlar hemen altında ve ADIN SOL KENARINDAN başlar (row-reverse'te
+	   flex-end = sola yığılır, 1→5 soldan sağa). Her yıldız 44px dokunma kutusu; glif kutuda ortalı
+	   olduğundan kutu-glif boşluğu (~5px) kadar negatif kenar boşluğu glifi ad ile hizalar.
+	   Ad–yıldız dikey boşluğu: satır aralığı 0, etiketin kendi iç boşluğu yeter. */
+	html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-row { row-gap: 0; }
 	html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-row > span { flex-basis: 100%; }
-	html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-stars { display: flex; width: 100%; margin-left: 0; gap: 0; }
-	html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-stars label { flex: 1 1 0; min-width: 0; font-size: 34px; }
+	html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-stars { display: flex; justify-content: flex-end; width: calc(100% + 5px); margin-left: -5px; gap: 8px; }
+	html body .qrm-cf-scope .qrm-multi-rating .qrm-rating-stars label { flex: 0 0 44px; min-width: 44px; font-size: 34px; }
 }
 
 /* Adım noktaları dokunmatik ekranda 44px hedef. */

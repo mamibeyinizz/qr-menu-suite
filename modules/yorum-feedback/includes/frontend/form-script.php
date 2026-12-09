@@ -263,6 +263,7 @@ function qrm_pro_render_form_script($settings, $js_limit = 0, $has_list = true, 
             initPhoneMask(form);
             initMediaUpload(form);
             qrmInitRewardGating(form);
+            qrmInitRatingGuide(form);
 
             form.addEventListener('submit', function(e) {
                 e.preventDefault();

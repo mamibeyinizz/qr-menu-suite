@@ -90,6 +90,15 @@
 	-webkit-tap-highlight-color: transparent;
 	transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
+/* Puanlama formu olan sayfada yüzen asistan butonu gizlenir: DEVAM ET / yıldızların
+   üstüne biniyordu. Sınıfı yorum-feedback betiği ekler (qrmInitRatingGuide); :has ilk
+   boyamada yanıp sönmeyi önler. Fatura paneli içindeki form sayılmaz. Diğer sayfalar aynen. */
+body.qrm-has-review-form .gemini-chat-toggle-btn,
+body.qrm-has-review-form .gemini-teaser,
+body:has(.qrm-multi-rating:not(.qrm-bp__icerik .qrm-multi-rating)) .gemini-chat-toggle-btn,
+body:has(.qrm-multi-rating:not(.qrm-bp__icerik .qrm-multi-rating)) .gemini-teaser {
+	display: none !important;
+}
 .gemini-chat-toggle-btn .gemini-toggle-label {
 	display: none !important;
 }

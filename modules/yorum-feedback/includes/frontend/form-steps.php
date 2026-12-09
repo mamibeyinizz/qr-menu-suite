@@ -70,17 +70,61 @@ function qrm_pro_step_label($key, $settings) {
 }
 
 /**
+ * Adı girilmemiş adımın içeriğinden varsayılan etiket anahtarı.
+ *
+ * @param array $fields     Adımdaki alan nesneleri/satırları.
+ * @param bool  $has_rating Adımda puanlama widget'ı var mı.
+ * @return string rating|comment|info, belirlenemezse boş.
+ */
+function qrm_pro_step_default_key($fields, $has_rating = false) {
+    if ($has_rating) {
+        return 'rating';
+    }
+    $yorum = false;
+    $bilgi = false;
+    foreach ((array) $fields as $f) {
+        $tip = is_object($f) ? (isset($f->field_type) ? $f->field_type : '') : (isset($f['field_type']) ? $f['field_type'] : '');
+        if ($tip === 'rating_group') {
+            return 'rating';
+        }
+        if ($tip === 'google_reward' || $tip === '') {
+            continue;
+        }
+        if ($tip === 'textarea') {
+            $yorum = true;
+        } else {
+            $bilgi = true;
+        }
+    }
+    if ($yorum) {
+        return 'comment';
+    }
+    return $bilgi ? 'info' : '';
+}
+
+/**
  * Özel form adım etiketi (settings.step_labels).
  *
- * @param int   $step_num 1..4
- * @param array $settings Form ayarları
+ * @param int        $step_num   1..12
+ * @param array      $settings   Form ayarları
+ * @param array|null $fields     Adımın alanları: verilirse ad boşken içeriğe göre varsayılan seçilir.
+ * @param bool       $has_rating Adımda puanlama widget'ı var mı.
  * @return string
  */
-function qrm_cf_step_label($step_num, $settings) {
+function qrm_cf_step_label($step_num, $settings, $fields = null, $has_rating = false) {
     $step_num = qrm_pro_sanitize_step_no($step_num);
     $labels   = (isset($settings['step_labels']) && is_array($settings['step_labels']))
         ? $settings['step_labels'] : [];
     $raw = isset($labels[$step_num]) ? trim((string) $labels[$step_num]) : '';
+    if ($raw === '' && $fields !== null) {
+        // Adı girilmemiş adım: "2. Adım" yerine içeriğe uygun varsayılan
+        // (puanlama / yorum / bilgi). Yönetici adı doldurursa o kazanır.
+        $anahtar = qrm_pro_step_default_key($fields, $has_rating);
+        if ($anahtar !== '') {
+            $varsayilan = qrm_pro_default_step_labels();
+            return qrm_ceviri_review($varsayilan[$anahtar]);
+        }
+    }
     if ($raw === '') {
         // Kalıp önce çevrilir, sonra numara basılır: "1. Adım" gibi
         // numaralı hâli katalogda yoktur, "%d. Adım" vardır.
@@ -315,7 +359,7 @@ function qrm_pro_build_steps_from_layout($settings, $active_fields, $opts, $layo
         } elseif (in_array($type, ['rating', 'comment', 'info'], true)) {
             $label = qrm_pro_step_label($type === 'rating' ? 'rating' : $type, $settings);
         } else {
-            $label = qrm_cf_step_label((int) $sn, ['step_labels' => $labels]);
+            $label = qrm_cf_step_label((int) $sn, ['step_labels' => $labels], $g['fields'], $has_rating);
         }
 
         $steps[] = [
@@ -395,7 +439,7 @@ function qrm_cf_build_steps($fields, $settings) {
             'step'   => $i,
             'id'     => 'cf-' . $sn,
             'type'   => 'fields',
-            'label'  => (!$ozel_etiket && isset($oto_etiket[$sn])) ? $oto_etiket[$sn] : qrm_cf_step_label($sn, $settings),
+            'label'  => (!$ozel_etiket && isset($oto_etiket[$sn])) ? $oto_etiket[$sn] : qrm_cf_step_label($sn, $settings, $groups[$sn]),
             'step_no'=> (int) $sn,
             'fields' => array_map(function ($f) { return $f->field_key; }, $groups[$sn]),
         ];
@@ -567,7 +611,10 @@ function qrm_pro_steps_css($v) {
 
     $rules = [
         ['.qrm-steps-head', 'display:none; flex-direction:column; align-items:stretch; margin-bottom:24px;'],
-        ['.qrm-steps-track', 'display:flex; align-items:flex-end; justify-content:center; gap:0; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:4px 2px;'],
+        // overflow-x:auto, overflow-y'yi de kırpar: aktif noktanın halesi (frontend-form.css
+        // box-shadow + nabız ≈ 12px) 4px dolguda alt/üstten kesiliyordu. Dolgu büyütülüp
+        // aynı miktarda negatif kenar boşluğu verilir; yerleşim değişmez.
+        ['.qrm-steps-track', 'display:flex; align-items:flex-end; justify-content:center; gap:0; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:14px 12px; margin:-10px;'],
         ['.qrm-steps-track::-webkit-scrollbar', 'display:none;'],
         ['.qrm-step-item', 'display:flex; flex-direction:column; align-items:center; gap:6px; flex:0 0 auto; min-width:68px;'],
         // Etiket artık tek satırda "..." ile kırpılmıyor — kısa/uzun etiket
@@ -619,6 +666,18 @@ function qrm_pro_steps_css($v) {
         ['@media(max-width:600px)', '.qrm-step-dot{width:24px;height:24px;font-size:12px;} .qrm-step-label{font-size:11px;max-width:60px;} .qrm-step-item{min-width:44px;}'],
         ['@media(max-width:360px)', '.qrm-step-label{display:none;} .qrm-steps-mobile-label{display:block;} .qrm-step-item.is-active .qrm-step-label{display:block;max-width:none;}'],
         ['@media(prefers-reduced-motion:reduce)', '.qrm-step,.qrm-step-dot,.qrm-step-line{animation:none;transition:none;}'],
+
+        // Sabit alt çubuk (Garson/Hesap): yüksekliği JS ölçer (--qrm-bar-h, safe-area
+        // dahil) ve sayfa sonuna o kadar boşluk bırakır; sabit px'e güvenilmez.
+        ['html.qrm-has-bar', 'scroll-padding-bottom:calc(var(--qrm-bar-h, 0px) + 16px);'],
+        ['html.qrm-has-bar body', 'padding-bottom:calc(var(--qrm-bar-h, 0px) + 16px) !important;'],
+
+        // Eksik kriter vurgusu: kısa süre görünür; hareket azaltma tercihinde animasyonsuz.
+        // Vurgu satırın DIŞINA çizilir (satır dolgusuz olabilir; metne binmez): ince turuncu
+        // çerçeve (outline) + yumuşak dolgu halkası (box-shadow).
+        ['@keyframes qrmRowFlash', '0%,60%{outline-color:#f59e0b; box-shadow:0 0 0 6px rgba(245,158,11,.18);} 100%{outline-color:rgba(245,158,11,0); box-shadow:0 0 0 6px rgba(245,158,11,0);}'],
+        ['.qrm-rating-row.is-flash', 'outline:2px solid #f59e0b; outline-offset:6px; box-shadow:0 0 0 6px rgba(245,158,11,.18); border-radius:12px; animation:qrmRowFlash 1.4s ease 1 both;'],
+        ['@media(prefers-reduced-motion:reduce)', '.qrm-rating-row.is-flash{animation:none;}'],
     ];
 
     $out = '';
@@ -811,6 +870,21 @@ function qrm_pro_steps_wizard_js() {
                 return el.required && !String(el.value || '').trim();
             }
 
+            // İlk puanlanmamış kriteri görünür alana taşır ve kısaca vurgular.
+            // Hareket azaltma tercihinde kaydırma anlık, vurgu animasyonsuzdur (CSS).
+            function flashRow(row) {
+                if (!row) return;
+                try {
+                    row.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+                } catch (e) {
+                    row.scrollIntoView();
+                }
+                row.classList.remove('is-flash');
+                void row.offsetWidth;
+                row.classList.add('is-flash');
+                setTimeout(function() { row.classList.remove('is-flash'); }, 1600);
+            }
+
             function validateStep(n) {
                 var p = panel(n);
                 var cfg = stepCfg(n);
@@ -823,7 +897,8 @@ function qrm_pro_steps_wizard_js() {
                         if (!rows[i].querySelector('input[type=radio]:checked')) {
                             showErr(p, typeof metin === 'function' ? metin('rateRequired', 'Devam etmek için lütfen tüm kriterleri puanlayın.') : 'Devam etmek için lütfen tüm kriterleri puanlayın.');
                             var first = rows[i].querySelector('input[type=radio]');
-                            if (first) first.focus();
+                            if (first) first.focus({ preventScroll: true });
+                            flashRow(rows[i]);
                             return false;
                         }
                     }
@@ -907,6 +982,74 @@ function qrm_pro_steps_wizard_js() {
             updateHead(1);
             updateNav(1);
         }
+
+        // Puanlama rehberi: canlı "k/n puanlandı" sayacı (aria-live alanı; şablon
+        // sunucudan çevrilmiş gelir). Puanlama formu olan sayfada body'ye sınıf eklenir:
+        // asistan yüzen butonu bu sınıfla (ya da :has) gizlenir. Fatura paneli hariç.
+        function qrmInitRatingGuide(form) {
+            if (!form || form._qrmGuide) return;
+            var rows = form.querySelectorAll('.qrm-rating-row');
+            if (!rows.length) return;
+            form._qrmGuide = true;
+            if (document.body && !form.closest('.qrm-bp__icerik')) {
+                document.body.classList.add('qrm-has-review-form');
+            }
+            var outs = form.querySelectorAll('.qrm-rating-progress');
+            function render() {
+                var n = 0;
+                rows.forEach(function(r) { if (r.querySelector('input[type=radio]:checked')) n++; });
+                outs.forEach(function(o) {
+                    var tpl = o.getAttribute('data-tpl') || '%1$d/%2$d';
+                    o.textContent = tpl.replace('%1$d', n).replace('%2$d', rows.length);
+                });
+            }
+            form.addEventListener('change', function(e) {
+                var t = e.target;
+                if (t && t.type === 'radio' && t.closest('.qrm-rating-row')) render();
+            });
+            render();
+        }
+
+        // Sabit alt çubuk (Garson/Hesap) yüksekliğini ölçüp --qrm-bar-h olarak yazar;
+        // CSS sayfa sonuna o kadar boşluk bırakır (safe-area çubuğun kendi dolgusunda).
+        (function qrmInitStickyBar() {
+            if (window._qrmBarInit) return;
+            window._qrmBarInit = true;
+            var root = document.documentElement, raf = 0, ro = null, watched = null;
+            function find() {
+                var c = document.querySelectorAll('.hfb-footer__call-wrap, .qmo-cagri-bar, .hfb-footer__call--warn');
+                for (var i = 0; i < c.length; i++) {
+                    var cs = getComputedStyle(c[i]);
+                    if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
+                    var b = c[i].getBoundingClientRect();
+                    if (b.height > 0 && b.bottom >= window.innerHeight - 2) return c[i];
+                }
+                return null;
+            }
+            function apply() {
+                raf = 0;
+                var el = find();
+                if (el) {
+                    root.style.setProperty('--qrm-bar-h', Math.ceil(el.getBoundingClientRect().height) + 'px');
+                    root.classList.add('qrm-has-bar');
+                    if (window.ResizeObserver && el !== watched) {
+                        if (!ro) ro = new ResizeObserver(sched);
+                        if (watched) ro.unobserve(watched);
+                        ro.observe(el);
+                        watched = el;
+                    }
+                } else {
+                    root.classList.remove('qrm-has-bar');
+                    root.style.removeProperty('--qrm-bar-h');
+                }
+            }
+            function sched() { if (!raf) raf = requestAnimationFrame(apply); }
+            window.addEventListener('resize', sched);
+            window.addEventListener('orientationchange', sched);
+            window.addEventListener('load', sched);
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sched); else sched();
+            setTimeout(sched, 800);
+        })();
 
         function qrmBuildReviewSummary(form, steps) {
             var box = form.querySelector('#qrm-step-summary-body');
