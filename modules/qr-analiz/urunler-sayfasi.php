@@ -472,8 +472,15 @@ if ( ! function_exists( 'qrms_analitik_urun_verisi' ) ) {
 
 		$detay = qrms_analitik_urun_detay_hesapla( $olaylar );
 
+		// Sorgu sırası korunur: önce en çok tıklananlar, sonra aramalar.
+		$encok = QRMS_Analitik::urun_siralamasi( $aralik['bas'], $aralik['bit'], $masa, 30 );
+
+		// Tek aralık sorgusu iki listeyi besler: "En çok aranan" hepsini, "bulunamayan" yalnız miss'i birleştirir.
+		$arama_tum  = QRMS_Analitik::arama_kayitlari( $aralik['bas'], $aralik['bit'], $masa, true );
+		$arama_miss = array_values( array_filter( $arama_tum, static function ( $k ) { return ! empty( $k['miss'] ); } ) );
+
 		return array(
-			'encok'      => QRMS_Analitik::urun_siralamasi( $aralik['bas'], $aralik['bit'], $masa, 30 ),
+			'encok'      => $encok,
 			'enaz'       => $satirlar,
 			'enazOzet'   => array(
 				'toplam'  => $en_az['toplam'],
@@ -489,7 +496,11 @@ if ( ! function_exists( 'qrms_analitik_urun_verisi' ) ) {
 			'detay'       => $detay,
 			'filtreler'   => qrms_analitik_filtre_kullanimi( $olaylar ),
 			'aramalar'    => qrms_analitik_arama_kullanimi(
-				qrms_analitik_arama_birlestir( QRMS_Analitik::arama_kayitlari( $aralik['bas'], $aralik['bit'], $masa ) ),
+				qrms_analitik_arama_birlestir( $arama_miss ),
+				$limit > 0 ? 25 : 0
+			),
+			'aramalarTum' => qrms_analitik_arama_kullanimi(
+				qrms_analitik_arama_birlestir( $arama_tum ),
 				$limit > 0 ? 25 : 0
 			),
 		);
@@ -620,6 +631,19 @@ if ( ! function_exists( 'qrms_analitik_sayfa_urunler' ) ) {
 					<?php esc_html_e( 'Menüdeki "Filtrele" panelinde Uygula\'ya basıldığında seçili her filtre bir kez sayılır. Müşterilerin en çok hangi diyet, alerjen ve fiyat ihtiyacıyla geldiğini gösterir.', 'qrms' ); ?>
 				</p>
 				<div id="qrms-an-filters"></div>
+			</div>
+
+			<div class="qrms-an-panel" id="qrms-an-arama-encok-panel">
+				<div class="qrms-an-panel-header">
+					<h2 class="qrms-an-panel-title">
+						<span class="dashicons dashicons-search" aria-hidden="true"></span>
+						<?php esc_html_e( 'En Çok Aranan Kelimeler', 'qrms' ); ?>
+					</h2>
+				</div>
+				<p class="qrms-an-panel-note">
+					<?php esc_html_e( 'Menüdeki arama kutusuna yazılan bütün kelimeler (sonuç bulan ve bulamayan), en çok aranandan başlayarak. Aynı ziyaretçinin harf harf yazdığı kelime tek kayıt sayılır.', 'qrms' ); ?>
+				</p>
+				<div id="qrms-an-arama-encok"></div>
 			</div>
 
 			<div class="qrms-an-panel" id="qrms-an-arama-panel">

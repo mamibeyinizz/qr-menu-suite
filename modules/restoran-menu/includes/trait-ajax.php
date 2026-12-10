@@ -218,7 +218,17 @@ trait RMA_Ajax_Trait {
         // bir şey arandığı anlamına gelir. Sunucu tarafında, sonuç sayısı bilindiği
         // için tetiklenir (istemci beacon'ı sahtelenebilirdi); önbellekten gelse de çalışır.
         // Dinleyici yoksa (Analiz modülü kapalı) hiçbir şey olmaz.
-        if ( '' !== $search && isset( $payload['bulunan'] ) && 0 === (int) $payload['bulunan'] && empty( $payload['filtreli'] ) ) {
+        if ( '' !== $search && isset( $payload['bulunan'] ) && (int) $payload['bulunan'] > 0 && empty( $payload['filtreli'] ) && has_action( 'rma_arama_bulundu' ) ) {
+            /**
+             * Menüde sonuç bulan bir arama yapıldı ("En çok aranan kelimeler" raporu).
+             *
+             * @param string $search Aranan metin.
+             * @param string $lang   Menünün o anki dili.
+             * @param string $sid    İstemcinin arama oturumu kimliği ([a-z0-9], en çok 24; boş olabilir).
+             */
+            $arama_sid = substr( preg_replace( '/[^a-z0-9]/', '', strtolower( (string) ( $_POST['sid'] ?? '' ) ) ), 0, 24 );
+            do_action( 'rma_arama_bulundu', $search, $this->current_lang(), $arama_sid );
+        } elseif ( '' !== $search && isset( $payload['bulunan'] ) && 0 === (int) $payload['bulunan'] && empty( $payload['filtreli'] ) ) {
             /**
              * Menüde karşılığı olmayan bir arama yapıldı.
              *
