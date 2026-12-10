@@ -252,7 +252,15 @@
 	----------------------------------------------------------------- */
 
 	function aramalariBas( veri ) {
-		if ( ! el.arama ) {
+		if ( el.aramaCta ) {
+			el.aramaCta.hidden = ! ( ( veri || {} ).satirlar || [] ).length;
+		}
+
+		aramaTablosu( el.arama, veri, metin( 'noSearchMiss', 'Seçili dönemde menüde bulunamayan bir arama olmadı. Müşterileriniz aradığını menünüzde buluyor.' ) );
+	}
+
+	function aramaTablosu( hedef, veri, bosMetin ) {
+		if ( ! hedef ) {
 			return;
 		}
 
@@ -260,15 +268,8 @@
 
 		var satirlar = veri.satirlar || [];
 
-		if ( el.aramaCta ) {
-			el.aramaCta.hidden = ! satirlar.length;
-		}
-
 		if ( ! satirlar.length ) {
-			el.arama.innerHTML = ORTAK.bosDurum(
-				'dashicons-search',
-				metin( 'noSearchMiss', 'Seçili dönemde menüde bulunamayan bir arama olmadı. Müşterileriniz aradığını menünüzde buluyor.' )
-			);
+			hedef.innerHTML = ORTAK.bosDurum( 'dashicons-search', bosMetin );
 			return;
 		}
 
@@ -301,7 +302,7 @@
 				'</tr>';
 		} );
 
-		el.arama.innerHTML = ORTAK.tabloIskelet( basliklar, govde, '' );
+		hedef.innerHTML = ORTAK.tabloIskelet( basliklar, govde, '' );
 	}
 
 	/* -----------------------------------------------------------------
@@ -459,6 +460,7 @@
 				kategorileriBas( veri.kategoriler, veri.kategorisiz );
 				detayBas( veri.detay || {} );
 				filtreleriBas( veri.filtreler || {} );
+				aramaTablosu( el.aramaEncok, veri.aramalarTum || {}, metin( 'noSearchAny', 'Seçili dönemde menüde arama yapılmadı.' ) );
 				aramalariBas( veri.aramalar || {} );
 			},
 			function () {
@@ -477,6 +479,9 @@
 				}
 				if ( el.arama ) {
 					el.arama.innerHTML = '';
+				}
+				if ( el.aramaEncok ) {
+					el.aramaEncok.innerHTML = '';
 				}
 				if ( el.aramaCta ) {
 					el.aramaCta.hidden = true;
@@ -500,6 +505,7 @@
 		el.filters    = $( 'qrms-an-filters' );
 		el.arama      = $( 'qrms-an-arama' );
 		el.aramaCta   = $( 'qrms-an-arama-cta' );
+		el.aramaEncok = $( 'qrms-an-arama-encok' );
 
 		el.wrap.addEventListener( 'click', function ( olay ) {
 			var onceki = olay.target.closest( '.qrms-an-pager-prev' );

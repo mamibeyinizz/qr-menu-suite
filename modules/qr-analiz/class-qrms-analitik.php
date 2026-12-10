@@ -229,6 +229,7 @@ class QRMS_Analitik {
 		'lang_switch'     => 30,
 		'menu_filter'     => 30,
 		'menu_search_miss' => 180,
+		'menu_search_hit'  => 180,
 		'order_sent'      => 365,
 		'order_blocked'   => 365,
 		'order_failed'    => 365,
@@ -270,6 +271,7 @@ class QRMS_Analitik {
 		'item_detail_open',
 		'menu_filter',
 		'menu_search_miss',
+		'menu_search_hit',
 	);
 
 	/**
@@ -304,6 +306,7 @@ class QRMS_Analitik {
 			'form_submit'      => __( 'Form gönderimi', 'qrms' ),
 			'menu_filter'      => __( 'Menü filtresi kullanımı', 'qrms' ),
 			'menu_search_miss' => __( 'Menüde bulunamayan arama', 'qrms' ),
+			'menu_search_hit'  => __( 'Sonuç bulan menü araması', 'qrms' ),
 		);
 
 		return isset( $etiketler[ $tip ] ) ? $etiketler[ $tip ] : $tip;
@@ -332,6 +335,8 @@ class QRMS_Analitik {
 
 		// Menü araması hiçbir ürün bulamadığında (restoran-menu, rma_load_items).
 		add_action( 'rma_arama_bulunamadi', array( __CLASS__, 'izle_arama_bulunamadi' ), 10, 3 );
+		// Sonuç bulan arama: "En çok aranan kelimeler" raporu (aynı yazım birleştirme akışı).
+		add_action( 'rma_arama_bulundu', array( __CLASS__, 'izle_arama_bulundu' ), 10, 3 );
 
 		add_action( 'wp_ajax_qrms_analitik_genel', array( __CLASS__, 'ajax_genel' ) );
 		add_action( 'wp_ajax_qrms_analitik_urunler', array( __CLASS__, 'ajax_urunler' ) );
@@ -1632,9 +1637,37 @@ class QRMS_Analitik {
 	 * @return void
 	 */
 	public static function izle_arama_bulunamadi( $arama, $dil = '', $sid = '' ) {
-		global $wpdb;
-
 		unset( $dil );
+		self::arama_izle( $arama, $sid, 'menu_search_miss', 'qrms_ams_' );
+	}
+
+	/**
+	 * Menüde sonuç bulan bir arama: kelimeyi kaydeder.
+	 *
+	 * izle_arama_bulunamadi ile aynı akış (10 sn yazım birleştirme, oturum kimliği);
+	 * ayrı transient anahtarı kullanılır ki iki tipin satırları birbirini güncellemesin.
+	 *
+	 * @param string $arama Aranan metin.
+	 * @param string $dil   Menünün dili.
+	 * @param string $sid   İstemcinin arama oturumu kimliği.
+	 * @return void
+	 */
+	public static function izle_arama_bulundu( $arama, $dil = '', $sid = '' ) {
+		unset( $dil );
+		self::arama_izle( $arama, $sid, 'menu_search_hit', 'qrms_amh_' );
+	}
+
+	/**
+	 * Arama kaydının ortak gövdesi (bkz. izle_arama_bulunamadi açıklaması).
+	 *
+	 * @param string $arama Aranan metin.
+	 * @param string $sid   Arama oturumu kimliği.
+	 * @param string $tip   menu_search_miss | menu_search_hit.
+	 * @param string $on_ek Transient ön eki (tip başına ayrı).
+	 * @return void
+	 */
+	private static function arama_izle( $arama, $sid, $tip, $on_ek ) {
+		global $wpdb;
 
 		$kelime = qrms_analitik_arama_kelimesi( $arama );
 
@@ -1646,7 +1679,7 @@ class QRMS_Analitik {
 		// güvenilmez: paylaşımlı Wi-Fi'de herkes tek IP, bazı ağlarda istek başına değişir.
 		$sid       = preg_match( '/^[a-z0-9]{6,24}$/', (string) $sid ) ? 'ara_' . $sid : '';
 		$ziyaretci = '' !== $sid ? $sid : self::ip_hash();
-		$anahtar   = 'qrms_ams_' . substr( md5( $ziyaretci ), 0, 20 );
+		$anahtar   = $on_ek . substr( md5( $ziyaretci ), 0, 20 );
 		$son     = get_transient( $anahtar );
 		$simdi   = time();
 
@@ -1665,7 +1698,7 @@ class QRMS_Analitik {
 					array( 'item_name' => $kelime ),
 					array(
 						'id'         => (int) $son['id'],
-						'event_type' => 'menu_search_miss',
+						'event_type' => $tip,
 					),
 					array( '%s' ),
 					array( '%d', '%s' )
@@ -1679,7 +1712,7 @@ class QRMS_Analitik {
 			}
 		}
 
-		$satir = array( 'event_type' => 'menu_search_miss', 'item_name' => $kelime );
+		$satir = array( 'event_type' => $tip, 'item_name' => $kelime );
 
 		if ( '' !== $sid ) {
 			$satir['session_id'] = $sid;
@@ -2952,23 +2985,28 @@ class QRMS_Analitik {
 	 *
 	 * @param string $bas  Aralık başı (Y-m-d H:i:s).
 	 * @param string $bit  Aralık sonu.
-	 * @param string $masa Masa filtresi.
-	 * @return array<int,array{kelime:string,ip:string,t:int}>
+	 * @param string $masa  Masa filtresi.
+	 * @param bool   $hepsi true: sonuç bulan + bulamayan (idx_td üzerinde iki tipli IN aralığı,
+	 *                      sınır 10000); her satıra 'miss' bayrağı eklenir.
+	 * @return array<int,array{kelime:string,ip:string,t:int,miss?:bool}>
 	 */
-	public static function arama_kayitlari( $bas, $bit, $masa = '' ) {
+	public static function arama_kayitlari( $bas, $bit, $masa = '', $hepsi = false ) {
 		global $wpdb;
 
 		$tablo   = self::tablo();
 		$masa_ek = self::masa_sql( $masa );
 		$kosul   = $wpdb->prepare( 'created_at BETWEEN %s AND %s', $bas, $bit );
 
+		$tip_sql = $hepsi ? "event_type IN ('menu_search_miss','menu_search_hit')" : "event_type = 'menu_search_miss'";
+		$sinir   = $hepsi ? 10000 : 5000;
+
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$ham = $wpdb->get_results(
-			"SELECT item_name, ip_hash, session_id, created_at
+			"SELECT event_type, item_name, ip_hash, session_id, created_at
 			 FROM {$tablo}
-			 WHERE event_type = 'menu_search_miss' AND item_name <> '' AND {$kosul}{$masa_ek}
+			 WHERE {$tip_sql} AND item_name <> '' AND {$kosul}{$masa_ek}
 			 ORDER BY created_at DESC
-			 LIMIT 5000",
+			 LIMIT {$sinir}",
 			ARRAY_A
 		);
 
@@ -2980,6 +3018,7 @@ class QRMS_Analitik {
 				// Ziyaretçi anahtarı: arama oturumu varsa o, yoksa (eski kayıtlar) IP karması.
 				'ip'     => ! empty( $r['session_id'] ) ? (string) $r['session_id'] : (string) $r['ip_hash'],
 				't'      => (int) strtotime( (string) $r['created_at'] ),
+				'miss'   => 'menu_search_miss' === ( $r['event_type'] ?? '' ),
 			);
 		}
 
@@ -3696,6 +3735,14 @@ class QRMS_Analitik {
 		}
 
 		$detay = isset( $veri['detay'] ) ? $veri['detay'] : array();
+		fputcsv( $cikti, array(), ';' );
+		fputcsv( $cikti, array( 'EN ÇOK ARANAN KELİMELER' ), ';' );
+		fputcsv( $cikti, array( 'Aranan kelime', 'Arama sayısı', 'Pay %' ), ';' );
+
+		foreach ( isset( $veri['aramalarTum']['satirlar'] ) ? $veri['aramalarTum']['satirlar'] : array() as $satir ) {
+			fputcsv( $cikti, array( $satir['kelime'], $satir['adet'], $satir['pay'] ), ';' );
+		}
+
 		fputcsv( $cikti, array(), ';' );
 		fputcsv( $cikti, array( 'MENÜDE BULUNAMAYAN ARAMALAR' ), ';' );
 		fputcsv( $cikti, array( 'Aranan kelime', 'Arama sayısı', 'Pay %' ), ';' );

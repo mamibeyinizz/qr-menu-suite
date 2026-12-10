@@ -37,6 +37,7 @@ require_once __DIR__ . '/test-sepet-siparis-olgulari-ui.php';
 require_once __DIR__ . '/test-siparis-iptal-cron.php';
 require_once __DIR__ . '/test-masa-yorum.php';
 require_once __DIR__ . '/test-analiz-izleme.php';
+require_once __DIR__ . '/test-arama-kaydi.php';
 require_once __DIR__ . '/test-masa.php';
 require_once __DIR__ . '/test-cart-masa-oturum.php';
 require_once __DIR__ . '/test-yorum-admin.php';

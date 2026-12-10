@@ -481,6 +481,7 @@ function qrms_module_qr_analiz_urunler_assets() {
 				'noFilters'       => __( 'Seçili dönemde filtre kullanımı kaydedilmemiş.', 'qrms' ),
 				'searchTerm'      => __( 'Aranan kelime', 'qrms' ),
 				'searchCount'     => __( 'Arama sayısı', 'qrms' ),
+				'noSearchAny'     => __( 'Seçili dönemde menüde arama yapılmadı.', 'qrms' ),
 				'noSearchMiss'    => __( 'Seçili dönemde menüde bulunamayan bir arama olmadı. Müşterileriniz aradığını menünüzde buluyor.', 'qrms' ),
 			),
 		)
