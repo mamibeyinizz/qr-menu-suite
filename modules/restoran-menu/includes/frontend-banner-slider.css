@@ -28,7 +28,9 @@
     box-sizing: border-box;
     container-type: inline-size;
     container-name: qmo-banner;
-    background: var(--qmo-ink);
+    /* Şeffaf: soluk komşu slaytlar sayfa zeminine karışır (koyu/açık modda
+       kendiliğinden uyar). Sabit siyah zemin iki yanda kararma yapıyordu. */
+    background: transparent;
     display: block;
     font-family: var(--qmo-font-body);
     /* Elementor sütunu / flex ebeveyn içinde yüzde hesabı kilitlenmesin. */
