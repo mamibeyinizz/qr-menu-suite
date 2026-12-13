@@ -434,6 +434,7 @@ trait QRMS_HFB_Frontend {
 			'--hfb-header-padding-y-m'     => (int) $opts['padding_y_mobile'] . 'px',
 			'--hfb-header-bg'              => (string) $opts['bg_color'],
 			'--hfb-icon-color'             => (string) $opts['icon_color'],
+			'--hfb-gold'                   => (string) $opts['icon_color'],
 			'--hfb-hamburger-icon'         => (string) $opts['hamburger_icon_color'],
 			'--hfb-logo-w-desktop'         => (int) $opts['logo_width_desktop'] . 'px',
 			'--hfb-logo-h-desktop'         => $logo_h_desktop,
@@ -451,7 +452,44 @@ trait QRMS_HFB_Frontend {
 			'--hfb-panel-font-align'       => (string) $hamburger['font_align'],
 		);
 
+		// Header yazı rengi zemine göre seçilir: sabit açık --hfb-text açık
+		// zeminde (ör. #ffffff) menü linklerini görünmez yapıyordu.
+		$vars = array_merge( $vars, $this->header_contrast_css_vars( (string) $opts['bg_color'] ) );
+
 		return $this->css_vars_string( array_merge( $vars, $this->panel_appearance_css_vars( $hamburger ) ) );
+	}
+
+	/**
+	 * Header zemini açıksa koyu yazı/çizgi değişkenleri döndürür.
+	 *
+	 * Koyu ya da okunamayan zeminde boş dizi döner; CSS varsayılanı kalır.
+	 *
+	 * @param string $bg Header zemin rengi (#rgb / #rrggbb).
+	 * @return array<string,string>
+	 */
+	private function header_contrast_css_vars( $bg ) {
+		$hex = ltrim( trim( $bg ), '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		if ( ! preg_match( '/^[0-9a-f]{6}$/i', $hex ) ) {
+			return array();
+		}
+		$lin = static function ( $c ) {
+			$c /= 255;
+			return $c <= 0.03928 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 );
+		};
+		$l = 0.2126 * $lin( hexdec( substr( $hex, 0, 2 ) ) )
+			+ 0.7152 * $lin( hexdec( substr( $hex, 2, 2 ) ) )
+			+ 0.0722 * $lin( hexdec( substr( $hex, 4, 2 ) ) );
+		if ( $l < 0.4 ) {
+			return array();
+		}
+		return array(
+			'--hfb-text'   => '#1c1a16',
+			'--hfb-muted'  => '#5f5a52',
+			'--hfb-border' => 'rgba(0,0,0,0.08)',
+		);
 	}
 
 	/**

@@ -47,7 +47,7 @@
 
 .hfb-tema-switch__top {
   align-items: center;
-  background: #c9a84c;
+  background: var(--hfb-icon-color, #c9a84c);
   border-radius: 50%;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   color: #0a0a0c;
@@ -70,7 +70,7 @@
 .hfb-tema-switch__gunes { display: none; }
 
 .hfb-header-wrap .hfb-tema-switch:focus-visible .hfb-tema-switch__iz {
-  outline: 2px solid #c9a84c;
+  outline: 2px solid var(--hfb-icon-color, #c9a84c);
   outline-offset: 2px;
 }
 
