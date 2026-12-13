@@ -457,7 +457,8 @@ return array(
 		'header-footer-builder',
 		call_user_func( $s, 'hfb_footer_options', 'call_enabled', array() ),
 		array(
-			'risk'  => 'riskli',
+			'risk'    => 'riskli',
+			'gerekli' => array( 'qr-chatbot' ),
 			'onay'  => __( 'Müşteri tarafında Garson Çağır ve Hesap İste düğmeleri kapanacak. Emin misiniz?', 'qrms' ),
 			'kelime' => 'footer garson hesap çağrı',
 		)

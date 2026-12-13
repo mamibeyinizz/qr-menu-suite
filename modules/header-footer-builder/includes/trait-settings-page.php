@@ -330,7 +330,16 @@ trait QRMS_HFB_Settings_Page {
 	}
 
 	/**
-	 * Garson/hesap AJAX uçları kayıtlı mı?
+	 * Garson/hesap özelliği (QR Chatbot modülü) pakette var mı?
+	 *
+	 * @return bool
+	 */
+	public function call_module_licensed() {
+		return class_exists( 'QRMS_Module_Loader' ) && QRMS_Module_Loader::is_module_active( 'qr-chatbot' );
+	}
+
+	/**
+	 * Garson/hesap uçları (QR Chatbot) yüklü mü?
 	 *
 	 * @return bool
 	 */
@@ -1121,7 +1130,7 @@ trait QRMS_HFB_Settings_Page {
 			$opts['call_hesap_label'] = sanitize_text_field( (string) $input['hfb_footer_call_hesap_label'] );
 		}
 
-		$opts['call_enabled'] = $this->sanitize_checkbox( $input, 'hfb_footer_call_enabled' );
+		$opts['call_enabled'] = $this->call_module_licensed() ? $this->sanitize_checkbox( $input, 'hfb_footer_call_enabled' ) : (int) ! empty( $current['call_enabled'] );
 
 		if ( isset( $input['hfb_footer_logo_width_desktop'] ) ) {
 			$opts['logo_width_desktop'] = $this->sanitize_int_range(

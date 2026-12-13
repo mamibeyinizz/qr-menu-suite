@@ -135,6 +135,7 @@ class QRMS_Hizli_Ayarlar {
 					'yaz'        => null,
 					'secenekler' => array(),
 					'hazir'      => null,
+					'gerekli'    => array(),
 					'risk'       => 'normal',
 					'riskli_yon' => 'kapat',
 					'onay'       => '',
@@ -358,7 +359,7 @@ class QRMS_Hizli_Ayarlar {
 		foreach ( self::kayit() as $anahtar => $e ) {
 			// Lisanssız modülün sınıfları yüklü değildir: okuyucu çağrılmaz.
 			$neden = '';
-			if ( ! in_array( $e['modul'], $lisansli, true ) ) {
+			if ( ! in_array( $e['modul'], $lisansli, true ) || array_diff( (array) $e['gerekli'], $lisansli ) ) {
 				$neden = 'lisans';
 			} elseif ( ! self::hazir_mi( $e ) ) {
 				$neden = 'yuklenmedi';
@@ -509,7 +510,7 @@ class QRMS_Hizli_Ayarlar {
 		$e    = $kayit[ $anahtar ];
 		$acik = '1' === $deger;
 
-		if ( ! in_array( $e['modul'], self::lisansli_moduller(), true ) ) {
+		if ( ! in_array( $e['modul'], self::lisansli_moduller(), true ) || array_diff( (array) $e['gerekli'], self::lisansli_moduller() ) ) {
 			wp_send_json_error( array( 'mesaj' => __( 'Bu ayar lisansınızda yok.', 'qrms' ) ), 403 );
 			return;
 		}

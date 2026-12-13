@@ -186,7 +186,7 @@ class QRMS_Ozellik_Arama {
 		$hizli_grup = __( 'Hızlı Ayarlar', 'qrms' );
 		$hizli_url  = $sayfa( QRMS_Admin::MENU_SLUG );
 		foreach ( QRMS_Hizli_Ayarlar::kayit() as $hizli_anahtar => $hizli ) {
-			if ( ! in_array( $hizli['modul'], $aktif, true ) ) {
+			if ( ! in_array( $hizli['modul'], $aktif, true ) || array_diff( (array) ( $hizli['gerekli'] ?? array() ), $aktif ) ) {
 				continue;
 			}
 			$ekle( $hizli['etiket'], $hizli_grup, $hizli_url . '#qhz-' . $hizli_anahtar, $hizli['aciklama'], $hizli['kelime'] . ' aç kapat anahtar' );

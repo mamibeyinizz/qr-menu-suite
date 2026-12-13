@@ -596,7 +596,11 @@ trait QRMS_HFB_Admin {
 			<h2 class="qrms-card-title"><?php esc_html_e( '4. Garson / Hesap Butonu', 'qrms' ); ?></h2>
 			<p class="description"><?php esc_html_e( 'Footer\'da görünen Garson Çağır ve Hesap İste kısayolları. Tıklama, mevcut masa oturumu + AJAX çağrı mekanizmasına gider; burada yeniden yazılmaz.', 'qrms' ); ?></p>
 
-			<?php if ( ! $this->call_buttons_available() ) : ?>
+			<?php if ( ! $this->call_module_licensed() ) : ?>
+				<div class="qrms-alert">
+					<p><?php esc_html_e( 'Garson Çağır / Hesap İste özelliği paketinizde yok. Paketi yükselttiğinizde bu ayar açılır.', 'qrms' ); ?></p>
+				</div>
+			<?php elseif ( ! $this->call_buttons_available() ) : ?>
 				<div class="qrms-alert">
 					<p><?php esc_html_e( 'Garson/hesap çağrı uçları (QR Chatbot) şu anda etkin değil. Butonlar önizlemede görünür ama sitede tıklanınca çağrı gitmez. Modülü etkinleştirince aynı ayarlar çalışır.', 'qrms' ); ?></p>
 				</div>
@@ -604,7 +608,7 @@ trait QRMS_HFB_Admin {
 
 			<div class="qrms-field">
 				<label class="hfb-check-row">
-					<input type="checkbox" name="hfb_footer_call_enabled" value="1" class="hfb-preview-trigger" <?php checked( ! empty( $opts['call_enabled'] ) ); ?> />
+					<input type="checkbox" name="hfb_footer_call_enabled" value="1" class="hfb-preview-trigger" <?php checked( ! empty( $opts['call_enabled'] ) && $this->call_module_licensed() ); ?> <?php disabled( ! $this->call_module_licensed() ); ?> />
 					<span><?php esc_html_e( 'Footer\'da Garson Çağır ve Hesap İste butonlarını göster', 'qrms' ); ?></span>
 				</label>
 				<p class="description"><?php esc_html_e( 'Müşteri geçerli bir masa oturumunda değilse butonlar tıklanamaz; "Lütfen QR kodunu okutarak masanızdan erişin" uyarısı gösterilir.', 'qrms' ); ?></p>

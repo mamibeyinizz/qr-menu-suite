@@ -134,7 +134,7 @@ trait QRMS_HFB_Frontend {
 	 * @return bool
 	 */
 	public function footer_call_claims_shortcode_output() {
-		if ( empty( $this->get_footer_options()['call_enabled'] ) ) {
+		if ( empty( $this->get_footer_options()['call_enabled'] ) || ! $this->call_module_licensed() ) {
 			return false;
 		}
 
@@ -1014,7 +1014,7 @@ trait QRMS_HFB_Frontend {
 	 * @return string
 	 */
 	private function render_footer_call_buttons( $opts ) {
-		if ( empty( $opts['call_enabled'] ) ) {
+		if ( empty( $opts['call_enabled'] ) || ! $this->call_module_licensed() ) {
 			return '';
 		}
 
