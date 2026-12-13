@@ -97,8 +97,15 @@ trait QRMS_HFB_Frontend {
 		// Açık/koyu mod vurgusu sabit altın değil, menünün kayıtlı vurgu rengi.
 		$renk   = get_option( 'rma_color_settings', array() );
 		$vurgu  = is_array( $renk ) && ! empty( $renk['accent'] ) ? sanitize_hex_color( $renk['accent'] ) : '';
-		if ( $vurgu ) {
-			wp_add_inline_style( 'hfb-tema', ':root{--qrms-accent:' . $vurgu . '}' );
+		$zemin  = is_array( $renk ) && ! empty( $renk['bg'] ) ? sanitize_hex_color( $renk['bg'] ) : '';
+		$css    = $vurgu ? ':root{--qrms-accent:' . $vurgu . '}' : '';
+		// Tema anahtarı seçilmemişken sayfa zemini menü zeminiyle aynı olur;
+		// aksi hâlde tema beyazı bölüm aralarında şerit olarak görünüyordu.
+		if ( $zemin ) {
+			$css .= 'html:not([data-qrms-tema]),html:not([data-qrms-tema]) body{background-color:' . $zemin . '}';
+		}
+		if ( '' !== $css ) {
+			wp_add_inline_style( 'hfb-tema', $css );
 		}
 	}
 
