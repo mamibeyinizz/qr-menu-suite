@@ -93,6 +93,13 @@ trait QRMS_HFB_Frontend {
 			array(),
 			QRMS_Helpers::asset_version( $base . 'css/tema.css' )
 		);
+
+		// Açık/koyu mod vurgusu sabit altın değil, menünün kayıtlı vurgu rengi.
+		$renk   = get_option( 'rma_color_settings', array() );
+		$vurgu  = is_array( $renk ) && ! empty( $renk['accent'] ) ? sanitize_hex_color( $renk['accent'] ) : '';
+		if ( $vurgu ) {
+			wp_add_inline_style( 'hfb-tema', ':root{--qrms-accent:' . $vurgu . '}' );
+		}
 	}
 
 	/**

@@ -119,7 +119,9 @@ html[data-qrms-tema="light"] {
   --qrms-t-border: #e4ded2;
   --qrms-t-line: #ece6da;
   --qrms-t-accent: #7d5f19;
+  --qrms-t-accent: color-mix(in srgb, var(--qrms-accent, #c9a84c) 62%, #000);
   --qrms-t-accent-bg: #f7f0de;
+  --qrms-t-accent-bg: color-mix(in srgb, var(--qrms-accent, #c9a84c) 12%, #fff);
   --qrms-t-accent-text-on-fill: #ffffff;
   --qrms-t-on-accent: #1c1a16;
 }
@@ -132,8 +134,8 @@ html[data-qrms-tema="dark"] {
   --qrms-t-muted: #9a958c;
   --qrms-t-border: #2a2a2a;
   --qrms-t-line: #292929;
-  --qrms-t-accent: #c9a84c;
-  --qrms-t-accent-bg: #191712;
+  --qrms-t-accent: var(--qrms-accent, #c9a84c);
+  --qrms-t-accent-bg: color-mix(in srgb, var(--qrms-accent, #c9a84c) 10%, #0a0a0a);
   --qrms-t-on-accent: #0a0a0c;
 }
 

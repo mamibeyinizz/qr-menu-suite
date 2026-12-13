@@ -765,7 +765,7 @@
 .rma-badge.new         { background:#17703b; color:#fff; }
 .rma-badge.popular     { background:var(--rma-accent); }
 .rma-badge.discount    { background:#a83226; color:#fff; }
-.rma-badge.recommended { background:#6d4592; color:#fff; }
+.rma-badge.recommended { background:#6d4592; background:color-mix(in srgb, var(--rma-accent) 55%, #000); color:#fff; }
 /* Aktif fiyat kampanyası indirimse otomatik basılır (bkz. RMA_Kampanya::rozet_html). */
 .rma-badge.campaign    { background:#c0392b; color:#fff; }
 
