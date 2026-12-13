@@ -947,6 +947,7 @@ trait QRMS_HFB_Frontend {
 			'--hfb-footer-brand-size-mobile'     => (int) $opts['brand_font_size_mobile'] . 'px',
 			'--hfb-footer-menu-title-font'       => $this->font_stack( (string) $opts['menu_title_font_family'] ),
 			'--hfb-footer-menu-title-color'      => (string) $opts['menu_title_font_color'],
+			'--hfb-gold'                         => (string) $opts['menu_title_font_color'],
 			'--hfb-footer-menu-title-weight'     => (string) (int) $opts['menu_title_font_weight'],
 			'--hfb-footer-menu-title-size'       => (int) $opts['menu_title_font_size_desktop'] . 'px',
 			'--hfb-footer-menu-title-size-m'     => (int) $opts['menu_title_font_size_mobile'] . 'px',

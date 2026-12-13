@@ -557,7 +557,7 @@ function qrm_pro_render_style_block($settings) {
         .qrm-avatar { width:36px; height:36px; min-width:36px; border-radius:50%; color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; }
         .qrm-reviewer-name { font-weight: 700; font-size: 15px; display: block;}
         .qrm-review-date { font-size: 12px; opacity: 0.6; white-space: nowrap; }
-        .qrm-review-stars { color: #f59e0b; font-size: 15px; margin-top: 2px; display:block;}
+        .qrm-review-stars { color: #b45309; font-size: 15px; margin-top: 2px; display:block;}
         .qrm-review-text { font-size: 15px; line-height: 1.6; margin: 12px 0 0 0; opacity: 0.9; }
 
         .qrm-review-media { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }

@@ -266,6 +266,16 @@ trait RMA_Frontend_Trait {
     border-bottom: 1px solid var(--rma-nav-border);
     box-shadow: 0 4px 28px rgba(0,0,0,0.55), 0 2px 0 var(--rma-nav-active) !important;
     z-index: 90 !important;
+}
+body.admin-bar .rma-nav.is-sticky,
+body.admin-bar .rma-nav-blur { top: 32px !important; }
+@media (max-width: 782px) {
+    body.admin-bar .rma-nav.is-sticky,
+    body.admin-bar .rma-nav-blur { top: 46px !important; }
+}
+@media (max-width: 600px) {
+    body.admin-bar .rma-nav.is-sticky,
+    body.admin-bar .rma-nav-blur { top: 0 !important; }
 }{$blur_css}";
         }
 

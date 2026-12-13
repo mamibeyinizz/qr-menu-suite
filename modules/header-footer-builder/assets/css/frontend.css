@@ -18,7 +18,7 @@
   --hfb-text: #f5f0e8;
   --hfb-muted: #8f8a82;
   --hfb-border: #2a2a30;
-  --hfb-font-display: 'Playfair Display', Georgia, serif;
+  --hfb-font-display: inherit;
   box-sizing: border-box;
 }
 
