@@ -463,6 +463,8 @@ trait RMA_Helpers_Trait {
             'section_title'     => '#f5f0e8',
             'filter_btn_border' => '#2a2a2a',
             'filter_btn_text'   => '#888888',
+            // Boş: temanın kendi sayfa zemini kullanılır.
+            'page_bg'           => '',
         ];
     }
 

@@ -807,7 +807,7 @@ trait RMA_Admin_Pages_Trait {
                 <input type="text"
                        id="rma_c_<?php echo esc_attr( $key ); ?>"
                        name="rma_color_settings[<?php echo esc_attr( $key ); ?>]"
-                       value="<?php echo esc_attr( $c[ $key ] ?? '#000000' ); ?>"
+                       value="<?php echo esc_attr( $c[ $key ] ?? '' ); ?>"
                        class="rma-color-picker"
                        data-rma-color-key="<?php echo esc_attr( $key ); ?>"
                        data-default-color="<?php echo esc_attr( $def_c[ $key ] ?? '#000000' ); ?>">
@@ -924,7 +924,7 @@ trait RMA_Admin_Pages_Trait {
 
             <div class="rma-card">
                 <h2 class="rma-card-title">2. Renkleri Özelleştir</h2>
-                <p class="rma-card-desc">En çok fark yaratan dört renk burada. Renk kutusuna dokunup istediğiniz tonu seçin.</p>
+                <p class="rma-card-desc">En çok fark yaratan renkler burada. Renk kutusuna dokunup istediğiniz tonu seçin.</p>
 
                 <table class="form-table rma-form-table">
                     <?php
@@ -933,6 +933,7 @@ trait RMA_Admin_Pages_Trait {
                         'bg'     => [ 'Menü Arka Planı', 'Menünün genel arka plan rengi.' ],
                         'card'   => [ 'Ürün Kutusu Arka Planı', 'Her ürünün durduğu kutunun rengi.' ],
                         'text'   => [ 'Ana Yazı Rengi', 'Ürün adları ve genel yazılar.' ],
+                        'page_bg' => [ 'Sayfa Arka Planı', 'Bölümlerin arasındaki boşlukların (ör. kampanya bannerının üstü ve altı) rengi. Boş bırakılırsa temanın zemini kullanılır.' ],
                     ];
                     foreach ( $primary_colors as $key => $row ) {
                         $this->render_color_row( $key, $row[0], $row[1] );
