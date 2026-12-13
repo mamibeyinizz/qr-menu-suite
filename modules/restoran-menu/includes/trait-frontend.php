@@ -262,7 +262,7 @@ trait RMA_Frontend_Trait {
     right: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
-    background: color-mix(in srgb, var(--rma-nav-bg) 92%, transparent) !important;
+    background: var(--rma-nav-bg) !important;
     border-bottom: 1px solid var(--rma-nav-border);
     box-shadow: 0 4px 28px rgba(0,0,0,0.55), 0 2px 0 var(--rma-nav-active) !important;
     z-index: 90 !important;
