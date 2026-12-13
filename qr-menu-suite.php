@@ -89,6 +89,20 @@ function qrms_load_textdomain() {
 add_action( 'init', 'qrms_load_textdomain', 0 );
 
 /**
+ * Pakette kapalı modülün kısa kodu sayfada kalırsa ham metin olarak
+ * görünmesin: kayıtsız kalan suite kısa kodları boş çıktı verir.
+ */
+function qrms_bos_kisa_kodlar() {
+	$kodlar = array( 'garson_butonu', 'gemini_chatbot', 'hesap_iste_butonu', 'hfb_footer', 'hfb_header', 'ikili_buton', 'qmo_one_cikan_slider', 'qmo_sepet', 'qr_aktif_masa', 'qr_calisma_saatleri', 'qr_garson_hesap', 'qr_menu_contact', 'qr_menu_form', 'qr_menu_public_reviews', 'qr_menu_reviews', 'qrmenu_flags_only', 'qrmenu_flags_text', 'qrmenu_gallery', 'restaurant_menu', 'rma_qr_notice' );
+	foreach ( $kodlar as $kod ) {
+		if ( ! shortcode_exists( $kod ) ) {
+			add_shortcode( $kod, '__return_empty_string' );
+		}
+	}
+}
+add_action( 'init', 'qrms_bos_kisa_kodlar', 999 );
+
+/**
  * Aktivasyon: günlük lisans cron'unu kur, kurulum yapılmamışsa sihirbaza
  * tek seferlik yönlendirme bayrağı bırak.
  *
