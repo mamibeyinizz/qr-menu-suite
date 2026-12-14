@@ -156,6 +156,7 @@ html[data-qrms-tema] {
   --rma-nav-bg: var(--qrms-t-bg) !important;
   --rma-nav-text: var(--qrms-t-muted) !important;
   --rma-nav-active: var(--qrms-t-accent) !important;
+  --rma-nav-active-text: #0a0a0a;
   --rma-nav-border: var(--qrms-t-border) !important;
   --rma-heading-color: var(--qrms-t-text) !important;
   --rma-body-color: var(--qrms-t-text) !important;

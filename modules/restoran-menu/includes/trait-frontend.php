@@ -227,6 +227,16 @@ trait RMA_Frontend_Trait {
         $c  = $this->get_color_settings();
         $t  = $this->get_typo_settings();
         $nd = $this->get_nav_design_settings();
+        // Aktif sekme yazısı zeminin parlaklığına göre (koyu vurguda siyah yazı 2.6:1 kalıyordu).
+        $nav_active_text = '#0a0a0a';
+        if ( preg_match( '/^#([0-9a-f]{6})$/i', (string) $nd['active'], $m ) ) {
+            $lum = 0;
+            foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $w ) {
+                $ch   = hexdec( substr( $m[1], $i * 2, 2 ) ) / 255;
+                $lum += $w * ( $ch <= 0.03928 ? $ch / 12.92 : pow( ( $ch + 0.055 ) / 1.055, 2.4 ) );
+            }
+            $nav_active_text = ( 1.05 / ( $lum + 0.05 ) ) > ( ( $lum + 0.05 ) / 0.0503 ) ? '#ffffff' : '#0a0a0a';
+        }
 
         $active_indicator_css = $this->get_nav_indicator_css( $nd['active_indicator'] );
 
@@ -347,6 +357,7 @@ body.admin-bar .rma-nav-blur { top: 32px !important; }
     --rma-nav-bg:          {$nd['bg']};
     --rma-nav-text:        {$nd['text']};
     --rma-nav-active:      {$nd['active']};
+    --rma-nav-active-text: {$nav_active_text};
     --rma-nav-border:      {$nd['border_color']};
     --rma-nav-pt:          {$nd['padding_top']}px;
     --rma-nav-pb:          {$nd['padding_bottom']}px;
