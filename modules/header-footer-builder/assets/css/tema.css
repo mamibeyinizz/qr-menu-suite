@@ -164,6 +164,8 @@ html[data-qrms-tema] {
 }
 html[data-qrms-tema="light"] {
   --rma-gold-glow: none !important;
+  /* Açık temada vurgu koyulaştırılır (bkz. --qrms-t-accent): aktif sekme yazısı beyaz. */
+  --rma-nav-active-text: #fff;
   --rma-shadow: 0 8px 24px rgba(28, 26, 22, 0.08) !important;
 }
 

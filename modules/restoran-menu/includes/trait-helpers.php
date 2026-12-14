@@ -557,7 +557,7 @@ trait RMA_Helpers_Trait {
                 $css = "
 .rma-nav-btn.active {
     background: var(--rma-nav-active);
-    color: #0a0a0a !important;
+    color: var(--rma-nav-active-text, #0a0a0a) !important;
     border-radius: 20px;
     border-bottom: none !important;
     padding-left: calc(var(--rma-nav-btn-ph) + 4px);
