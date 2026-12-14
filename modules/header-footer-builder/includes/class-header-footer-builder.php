@@ -330,6 +330,9 @@ class QRMS_Header_Footer_Builder {
 			'copyright_font_size_desktop' => 13,
 			'copyright_font_size_mobile'  => 12,
 
+			// Footer zemin rengi (yönetimden değiştirilebilir).
+			'bg_color'                   => '#0a0a0c',
+
 			// Garson/hesap çağrı butonları — yerleşimden bağımsız, sabit.
 			'call_enabled'               => 0,
 			'call_garson_label'          => 'Garson Çağır',

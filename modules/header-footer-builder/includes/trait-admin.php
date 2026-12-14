@@ -500,6 +500,16 @@ trait QRMS_HFB_Admin {
 			<p class="description"><?php esc_html_e( 'Logo, marka adı ve kısa açıklama — bu, Yerleşim adımına eklediğiniz her Logo bloğunda aynı görünen tek, paylaşılan içeriktir. Bloğun sütundaki hizalaması Yerleşim adımından ayarlanır.', 'qrms' ); ?></p>
 
 			<h3 class="hfb-section-title"><?php esc_html_e( 'Genel', 'qrms' ); ?></h3>
+			<?php
+			$this->hfb_color_field(
+				'hfb_footer_bg_color',
+				'hfb_footer_bg_color',
+				isset( $opts['bg_color'] ) ? (string) $opts['bg_color'] : '#0a0a0c',
+				__( 'Footer arka plan rengi', 'qrms' ),
+				__( 'Footer alanının zemin rengi.', 'qrms' ),
+				'#0a0a0c'
+			);
+			?>
 			<?php $this->render_central_brand_logo_notice(); ?>
 			<?php $this->render_central_brand_name_notice(); ?>
 

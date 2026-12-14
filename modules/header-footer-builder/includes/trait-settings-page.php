@@ -1061,6 +1061,8 @@ trait QRMS_HFB_Settings_Page {
 			$opts['logo'] = absint( $input['hfb_footer_logo'] );
 		}
 
+		$opts['bg_color'] = $this->sanitize_color_field( $input, 'hfb_footer_bg_color', isset( $current['bg_color'] ) ? $current['bg_color'] : '#0a0a0c' );
+
 		if ( isset( $input['hfb_footer_brand_line1'] ) ) {
 			$opts['brand_line1'] = sanitize_text_field( (string) $input['hfb_footer_brand_line1'] );
 		}

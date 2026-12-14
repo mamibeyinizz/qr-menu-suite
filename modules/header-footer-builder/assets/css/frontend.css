@@ -940,7 +940,7 @@ body.hfb-scroll-locked {
 }
 
 .hfb-footer {
-  background: var(--hfb-ink);
+  background: var(--hfb-footer-bg, var(--hfb-ink));
   border-top: 1px solid var(--hfb-border);
   color: var(--hfb-text);
   width: 100%;

@@ -944,6 +944,7 @@ trait QRMS_HFB_Frontend {
 		$logo_h_mobile  = ! empty( $opts['logo_height_auto_mobile'] ) ? 'auto' : (int) $opts['logo_height_mobile'] . 'px';
 
 		$vars = array(
+			'--hfb-footer-bg'                    => isset( $opts['bg_color'] ) ? (string) sanitize_hex_color( $opts['bg_color'] ) : '',
 			'--hfb-footer-logo-w-desktop'        => (int) $opts['logo_width_desktop'] . 'px',
 			'--hfb-footer-logo-h-desktop'        => $logo_h_desktop,
 			'--hfb-footer-logo-w-mobile'         => (int) $opts['logo_width_mobile'] . 'px',
