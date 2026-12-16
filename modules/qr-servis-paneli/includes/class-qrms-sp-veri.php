@@ -48,6 +48,25 @@ class QRMS_SP_Veri {
 	}
 
 	/**
+	 * Ham Firestore durumunu panel durumuna çevirir.
+	 *
+	 * Android uygulaması garson onayında "onaylandi" yazar; panel akışında
+	 * bu karşılık "hazirlaniyor"dur. Akışta olmayan/boş değer "bekliyor"a düşer.
+	 *
+	 * @param mixed $durum Ham durum.
+	 * @return string akis() anahtarlarından biri.
+	 */
+	private static function panel_durumu( $durum ) {
+		$durum = is_scalar( $durum ) ? sanitize_key( (string) $durum ) : '';
+
+		if ( 'onaylandi' === $durum ) {
+			return 'hazirlaniyor';
+		}
+
+		return isset( self::akis()[ $durum ] ) ? $durum : 'bekliyor';
+	}
+
+	/**
 	 * Durumların görünen adları ve sütun sırası.
 	 *
 	 * @return array<string,string>
@@ -259,11 +278,7 @@ class QRMS_SP_Veri {
 			return null;
 		}
 
-		$durum = isset( $doc['durum'] ) ? sanitize_key( (string) $doc['durum'] ) : 'bekliyor';
-
-		if ( ! isset( self::akis()[ $durum ] ) ) {
-			$durum = 'bekliyor';
-		}
+		$durum = self::panel_durumu( isset( $doc['durum'] ) ? $doc['durum'] : '' );
 
 		$masa_slug = isset( $doc['masaNo'] ) ? (string) $doc['masaNo'] : '';
 
@@ -363,13 +378,12 @@ class QRMS_SP_Veri {
 			return $mevcut;
 		}
 
-		$gercek = isset( $mevcut['durum'] ) ? sanitize_key( (string) $mevcut['durum'] ) : 'bekliyor';
+		// Ham Firestore değeri ("onaylandi" gibi uygulama durumları dahil)
+		// panelin durumuna çevrilir; istemcinin gördüğü durum da aynı
+		// yoldan geçer, böylece iki taraf aynı sözlükle karşılaştırılır.
+		$gercek = self::panel_durumu( isset( $mevcut['durum'] ) ? $mevcut['durum'] : '' );
 
-		if ( ! isset( self::akis()[ $gercek ] ) ) {
-			$gercek = 'bekliyor';
-		}
-
-		if ( $gercek !== $eski ) {
+		if ( $gercek !== self::panel_durumu( $eski ) ) {
 			if ( 'siparis' === ( isset( $mevcut['tip'] ) ? sanitize_key( (string) $mevcut['tip'] ) : '' )
 				&& 'iptal' === $gercek
 				&& class_exists( 'QRMS_Siparis_Iptal_Uzlastirma' ) ) {

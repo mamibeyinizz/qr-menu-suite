@@ -217,6 +217,46 @@ qrms_test(
 );
 
 qrms_test(
+	'ham durum panel durumuna çevrilir (onaylandi => hazirlaniyor)',
+	function () {
+		$beklenen = array(
+			'bekliyor'     => 'bekliyor',
+			'onaylandi'    => 'hazirlaniyor',
+			'ONAYLANDI'    => 'hazirlaniyor',
+			'hazirlaniyor' => 'hazirlaniyor',
+			'serviste'     => 'serviste',
+			'tamamlandi'   => 'tamamlandi',
+			'iptal'        => 'iptal',
+			'uydurma'      => 'bekliyor',
+			''             => 'bekliyor',
+		);
+
+		foreach ( $beklenen as $ham => $panel ) {
+			$kayit = QRMS_SP_Veri::normalize( array( 'id' => 'D', 'tip' => 'garson', 'durum' => $ham ) );
+			qrms_assert_same( $panel, $kayit['durum'], 'normalize: "' . $ham . '"' );
+		}
+
+		$tanimsiz = QRMS_SP_Veri::normalize( array( 'id' => 'D', 'tip' => 'garson' ) );
+		qrms_assert_same( 'bekliyor', $tanimsiz['durum'], 'durum alanı yok' );
+
+		// Çakışma kontrolü aynı yardımcıyı kullanır: ham "onaylandi" ile
+		// panelin "hazirlaniyor" görüşü eşleşir, geçiş akışta geçerlidir.
+		$yardimci = new ReflectionMethod( 'QRMS_SP_Veri', 'panel_durumu' );
+		$yardimci->setAccessible( true );
+
+		qrms_assert_same(
+			$yardimci->invoke( null, 'onaylandi' ),
+			$yardimci->invoke( null, 'hazirlaniyor' ),
+			'çakışma: onaylandi == hazirlaniyor'
+		);
+		qrms_assert_true( QRMS_SP_Veri::gecis_gecerli( $yardimci->invoke( null, 'onaylandi' ), 'serviste' ), 'onaylandi → serviste' );
+		qrms_assert_true( QRMS_SP_Veri::gecis_gecerli( 'serviste', 'hazirlaniyor' ), 'geri dönüş değişmedi' );
+		qrms_assert_same( 'bekliyor', $yardimci->invoke( null, null ), 'null' );
+		qrms_assert_same( 'bekliyor', $yardimci->invoke( null, array( 'x' ) ), 'dizi' );
+	}
+);
+
+qrms_test(
 	'durum akışı geçersiz sıçramaları reddeder',
 	function () {
 		qrms_assert_true( QRMS_SP_Veri::gecis_gecerli( 'bekliyor', 'hazirlaniyor' ), 'ileri' );
