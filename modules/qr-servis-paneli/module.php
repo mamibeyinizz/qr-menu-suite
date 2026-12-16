@@ -142,9 +142,17 @@ function qrms_sp_admin_assets() {
 	}
 
 	wp_enqueue_script(
+		'qrms-sp-mantik',
+		QRMS_PLUGIN_URL . 'modules/qr-servis-paneli/assets/js/panel-mantik.js',
+		array(),
+		QRMS_Helpers::asset_version( 'modules/qr-servis-paneli/assets/js/panel-mantik.js' ),
+		true
+	);
+
+	wp_enqueue_script(
 		'qrms-sp-panel',
 		QRMS_PLUGIN_URL . 'modules/qr-servis-paneli/assets/js/panel.js',
-		array(),
+		array( 'qrms-sp-mantik' ),
 		QRMS_Helpers::asset_version( 'modules/qr-servis-paneli/assets/js/panel.js' ),
 		true
 	);
@@ -164,6 +172,11 @@ function qrms_sp_admin_assets() {
 			'durumlar'    => QRMS_SP_Veri::durumlar(),
 			'tipler'      => QRMS_SP_Veri::tipler(),
 			'akis'        => QRMS_SP_Veri::akis(),
+			'akisTip'     => array(
+				'siparis' => QRMS_SP_Veri::akis_tip( 'siparis' ),
+				'garson'  => QRMS_SP_Veri::akis_tip( 'garson' ),
+				'hesap'   => QRMS_SP_Veri::akis_tip( 'hesap' ),
+			),
 			'metin'       => array(
 				'baglantiYok'  => __( 'Bağlantı yok, yeniden deneniyor…', 'qrms' ),
 				'baglantiVar'  => __( 'Bağlantı geri geldi.', 'qrms' ),
@@ -178,6 +191,9 @@ function qrms_sp_admin_assets() {
 				'not'          => __( 'Not', 'qrms' ),
 				'toplam'       => __( 'Toplam', 'qrms' ),
 				'hata'         => __( 'İşlem yapılamadı.', 'qrms' ),
+				'kesildi'      => __( 'Çok fazla kayıt var; en eski kayıtlar listede görünmeyebilir.', 'qrms' ),
+				'tumunuGoster' => __( 'Tümünü göster', 'qrms' ),
+				'daraltGoster' => __( 'Son 20’yi göster', 'qrms' ),
 				'cakisma'      => __( 'Bu kayıt başka biri tarafından güncellenmiş. Liste yenileniyor.', 'qrms' ),
 			),
 		)

@@ -48,22 +48,127 @@ class QRMS_SP_Veri {
 	}
 
 	/**
-	 * Ham Firestore durumunu panel durumuna çevirir.
+	 * Tipe göre durum akışı.
 	 *
-	 * Android uygulaması garson onayında "onaylandi" yazar; panel akışında
-	 * bu karşılık "hazirlaniyor"dur. Akışta olmayan/boş değer "bekliyor"a düşer.
+	 * Garson ve hesap çağrılarında hazırlık/servis aşaması yoktur: onay
+	 * çağrıyı doğrudan kapatır. Sipariş akışı aynen kalır. Firestore'daki
+	 * gerçek durum değerleri değişmez; fark yalnızca panelin görüntü
+	 * eşlemesi ve geçiş kurallarındadır.
 	 *
-	 * @param mixed $durum Ham durum.
-	 * @return string akis() anahtarlarından biri.
+	 * @param string $tip siparis | garson | hesap.
+	 * @return array<string,string[]>
 	 */
-	private static function panel_durumu( $durum ) {
+	public static function akis_tip( $tip ) {
+		if ( self::cagri_tipi_mi( $tip ) ) {
+			return array(
+				'bekliyor'   => array( 'tamamlandi', 'iptal' ),
+				'tamamlandi' => array(),
+				'iptal'      => array(),
+			);
+		}
+
+		return self::akis();
+	}
+
+	/**
+	 * Tip garson/hesap çağrısı mı?
+	 *
+	 * @param mixed $tip Tip.
+	 * @return bool
+	 */
+	public static function cagri_tipi_mi( $tip ) {
+		return is_string( $tip ) && in_array( $tip, array( 'garson', 'hesap' ), true );
+	}
+
+	/**
+	 * Ham Firestore durumunu tipe göre panel durumuna çevirir.
+	 *
+	 * Android uygulaması onayda "onaylandi" yazar.
+	 *   - garson/hesap: onaylandi, hazirlaniyor, serviste, tamamlandi => tamamlandi.
+	 *   - siparis: onaylandi => hazirlaniyor.
+	 * Akışta olmayan/boş değer "bekliyor"a düşer (kayıt kaybolmasın).
+	 *
+	 * @param mixed  $durum Ham durum.
+	 * @param string $tip   Kayıt tipi.
+	 * @return string durumlar() anahtarlarından biri.
+	 */
+	public static function panel_durumu( $durum, $tip = 'siparis' ) {
 		$durum = is_scalar( $durum ) ? sanitize_key( (string) $durum ) : '';
+
+		if ( self::cagri_tipi_mi( $tip ) ) {
+			if ( 'iptal' === $durum || 'bekliyor' === $durum ) {
+				return $durum;
+			}
+
+			if ( in_array( $durum, array( 'onaylandi', 'hazirlaniyor', 'serviste', 'tamamlandi' ), true ) ) {
+				return 'tamamlandi';
+			}
+
+			return 'bekliyor';
+		}
 
 		if ( 'onaylandi' === $durum ) {
 			return 'hazirlaniyor';
 		}
 
 		return isset( self::akis()[ $durum ] ) ? $durum : 'bekliyor';
+	}
+
+	/**
+	 * Panelin istediği durumun Firestore'a yazılacak gerçek değeri.
+	 *
+	 * Uygulama garson/hesap çağrısında yalnızca "bekliyor", "onaylandi" ve
+	 * "iptal" bilir; tanımadığı bir değer (tamamlandi) çağrıyı uygulamada
+	 * sonsuza dek bekliyor gibi gösterirdi. Bu yüzden çağrı tiplerinde panelin
+	 * "tamamlandi"sı "onaylandi" olarak yazılır. Sipariş değişmez.
+	 *
+	 * @param string $yeni Panel durumu.
+	 * @param string $tip  Kayıt tipi.
+	 * @return string
+	 */
+	public static function yazilacak_durum( $yeni, $tip ) {
+		if ( 'tamamlandi' === $yeni && self::cagri_tipi_mi( $tip ) ) {
+			return 'onaylandi';
+		}
+
+		return $yeni;
+	}
+
+	/**
+	 * Durum değişiminde Firestore'a yazılacak alan haritası.
+	 *
+	 * SAF fonksiyondur; testler doğrudan çağırır. Uygulamanın alan adları
+	 * (onaylandiAt, iptalAt, iptalEdenAd, onaylayanAd) aiapp deposundaki
+	 * Models.kt / AppViewModel.kt ile doğrulandı.
+	 *
+	 * @param string $yeni   Panel hedef durumu.
+	 * @param string $tip    Kayıt tipi.
+	 * @param array  $mevcut Firestore'daki güncel belge (çözülmüş).
+	 * @param string $uid    Kullanıcı kimliği.
+	 * @param string $ad     Kullanıcı görünen adı.
+	 * @param int    $simdi  Unix zamanı.
+	 * @return array Firestore fields haritası.
+	 */
+	public static function yazma_alanlari( $yeni, $tip, array $mevcut, $uid, $ad, $simdi ) {
+		$zaman = gmdate( 'Y-m-d\TH:i:s\Z', (int) $simdi );
+
+		$alan = array(
+			'durum'        => array( 'stringValue' => self::yazilacak_durum( $yeni, $tip ) ),
+			'onaylayanUid' => array( 'stringValue' => (string) $uid ),
+			'onaylayanAd'  => array( 'stringValue' => (string) $ad ),
+			'guncellendi'  => array( 'timestampValue' => $zaman ),
+		);
+
+		if ( 'iptal' === $yeni ) {
+			$alan['iptalAt']      = array( 'timestampValue' => $zaman );
+			$alan['iptalEdenAd']  = array( 'stringValue' => (string) $ad );
+		} elseif ( in_array( $yeni, array( 'tamamlandi', 'hazirlaniyor', 'serviste' ), true )
+			&& empty( $mevcut['onaylandiAt'] ) ) {
+			// Uygulamanın yazdığı onay zamanı ezilmez; yalnızca boşsa yazılır.
+			$alan['onaylandiAt'] = array( 'timestampValue' => $zaman );
+		}
+
+		return $alan;
 	}
 
 	/**
@@ -99,10 +204,11 @@ class QRMS_SP_Veri {
 	 *
 	 * @param string $eski Mevcut durum.
 	 * @param string $yeni Hedef durum.
+	 * @param string $tip  Kayıt tipi (varsayılan: siparis).
 	 * @return bool
 	 */
-	public static function gecis_gecerli( $eski, $yeni ) {
-		$akis = self::akis();
+	public static function gecis_gecerli( $eski, $yeni, $tip = 'siparis' ) {
+		$akis = self::akis_tip( $tip );
 
 		if ( ! isset( $akis[ $eski ] ) ) {
 			return false;
@@ -201,32 +307,53 @@ class QRMS_SP_Veri {
 		return class_exists( 'QMO_Firestore' ) && QMO_Firestore::hazir_mi();
 	}
 
+	/** Firestore sorgu sınırı (QMO_Firestore::call_listele üst sınırı). */
+	const SORGU_LIMIT = 200;
+
+	/** Çekme penceresinin alt sınırı (saat). */
+	const CEKME_SAAT = 24;
+
 	/**
 	 * Panelin göstereceği kayıtlar.
 	 *
 	 * @return array|WP_Error
 	 */
 	public static function kayitlar() {
+		$veri = self::panel_verisi();
+
+		return is_wp_error( $veri ) ? $veri : $veri['kayitlar'];
+	}
+
+	/**
+	 * Kayıtlar + sorgu sınırı doldu mu bilgisi.
+	 *
+	 * Çekme penceresi en az 24 saattir; kapanmışlar sonra PHP'de
+	 * tamam_penceresi'ne göre süzülür, açık kayıtlar her zaman kalır.
+	 * Sorgu en yeni 200 belgeyi getirir; doluysa en eski (büyük olasılıkla
+	 * hâlâ açık) kayıtlar eksik olabilir, panel bunu uyarıyla bildirir.
+	 *
+	 * @return array|WP_Error array{kayitlar:array,kesildi:bool}
+	 */
+	public static function panel_verisi() {
 		if ( ! self::hazir_mi() ) {
 			return new WP_Error( 'firebase', __( 'Firebase yapılandırılmamış.', 'qrms' ) );
 		}
 
 		$onbellek = get_transient( self::ONBELLEK_ANAHTAR );
 
-		if ( is_array( $onbellek ) ) {
+		if ( is_array( $onbellek ) && isset( $onbellek['kayitlar'] ) ) {
 			return $onbellek;
 		}
 
 		$ayar = self::ayarlar();
 
-		// Aralık: tamamlanmışların görüneceği pencere kadar geriye bakılır.
-		$saat  = max( 2, (int) $ayar['tamam_penceresi'] );
+		$saat  = max( self::CEKME_SAAT, (int) $ayar['tamam_penceresi'] );
 		$since = gmdate( 'Y-m-d\TH:i:s\Z', time() - ( $saat * HOUR_IN_SECONDS ) );
 
 		$ham = QMO_Firestore::call_listele(
 			array(
 				'since' => $since,
-				'limit' => 200,
+				'limit' => self::SORGU_LIMIT,
 			)
 		);
 
@@ -251,11 +378,16 @@ class QRMS_SP_Veri {
 			$kayit[] = $normal;
 		}
 
+		$sonuc = array(
+			'kayitlar' => self::pencere_filtrele( $kayit, time(), (int) $ayar['tamam_penceresi'] * HOUR_IN_SECONDS ),
+			'kesildi'  => count( $ham ) >= self::SORGU_LIMIT,
+		);
+
 		// Aynı anda birden çok panel açıkken Firestore kotası boşuna
 		// tükenmesin: üç saniyelik kısa önbellek beş ekranı tek isteğe indirir.
-		set_transient( self::ONBELLEK_ANAHTAR, $kayit, self::ONBELLEK );
+		set_transient( self::ONBELLEK_ANAHTAR, $sonuc, self::ONBELLEK );
 
-		return $kayit;
+		return $sonuc;
 	}
 
 	/**
@@ -278,7 +410,7 @@ class QRMS_SP_Veri {
 			return null;
 		}
 
-		$durum = self::panel_durumu( isset( $doc['durum'] ) ? $doc['durum'] : '' );
+		$durum = self::panel_durumu( isset( $doc['durum'] ) ? $doc['durum'] : '', $tip );
 
 		$masa_slug = isset( $doc['masaNo'] ) ? (string) $doc['masaNo'] : '';
 
@@ -317,7 +449,92 @@ class QRMS_SP_Veri {
 			'personel'   => isset( $doc['onaylayanAd'] ) ? (string) $doc['onaylayanAd'] : '',
 			'olusma'     => $olusma,
 			'olusmaTs'   => $zaman ? $zaman : 0,
+			'bitisTs'    => self::bitis_zamani( $durum, $tip, $doc ),
 		);
+	}
+
+	/**
+	 * Alanı Unix zamanına çevirir (yoksa/geçersizse 0).
+	 *
+	 * @param mixed $deger Firestore'dan çözülmüş zaman metni.
+	 * @return int
+	 */
+	private static function zaman_ts( $deger ) {
+		if ( is_int( $deger ) ) {
+			return $deger > 0 ? $deger : 0;
+		}
+
+		if ( ! is_string( $deger ) || '' === $deger ) {
+			return 0;
+		}
+
+		$ts = strtotime( $deger );
+
+		return $ts ? (int) $ts : 0;
+	}
+
+	/**
+	 * Kapanmış kaydın bitiş zamanı (açık kayıtta 0).
+	 *
+	 *   - iptal: iptalAt, yoksa guncellendi.
+	 *   - tamamlandi, garson/hesap: onaylandiAt, yoksa guncellendi.
+	 *   - tamamlandi, siparis: guncellendi (son geçiş), yoksa onaylandiAt.
+	 *
+	 * SAF fonksiyondur.
+	 *
+	 * @param string $durum Panel durumu.
+	 * @param string $tip   Kayıt tipi.
+	 * @param array  $doc   Çözülmüş belge.
+	 * @return int
+	 */
+	public static function bitis_zamani( $durum, $tip, array $doc ) {
+		if ( 'iptal' !== $durum && 'tamamlandi' !== $durum ) {
+			return 0;
+		}
+
+		$onay = self::zaman_ts( isset( $doc['onaylandiAt'] ) ? $doc['onaylandiAt'] : '' );
+		$gunc = self::zaman_ts( isset( $doc['guncellendi'] ) ? $doc['guncellendi'] : '' );
+		$ipt  = self::zaman_ts( isset( $doc['iptalAt'] ) ? $doc['iptalAt'] : '' );
+
+		if ( 'iptal' === $durum ) {
+			return $ipt ? $ipt : $gunc;
+		}
+
+		if ( self::cagri_tipi_mi( $tip ) ) {
+			return $onay ? $onay : $gunc;
+		}
+
+		return $gunc ? $gunc : $onay;
+	}
+
+	/**
+	 * Pencere filtresi: açıklar her zaman, kapananlar yalnızca pencerede.
+	 *
+	 * Açık = bekliyor/hazirlaniyor/serviste. Kapanmışta ölçüt bitiş zamanı,
+	 * yoksa oluşma zamanıdır. SAF fonksiyondur.
+	 *
+	 * @param array $kayitlar    normalize() çıktıları.
+	 * @param int   $simdi       Unix zamanı.
+	 * @param int   $pencere_sn  Kapanmışların görüneceği süre (saniye).
+	 * @return array
+	 */
+	public static function pencere_filtrele( array $kayitlar, $simdi, $pencere_sn ) {
+		$sinir = (int) $simdi - (int) $pencere_sn;
+		$cikti = array();
+
+		foreach ( $kayitlar as $k ) {
+			if ( 'tamamlandi' === $k['durum'] || 'iptal' === $k['durum'] ) {
+				$ts = ! empty( $k['bitisTs'] ) ? $k['bitisTs'] : $k['olusmaTs'];
+
+				if ( $ts && $ts < $sinir ) {
+					continue;
+				}
+			}
+
+			$cikti[] = $k;
+		}
+
+		return $cikti;
 	}
 
 	/**
@@ -364,7 +581,9 @@ class QRMS_SP_Veri {
 		$eski = sanitize_key( $eski );
 		$yeni = sanitize_key( $yeni );
 
-		if ( ! self::gecis_gecerli( $eski, $yeni ) ) {
+		// Tip istemciden değil Firestore belgesinden alınır; ucuz ön kontrol
+		// yalnızca bilinmeyen hedefi Firestore'a gitmeden eler.
+		if ( ! isset( self::durumlar()[ $yeni ] ) ) {
 			return new WP_Error( 'gecis', __( 'Bu durum değişikliği yapılamaz.', 'qrms' ) );
 		}
 
@@ -378,13 +597,18 @@ class QRMS_SP_Veri {
 			return $mevcut;
 		}
 
-		// Ham Firestore değeri ("onaylandi" gibi uygulama durumları dahil)
-		// panelin durumuna çevrilir; istemcinin gördüğü durum da aynı
-		// yoldan geçer, böylece iki taraf aynı sözlükle karşılaştırılır.
-		$gercek = self::panel_durumu( isset( $mevcut['durum'] ) ? $mevcut['durum'] : '' );
+		$tip = isset( $mevcut['tip'] ) ? sanitize_key( (string) $mevcut['tip'] ) : '';
 
-		if ( $gercek !== self::panel_durumu( $eski ) ) {
-			if ( 'siparis' === ( isset( $mevcut['tip'] ) ? sanitize_key( (string) $mevcut['tip'] ) : '' )
+		if ( ! isset( self::tipler()[ $tip ] ) ) {
+			return new WP_Error( 'gecis', __( 'Bu durum değişikliği yapılamaz.', 'qrms' ) );
+		}
+
+		// Ham Firestore değeri ("onaylandi" dahil) ve istemcinin gördüğü
+		// durum aynı tip-duyarlı sözlükten geçirilip karşılaştırılır.
+		$gercek = self::panel_durumu( isset( $mevcut['durum'] ) ? $mevcut['durum'] : '', $tip );
+
+		if ( $gercek !== self::panel_durumu( $eski, $tip ) ) {
+			if ( 'siparis' === $tip
 				&& 'iptal' === $gercek
 				&& class_exists( 'QRMS_Siparis_Iptal_Uzlastirma' ) ) {
 				QRMS_Siparis_Iptal_Uzlastirma::uzlastir( $id, $mevcut );
@@ -396,15 +620,22 @@ class QRMS_SP_Veri {
 			);
 		}
 
+		// Geçiş, istemcinin değil sunucunun gördüğü durum ve tip üzerinden doğrulanır.
+		if ( ! self::gecis_gecerli( $gercek, $yeni, $tip ) ) {
+			return new WP_Error( 'gecis', __( 'Bu durum değişikliği yapılamaz.', 'qrms' ) );
+		}
+
 		$kullanici = wp_get_current_user();
 
 		$sonuc = QMO_Firestore::call_guncelle(
 			$id,
-			array(
-				'durum'        => array( 'stringValue' => $yeni ),
-				'onaylayanUid' => array( 'stringValue' => (string) get_current_user_id() ),
-				'onaylayanAd'  => array( 'stringValue' => $kullanici ? (string) $kullanici->display_name : '' ),
-				'guncellendi'  => array( 'timestampValue' => gmdate( 'Y-m-d\TH:i:s\Z' ) ),
+			self::yazma_alanlari(
+				$yeni,
+				$tip,
+				$mevcut,
+				(string) get_current_user_id(),
+				$kullanici ? (string) $kullanici->display_name : '',
+				time()
 			)
 		);
 
@@ -412,7 +643,6 @@ class QRMS_SP_Veri {
 			return $sonuc;
 		}
 
-		$tip = isset( $mevcut['tip'] ) ? sanitize_key( (string) $mevcut['tip'] ) : '';
 		if ( 'siparis' === $tip && 'iptal' === $yeni && class_exists( 'QRMS_Siparis_Iptal_Uzlastirma' ) ) {
 			QRMS_Siparis_Iptal_Uzlastirma::uzlastir( $id );
 		}
@@ -424,7 +654,7 @@ class QRMS_SP_Veri {
 		// (varsayılan birkaç saat) kadar sipariş/çağrı atmaya devam edebilirdi.
 		// "Hesap" tipi bir çağrı "tamamlandi"ya taşındığında (kasiyer hesabı
 		// kapattığında) o masanın oturumu da geçersiz kılınır.
-		if ( 'tamamlandi' === $yeni && 'hesap' === ( isset( $mevcut['tip'] ) ? $mevcut['tip'] : '' ) && class_exists( 'QMO_Oturum' ) ) {
+		if ( 'tamamlandi' === $yeni && 'hesap' === $tip && class_exists( 'QMO_Oturum' ) ) {
 			$masa = isset( $mevcut['masaNo'] ) ? (string) $mevcut['masaNo'] : '';
 			if ( '' !== $masa ) {
 				QMO_Oturum::masayi_kapat( $masa );

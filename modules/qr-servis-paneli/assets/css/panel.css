@@ -419,6 +419,16 @@
 		display: block;
 	}
 
+	/* Garson/hesap filtresinde Hazırlanıyor ve Serviste gizlenir; yukarıdaki
+	   display:block bunu ezmesin diye özgüllük aynı, sıra sonradır. */
+	.qrms-sp-kanban[data-aktif] .qrms-sp-sutun[data-durum][hidden] {
+		display: none;
+	}
+
+	.qrms-sp-kanban[data-gizli="1"] {
+		grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+	}
+
 	.qrms-sp-sutun {
 		padding: 12px;
 		background: #f6f7f7;
@@ -463,4 +473,26 @@
 	font-weight: 600;
 	text-align: right;
 	font-variant-numeric: tabular-nums;
+}
+
+.qrms-sp-sekme[hidden],
+.qrms-sp-sutun[hidden] {
+	display: none !important;
+}
+
+.qrms-sp-tumu {
+	display: block;
+	width: 100%;
+	margin-top: 8px;
+	padding: 8px;
+	text-align: center;
+	cursor: pointer;
+}
+
+/* Kapanmış kartta süre sabit bir etikettir, canlı sayaç değil. */
+.qrms-sp-kart[data-durum="tamamlandi"] .qrms-sp-sure,
+.qrms-sp-kart[data-durum="iptal"] .qrms-sp-sure {
+	font-size: 12px;
+	font-weight: 500;
+	color: #646970;
 }

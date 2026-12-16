@@ -28,6 +28,15 @@
 	var durumlar = C.durumlar || {};
 	var tipler   = C.tipler || {};
 	var akis     = C.akis || {};
+	var akisTip  = C.akisTip || {};
+	var G        = window.QRMS_SP_Mantik;
+
+	if ( ! G ) {
+		return;
+	}
+
+	var SON_N        = 20;       // kapalı sütunlarda varsayılan kart sayısı
+	var tumunuAcik   = {};       // durum -> true ("Tümünü göster")
 
 	var normalAralik = ( C.yenileme || 5 ) * 1000;
 	var aralik       = normalAralik;
@@ -217,35 +226,29 @@
 		return el;
 	}
 
-	function gecenSaniye( kayit ) {
-		if ( ! kayit.olusmaTs ) {
-			return 0;
-		}
-
-		var simdi = Math.floor( Date.now() / 1000 ) + sunucuFarki;
-
-		return Math.max( 0, simdi - kayit.olusmaTs );
+	function simdiSn() {
+		return Math.floor( Date.now() / 1000 ) + sunucuFarki;
 	}
 
-	function sureMetni( saniye ) {
-		var dk = Math.floor( saniye / 60 );
-		var sn = saniye % 60;
-
-		return dk + ':' + ( sn < 10 ? '0' : '' ) + sn;
+	function gecenSaniye( kayit ) {
+		return G.gecenSaniye( kayit, simdiSn() );
 	}
 
 	function aciliyet( saniye, durum ) {
-		if ( 'tamamlandi' === durum || 'iptal' === durum ) {
-			return '';
-		}
-		if ( saniye >= C.esikKirmizi ) {
-			return 'kirmizi';
-		}
-		if ( saniye >= C.esikSari ) {
-			return 'sari';
+		return G.aciliyet( saniye, durum, C.esikSari, C.esikKirmizi );
+	}
+
+	/** Süre etiketi: açıkta canlı sayaç, kapalıda sabit "Tamamlandı · 2 dk 10 sn". */
+	function sureEtiketi( kayit, saniye ) {
+		if ( ! G.kapaliMi( kayit.durum ) ) {
+			return G.sureMetni( saniye );
 		}
 
-		return 'yesil';
+		if ( null === saniye ) {
+			return durumlar[ kayit.durum ] || '';
+		}
+
+		return ( durumlar[ kayit.durum ] || '' ) + ' · ' + G.sureYazi( saniye );
 	}
 
 	function kartYap( kayit ) {
@@ -260,7 +263,7 @@
 		var bas = metinDugumu( 'header', 'qrms-sp-kart-basi' );
 		bas.appendChild( metinDugumu( 'span', 'qrms-sp-masa', kayit.masaAd || '—' ) );
 		bas.appendChild( metinDugumu( 'span', 'qrms-sp-tip qrms-sp-tip-' + kayit.tip, tipler[ kayit.tip ] || kayit.tip ) );
-		bas.appendChild( metinDugumu( 'span', 'qrms-sp-sure', sureMetni( saniye ) ) );
+		bas.appendChild( metinDugumu( 'span', 'qrms-sp-sure', sureEtiketi( kayit, saniye ) ) );
 		kart.appendChild( bas );
 
 		if ( kayit.kalemler && kayit.kalemler.length ) {
@@ -320,7 +323,7 @@
 		var kap = document.createElement( 'div' );
 		kap.className = 'qrms-sp-dugmeler';
 
-		var hedefler = akis[ kayit.durum ] || [];
+		var hedefler = G.hedefler( akisTip, kayit.tip, kayit.durum );
 
 		hedefler.forEach( function ( hedef ) {
 			var dugme = document.createElement( 'button' );
@@ -329,6 +332,7 @@
 			dugme.dataset.hedef = hedef;
 
 			// İleri yönlü geçiş birincil düğmedir: personelin en sık bastığı o.
+			// Garson/hesapta bu "Tamamlandı"dır, ikincil düğme "İptal".
 			if ( hedef !== 'iptal' && hedefler.indexOf( hedef ) === 0 ) {
 				dugme.className += ' button-primary';
 			}
@@ -362,6 +366,8 @@
 
 	function ciz( kayitlar ) {
 		var gorunen = filtreler( kayitlar );
+		var tipSec  = ( document.getElementById( 'qrms-sp-tip' ) || {} ).value || '';
+		var gizli   = G.gizliSutunlar( tipSec );
 
 		Object.keys( durumlar ).forEach( function ( durum ) {
 			var kap = kanban.querySelector( '[data-kartlar="' + durum + '"]' );
@@ -370,23 +376,48 @@
 				return;
 			}
 
+			var sutun = kap.closest( '.qrms-sp-sutun' );
+			var gizliMi = -1 !== gizli.indexOf( durum );
+
+			if ( sutun ) {
+				sutun.hidden = gizliMi;
+			}
+
+			var sekmeDugme = sekmeler.querySelector( '[data-sekme="' + durum + '"]' );
+
+			if ( sekmeDugme ) {
+				sekmeDugme.hidden = gizliMi;
+			}
+
 			var altKume = gorunen.filter( function ( kayit ) {
 				return kayit.durum === durum;
 			} );
 
-			// Aciliyeti yüksek olan üstte: kırmızıya geçen kart gözden kaçmasın.
-			altKume.sort( function ( a, b ) {
-				return gecenSaniye( b ) - gecenSaniye( a );
-			} );
+			// Açıklarda aciliyeti yüksek olan üstte: kırmızıya geçen kart gözden kaçmasın.
+			if ( ! G.kapaliMi( durum ) ) {
+				altKume.sort( function ( a, b ) {
+					return gecenSaniye( b ) - gecenSaniye( a );
+				} );
+			}
+
+			var parca = G.sutunKartlari( altKume, durum, SON_N, !! tumunuAcik[ durum ] );
 
 			kap.textContent = '';
 
-			if ( ! altKume.length ) {
+			if ( ! parca.kartlar.length ) {
 				kap.appendChild( metinDugumu( 'p', 'qrms-sp-bos', M.bos ) );
 			} else {
-				altKume.forEach( function ( kayit ) {
+				parca.kartlar.forEach( function ( kayit ) {
 					kap.appendChild( kartYap( kayit ) );
 				} );
+			}
+
+			// Kapalı sütunlarda en son 20 kart; gerisi bağlantıyla açılır.
+			if ( G.kapaliMi( durum ) && parca.toplam > SON_N ) {
+				var baglanti = metinDugumu( 'button', 'button-link qrms-sp-tumu', tumunuAcik[ durum ] ? M.daraltGoster : M.tumunuGoster + ' (' + parca.toplam + ')' );
+				baglanti.type = 'button';
+				baglanti.dataset.durum = durum;
+				kap.appendChild( baglanti );
 			}
 
 			var sayac = document.querySelector( '[data-sayac="' + durum + '"]' );
@@ -401,6 +432,17 @@
 				sekme.textContent = altKume.length;
 			}
 		} );
+
+		kanban.dataset.gizli = gizli.length ? '1' : '0';
+
+		// Aktif sekme gizlendiyse ilk açık sekmeye dön.
+		if ( -1 !== gizli.indexOf( aktifSekme ) ) {
+			var ilk = sekmeler.querySelector( '.qrms-sp-sekme:not([hidden])' );
+
+			if ( ilk ) {
+				ilk.click();
+			}
+		}
 	}
 
 	/* ---------------------------------------------------------------
@@ -497,7 +539,7 @@
 
 				hataSayisi = 0;
 				aralik = document.hidden ? 30000 : normalAralik;
-				seritGoster( '' );
+				seritGoster( json.data.kesildi ? M.kesildi : '', !! json.data.kesildi );
 
 				sunucuFarki = ( json.data.sunucuSaat || 0 ) - Math.floor( Date.now() / 1000 );
 				sonKayitlar = json.data.kayitlar || [];
@@ -587,6 +629,11 @@
 					sonKayitlar.forEach( function ( kayit ) {
 						if ( kayit.id === kart.dataset.id ) {
 							kayit.durum = json.data.durum;
+
+							// Kapanan kartın süresi bu anda donar.
+							if ( G.kapaliMi( kayit.durum ) ) {
+								kayit.bitisTs = simdiSn();
+							}
 						}
 					} );
 
@@ -612,6 +659,16 @@
 		bildirimDugmesi();
 		geciselerKur();
 
+		// "Tümünü göster" / "Son 20'yi göster".
+		kanban.addEventListener( 'click', function ( olay ) {
+			var dugme = olay.target.closest( '.qrms-sp-tumu' );
+
+			if ( dugme ) {
+				tumunuAcik[ dugme.dataset.durum ] = ! tumunuAcik[ dugme.dataset.durum ];
+				ciz( sonKayitlar );
+			}
+		} );
+
 		[ 'qrms-sp-tip', 'qrms-sp-masa' ].forEach( function ( id ) {
 			var alan = document.getElementById( id );
 
@@ -633,11 +690,16 @@
 					return;
 				}
 
+				// Kapanmış kartta sayaç DURUR; süre kartın çiziminde sabitlenmiştir.
+				if ( G.kapaliMi( kayit.durum ) ) {
+					return;
+				}
+
 				var saniye = gecenSaniye( kayit );
 				var sure   = kart.querySelector( '.qrms-sp-sure' );
 
 				if ( sure ) {
-					sure.textContent = sureMetni( saniye );
+					sure.textContent = sureEtiketi( kayit, saniye );
 				}
 
 				kart.className = 'qrms-sp-kart qrms-sp-acil-' + aciliyet( saniye, kayit.durum );

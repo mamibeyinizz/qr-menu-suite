@@ -34,13 +34,13 @@ function qrms_sp_ajax_dogrula() {
 function qrms_sp_ajax_liste() {
 	qrms_sp_ajax_dogrula();
 
-	$kayitlar = QRMS_SP_Veri::kayitlar();
+	$veri = QRMS_SP_Veri::panel_verisi();
 
-	if ( is_wp_error( $kayitlar ) ) {
+	if ( is_wp_error( $veri ) ) {
 		wp_send_json_error(
 			array(
-				'msg'  => $kayitlar->get_error_message(),
-				'kod'  => $kayitlar->get_error_code(),
+				'msg'  => $veri->get_error_message(),
+				'kod'  => $veri->get_error_code(),
 			),
 			503
 		);
@@ -50,7 +50,8 @@ function qrms_sp_ajax_liste() {
 
 	wp_send_json_success(
 		array(
-			'kayitlar'   => $kayitlar,
+			'kayitlar'   => $veri['kayitlar'],
+			'kesildi'    => (bool) $veri['kesildi'],
 			'sunucuSaat' => time(),
 			'pencere'    => (int) $ayar['tamam_penceresi'] * HOUR_IN_SECONDS,
 		)
@@ -73,6 +74,13 @@ function qrms_sp_ajax_durum() {
 
 	if ( '' === $id ) {
 		wp_send_json_error( array( 'msg' => __( 'Kayıt bulunamadı.', 'qrms' ) ), 400 );
+	}
+
+	// İstemcinin $eski değeri yalnızca çakışma tespiti içindir. Tip ve
+	// gerçek durum durum_degistir() içinde Firestore belgesinden okunur;
+	// geçiş kuralı o tipin akışına (akis_tip) göre sunucuda doğrulanır.
+	if ( ! isset( QRMS_SP_Veri::durumlar()[ $yeni ] ) ) {
+		wp_send_json_error( array( 'msg' => __( 'Bu durum değişikliği yapılamaz.', 'qrms' ), 'kod' => 'gecis' ), 400 );
 	}
 
 	$sonuc = QRMS_SP_Veri::durum_degistir( $id, $eski, $yeni );

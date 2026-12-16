@@ -232,11 +232,12 @@ qrms_test(
 		);
 
 		foreach ( $beklenen as $ham => $panel ) {
-			$kayit = QRMS_SP_Veri::normalize( array( 'id' => 'D', 'tip' => 'garson', 'durum' => $ham ) );
+			// Bu test sipariş akışı içindir; garson/hesap eşlemesi ayrı testte.
+			$kayit = QRMS_SP_Veri::normalize( array( 'id' => 'D', 'tip' => 'siparis', 'durum' => $ham ) );
 			qrms_assert_same( $panel, $kayit['durum'], 'normalize: "' . $ham . '"' );
 		}
 
-		$tanimsiz = QRMS_SP_Veri::normalize( array( 'id' => 'D', 'tip' => 'garson' ) );
+		$tanimsiz = QRMS_SP_Veri::normalize( array( 'id' => 'D', 'tip' => 'siparis' ) );
 		qrms_assert_same( 'bekliyor', $tanimsiz['durum'], 'durum alanı yok' );
 
 		// Çakışma kontrolü aynı yardımcıyı kullanır: ham "onaylandi" ile
@@ -253,6 +254,158 @@ qrms_test(
 		qrms_assert_true( QRMS_SP_Veri::gecis_gecerli( 'serviste', 'hazirlaniyor' ), 'geri dönüş değişmedi' );
 		qrms_assert_same( 'bekliyor', $yardimci->invoke( null, null ), 'null' );
 		qrms_assert_same( 'bekliyor', $yardimci->invoke( null, array( 'x' ) ), 'dizi' );
+	}
+);
+
+qrms_test(
+	'panel_durumu: her tip x her durum',
+	function () {
+		$ham = array( 'bekliyor', 'onaylandi', 'hazirlaniyor', 'serviste', 'tamamlandi', 'iptal', 'uydurma', '' );
+
+		$beklenen = array(
+			'garson'  => array( 'bekliyor', 'tamamlandi', 'tamamlandi', 'tamamlandi', 'tamamlandi', 'iptal', 'bekliyor', 'bekliyor' ),
+			'hesap'   => array( 'bekliyor', 'tamamlandi', 'tamamlandi', 'tamamlandi', 'tamamlandi', 'iptal', 'bekliyor', 'bekliyor' ),
+			'siparis' => array( 'bekliyor', 'hazirlaniyor', 'hazirlaniyor', 'serviste', 'tamamlandi', 'iptal', 'bekliyor', 'bekliyor' ),
+		);
+
+		foreach ( $beklenen as $tip => $liste ) {
+			foreach ( $ham as $i => $durum ) {
+				qrms_assert_same( $liste[ $i ], QRMS_SP_Veri::panel_durumu( $durum, $tip ), $tip . ' / "' . $durum . '"' );
+
+				$kayit = QRMS_SP_Veri::normalize( array( 'id' => 'T', 'tip' => $tip, 'durum' => $durum ) );
+				qrms_assert_same( $liste[ $i ], $kayit['durum'], 'normalize ' . $tip . ' / "' . $durum . '"' );
+			}
+		}
+
+		qrms_assert_same( 'bekliyor', QRMS_SP_Veri::panel_durumu( null, 'garson' ), 'null' );
+		qrms_assert_same( 'hazirlaniyor', QRMS_SP_Veri::panel_durumu( 'onaylandi' ), 'tip verilmezse sipariş' );
+	}
+);
+
+qrms_test(
+	'akis_tip ve gecis_gecerli tipe göre',
+	function () {
+		foreach ( array( 'garson', 'hesap' ) as $tip ) {
+			qrms_assert_same(
+				array( 'bekliyor' => array( 'tamamlandi', 'iptal' ), 'tamamlandi' => array(), 'iptal' => array() ),
+				QRMS_SP_Veri::akis_tip( $tip ),
+				$tip . ' akışı'
+			);
+			qrms_assert_true( QRMS_SP_Veri::gecis_gecerli( 'bekliyor', 'tamamlandi', $tip ), $tip . ' bekliyor→tamamlandi' );
+			qrms_assert_true( QRMS_SP_Veri::gecis_gecerli( 'bekliyor', 'iptal', $tip ), $tip . ' bekliyor→iptal' );
+			qrms_assert_false( QRMS_SP_Veri::gecis_gecerli( 'bekliyor', 'hazirlaniyor', $tip ), $tip . ' bekliyor→hazirlaniyor geçersiz' );
+			qrms_assert_false( QRMS_SP_Veri::gecis_gecerli( 'bekliyor', 'serviste', $tip ), $tip . ' bekliyor→serviste geçersiz' );
+			qrms_assert_false( QRMS_SP_Veri::gecis_gecerli( 'tamamlandi', 'bekliyor', $tip ), $tip . ' tamamlandi terminal' );
+			qrms_assert_false( QRMS_SP_Veri::gecis_gecerli( 'iptal', 'bekliyor', $tip ), $tip . ' iptal terminal' );
+		}
+
+		// Sipariş akışı değişmedi; tip verilmeyen eski çağrılar da aynı.
+		qrms_assert_same( QRMS_SP_Veri::akis(), QRMS_SP_Veri::akis_tip( 'siparis' ), 'sipariş akışı = akis()' );
+		qrms_assert_true( QRMS_SP_Veri::gecis_gecerli( 'bekliyor', 'hazirlaniyor', 'siparis' ), 'sipariş ileri' );
+		qrms_assert_true( QRMS_SP_Veri::gecis_gecerli( 'hazirlaniyor', 'serviste', 'siparis' ), 'sipariş serviste' );
+		qrms_assert_true( QRMS_SP_Veri::gecis_gecerli( 'hazirlaniyor', 'bekliyor', 'siparis' ), 'sipariş geri' );
+		qrms_assert_true( QRMS_SP_Veri::gecis_gecerli( 'serviste', 'hazirlaniyor', 'siparis' ), 'serviste→hazirlaniyor' );
+		qrms_assert_true( QRMS_SP_Veri::gecis_gecerli( 'serviste', 'tamamlandi', 'siparis' ), 'sipariş tamamla' );
+		qrms_assert_false( QRMS_SP_Veri::gecis_gecerli( 'bekliyor', 'tamamlandi', 'siparis' ), 'sipariş sıçrama' );
+		qrms_assert_false( QRMS_SP_Veri::gecis_gecerli( 'bekliyor', 'tamamlandi' ), 'varsayılan tip sipariş' );
+	}
+);
+
+qrms_test(
+	'Firestore yazma alanları: durum eşlemesi, onaylandiAt ve iptal alanları',
+	function () {
+		$simdi = 1788000000;
+		$iso   = gmdate( 'Y-m-d\TH:i:s\Z', $simdi );
+
+		// Garson çağrısı: panel "tamamlandi" uygulamanın bildiği "onaylandi" olarak yazılır.
+		$a = QRMS_SP_Veri::yazma_alanlari( 'tamamlandi', 'garson', array( 'durum' => 'bekliyor' ), '7', 'Ayşe', $simdi );
+		qrms_assert_same( 'onaylandi', $a['durum']['stringValue'], 'garson tamamlandi → onaylandi' );
+		qrms_assert_same( $iso, $a['onaylandiAt']['timestampValue'], 'onaylandiAt boşken yazılır' );
+		qrms_assert_same( 'Ayşe', $a['onaylayanAd']['stringValue'], 'onaylayanAd' );
+		qrms_assert_same( '7', $a['onaylayanUid']['stringValue'], 'onaylayanUid' );
+		qrms_assert_false( isset( $a['iptalAt'] ), 'iptal alanı yok' );
+
+		$h = QRMS_SP_Veri::yazma_alanlari( 'tamamlandi', 'hesap', array(), '7', 'Ayşe', $simdi );
+		qrms_assert_same( 'onaylandi', $h['durum']['stringValue'], 'hesap tamamlandi → onaylandi' );
+
+		// Uygulamanın yazdığı onay zamanı ezilmez.
+		$dolu = QRMS_SP_Veri::yazma_alanlari( 'tamamlandi', 'garson', array( 'onaylandiAt' => '2026-09-04T10:00:00Z' ), '7', 'A', $simdi );
+		qrms_assert_false( isset( $dolu['onaylandiAt'] ), 'dolu onaylandiAt ezilmez' );
+
+		// Sipariş: gerçek durum değerleri aynen yazılır.
+		foreach ( array( 'hazirlaniyor', 'serviste', 'tamamlandi' ) as $yeni ) {
+			$s = QRMS_SP_Veri::yazma_alanlari( $yeni, 'siparis', array(), '7', 'A', $simdi );
+			qrms_assert_same( $yeni, $s['durum']['stringValue'], 'sipariş ' . $yeni . ' değişmez' );
+			qrms_assert_same( $iso, $s['onaylandiAt']['timestampValue'], 'sipariş ' . $yeni . ' onaylandiAt boşken' );
+		}
+		$sd = QRMS_SP_Veri::yazma_alanlari( 'serviste', 'siparis', array( 'onaylandiAt' => 'x' ), '7', 'A', $simdi );
+		qrms_assert_false( isset( $sd['onaylandiAt'] ), 'sipariş onaylandiAt ezilmez' );
+
+		// Geri dönüş (bekliyor) yeni zaman alanı yazmaz.
+		$geri = QRMS_SP_Veri::yazma_alanlari( 'bekliyor', 'siparis', array(), '7', 'A', $simdi );
+		qrms_assert_same( 'bekliyor', $geri['durum']['stringValue'], 'bekliyor aynen' );
+		qrms_assert_false( isset( $geri['onaylandiAt'] ), 'bekliyor onaylandiAt yazmaz' );
+
+		// İptal: iptalAt + iptalEdenAd; durum "iptal" (iki tipte de).
+		foreach ( array( 'garson', 'hesap', 'siparis' ) as $tip ) {
+			$i = QRMS_SP_Veri::yazma_alanlari( 'iptal', $tip, array(), '7', 'Mehmet', $simdi );
+			qrms_assert_same( 'iptal', $i['durum']['stringValue'], $tip . ' iptal' );
+			qrms_assert_same( $iso, $i['iptalAt']['timestampValue'], $tip . ' iptalAt' );
+			qrms_assert_same( 'Mehmet', $i['iptalEdenAd']['stringValue'], $tip . ' iptalEdenAd' );
+			qrms_assert_false( isset( $i['onaylandiAt'] ), $tip . ' iptalde onaylandiAt yok' );
+		}
+	}
+);
+
+qrms_test(
+	'bitiş zamanı ve pencere filtresi: açıklar her zaman, kapananlar pencerede',
+	function () {
+		$simdi = 1788000000;
+		$t     = function ( $ofset ) use ( $simdi ) {
+			return gmdate( 'Y-m-d\TH:i:s\Z', $simdi + $ofset );
+		};
+
+		$g = QRMS_SP_Veri::normalize(
+			array( 'id' => 'G', 'tip' => 'garson', 'durum' => 'onaylandi', 'createdAt' => $t( -130 ), 'onaylandiAt' => $t( 0 ), 'guncellendi' => $t( 50 ) )
+		);
+		qrms_assert_same( $simdi, $g['bitisTs'], 'garson: onaylandiAt' );
+		qrms_assert_same( 130, $g['bitisTs'] - $g['olusmaTs'], '2 dk 10 sn' );
+
+		$s = QRMS_SP_Veri::normalize(
+			array( 'id' => 'S', 'tip' => 'siparis', 'durum' => 'tamamlandi', 'createdAt' => $t( -600 ), 'onaylandiAt' => $t( -500 ), 'guncellendi' => $t( -100 ) )
+		);
+		qrms_assert_same( $simdi - 100, $s['bitisTs'], 'sipariş: guncellendi' );
+
+		$i = QRMS_SP_Veri::normalize(
+			array( 'id' => 'I', 'tip' => 'hesap', 'durum' => 'iptal', 'createdAt' => $t( -60 ), 'iptalAt' => $t( -10 ) )
+		);
+		qrms_assert_same( $simdi - 10, $i['bitisTs'], 'iptal: iptalAt' );
+
+		$acik = QRMS_SP_Veri::normalize( array( 'id' => 'A', 'tip' => 'garson', 'createdAt' => $t( -90000 ) ) );
+		qrms_assert_same( 0, $acik['bitisTs'], 'açık kayıtta bitiş yok' );
+
+		// Pencere 2 saat: eski kapalı düşer, eski AÇIK kalır.
+		$eski_kapali = QRMS_SP_Veri::normalize(
+			array( 'id' => 'K', 'tip' => 'garson', 'durum' => 'onaylandi', 'createdAt' => $t( -20000 ), 'onaylandiAt' => $t( -19900 ) )
+		);
+		$eski_acik_siparis = QRMS_SP_Veri::normalize(
+			array( 'id' => 'O', 'tip' => 'siparis', 'durum' => 'serviste', 'createdAt' => $t( -80000 ) )
+		);
+		$eski_bekleyen_cagri = QRMS_SP_Veri::normalize(
+			array( 'id' => 'B', 'tip' => 'hesap', 'durum' => 'bekliyor', 'createdAt' => $t( -80000 ) )
+		);
+
+		$sonuc = QRMS_SP_Veri::pencere_filtrele(
+			array( $g, $s, $i, $eski_kapali, $eski_acik_siparis, $eski_bekleyen_cagri ),
+			$simdi,
+			2 * 3600
+		);
+
+		qrms_assert_same(
+			array( 'G', 'S', 'I', 'O', 'B' ),
+			array_column( $sonuc, 'id' ),
+			'eski kapalı elenir; açık sipariş ve bekleyen çağrı kalır'
+		);
 	}
 );
 
@@ -311,9 +464,11 @@ qrms_test(
 			'yazma hatası'
 		);
 
-		// Geçersiz geçiş Firestore'a HİÇ gitmez; önce akış doğrulanır.
-		$sonuc = QRMS_SP_Veri::durum_degistir( 'A1', 'bekliyor', 'tamamlandi' );
-		qrms_assert_same( 'gecis', $sonuc->get_error_code(), 'akış önce doğrulanır' );
+		// Bilinmeyen hedef Firestore'a HİÇ gitmez. Tipe bağlı geçiş kuralı
+		// (bekliyor→tamamlandi garsonda geçerli, siparişte değil) belgenin
+		// gerçek tipi okunduktan sonra gecis_gecerli() ile doğrulanır.
+		$sonuc = QRMS_SP_Veri::durum_degistir( 'A1', 'bekliyor', 'uydurma' );
+		qrms_assert_same( 'gecis', $sonuc->get_error_code(), 'bilinmeyen hedef önce elenir' );
 	}
 );
 
@@ -451,6 +606,66 @@ qrms_test(
 );
 
 qrms_test(
+	'durum_degistir: tip belgeden okunur; garson onaylandi → tamamlandi, çakışma ve yazılan alanlar',
+	function () {
+		update_option(
+			'qmo_firebase_sa',
+			wp_json_encode( array( 'project_id' => 'test-proj', 'client_email' => 'sa@test.iam.gserviceaccount.com', 'private_key' => 'test-key' ) )
+		);
+		set_transient( 'qmo_gcp_token_' . substr( md5( QMO_Firestore::SCOPE_DATASTORE ), 0, 12 ), 'test-token', 3500 );
+
+		$belge  = array( 'durum' => 'bekliyor', 'tip' => 'garson' );
+		$yazilan = array();
+
+		$GLOBALS['qrms_test']['http'] = function ( $url, $args = array() ) use ( &$belge, &$yazilan ) {
+			if ( false === strpos( $url, '/documents/calls/G1' ) ) {
+				return array( 'response' => array( 'code' => 404 ), 'body' => '' );
+			}
+
+			if ( isset( $args['method'] ) && 'PATCH' === $args['method'] ) {
+				$yazilan = array( 'url' => $url, 'body' => (string) $args['body'] );
+			}
+
+			$alanlar = array();
+			foreach ( $belge as $k => $v ) {
+				$alanlar[ $k ] = array( 'stringValue' => $v );
+			}
+
+			return array(
+				'response' => array( 'code' => 200 ),
+				'body'     => wp_json_encode( array( 'name' => 'projects/test-proj/databases/(default)/documents/calls/G1', 'fields' => $alanlar ) ),
+			);
+		};
+
+		// Garson çağrısında hazırlık adımı geçersiz: yazma yapılmaz.
+		$r = QRMS_SP_Veri::durum_degistir( 'G1', 'bekliyor', 'hazirlaniyor' );
+		qrms_assert_same( 'gecis', is_wp_error( $r ) ? $r->get_error_code() : '', 'garson bekliyor→hazirlaniyor reddedilir' );
+		qrms_assert_same( array(), $yazilan, 'reddedilen geçişte yazma yok' );
+
+		// Uygulama onayladı (ham "onaylandi"): panel bunu tamamlandi görür.
+		// Panelin eski ekranı hâlâ "bekliyor" gösteriyorsa çakışma döner.
+		$belge['durum'] = 'onaylandi';
+		$r = QRMS_SP_Veri::durum_degistir( 'G1', 'bekliyor', 'tamamlandi' );
+		qrms_assert_same( 'cakisma', is_wp_error( $r ) ? $r->get_error_code() : '', 'uygulama onayladıysa eski ekran çakışır' );
+
+		// Güncel ekran "tamamlandi" görür ama terminal durumdan geçiş yok.
+		$r = QRMS_SP_Veri::durum_degistir( 'G1', 'tamamlandi', 'iptal' );
+		qrms_assert_same( 'gecis', is_wp_error( $r ) ? $r->get_error_code() : '', 'terminal durumdan çıkış yok' );
+		qrms_assert_same( array(), $yazilan, 'yazma yok' );
+
+		// Normal yol: bekliyor → tamamlandi, Firestore'a "onaylandi" yazılır.
+		$belge['durum'] = 'bekliyor';
+		$r = QRMS_SP_Veri::durum_degistir( 'G1', 'bekliyor', 'tamamlandi' );
+		qrms_assert_true( true === $r, 'garson bekliyor→tamamlandi başarılı' );
+		qrms_assert_contains( '"durum":{"stringValue":"onaylandi"}', str_replace( ' ', '', $yazilan['body'] ), 'Firestore değeri onaylandi' );
+		qrms_assert_contains( 'onaylandiAt', $yazilan['body'], 'onaylandiAt yazıldı' );
+
+		$GLOBALS['qrms_test']['http'] = null;
+		delete_option( 'qmo_firebase_sa' );
+	}
+);
+
+qrms_test(
 	'GÜVENLİK: "hesap" tipi kayıt tamamlandığında masa oturumu kapatılır',
 	function () {
 		require_once QRMS_PLUGIN_DIR . 'modules/_qmo-ortak/class-qmo-oturum.php';
@@ -485,7 +700,7 @@ qrms_test(
 						array(
 							'name'   => 'projects/test-proj/databases/(default)/documents/calls/H1',
 							'fields' => array(
-								'durum'  => array( 'stringValue' => 'serviste' ),
+								'durum'  => array( 'stringValue' => 'bekliyor' ),
 								'tip'    => array( 'stringValue' => 'hesap' ),
 								'masaNo' => array( 'stringValue' => 'masa-5' ),
 							),
@@ -500,7 +715,7 @@ qrms_test(
 			);
 		};
 
-		$sonuc = QRMS_SP_Veri::durum_degistir( 'H1', 'serviste', 'tamamlandi' );
+		$sonuc = QRMS_SP_Veri::durum_degistir( 'H1', 'bekliyor', 'tamamlandi' );
 
 		qrms_assert_true( true === $sonuc, 'durum değişikliği başarılı' );
 		qrms_assert_same( 1, (int) get_option( $epoch_anahtari ), 'masa oturumu kapatıldı (epoch arttı)' );
