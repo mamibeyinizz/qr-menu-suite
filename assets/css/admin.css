@@ -1363,8 +1363,10 @@ a.qrms-hub-links-more:focus {
 	width: 36px;
 }
 
+/* admin-type.css başlık altına 10px boşluk koyar (h3 + p kuralı); satır
+   listesinde bu boşluk satırı gereksiz şişirir. Yazı boyutlarına dokunulmaz. */
 .qrms-overview-list .qrms-hub-card-title {
-	font-size: 14.5px;
+	margin-bottom: 0 !important;
 }
 
 .qrms-overview-list .qrms-hub-desc {
