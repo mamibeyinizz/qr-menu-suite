@@ -1428,6 +1428,15 @@ a.qrms-hub-links-more:focus {
 		display: none;
 	}
 
+	/* Dar ekranda uzun açıklama en çok 2 satır: satır yüksekliği şişmesin. */
+	.qrms-overview-list .qrms-hub-desc {
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		display: -webkit-box;
+		line-clamp: 2;
+		white-space: normal;
+	}
+
 	.qrms-overview-list .qrms-hub-card {
 		min-height: 56px;
 		padding: 10px 12px;
