@@ -162,67 +162,59 @@ if ( ! function_exists( 'qmo_masalar_sayfasi' ) ) {
 				</div>
 			<?php endif; ?>
 
-			<table class="wp-list-table widefat fixed striped qmo-masa-tablo" id="qmo-masa-liste">
-				<thead>
-					<tr>
-						<th style="width:50px;">ID</th>
-						<th>Masa Adı</th>
-						<th>QR adresi</th>
-						<th style="width:100px;">QR Kod</th>
-						<th style="width:280px;">İndirme & İşlemler</th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php if ( $masalar ) : ?>
-						<?php foreach ( $masalar as $t ) : ?>
-							<?php
-							$hedef   = QMO_Masalar::url( $t->table_slug );
-							$sil_url = wp_nonce_url(
-								admin_url( 'admin.php?page=' . QRMS_Admin::get_module_page_slug( 'qr-masa' ) . '&action=delete&id=' . (int) $t->id ),
-								'qmo_masa_sil_' . (int) $t->id
-							);
-							?>
-							<tr class="qmo-row"
-								data-id="<?php echo (int) $t->id; ?>"
-								data-name="<?php echo esc_attr( $t->table_name ); ?>"
-								data-grup="<?php echo esc_attr( QMO_Masalar::grup_adi( $t->table_slug ) ); ?>"
-								data-url="<?php echo esc_url( $hedef ); ?>">
-								<td data-label="ID"><?php echo (int) $t->id; ?></td>
-								<td data-label="Masa Adı" class="qmo-name-cell">
-									<span class="qmo-name-display"><strong><?php echo esc_html( $t->table_name ); ?></strong></span>
-									<form method="post" class="qmo-edit-form" hidden>
-										<?php wp_nonce_field( 'qmo_masa_duzenle_' . (int) $t->id ); ?>
-										<input type="hidden" name="masa_id" value="<?php echo (int) $t->id; ?>">
-										<input type="text" name="table_name" value="<?php echo esc_attr( $t->table_name ); ?>" class="qmo-edit-input" required>
-										<button type="submit" name="qmo_masa_duzenle" value="1" class="button button-small button-primary">Kaydet</button>
-										<button type="button" class="button button-small qmo-edit-cancel">İptal</button>
-									</form>
-								</td>
-								<td data-label="QR adresi"><code><?php echo esc_html( $hedef ); ?></code></td>
-								<td data-label="QR Kod"><img class="qmo-qr-preview" src="" alt="QR"></td>
-								<td data-label="İşlemler">
-									<button type="button" class="button qmo-edit-toggle qmo-action-btn">
-										<span class="dashicons dashicons-edit"></span> Düzenle
-									</button>
-									<button type="button" class="button qmo-dl-png qmo-action-btn">
-										<span class="dashicons dashicons-format-image"></span> PNG
-									</button>
-									<button type="button" class="button qmo-dl-pdf qmo-action-btn">
-										<span class="dashicons dashicons-media-document"></span> PDF
-									</button>
-									<a href="<?php echo esc_url( $sil_url ); ?>" class="button qmo-sil-btn"
-										onclick="return confirm('Bu masayı silmek istediğinize emin misiniz? Masadaki açık oturumlar da kapanır.');">Sil</a>
-								</td>
-							</tr>
-						<?php endforeach; ?>
-						<tr class="qmo-bos-filtre" hidden>
-							<td colspan="5">Bu grupta masa yok.</td>
-						</tr>
-					<?php else : ?>
-						<tr><td colspan="5">Henüz masa oluşturulmadı.</td></tr>
-					<?php endif; ?>
-				</tbody>
-			</table>
+			<?php if ( $masalar ) : ?>
+			<div class="qmo-masa-grid" id="qmo-masa-liste">
+				<?php foreach ( $masalar as $t ) : ?>
+					<?php
+					$hedef   = QMO_Masalar::url( $t->table_slug );
+					$sil_url = wp_nonce_url(
+						admin_url( 'admin.php?page=' . QRMS_Admin::get_module_page_slug( 'qr-masa' ) . '&action=delete&id=' . (int) $t->id ),
+						'qmo_masa_sil_' . (int) $t->id
+					);
+					?>
+					<article class="qmo-row qmo-card"
+						data-id="<?php echo (int) $t->id; ?>"
+						data-name="<?php echo esc_attr( $t->table_name ); ?>"
+						data-grup="<?php echo esc_attr( QMO_Masalar::grup_adi( $t->table_slug ) ); ?>"
+						data-url="<?php echo esc_url( $hedef ); ?>">
+						<header class="qmo-card-head">
+							<div class="qmo-name-cell">
+								<span class="qmo-name-display"><strong><?php echo esc_html( $t->table_name ); ?></strong></span>
+								<form method="post" class="qmo-edit-form" hidden>
+									<?php wp_nonce_field( 'qmo_masa_duzenle_' . (int) $t->id ); ?>
+									<input type="hidden" name="masa_id" value="<?php echo (int) $t->id; ?>">
+									<input type="text" name="table_name" value="<?php echo esc_attr( $t->table_name ); ?>" class="qmo-edit-input" required>
+									<button type="submit" name="qmo_masa_duzenle" value="1" class="button button-small button-primary">Kaydet</button>
+									<button type="button" class="button button-small qmo-edit-cancel">İptal</button>
+								</form>
+							</div>
+							<span class="qmo-card-id">#<?php echo (int) $t->id; ?></span>
+						</header>
+						<div class="qmo-link-box">
+							<input type="text" class="qmo-link-input" value="<?php echo esc_attr( $hedef ); ?>" readonly aria-label="QR adresi">
+							<button type="button" class="qmo-link-copy" aria-label="Linki kopyala"><span class="dashicons dashicons-admin-page"></span></button>
+						</div>
+						<div class="qmo-qr-wrap"><img class="qmo-qr-preview" src="" alt="QR"></div>
+						<div class="qmo-card-actions">
+							<button type="button" class="button qmo-edit-toggle qmo-action-btn">
+								<span class="dashicons dashicons-edit"></span> Düzenle
+							</button>
+							<a href="<?php echo esc_url( $sil_url ); ?>" class="button qmo-sil-btn"
+								onclick="return confirm('Bu masayı silmek istediğinize emin misiniz? Masadaki açık oturumlar da kapanır.');">Sil</a>
+							<button type="button" class="button qmo-dl-png qmo-action-btn">
+								<span class="dashicons dashicons-format-image"></span> PNG
+							</button>
+							<button type="button" class="button qmo-dl-pdf qmo-action-btn">
+								<span class="dashicons dashicons-media-document"></span> PDF
+							</button>
+						</div>
+					</article>
+				<?php endforeach; ?>
+				<div class="qmo-bos-filtre" hidden>Bu grupta masa yok.</div>
+			</div>
+			<?php else : ?>
+			<div class="qmo-bos-durum" id="qmo-masa-liste">Henüz masa oluşturulmadı.</div>
+			<?php endif; ?>
 
 			<div class="qmo-add-box" id="qmo-aktif-masa" style="margin-top:16px;">
 				<h3><?php esc_html_e( 'Aktif Masa Bilgisi', 'qrms' ); ?></h3>

@@ -257,7 +257,7 @@
 			return;
 		}
 
-		var satirlar = document.querySelectorAll( '.qmo-masa-tablo .qmo-row' );
+		var satirlar = document.querySelectorAll( '.qmo-row' );
 		var bosSatir = document.querySelector( '.qmo-bos-filtre' );
 
 		cipler.forEach( function ( cip ) {
@@ -338,5 +338,79 @@
 		toplukurulum();
 		filtrekurulum();
 		duzenlekurulum();
+	} );
+}() );
+
+/**
+ * Masa kartı: QR adresini tek tıkla kopyalama.
+ * Clipboard API yalnızca güvenli bağlamda (HTTPS) vardır; yoksa seçip
+ * execCommand('copy') ile kopyalanır.
+ */
+( function () {
+	'use strict';
+
+	function kopyala( input ) {
+		if ( window.navigator.clipboard && window.isSecureContext ) {
+			return window.navigator.clipboard.writeText( input.value );
+		}
+
+		return new Promise( function ( coz, red ) {
+			input.focus();
+			input.select();
+			try {
+				if ( document.execCommand( 'copy' ) ) {
+					coz();
+				} else {
+					red();
+				}
+			} catch ( e ) {
+				red( e );
+			}
+		} );
+	}
+
+	document.addEventListener( 'DOMContentLoaded', function () {
+		var canli = document.createElement( 'span' );
+		canli.className = 'qmo-sr-live';
+		canli.setAttribute( 'aria-live', 'polite' );
+		document.body.appendChild( canli );
+
+		document.querySelectorAll( '.qmo-link-box' ).forEach( function ( kutu ) {
+			var input = kutu.querySelector( '.qmo-link-input' );
+			var btn   = kutu.querySelector( '.qmo-link-copy' );
+			var ikon  = btn ? btn.querySelector( '.dashicons' ) : null;
+			var zaman = null;
+
+			if ( ! input || ! btn ) {
+				return;
+			}
+
+			input.addEventListener( 'click', function () {
+				input.select();
+			} );
+
+			btn.addEventListener( 'click', function () {
+				kopyala( input ).then( function () {
+					canli.textContent = 'Kopyalandı';
+					if ( ikon ) {
+						ikon.classList.remove( 'dashicons-admin-page' );
+						ikon.classList.add( 'dashicons-yes' );
+					}
+					btn.classList.add( 'is-ok' );
+					clearTimeout( zaman );
+					zaman = setTimeout( function () {
+						if ( ikon ) {
+							ikon.classList.remove( 'dashicons-yes' );
+							ikon.classList.add( 'dashicons-admin-page' );
+						}
+						btn.classList.remove( 'is-ok' );
+						canli.textContent = '';
+					}, 1500 );
+				} ).catch( function () {
+					input.select();
+					canli.textContent = 'Kopyalanamadı, metin seçildi';
+				} );
+			} );
+		} );
 	} );
 }() );

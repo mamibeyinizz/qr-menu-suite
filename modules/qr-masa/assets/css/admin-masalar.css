@@ -173,11 +173,195 @@
 }
 
 /* ---------------------------------------------------------------
-   TABLO — dar ekranda kart görünümü
+   KART GRID — masa başına bir kutu
 --------------------------------------------------------------- */
 
-.qmo-wrap .qmo-masa-tablo code {
+.qmo-wrap .qmo-masa-grid {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	margin: 0 0 20px;
+}
+
+/* Filtre JS'i hidden attribute'u kullanır; grid/flex bunu ezmesin. */
+.qmo-wrap .qmo-row[hidden],
+.qmo-wrap .qmo-bos-filtre[hidden],
+.qmo-wrap .qmo-name-display[hidden] {
+	display: none !important;
+}
+
+.qmo-wrap .qmo-bos-filtre,
+.qmo-wrap .qmo-bos-durum {
+	background: #fff;
+	border: 1px dashed #dcdcde;
+	border-radius: 14px;
+	color: #50575e;
+	grid-column: 1 / -1;
+	padding: 24px;
+	text-align: center;
+}
+
+.qmo-wrap .qmo-card {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 14px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-width: 0;
+	padding: 18px;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.qmo-wrap .qmo-card:hover {
+	border-color: #c9a84c;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+	transform: translateY(-2px);
+}
+
+.qmo-wrap .qmo-card-head {
+	align-items: center;
+	display: flex;
+	gap: 8px;
+	justify-content: center;
+	min-width: 0;
+	padding-top: 6px;
+	position: relative;
+}
+
+.qmo-wrap .qmo-card .qmo-name-cell {
+	flex: 1 1 auto;
+	text-align: center;
+}
+
+.qmo-wrap .qmo-card .qmo-name-display strong {
+	color: #1d2327;
+	font-size: clamp(18px, 2.2vw, 24px);
+	line-height: 1.25;
 	overflow-wrap: anywhere;
+}
+
+.qmo-wrap .qmo-card-id {
+	background: #f0f0f1;
+	border-radius: 999px;
+	color: #646970;
+	font-size: 11px;
+	padding: 2px 8px;
+	position: absolute;
+	right: 0;
+	top: -6px;
+}
+
+.qmo-wrap .qmo-card .qmo-edit-form {
+	justify-content: center;
+}
+
+.qmo-wrap .qmo-card .qmo-edit-input {
+	flex: 1 1 100%;
+	max-width: none;
+}
+
+/* Kopyalanabilir adres */
+.qmo-wrap .qmo-link-box {
+	align-items: center;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 10px;
+	display: flex;
+	gap: 4px;
+	padding: 2px 2px 2px 10px;
+}
+
+.qmo-wrap .qmo-link-input,
+.qmo-wrap .qmo-link-input:focus {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	color: #1d2327;
+	flex: 1 1 auto;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12px;
+	min-width: 0;
+	outline: 0;
+	padding: 0;
+	text-overflow: ellipsis;
+	width: 100%;
+}
+
+.qmo-wrap .qmo-link-copy {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 8px;
+	color: #50575e;
+	cursor: pointer;
+	display: inline-flex;
+	flex: 0 0 auto;
+	height: 36px;
+	justify-content: center;
+	width: 36px;
+}
+
+.qmo-wrap .qmo-link-copy:hover,
+.qmo-wrap .qmo-link-copy:focus-visible,
+.qmo-wrap .qmo-link-copy.is-ok {
+	background: #c9a84c;
+	color: #fff;
+}
+
+.qmo-wrap .qmo-link-copy:focus-visible {
+	outline: 2px solid #1d2327;
+	outline-offset: 1px;
+}
+
+/* Kare QR alanı */
+.qmo-wrap .qmo-qr-wrap {
+	aspect-ratio: 1 / 1;
+	background: #fff;
+	border: 1px solid #ececec;
+	border-radius: 12px;
+	box-sizing: border-box;
+	padding: 10px;
+	width: 100%;
+}
+
+.qmo-wrap .qmo-card .qmo-qr-preview {
+	background: #fafafa;
+	border: 0;
+	display: block;
+	height: 100%;
+	object-fit: contain;
+	width: 100%;
+}
+
+/* Düzenle | Sil  /  PNG | PDF */
+.qmo-wrap .qmo-card-actions {
+	display: grid;
+	gap: 8px;
+	grid-template-columns: 1fr 1fr;
+}
+
+.qmo-wrap .qmo-card-actions .button {
+	justify-content: center;
+	margin: 0;
+	min-height: 40px;
+	text-align: center;
+}
+
+.qmo-wrap .qmo-card-actions .qmo-sil-btn {
+	align-items: center;
+	display: inline-flex;
+}
+
+.qmo-sr-live {
+	border: 0;
+	clip: rect(0 0 0 0);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	position: absolute;
+	width: 1px;
 }
 
 @media screen and (max-width: 782px) {
@@ -185,89 +369,15 @@
 		grid-template-columns: 1fr;
 	}
 
-	/* Sabit yerleşim ve başlık satırı dar ekranda anlamını yitirir; her satır
-	   kendi başına bir kart olur ve hücre başlıkları data-label'dan gelir. */
-	.qmo-wrap .qmo-masa-tablo,
-	.qmo-wrap .qmo-masa-tablo tbody,
-	.qmo-wrap .qmo-masa-tablo tr,
-	.qmo-wrap .qmo-masa-tablo td {
-		display: block;
-		width: auto;
-	}
-
-	.qmo-wrap .qmo-masa-tablo thead {
-		display: none;
-	}
-
-	.qmo-wrap .qmo-masa-tablo tr {
-		background: #fff;
-		border: 1px solid #dcdcde;
-		border-radius: 8px;
-		margin: 0 0 12px;
-		padding: 12px 14px;
-	}
-
-	.qmo-wrap .qmo-masa-tablo td {
-		border: 0;
-		display: flex;
-		gap: 12px;
-		justify-content: space-between;
-		padding: 6px 0;
-	}
-
-	.qmo-wrap .qmo-masa-tablo td::before {
-		color: #646970;
-		content: attr(data-label);
-		flex: 0 0 34%;
-		font-size: 12px;
-		font-weight: 600;
-	}
-
-	/* Düzenleme formu açıkken ad hücresi tam genişliğe yayılır — girdi + iki
-	   buton dar bir "değer" sütununa sığmaz. */
-	.qmo-wrap .qmo-masa-tablo td.qmo-name-cell:has(.qmo-edit-form:not([hidden])) {
-		display: block;
-	}
-
-	.qmo-wrap .qmo-masa-tablo td.qmo-name-cell:has(.qmo-edit-form:not([hidden]))::before {
-		display: block;
-		margin-bottom: 6px;
-	}
-
-	.qmo-wrap .qmo-masa-tablo .qmo-edit-form {
-		width: 100%;
-	}
-
-	.qmo-wrap .qmo-masa-tablo .qmo-edit-input {
-		flex: 1 1 auto;
-		max-width: none;
-	}
-
-	.qmo-wrap .qmo-masa-tablo td[data-label="İşlemler"] {
-		display: grid;
-		gap: 8px;
-		grid-template-columns: 1fr 1fr;
-		padding-top: 12px;
-	}
-
-	.qmo-wrap .qmo-masa-tablo td[data-label="İşlemler"]::before {
-		grid-column: 1 / -1;
-	}
-
-	.qmo-wrap .qmo-masa-tablo .qmo-action-btn,
-	.qmo-wrap .qmo-masa-tablo .qmo-sil-btn {
-		justify-content: center;
-		margin: 0;
-		text-align: center;
-	}
-
-	.qmo-wrap .qmo-masa-tablo .qmo-sil-btn {
-		grid-column: 1 / -1;
-	}
-
 	.qmo-wrap .qmo-form .button {
 		align-self: stretch;
 		text-align: center;
+	}
+}
+
+@media screen and (max-width: 480px) {
+	.qmo-wrap .qmo-masa-grid {
+		grid-template-columns: 1fr;
 	}
 }
 
@@ -283,8 +393,12 @@
 		min-height: 44px;
 	}
 
-	.qmo-wrap .qmo-masa-tablo .button,
+	.qmo-wrap .qmo-card-actions .button,
 	.qmo-wrap .qmo-form .button {
 		min-height: 44px;
+	}
+
+	.qmo-wrap .qmo-link-input {
+		font-size: 16px;
 	}
 }
