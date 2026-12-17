@@ -1409,6 +1409,15 @@ a.qrms-hub-links-more:focus {
 	color: #fff;
 }
 
+/* Pasif satır metni AA kontrastı korur (#8c8f94 zeminde ~3:1 kalıyordu). */
+.qrms-overview-list .qrms-overview-card-passive .qrms-hub-card-title {
+	color: #50575e;
+}
+
+.qrms-overview-list .qrms-overview-card-passive .qrms-hub-desc {
+	color: #646970;
+}
+
 .qrms-overview-list .qrms-overview-state-passive {
 	background: #f3e9d2;
 	box-shadow: none;

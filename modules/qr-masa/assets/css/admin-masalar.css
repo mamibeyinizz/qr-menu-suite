@@ -232,7 +232,18 @@
 
 .qmo-wrap .qmo-card .qmo-name-cell {
 	flex: 1 1 auto;
+	/* Uzun masa adı sağ üstteki #ID rozetinin altına girmesin. */
+	padding-inline: 44px;
 	text-align: center;
+}
+
+/* Düzenleme açıkken rozet gizlenir, form tam genişlik kullanır. */
+.qmo-wrap .qmo-card-head:has(.qmo-edit-form:not([hidden])) .qmo-card-id {
+	display: none;
+}
+
+.qmo-wrap .qmo-card-head:has(.qmo-edit-form:not([hidden])) .qmo-name-cell {
+	padding-inline: 0;
 }
 
 .qmo-wrap .qmo-card .qmo-name-display strong {

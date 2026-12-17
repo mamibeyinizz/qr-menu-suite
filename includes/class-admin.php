@@ -1779,7 +1779,7 @@ class QRMS_Admin {
 	 * @param bool     $has_shortcodes Kayıtlı kısa kod var mı?
 	 * @return array<int,array{title:string,desc:string,icon:string,accent:string,cards:array,total:int,active:int}>
 	 */
-	public static function build_overview_groups( array $active, $has_shortcodes ) {
+	public static function build_overview_groups( array $active, $has_shortcodes, $with_links = true ) {
 		$groups  = array();
 		$mapped  = array();
 		$modules = QRMS_Helpers::MODULE_SLUGS;
@@ -1835,7 +1835,9 @@ class QRMS_Admin {
 					'badge' => $is_active ? (string) apply_filters( 'qrms_module_overview_badge', '', $item ) : '',
 				);
 
-				if ( $is_active ) {
+				// Kompakt liste alt bağlantıları basmaz; hesaplamak (modüllerin
+				// kendi get_overview_links çağrıları) gereksiz iş olur.
+				if ( $is_active && $with_links ) {
 					$card = self::attach_overview_links( $card, $item );
 				}
 
@@ -1880,7 +1882,7 @@ class QRMS_Admin {
 					'state' => $is_active ? 'active' : 'passive',
 				);
 
-				if ( $is_active ) {
+				if ( $is_active && $with_links ) {
 					$card = self::attach_overview_links( $card, $slug );
 				}
 
@@ -2226,7 +2228,8 @@ class QRMS_Admin {
 		}
 
 		$active = QRMS_License_Client::get_active_modules();
-		$groups = self::build_overview_groups( $active, QRMS_Shortcodes::has_any() );
+		// Genel Bakış alt bağlantı basmaz (kompakt liste): üçüncü argüman false.
+		$groups = self::build_overview_groups( $active, QRMS_Shortcodes::has_any(), false );
 
 		$notice = '';
 		if ( empty( $active ) ) {
