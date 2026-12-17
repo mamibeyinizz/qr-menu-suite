@@ -2782,7 +2782,7 @@ qrms_test(
 		// Aktif kart bağlantı, pasif kart tıklanamaz kutu.
 		qrms_assert_contains( 'qrms-overview-card-active', $html, 'aktif kart' );
 		qrms_assert_contains( 'qrms-overview-card-passive', $html, 'pasif kart' );
-		qrms_assert_contains( 'Pasif', $html, 'pasif etiketi' );
+		qrms_assert_contains( 'Pakette yok', $html, 'pasif etiketi' );
 		qrms_assert_false(
 			false !== strpos( $html, 'page=qrms-module-qr-galeri' ),
 			'pasif modüle bağlantı verilmez'

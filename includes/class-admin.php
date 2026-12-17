@@ -1291,8 +1291,14 @@ class QRMS_Admin {
 			echo '</h2>';
 		}
 
-		echo '<div class="qrms-hub-grid">';
+		// Genel Bakış'ta modüller tek sütunlu kompakt liste olarak basılır:
+		// her satır doğrudan modülün ayar sayfasına gider, alt bağlantılar
+		// (links/more) bu ekranda basılmaz. Diğer hub'larda kart ızgarası aynen kalır.
+		echo '<div class="qrms-hub-grid' . ( $is_overview ? ' qrms-overview-list' : '' ) . '">';
 		foreach ( $group['cards'] as $card ) {
+			if ( $is_overview ) {
+				unset( $card['links'], $card['more'] );
+			}
 			self::render_hub_card( $card );
 		}
 		echo '</div>';
@@ -1418,8 +1424,12 @@ class QRMS_Admin {
 			</div>
 			<?php if ( 'active' === $state ) : ?>
 				<span class="qrms-overview-state qrms-overview-state-active"><?php esc_html_e( 'Aktif', 'qrms' ); ?></span>
+				<span class="qrms-overview-go" aria-hidden="true"><?php esc_html_e( 'Ayarlar ›', 'qrms' ); ?></span>
 			<?php elseif ( $is_passive ) : ?>
-				<span class="qrms-overview-state qrms-overview-state-passive"><?php esc_html_e( 'Pasif', 'qrms' ); ?></span>
+				<span class="qrms-overview-state qrms-overview-state-passive"><?php esc_html_e( 'Pakette yok', 'qrms' ); ?></span>
+			<?php elseif ( 'core' === $state ) : ?>
+				<span class="qrms-overview-state qrms-overview-state-core"><?php esc_html_e( 'Dahil', 'qrms' ); ?></span>
+				<span class="qrms-overview-go" aria-hidden="true"><?php esc_html_e( 'Ayarlar ›', 'qrms' ); ?></span>
 			<?php endif; ?>
 		<?php
 	}

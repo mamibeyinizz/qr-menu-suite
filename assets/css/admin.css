@@ -1314,6 +1314,124 @@ a.qrms-hub-links-more:focus {
 	pointer-events: none;
 }
 
+/* KOMPAKT MODÜL LİSTESİ — Genel Bakış
+   Kartlar tek sütunlu, satırları ince çizgiyle ayrılmış bir listeye döner:
+   ikon + ad + tek satır açıklama + durum + "Ayarlar". Pakette olmayan
+   modül soluk ve tıklanamaz kalır. Yalnızca .qrms-overview-list kapsamında. */
+
+.qrms-overview .qrms-hub-grid.qrms-overview-list {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 12px;
+	gap: 0;
+	grid-template-columns: 1fr;
+	overflow: hidden;
+}
+
+.qrms-overview-list .qrms-hub-card {
+	align-items: center;
+	align-self: stretch;
+	border: 0;
+	border-top: 1px solid #ececec;
+	border-radius: 0;
+	box-shadow: none;
+	gap: 12px;
+	min-height: 56px;
+	padding: 10px 14px;
+}
+
+.qrms-overview-list .qrms-hub-card:first-child {
+	border-top: 0;
+}
+
+.qrms-overview-list a.qrms-hub-card:hover,
+.qrms-overview-list a.qrms-hub-card:focus {
+	background: #fbfaf5;
+	border-color: #ececec;
+	box-shadow: none;
+}
+
+.qrms-overview-list .qrms-hub-icon {
+	background: var(--qrms-overview-group-accent, #2271b1);
+	border-radius: 9px;
+	color: #fff;
+	flex: 0 0 36px;
+	font-size: 19px;
+	height: 36px;
+	line-height: 36px;
+	text-align: center;
+	width: 36px;
+}
+
+.qrms-overview-list .qrms-hub-card-title {
+	font-size: 14.5px;
+}
+
+.qrms-overview-list .qrms-hub-desc {
+	margin-top: 1px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.qrms-overview-list .qrms-overview-state {
+	align-self: center;
+	margin-left: 0;
+}
+
+.qrms-overview-list .qrms-overview-go {
+	align-self: center;
+	background: #0d2b22;
+	border-radius: 9px;
+	color: #fff;
+	flex: 0 0 auto;
+	font-size: 13px;
+	font-weight: 600;
+	padding: 6px 14px;
+	white-space: nowrap;
+}
+
+.qrms-overview-list .qrms-overview-state-core {
+	background: #e6ecf5;
+	box-shadow: none;
+	color: #34507a;
+}
+
+.qrms-overview-list .qrms-overview-card-passive {
+	background: repeating-linear-gradient( 135deg, #faf8f2, #faf8f2 8px, #f5f2e9 8px, #f5f2e9 16px );
+	border-style: solid;
+}
+
+.qrms-overview-list .qrms-overview-card-passive .qrms-hub-icon {
+	background: #b9b8ae;
+	color: #fff;
+}
+
+.qrms-overview-list .qrms-overview-state-passive {
+	background: #f3e9d2;
+	box-shadow: none;
+	color: #8a5a12;
+}
+
+.qrms-overview-list .qrms-overview-state-passive::before {
+	content: "\f160";
+	font-family: dashicons;
+	font-size: 12px;
+	margin-right: 4px;
+	vertical-align: -1px;
+}
+
+@media screen and (max-width: 782px) {
+	.qrms-overview-list .qrms-overview-go {
+		display: none;
+	}
+
+	.qrms-overview-list .qrms-hub-card {
+		min-height: 56px;
+		padding: 10px 12px;
+	}
+}
+
 /* Tablet: iki sütun korunur, kart içi boşluk biraz kısılır (WP 1200px). */
 
 @media screen and (max-width: 1200px) {
