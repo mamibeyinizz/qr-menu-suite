@@ -186,7 +186,11 @@
 			'delete': { ikon: 'trash', metin: 'Kalıcı olarak sil', tehlike: true, onay: 'Seçili {n} ürün KALICI olarak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?' }
 		};
 
-		Array.prototype.forEach.call(secim.options, function (opt) {
+		var sira = ['rma_goster', 'rma_gizle', 'untrash', 'edit', 'trash', 'delete'];
+		Array.prototype.slice.call(secim.options).sort(function (a, b) {
+			var x = sira.indexOf(a.value), y = sira.indexOf(b.value);
+			return (x < 0 ? 99 : x) - (y < 0 ? 99 : y);
+		}).forEach(function (opt) {
 			if (opt.value === '-1') return;
 			var t = tanim[opt.value] || { ikon: 'yes', metin: opt.textContent.trim() };
 			var b = document.createElement('button');
