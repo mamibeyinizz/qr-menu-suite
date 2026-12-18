@@ -149,6 +149,12 @@ class Restaurant_Menu_Automation {
         add_action( 'manage_rma_menu_item_posts_custom_column',  [ $this, 'render_admin_columns' ], 10, 2 );
         add_filter( 'default_hidden_columns', [ $this, 'default_hidden_columns' ], 10, 2 );
         add_filter( 'display_post_states',    [ $this, 'urun_post_states' ], 10, 2 );
+        add_action( 'restrict_manage_posts',  [ $this, 'urun_filtre_alanlari' ] );
+        add_action( 'pre_get_posts',          [ $this, 'urun_filtre_sorgusu' ] );
+        add_filter( 'bulk_actions-edit-rma_menu_item',        [ $this, 'urun_toplu_islemler' ] );
+        add_filter( 'handle_bulk_actions-edit-rma_menu_item', [ $this, 'urun_toplu_islem_uygula' ], 10, 3 );
+        add_action( 'admin_notices',          [ $this, 'urun_liste_bildirimleri' ] );
+        add_filter( 'removable_query_args',   [ $this, 'urun_kaldirilacak_parametreler' ] );
         add_action( 'quick_edit_custom_box', [ $this, 'render_quick_edit_box' ], 10, 2 );
         add_action( 'add_inline_data',       [ $this, 'add_quick_edit_inline_data' ], 10, 2 );
         add_action( 'save_post_rma_menu_item', [ $this, 'save_quick_edit_fields' ] );

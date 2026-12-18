@@ -331,20 +331,29 @@
     }
 
     function bindListToggle(selector, action) {
-        $(selector).on('change', function () {
-            var isChecked = $(this).is(':checked') ? '1' : '0';
-            var postId = $(this).data('id');
+        // Delege bağlama: Hızlı Düzenle kaydı satırı yeniden basınca da çalışır.
+        $(document).on('change', selector, function () {
             var tog = $(this);
+            var isChecked = tog.is(':checked') ? '1' : '0';
+            var postId = tog.data('id');
+            var geriAl = function () {
+                tog.prop('checked', !tog.prop('checked'));
+                tog.trigger('rma:toggle', [{ action: action, ok: false }]);
+            };
+            tog.closest('label').attr('aria-busy', 'true');
             $.post(AJAX_URL, {
                 action: action,
                 id: postId,
                 status: isChecked,
                 security: NONCE
             }, function (r) {
-                if (!r.success) {
-                    alert('Hata!');
-                    tog.prop('checked', !tog.prop('checked'));
+                if (!r || !r.success) {
+                    geriAl();
+                    return;
                 }
+                tog.trigger('rma:toggle', [{ action: action, ok: true, on: isChecked === '1' }]);
+            }).fail(geriAl).always(function () {
+                tog.closest('label').removeAttr('aria-busy');
             });
         });
     }

@@ -1493,6 +1493,21 @@ trait RMA_Admin_Pages_Trait {
             }
             $this->enqueue_qa_list_assets( $qa_deps );
 
+            // Ürün listesi: tablo/kart düzeni, filtre paneli, işlem menüsü, toplu işlem çubuğu.
+            wp_enqueue_style(
+                'rma-urun-listesi',
+                RMA_PLUGIN_URL . 'assets/css/urun-listesi.css',
+                array( 'qa-list' ),
+                $this->asset_version( 'assets/css/urun-listesi.css' )
+            );
+            wp_enqueue_script(
+                'rma-urun-listesi',
+                RMA_PLUGIN_URL . 'assets/js/urun-listesi.js',
+                array( 'jquery' ),
+                $this->asset_version( 'assets/js/urun-listesi.js' ),
+                true
+            );
+
             // Hızlı Düzenle görsel seçici (wp.media) + satır açma kancası.
             wp_enqueue_media();
             $deps[] = 'inline-edit-post';
