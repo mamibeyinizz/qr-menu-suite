@@ -808,7 +808,23 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table {
 	--rma-kirmizi-zemin: #fdecea;
 }
 
-/* Sütun genişlikleri */
+/* Sütun genişlikleri + dikey ortalama (WP çekirdeği üste hizalar) */
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table tbody tr.iedit > td,
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table tbody tr.iedit > th {
+	vertical-align: middle;
+}
+
+@media screen and (min-width: 783px) {
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-title {
+		min-width: 220px;
+		width: 32%;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-taxonomy-rma_category {
+		width: 130px;
+	}
+}
+
 body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_thumb {
 	padding-left: 4px;
 	padding-right: 4px;
@@ -1175,7 +1191,11 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr:has(td.column-rma_
 
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit td.column-primary ~ td:not(.hidden),
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit td.column-rma_thumb:not(.hidden) {
-		display: block;
+		display: block !important;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit td.column-rma_etiket:has(.rma-price-cell--bos) {
+		display: none !important;
 	}
 
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .toggle-row {
