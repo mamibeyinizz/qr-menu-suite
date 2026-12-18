@@ -221,12 +221,25 @@
 			return tablo.querySelectorAll('tbody .check-column input[type="checkbox"]:checked').length;
 		};
 
+		// Çubuk ekranın altına sabit; yatayda tablonun genişliğini izler
+		// (panel kabuğunun taşma ayarı sticky'yi etkisiz bırakıyordu).
+		var hizala = function () {
+			if (cubuk.hidden) return;
+			var r = tablo.getBoundingClientRect();
+			var sol = Math.max(r.left, 8);
+			var gen = Math.min(r.right, window.innerWidth - 8) - sol;
+			cubuk.style.left = sol + 'px';
+			cubuk.style.width = gen + 'px';
+		};
+
 		var guncelle = function () {
 			var n = seciliSayi();
 			cubuk.hidden = n === 0;
 			sayac.textContent = n + ' ürün seçildi';
 			document.body.classList.toggle('rma-secim-var', n > 0);
+			hizala();
 		};
+		window.addEventListener('resize', hizala);
 
 		// Çekirdek "tümünü seç" kutuları change olayı üretmez; tıklamadan sonra sayılır.
 		tablo.addEventListener('click', function (e) {

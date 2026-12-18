@@ -557,10 +557,15 @@ body.post-type-rma_menu_item.qa-list-screen .rma-toplu {
 	color: #fff;
 	display: flex;
 	gap: 12px;
-	margin: 12px 0;
+	margin: 0;
 	padding: 10px 12px;
-	position: sticky;
-	z-index: 30;
+	position: fixed;
+	z-index: 9990;
+}
+
+/* Sabit çubuk son kartın üstünü örtmesin. */
+body.rma-secim-var.post-type-rma_menu_item.qa-list-screen form#posts-filter {
+	padding-bottom: 88px;
 }
 
 body.post-type-rma_menu_item.qa-list-screen .rma-toplu[hidden] {
