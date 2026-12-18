@@ -296,10 +296,10 @@ trait RMA_Admin_Columns_Trait {
 
         echo '<div class="rma-islemler">';
         echo '<a class="rma-islem rma-islem--duzenle" href="' . esc_url( (string) $duzenle ) . '" title="Düzenle"><span class="dashicons dashicons-edit" aria-hidden="true"></span><span class="rma-islem-txt">Düzenle</span></a>';
-        echo '<button type="button" class="button-link editinline rma-islem rma-islem--hizli" title="Hızlı düzenle" aria-expanded="false"><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span><span class="rma-islem-txt">Hızlı</span></button>';
-        echo '<a class="rma-islem rma-islem--cogalt" href="' . esc_url( $cogalt ) . '" title="Bu ürünü çoğalt"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span><span class="rma-islem-txt">Kopyala</span></a>';
+        echo '<button type="button" class="button-link editinline rma-islem rma-islem--hizli" title="Hızlı düzenle" aria-label="Hızlı düzenle" aria-expanded="false"><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span><span class="rma-islem-txt">Hızlı</span></button>';
+        echo '<a class="rma-islem rma-islem--cogalt" href="' . esc_url( $cogalt ) . '" title="Bu ürünü çoğalt" aria-label="Kopyala"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span><span class="rma-islem-txt">Kopyala</span></a>';
         if ( $cop ) {
-            echo '<a class="rma-islem rma-islem--cop submitdelete" href="' . esc_url( $cop ) . '" title="Çöpe at"><span class="dashicons dashicons-trash" aria-hidden="true"></span><span class="rma-islem-txt">Çöpe at</span></a>';
+            echo '<a class="rma-islem rma-islem--cop submitdelete" href="' . esc_url( $cop ) . '" title="Çöpe at" aria-label="Çöpe at"><span class="dashicons dashicons-trash" aria-hidden="true"></span><span class="rma-islem-txt">Çöpe at</span></a>';
         }
         echo '</div>';
     }

@@ -1038,8 +1038,19 @@ body.post-type-rma_menu_item.qa-list-screen .column-rma_tukendi .rma-switch inpu
 body.post-type-rma_menu_item.qa-list-screen .rma-islemler {
 	align-items: center;
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	gap: 6px;
+}
+
+/* Yalnızca "Düzenle" metinli; diğerleri ikon (başlık/aria ile adlandırılı). */
+body.post-type-rma_menu_item.qa-list-screen .rma-islem:not(.rma-islem--duzenle) {
+	min-width: 36px;
+	padding: 0;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-islem:not(.rma-islem--duzenle) .rma-islem-txt {
+	clip: rect(0, 0, 0, 0);
+	position: absolute;
 }
 
 body.post-type-rma_menu_item.qa-list-screen .rma-islem {
