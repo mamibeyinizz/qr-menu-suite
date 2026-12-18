@@ -1141,27 +1141,6 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr:has(td.column-rma_
 	}
 }
 
-/* Tablet (783–1180 px): etiketler gizlenir, işlem butonları yalnızca ikon. */
-@media screen and (min-width: 783px) and (max-width: 1180px) {
-	body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_etiket {
-		display: none;
-	}
-
-	body.post-type-rma_menu_item.qa-list-screen .rma-islem-txt {
-		clip: rect(0, 0, 0, 0);
-		position: absolute;
-	}
-
-	body.post-type-rma_menu_item.qa-list-screen .rma-islem {
-		min-width: 40px;
-		padding: 0;
-	}
-
-	body.post-type-rma_menu_item.qa-list-screen .rma-islemler {
-		flex-wrap: nowrap;
-	}
-}
-
 @media (pointer: coarse) {
 	body.post-type-rma_menu_item.qa-list-screen .rma-islem {
 		min-height: 44px;
@@ -1178,20 +1157,85 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr:has(td.column-rma_
 	}
 }
 
-/* Telefon (≤ 782 px): her ürün bir kart. WP'nin gizlediği sütunlar açılır. */
-@media screen and (max-width: 782px) {
+/* Tablet + telefon (≤ 1180 px): her ürün bir kart. Tablette 2 sütun, telefonda 1.
+   Masaüstü tablosu bu genişlikte İşlemler sütununu kesiyordu. */
+@media screen and (max-width: 1180px) {
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table {
+		background: transparent;
+		border: 0;
+		box-shadow: none;
+		display: block;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tbody {
+		display: grid;
+		gap: 12px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		width: 100%;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.inline-edit-row,
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.no-items {
+		grid-column: 1 / -1;
+	}
+
+	/* Başlık satırı: yalnızca "Tümünü seç". */
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table thead {
+		display: block;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table thead tr {
+		align-items: center;
+		background: #fff;
+		border: 1px solid var(--qrms-rm-border, rgba(13, 43, 34, 0.12));
+		border-radius: 12px;
+		display: flex;
+		margin-bottom: 12px;
+		min-height: 48px;
+		padding: 0 14px;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table thead tr > :not(.check-column) {
+		display: none;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table thead .check-column {
+		align-items: center;
+		display: flex;
+		gap: 10px;
+		padding: 0;
+		position: static;
+		text-align: left;
+		width: auto;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table thead .check-column::after {
+		color: var(--qrms-rm-forest-mid, #173226);
+		content: "Tümünü seç";
+		font-size: 14px;
+		font-weight: 600;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table thead .check-column label {
+		position: static;
+	}
+
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit {
 		align-items: center;
-		border-bottom: 1px solid rgba(13, 43, 34, 0.1);
+		background: #fff;
+		border: 1px solid var(--qrms-rm-border, rgba(13, 43, 34, 0.12));
+		border-radius: 12px;
+		box-shadow: var(--qrms-rm-shadow, 0 1px 2px rgba(13, 43, 34, 0.06));
 		display: grid;
-		gap: 4px 10px;
+		gap: 6px 12px;
 		grid-template-areas:
-			"cb thumb title title title"
-			"cb thumb cat cat price"
-			". etiket etiket etiket etiket"
-			". status tukendi islem islem";
-		grid-template-columns: 36px 72px 44px minmax(0, 1fr) auto;
+			"thumb title title title"
+			"thumb cat cat price"
+			"etiket etiket etiket etiket"
+			"status tukendi islem islem";
+		grid-template-columns: 72px 44px minmax(0, 1fr) auto;
 		padding: 12px;
+		position: relative;
 	}
 
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit > * {
@@ -1215,31 +1259,49 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr:has(td.column-rma_
 		display: none !important;
 	}
 
-	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .toggle-row {
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .toggle-row,
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-date {
 		display: none !important;
 	}
 
-	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .check-column { grid-area: cb; }
-	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_thumb { grid-area: thumb; }
-	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-title { grid-area: title; padding-right: 0; }
-	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-taxonomy-rma_category { grid-area: cat; font-size: 13px; }
+	/* Seçim kutusu görselin sol üst köşesinde. */
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .check-column {
+		align-items: center;
+		background: rgba(255, 255, 255, 0.92);
+		border-radius: 6px;
+		display: flex;
+		height: 26px;
+		justify-content: center;
+		left: 16px;
+		position: absolute;
+		top: 16px;
+		width: 26px;
+		z-index: 2;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .check-column input[type="checkbox"] {
+		margin: 0;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_thumb { grid-area: thumb; align-self: start; }
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-title { grid-area: title; min-width: 0; padding-right: 0; }
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-taxonomy-rma_category { grid-area: cat; color: var(--qrms-rm-ink-muted, rgba(13, 43, 34, 0.62)); font-size: 13px; text-align: left; }
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_price { grid-area: price; text-align: right; }
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_etiket { grid-area: etiket; }
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_status { grid-area: status; text-align: left; }
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_tukendi { grid-area: tukendi; text-align: left; }
-	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_islem { grid-area: islem; justify-self: end; width: auto; }
-	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-date { display: none !important; }
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_islem { grid-area: islem; justify-self: end; }
 
-	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .rma-islem-txt {
-		clip: rect(0, 0, 0, 0);
-		position: absolute;
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-title .row-title {
+		font-size: 16px !important;
+		line-height: 1.3;
+		min-height: 0;
 	}
 
-	body.post-type-rma_menu_item.qa-list-screen .rma-islem,
-	body.post-type-rma_menu_item.qa-list-screen .rma-islem:not(.rma-islem--duzenle) {
-		min-height: 44px;
-		min-width: 40px;
-		padding: 0;
+	body.post-type-rma_menu_item.qa-list-screen .rma-urun-thumb-link,
+	body.post-type-rma_menu_item.qa-list-screen .rma-urun-thumb {
+		height: 72px;
+		width: 72px;
 	}
 
 	body.post-type-rma_menu_item.qa-list-screen .rma-islemler {
@@ -1248,9 +1310,37 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr:has(td.column-rma_
 		justify-content: flex-end;
 	}
 
-	body.post-type-rma_menu_item.qa-list-screen .rma-urun-thumb-link,
-	body.post-type-rma_menu_item.qa-list-screen .rma-urun-thumb {
-		height: 64px;
-		width: 64px;
+	body.post-type-rma_menu_item.qa-list-screen .rma-islem,
+	body.post-type-rma_menu_item.qa-list-screen .rma-islem:not(.rma-islem--duzenle) {
+		min-height: 44px;
+		min-width: 40px;
+		padding: 0;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tbody {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* Sayfalama: tek satır, "1 / 3" bölünmez. */
+	body.post-type-rma_menu_item.qa-list-screen .tablenav .tablenav-pages .pagination-links {
+		align-items: center;
+		display: flex;
+		flex-wrap: nowrap;
+		gap: 4px;
+		justify-content: flex-end;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .tablenav .tablenav-pages .paging-input {
+		align-items: center;
+		display: inline-flex;
+		gap: 4px;
+		white-space: nowrap;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .tablenav .tablenav-pages .current-page {
+		min-height: 44px;
+		width: 52px;
 	}
 }
