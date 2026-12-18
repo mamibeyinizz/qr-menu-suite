@@ -838,7 +838,13 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_price {
 }
 
 body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_etiket {
-	width: 220px;
+	min-width: 200px;
+	width: 240px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_price .rma-price-cell {
+	display: block;
+	line-height: 1.4;
 }
 
 body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_status,
@@ -1189,7 +1195,7 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr:has(td.column-rma_
 		display: none !important;
 	}
 
-	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit td.column-primary ~ td:not(.hidden),
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-primary ~ td:not(.hidden),
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit td.column-rma_thumb:not(.hidden) {
 		display: block !important;
 	}
