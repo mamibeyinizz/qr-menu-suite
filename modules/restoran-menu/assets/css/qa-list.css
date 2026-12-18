@@ -791,3 +791,411 @@ body.qa-list-screen.edit-tags-php .wrap > form.search-form p.search-box {
 		grid-template-columns: minmax(0, 1fr) auto;
 	}
 }
+
+/* =====================================================================
+   ÜRÜN LİSTESİ — zengin satır (görsel · ad+açıklama · kategori · fiyat ·
+   etiket · durum · stok · işlem)
+
+   Yalnızca edit.php?post_type=rma_menu_item. Çekirdek markup, AJAX
+   anahtarları (.rma-toggle-status / .rma-toggle-tukendi) ve Hızlı Düzenle
+   (.editinline) aynen çalışır; burada yalnızca görünüm vardır.
+===================================================================== */
+
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table {
+	--rma-yesil: #1a7f45;
+	--rma-yesil-zemin: #e6f4ea;
+	--rma-kirmizi: #b42318;
+	--rma-kirmizi-zemin: #fdecea;
+}
+
+/* Sütun genişlikleri */
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_thumb {
+	padding-left: 4px;
+	padding-right: 4px;
+	width: 72px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_price {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	width: 96px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_etiket {
+	width: 220px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_status,
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_tukendi {
+	width: 84px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_islem {
+	width: 1%;
+	white-space: nowrap;
+}
+
+/* Görsel */
+body.post-type-rma_menu_item.qa-list-screen .rma-urun-thumb-link {
+	display: block;
+	height: 56px;
+	width: 56px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-urun-thumb {
+	background: #f0f0f1;
+	border: 1px solid rgba(13, 43, 34, 0.1);
+	border-radius: 10px;
+	box-sizing: border-box;
+	display: block;
+	height: 56px;
+	object-fit: cover;
+	width: 56px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-urun-thumb--bos {
+	align-items: center;
+	color: #8c8f94;
+	display: flex;
+	font-size: 24px;
+	justify-content: center;
+}
+
+/* Başlık sütunu: ad + "Tükendi" rozeti + açıklama. WP durum ayracını (" — ")
+   metin düğümü olarak basar; strong font-size:0 ile ayracı görünmez yapar,
+   çocuk öğeler boyutu geri alır. */
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-title > strong {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0;
+	gap: 2px 8px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-title > strong .post-state {
+	font-size: var(--qa-fs-yardim, 13px);
+	font-weight: 400;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-title > strong > .row-title {
+	min-height: 0;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-urun-desc {
+	color: var(--qrms-rm-ink-muted, rgba(13, 43, 34, 0.62));
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-height: 1.4;
+	overflow: hidden;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-title > strong > .post-state:has(.rma-urun-desc) {
+	flex-basis: 100%;
+}
+
+/* Rozet / hap */
+body.post-type-rma_menu_item.qa-list-screen .rma-pill {
+	border-radius: 999px;
+	display: inline-block;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1;
+	padding: 4px 8px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-pill--tukendi {
+	background: var(--rma-kirmizi-zemin);
+	color: var(--rma-kirmizi);
+}
+
+/* Fiyat */
+body.post-type-rma_menu_item.qa-list-screen .rma-price-cell {
+	color: var(--qrms-rm-forest, #0d2b22);
+	font-size: var(--qa-fs-govde, 15px);
+	font-weight: 700;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-price-cell--bos {
+	color: #8c8f94;
+}
+
+/* Etiket çipleri */
+body.post-type-rma_menu_item.qa-list-screen .rma-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-chip {
+	background: var(--qrms-rm-offwhite, #f4f1e8);
+	border: 1px solid rgba(13, 43, 34, 0.12);
+	border-radius: 999px;
+	color: var(--qrms-rm-forest-mid, #173226);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	padding: 4px 8px;
+	white-space: nowrap;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-chip--renkli {
+	border-color: var(--rma-chip-renk);
+	box-shadow: inset 3px 0 0 var(--rma-chip-renk);
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-chip--daha {
+	background: #fff;
+}
+
+/* Göster/Gizle → "Aktif / Gizli" hapı (aynı checkbox, yalnızca görünüm) */
+body.post-type-rma_menu_item.qa-list-screen .column-rma_status .rma-switch {
+	display: inline-block;
+	height: 32px;
+	margin: 0;
+	width: 68px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .column-rma_status .rma-slider {
+	align-items: center;
+	background: #f0f0f1;
+	border-radius: 999px;
+	bottom: 0;
+	color: #50575e;
+	display: flex;
+	font-size: 12px;
+	font-weight: 700;
+	justify-content: center;
+	top: 0;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .column-rma_status .rma-slider::before {
+	display: none;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .column-rma_status .rma-slider::after {
+	content: "Gizli";
+}
+
+body.post-type-rma_menu_item.qa-list-screen .column-rma_status .rma-switch input:checked + .rma-slider {
+	background: var(--rma-yesil-zemin);
+	color: var(--rma-yesil);
+}
+
+body.post-type-rma_menu_item.qa-list-screen .column-rma_status .rma-switch input:checked + .rma-slider::after {
+	content: "Aktif";
+}
+
+/* Tükendi → stok ikon butonu (✓ stokta / ✕ tükendi) */
+body.post-type-rma_menu_item.qa-list-screen .column-rma_tukendi .rma-switch {
+	display: inline-block;
+	height: 36px;
+	margin: 0;
+	width: 36px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .column-rma_tukendi .rma-slider {
+	align-items: center;
+	background: var(--rma-yesil-zemin);
+	border: 1px solid rgba(26, 127, 69, 0.35);
+	border-radius: 8px;
+	bottom: 0;
+	box-sizing: border-box;
+	color: var(--rma-yesil);
+	display: flex;
+	font-size: 16px;
+	font-weight: 700;
+	justify-content: center;
+	top: 0;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .column-rma_tukendi .rma-slider::before {
+	display: none;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .column-rma_tukendi .rma-slider::after {
+	content: "\2713";
+}
+
+body.post-type-rma_menu_item.qa-list-screen .column-rma_tukendi .rma-switch input:checked + .rma-slider {
+	background: var(--rma-kirmizi-zemin);
+	border-color: rgba(180, 35, 24, 0.4);
+	color: var(--rma-kirmizi);
+}
+
+body.post-type-rma_menu_item.qa-list-screen .column-rma_tukendi .rma-switch input:checked + .rma-slider::after {
+	content: "\2715";
+}
+
+body.post-type-rma_menu_item.qa-list-screen .column-rma_status .rma-switch input:focus-visible + .rma-slider,
+body.post-type-rma_menu_item.qa-list-screen .column-rma_tukendi .rma-switch input:focus-visible + .rma-slider {
+	outline: 2px solid var(--qrms-rm-gold, #c9a84c);
+	outline-offset: 2px;
+}
+
+/* İşlem butonları */
+body.post-type-rma_menu_item.qa-list-screen .rma-islemler {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-islem {
+	align-items: center;
+	background: #fff;
+	border: 1px solid var(--qrms-rm-border, rgba(13, 43, 34, 0.12));
+	border-radius: 8px;
+	box-sizing: border-box;
+	color: var(--qrms-rm-forest-mid, #173226);
+	cursor: pointer;
+	display: inline-flex;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 700;
+	gap: 4px;
+	justify-content: center;
+	line-height: 1;
+	min-height: 36px;
+	padding: 0 10px;
+	text-decoration: none;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-islem .dashicons {
+	font-size: 16px;
+	height: 16px;
+	width: 16px;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-islem:hover,
+body.post-type-rma_menu_item.qa-list-screen .rma-islem:focus {
+	background: var(--qrms-rm-offwhite, #f4f1e8);
+	border-color: rgba(201, 168, 76, 0.55);
+	color: var(--qrms-rm-forest, #0d2b22);
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-islem--cop {
+	color: var(--rma-kirmizi);
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-islem--cop:hover,
+body.post-type-rma_menu_item.qa-list-screen .rma-islem--cop:focus {
+	background: var(--rma-kirmizi-zemin);
+	border-color: rgba(180, 35, 24, 0.4);
+	color: var(--rma-kirmizi);
+}
+
+/* Görünür işlem butonları varken hover satır eylemleri gereksiz (DOM'da kalır). */
+body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr:has(td.column-rma_islem:not(.hidden) .rma-islemler) .row-actions {
+	display: none;
+}
+
+@media screen and (min-width: 783px) {
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr:has(td.column-rma_islem:not(.hidden) .rma-islemler) .column-title {
+		padding-right: 14px;
+	}
+}
+
+/* Tablet (783–1180 px): etiketler gizlenir, işlem butonları yalnızca ikon. */
+@media screen and (min-width: 783px) and (max-width: 1180px) {
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_etiket {
+		display: none;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .rma-islem-txt {
+		clip: rect(0, 0, 0, 0);
+		position: absolute;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .rma-islem {
+		min-width: 40px;
+		padding: 0;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .rma-islemler {
+		flex-wrap: nowrap;
+	}
+}
+
+@media (pointer: coarse) {
+	body.post-type-rma_menu_item.qa-list-screen .rma-islem {
+		min-height: 44px;
+		min-width: 44px;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .column-rma_tukendi .rma-switch {
+		height: 44px;
+		width: 44px;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .column-rma_status .rma-switch {
+		height: 44px;
+	}
+}
+
+/* Telefon (≤ 782 px): her ürün bir kart. WP'nin gizlediği sütunlar açılır. */
+@media screen and (max-width: 782px) {
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit {
+		align-items: center;
+		border-bottom: 1px solid rgba(13, 43, 34, 0.1);
+		display: grid;
+		gap: 4px 10px;
+		grid-template-areas:
+			"cb thumb title title"
+			"cb thumb cat price"
+			". etiket etiket etiket"
+			". status tukendi islem";
+		grid-template-columns: 36px 64px minmax(0, 1fr) auto;
+		padding: 12px;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit > * {
+		border: 0;
+		box-sizing: border-box;
+		min-width: 0;
+		padding: 0;
+		width: auto;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit td:not(.hidden)::before {
+		display: none !important;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit td.column-primary ~ td:not(.hidden),
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit td.column-rma_thumb:not(.hidden) {
+		display: block;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .toggle-row {
+		display: none !important;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .check-column { grid-area: cb; }
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_thumb { grid-area: thumb; }
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-title { grid-area: title; padding-right: 0; }
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-taxonomy-rma_category { grid-area: cat; font-size: 13px; }
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_price { grid-area: price; text-align: right; }
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_etiket { grid-area: etiket; }
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_status { grid-area: status; text-align: left; }
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_tukendi { grid-area: tukendi; text-align: left; }
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-rma_islem { grid-area: islem; justify-self: end; width: auto; }
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .column-date { display: none !important; }
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit .rma-islem-txt {
+		clip: rect(0, 0, 0, 0);
+		position: absolute;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .rma-islem {
+		min-height: 44px;
+		min-width: 44px;
+		padding: 0;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .rma-urun-thumb-link,
+	body.post-type-rma_menu_item.qa-list-screen .rma-urun-thumb {
+		height: 64px;
+		width: 64px;
+	}
+}

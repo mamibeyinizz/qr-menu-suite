@@ -7,13 +7,75 @@ trait RMA_Admin_Columns_Trait {
     public function add_admin_columns( $columns ) {
         $new = [];
         foreach ( $columns as $key => $title ) {
+            if ( $key === 'title' ) {
+                $new['rma_thumb'] = 'Görsel';
+            }
             $new[ $key ] = $title;
             if ( $key === 'title' ) {
                 $new['rma_status']  = 'Göster/Gizle';
                 $new['rma_tukendi'] = 'Tükendi';
             }
         }
-        return $new;
+
+        // Okuma sırası: görsel · ad · kategori · fiyat · etiket · durum · stok · işlem.
+        // Sütun anahtarları değişmez; yalnızca sıra. Tanınmayan (başka eklenti)
+        // sütunlar sona, tarih'in önüne kalır.
+        $new['rma_price'] = 'Fiyat';
+        $new['rma_etiket'] = 'Etiketler';
+        $new['rma_islem']  = 'İşlemler';
+
+        $sira   = [ 'cb', 'rma_thumb', 'title', 'taxonomy-rma_category', 'rma_price', 'rma_etiket', 'rma_status', 'rma_tukendi', 'rma_islem' ];
+        $sirali = [];
+        foreach ( $sira as $anahtar ) {
+            if ( isset( $new[ $anahtar ] ) ) {
+                $sirali[ $anahtar ] = $new[ $anahtar ];
+                unset( $new[ $anahtar ] );
+            }
+        }
+        return $sirali + $new;
+    }
+
+    /**
+     * Tarih sütunu varsayılan gizli (kullanıcı Ekran Seçenekleri'nden açabilir;
+     * daha önce tercih kaydetmiş kullanıcılar etkilenmez).
+     *
+     * @param string[]  $hidden Gizli sütunlar.
+     * @param WP_Screen $screen Ekran.
+     * @return string[]
+     */
+    public function default_hidden_columns( $hidden, $screen ) {
+        if ( $screen && 'edit-rma_menu_item' === $screen->id ) {
+            $hidden[] = 'date';
+        }
+        return $hidden;
+    }
+
+    /**
+     * Başlık sütununa "Tükendi" rozeti ve kısa açıklama ekler.
+     * Başlık sütununun kendisine ve Hızlı Düzenle verisine dokunulmaz.
+     *
+     * @param string[] $states Yazı durumları.
+     * @param WP_Post  $post   Satır yazısı.
+     * @return string[]
+     */
+    public function urun_post_states( $states, $post ) {
+        if ( ! $post || 'rma_menu_item' !== $post->post_type ) {
+            return $states;
+        }
+
+        if ( class_exists( 'RMA_Tukendi' ) && RMA_Tukendi::urun_tukendi( $post->ID ) ) {
+            $states['rma_tukendi'] = '<span class="rma-pill rma-pill--tukendi">Tükendi</span>';
+        }
+
+        $aciklama = trim( (string) $post->post_excerpt );
+        if ( '' === $aciklama ) {
+            $aciklama = trim( wp_strip_all_tags( strip_shortcodes( (string) $post->post_content ) ) );
+        }
+        if ( '' !== $aciklama ) {
+            $states['rma_aciklama'] = '<span class="rma-urun-desc">' . esc_html( wp_trim_words( $aciklama, 14, '…' ) ) . '</span>';
+        }
+
+        return $states;
     }
 
     /**
@@ -94,23 +156,152 @@ trait RMA_Admin_Columns_Trait {
     }
 
     public function render_admin_columns( $column, $post_id ) {
+        $post_id = (int) $post_id;
+
+        if ( $column === 'rma_thumb' ) {
+            $this->render_thumb_cell( $post_id );
+        }
+
+        if ( $column === 'rma_price' ) {
+            $ham = trim( (string) get_post_meta( $post_id, 'rma_price', true ) );
+            if ( '' === $ham ) {
+                $ham = trim( (string) get_post_meta( $post_id, '_qmo_kombin_fiyat', true ) );
+            }
+            if ( '' === $ham ) {
+                echo '<span class="rma-price-cell rma-price-cell--bos" aria-label="Fiyat yok">—</span>';
+            } else {
+                $yazi = class_exists( 'RMA_Kampanya' ) ? RMA_Kampanya::fiyat_yazi( $ham ) : $ham . ' ₺';
+                echo '<span class="rma-price-cell">' . esc_html( $yazi ) . '</span>';
+            }
+        }
+
+        if ( $column === 'rma_etiket' ) {
+            $this->render_etiket_cell( $post_id );
+        }
+
+        if ( $column === 'rma_islem' ) {
+            $this->render_islem_cell( $post_id );
+        }
+
         if ( $column === 'rma_status' ) {
             $status  = get_post_meta( $post_id, 'rma_active', true );
             if ( $status === '' ) $status = '1';
             $checked = $status === '1' ? 'checked' : '';
-            echo "<label class='rma-switch'>
-                    <input type='checkbox' class='rma-toggle-status' data-id='{$post_id}' {$checked}>
+            echo "<label class='rma-switch' title='Menüde göster / gizle'>
+                    <input type='checkbox' class='rma-toggle-status' data-id='{$post_id}' aria-label='Menüde göster' {$checked}>
                     <span class='rma-slider round'></span>
                   </label>";
         }
 
         if ( $column === 'rma_tukendi' ) {
             $checked = RMA_Tukendi::urun_tukendi( $post_id ) ? 'checked' : '';
-            echo "<label class='rma-switch rma-switch-tukendi'>
-                    <input type='checkbox' class='rma-toggle-tukendi' data-id='{$post_id}' {$checked}>
+            echo "<label class='rma-switch rma-switch-tukendi' title='Tükendi olarak işaretle'>
+                    <input type='checkbox' class='rma-toggle-tukendi' data-id='{$post_id}' aria-label='Tükendi' {$checked}>
                     <span class='rma-slider round'></span>
                   </label>";
         }
+    }
+
+    /**
+     * Ürün görseli (150 px küçük resim). Sayfadaki tüm görseller ilk satırda
+     * tek seferde önbelleğe alınır; satır başına ek sorgu atılmaz.
+     */
+    private function render_thumb_cell( $post_id ) {
+        static $hazir = false;
+        if ( ! $hazir ) {
+            $hazir = true;
+            global $wp_query;
+            if ( $wp_query instanceof WP_Query && function_exists( 'update_post_thumbnail_cache' ) ) {
+                update_post_thumbnail_cache( $wp_query );
+            }
+        }
+
+        $thumb_id = (int) get_post_thumbnail_id( $post_id );
+        $url      = get_edit_post_link( $post_id );
+        $img      = $thumb_id
+            ? wp_get_attachment_image( $thumb_id, 'thumbnail', false, [ 'class' => 'rma-urun-thumb', 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ] )
+            : '';
+        if ( '' === $img ) {
+            $img = '<span class="rma-urun-thumb rma-urun-thumb--bos dashicons dashicons-format-image" aria-hidden="true"></span>';
+        }
+
+        echo '<a class="rma-urun-thumb-link" href="' . esc_url( (string) $url ) . '" tabindex="-1" aria-hidden="true">' . $img . '</a>';
+    }
+
+    /**
+     * Etiketler: beslenme/rozet filtreleri, acılık ve özel rozetler. En fazla 4 çip.
+     */
+    private function render_etiket_cell( $post_id ) {
+        $cipler = [];
+
+        $etiketler = [
+            'rma_is_vegan'          => 'Vegan',
+            'rma_is_vegetarian'     => 'Vejetaryen',
+            'rma_is_gluten_free'    => 'Glutensiz',
+            'rma_is_sugar_free'     => 'Şekersiz',
+            'rma_badge_popular'     => 'Popüler',
+            'rma_badge_new'         => 'Yeni',
+            'rma_badge_recommended' => 'Önerilen',
+            'rma_badge_discount'    => 'İndirimli',
+        ];
+        foreach ( $etiketler as $meta => $ad ) {
+            if ( '1' === (string) get_post_meta( $post_id, $meta, true ) ) {
+                $cipler[] = [ $ad, '' ];
+            }
+        }
+
+        if ( class_exists( 'RMA_Filtre' ) ) {
+            $aci = (int) get_post_meta( $post_id, RMA_Filtre::META_ACI, true );
+            $lv  = RMA_Filtre::aci_seviyeleri();
+            if ( $aci > 0 && isset( $lv[ $aci ] ) ) {
+                $cipler[] = [ $lv[ $aci ], '' ];
+            }
+        }
+
+        if ( class_exists( 'RMA_Ozel_Rozet' ) ) {
+            foreach ( RMA_Ozel_Rozet::urun_rozetleri( $post_id ) as $rozet ) {
+                $cipler[] = [ trim( $rozet['ikon'] . ' ' . $rozet['ad'] ), (string) $rozet['renk'] ];
+            }
+        }
+
+        if ( ! $cipler ) {
+            echo '<span class="rma-price-cell--bos" aria-label="Etiket yok">—</span>';
+            return;
+        }
+
+        $toplam = count( $cipler );
+        echo '<span class="rma-chips">';
+        foreach ( array_slice( $cipler, 0, 4 ) as $cip ) {
+            $stil = preg_match( '/^#[0-9a-fA-F]{3,6}$/', $cip[1] ) ? ' style="--rma-chip-renk:' . esc_attr( $cip[1] ) . '"' : '';
+            echo '<span class="rma-chip' . ( $stil ? ' rma-chip--renkli' : '' ) . '"' . $stil . '>' . esc_html( $cip[0] ) . '</span>';
+        }
+        if ( $toplam > 4 ) {
+            echo '<span class="rma-chip rma-chip--daha">+' . (int) ( $toplam - 4 ) . '</span>';
+        }
+        echo '</span>';
+    }
+
+    /**
+     * Görünür işlem butonları (hover gerektirmez; tablet/telefonda erişilebilir).
+     * Adresler ve nonce'lar satır eylemleriyle aynıdır; "Sil" çöpe taşır.
+     */
+    private function render_islem_cell( $post_id ) {
+        if ( 'trash' === get_post_status( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+            return; // Çöp görünümü: çekirdeğin Geri Yükle / Kalıcı Sil eylemleri kalır.
+        }
+
+        $duzenle = get_edit_post_link( $post_id );
+        $cop     = current_user_can( 'delete_post', $post_id ) ? get_delete_post_link( $post_id ) : '';
+        $cogalt  = admin_url( 'admin.php?action=rma_duplicate_post&post=' . $post_id . '&nonce=' . wp_create_nonce( 'rma_duplicate_post_' . $post_id ) );
+
+        echo '<div class="rma-islemler">';
+        echo '<a class="rma-islem rma-islem--duzenle" href="' . esc_url( (string) $duzenle ) . '" title="Düzenle"><span class="dashicons dashicons-edit" aria-hidden="true"></span><span class="rma-islem-txt">Düzenle</span></a>';
+        echo '<button type="button" class="button-link editinline rma-islem rma-islem--hizli" title="Hızlı düzenle" aria-expanded="false"><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span><span class="rma-islem-txt">Hızlı</span></button>';
+        echo '<a class="rma-islem rma-islem--cogalt" href="' . esc_url( $cogalt ) . '" title="Bu ürünü çoğalt"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span><span class="rma-islem-txt">Kopyala</span></a>';
+        if ( $cop ) {
+            echo '<a class="rma-islem rma-islem--cop submitdelete" href="' . esc_url( $cop ) . '" title="Çöpe at"><span class="dashicons dashicons-trash" aria-hidden="true"></span><span class="rma-islem-txt">Çöpe at</span></a>';
+        }
+        echo '</div>';
     }
 
     /* -----------------------------------------------------------------
