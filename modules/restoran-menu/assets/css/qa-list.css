@@ -838,8 +838,8 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_price {
 }
 
 body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_etiket {
-	min-width: 200px;
-	width: 240px;
+	min-width: 180px;
+	width: 220px;
 }
 
 body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-rma_price .rma-price-cell {
@@ -1064,15 +1064,26 @@ body.post-type-rma_menu_item.qa-list-screen .rma-islemler {
 	gap: 6px;
 }
 
-/* Yalnızca "Düzenle" metinli; diğerleri ikon (başlık/aria ile adlandırılı). */
-body.post-type-rma_menu_item.qa-list-screen .rma-islem:not(.rma-islem--duzenle) {
+/* İşlem butonları ikon; "Düzenle" metni yalnızca ≥1560 px'te (başlık/aria ile adlandırılı). */
+body.post-type-rma_menu_item.qa-list-screen .rma-islem {
 	min-width: 36px;
 	padding: 0;
 }
 
-body.post-type-rma_menu_item.qa-list-screen .rma-islem:not(.rma-islem--duzenle) .rma-islem-txt {
+body.post-type-rma_menu_item.qa-list-screen .rma-islem .rma-islem-txt {
 	clip: rect(0, 0, 0, 0);
 	position: absolute;
+}
+
+@media screen and (min-width: 1560px) {
+	body.post-type-rma_menu_item.qa-list-screen .rma-islem--duzenle {
+		padding: 0 10px;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .rma-islem--duzenle .rma-islem-txt {
+		clip: auto;
+		position: static;
+	}
 }
 
 body.post-type-rma_menu_item.qa-list-screen .rma-islem {
@@ -1175,11 +1186,11 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr:has(td.column-rma_
 		display: grid;
 		gap: 4px 10px;
 		grid-template-areas:
-			"cb thumb title title"
-			"cb thumb cat price"
-			". etiket etiket etiket"
-			". status tukendi islem";
-		grid-template-columns: 36px 64px minmax(0, 1fr) auto;
+			"cb thumb title title title"
+			"cb thumb cat cat price"
+			". etiket etiket etiket etiket"
+			". status tukendi islem islem";
+		grid-template-columns: 36px 72px 44px minmax(0, 1fr) auto;
 		padding: 12px;
 	}
 
@@ -1224,10 +1235,17 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr:has(td.column-rma_
 		position: absolute;
 	}
 
-	body.post-type-rma_menu_item.qa-list-screen .rma-islem {
+	body.post-type-rma_menu_item.qa-list-screen .rma-islem,
+	body.post-type-rma_menu_item.qa-list-screen .rma-islem:not(.rma-islem--duzenle) {
 		min-height: 44px;
-		min-width: 44px;
+		min-width: 40px;
 		padding: 0;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .rma-islemler {
+		flex-wrap: wrap;
+		gap: 4px;
+		justify-content: flex-end;
 	}
 
 	body.post-type-rma_menu_item.qa-list-screen .rma-urun-thumb-link,
