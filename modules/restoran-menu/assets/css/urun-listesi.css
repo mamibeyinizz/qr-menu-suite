@@ -729,7 +729,11 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table.is-yukleniyor tbody {
 
 	/* Dar sütunda başlık bölünmesin: metin ekran okuyucuda kalır. */
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table thead th.column-rma_islem {
-		font-size: 0;
+		font-size: 0 !important;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .search-box .rma-filtre-ac {
+		display: none !important;
 	}
 
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-date {
@@ -1161,6 +1165,18 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table.is-yukleniyor tbody {
 
 	body.post-type-rma_menu_item.qa-list-screen .rma-toplu__btn {
 		min-height: 44px;
+	}
+}
+
+@media screen and (max-width: 400px) {
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table tr.iedit {
+		column-gap: 6px;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .rma-durum .rma-slider {
+		font-size: 12px;
+		gap: 5px;
+		padding: 0 9px;
 	}
 }
 
