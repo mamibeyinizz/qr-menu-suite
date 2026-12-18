@@ -1361,8 +1361,8 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table tbody tr.iedit > th {
 body.post-type-rma_menu_item.qa-list-screen .rma-islem,
 body.post-type-rma_menu_item.qa-list-screen .rma-islem:not(.rma-islem--duzenle) {
 	box-sizing: border-box;
-	height: 40px;
-	min-height: 40px;
+	height: 40px !important;
+	min-height: 40px !important;
 	min-width: 40px;
 	padding: 0;
 	width: 40px;
