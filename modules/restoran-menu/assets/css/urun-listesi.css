@@ -224,6 +224,17 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-title > stron
 	font-weight: 400;
 }
 
+/* Kategori · açıklama tek satır (tablo); kartta yalnızca kategori. */
+body.post-type-rma_menu_item.qa-list-screen .rma-urun-bilgi {
+	color: var(--rl-soluk);
+	display: block;
+	font-size: 13px;
+	line-height: 1.4;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 body.post-type-rma_menu_item.qa-list-screen .rma-urun-kat {
 	color: var(--rl-soluk);
 	font-size: 13px;
@@ -236,12 +247,12 @@ body.post-type-rma_menu_item.qa-list-screen .rma-urun-kat--yok {
 }
 
 body.post-type-rma_menu_item.qa-list-screen .rma-urun-desc {
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 1;
 	color: var(--rl-soluk);
-	display: -webkit-box;
-	line-height: 1.4;
-	overflow: hidden;
+}
+
+body.post-type-rma_menu_item.qa-list-screen .rma-urun-desc::before {
+	content: " · ";
+	font-weight: 700;
 }
 
 body.post-type-rma_menu_item.qa-list-screen .rma-kart-desc {
@@ -484,10 +495,11 @@ body.post-type-rma_menu_item.qa-list-screen .rma-menu__item.button-link {
 	font-size: 14px;
 	font-weight: 600;
 	gap: 10px;
-	justify-content: flex-start;
+	justify-content: flex-start !important;
+	margin: 0 !important;
 	min-height: 44px;
-	padding: 0 12px;
-	text-align: left;
+	padding: 0 12px !important;
+	text-align: left !important;
 	text-decoration: none;
 	white-space: nowrap;
 	width: 100%;
@@ -715,6 +727,11 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table.is-yukleniyor tbody {
 		width: 64px;
 	}
 
+	/* Dar sütunda başlık bölünmesin: metin ekran okuyucuda kalır. */
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table thead th.column-rma_islem {
+		font-size: 0;
+	}
+
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table .column-date {
 		width: 120px;
 	}
@@ -867,9 +884,20 @@ body.post-type-rma_menu_item.qa-list-screen .wp-list-table.is-yukleniyor tbody {
 		grid-column: 1 / -1;
 	}
 
-	/* Başlık satırı: yalnızca "Tümünü seç". */
+	/* Başlık satırı: yalnızca "Tümünü seç". Masaüstünün yapışkan
+	   başlığı burada kapalı (kartın üstüne biniyordu). */
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table thead {
 		display: block;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table thead th,
+	body.post-type-rma_menu_item.qa-list-screen .wp-list-table thead td {
+		position: relative !important;
+		top: auto !important;
+	}
+
+	body.post-type-rma_menu_item.qa-list-screen .tablenav br.clear {
+		display: none;
 	}
 
 	body.post-type-rma_menu_item.qa-list-screen .wp-list-table thead tr {

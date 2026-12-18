@@ -65,17 +65,19 @@ trait RMA_Admin_Columns_Trait {
             return $states;
         }
 
+        // Tek durum öğesi: WP öğeler arasına ", " ayracı koyar; kategori ve
+        // açıklama aynı öğede olunca ayraç araya girmez.
         $terimler = get_the_terms( $post->ID, 'rma_category' );
         if ( is_array( $terimler ) && $terimler ) {
-            $states['rma_kat'] = '<span class="rma-urun-kat">' . esc_html( implode( ', ', wp_list_pluck( $terimler, 'name' ) ) ) . '</span>';
+            $kat = '<span class="rma-urun-kat">' . esc_html( implode( ', ', wp_list_pluck( $terimler, 'name' ) ) ) . '</span>';
         } else {
-            $states['rma_kat'] = '<span class="rma-urun-kat rma-urun-kat--yok">Kategorisiz</span>';
+            $kat = '<span class="rma-urun-kat rma-urun-kat--yok">Kategorisiz</span>';
         }
 
         $aciklama = $this->urun_kisa_aciklama( $post );
-        if ( '' !== $aciklama ) {
-            $states['rma_aciklama'] = '<span class="rma-urun-desc">' . esc_html( $aciklama ) . '</span>';
-        }
+        $desc     = '' !== $aciklama ? '<span class="rma-urun-desc">' . esc_html( $aciklama ) . '</span>' : '';
+
+        $states['rma_bilgi'] = '<span class="rma-urun-bilgi">' . $kat . $desc . '</span>';
 
         return $states;
     }
