@@ -926,11 +926,12 @@ if ( ! function_exists( 'qmo_chat_oneri_havuza_uygun_mu' ) ) {
  */
 if ( ! function_exists( 'qmo_chat_oneri_tukendi_mi' ) ) {
 	function qmo_chat_oneri_tukendi_mi( $post_id ) {
+		// Müşteriye dönük öneri: etkin tükendi (WP + uygulama).
+		if ( class_exists( 'RMA_Tukendi' ) && method_exists( 'RMA_Tukendi', 'urun_tukendi_etkin' ) ) {
+			return RMA_Tukendi::urun_tukendi_etkin( $post_id );
+		}
 		if ( function_exists( 'rma_urun_tukendi' ) ) {
 			return rma_urun_tukendi( $post_id );
-		}
-		if ( class_exists( 'RMA_Tukendi' ) ) {
-			return RMA_Tukendi::urun_tukendi( $post_id );
 		}
 
 		return '1' === (string) get_post_meta( $post_id, '_rma_tukendi', true );

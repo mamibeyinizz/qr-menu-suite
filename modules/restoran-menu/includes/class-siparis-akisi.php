@@ -41,6 +41,17 @@ class RMA_Siparis_Akisi {
 	/** syncMenu üst sınırı (sunucu >2000 → 400). */
 	const MENU_MAX = 2000;
 
+	const OPT_STATUS = 'qmo_menu_status_son';
+
+	/** menuStatus önbelleği (sözleşme önerisi: 60 sn transient). */
+	const STATUS_TTL = 60;
+
+	/** menuStatus hatasında (fail-open) yeniden denemeden önce bekleme. */
+	const STATUS_HATA_TTL = 30;
+
+	/** Menü senkronunu tetikleyen meta anahtarları. */
+	const TETIK_META = array( '_rma_tukendi', '_rma_porsiyonlar', '_rma_ekstra_manuel', '_rma_ekstra_listeler', 'rma_price', '_qmo_kombin_fiyat', '_qmo_is_kombin' );
+
 	/** @var bool Bu istekte menü senkronu zaten planlandı mı. */
 	private static $menu_planlandi = false;
 
@@ -57,6 +68,7 @@ class RMA_Siparis_Akisi {
 		add_action( 'admin_post_qmo_siparis_akisi_kaydet', array( __CLASS__, 'ayar_kaydet' ) );
 		add_action( 'admin_post_qmo_siparis_akisi_esitle', array( __CLASS__, 'elle_esitle' ) );
 		add_action( 'admin_post_qmo_siparis_akisi_uyari_temizle', array( __CLASS__, 'uyari_temizle' ) );
+		add_action( 'admin_post_qmo_siparis_akisi_masa_kontrol', array( __CLASS__, 'masa_kontrol' ) );
 
 		if ( ! self::aktif() ) {
 			return;
@@ -75,6 +87,13 @@ class RMA_Siparis_Akisi {
 		add_action( 'created_rma_category', array( __CLASS__, 'menu_degisti' ), 20 );
 		add_action( 'edited_rma_category', array( __CLASS__, 'menu_degisti' ), 20 );
 		add_action( 'delete_rma_category', array( __CLASS__, 'menu_degisti' ), 20 );
+
+		// Tükendi / porsiyon / ekstra / fiyat meta'sı ve ekstra listeleri değişince de senkron.
+		add_action( 'added_post_meta', array( __CLASS__, 'meta_degisti' ), 20, 4 );
+		add_action( 'updated_post_meta', array( __CLASS__, 'meta_degisti' ), 20, 4 );
+		add_action( 'deleted_post_meta', array( __CLASS__, 'meta_degisti' ), 20, 4 );
+		add_action( 'add_option_rma_ekstra_listeleri', array( __CLASS__, 'menu_degisti' ), 20 );
+		add_action( 'update_option_rma_ekstra_listeleri', array( __CLASS__, 'menu_degisti' ), 20 );
 
 		add_action( 'init', array( __CLASS__, 'gunluk_planla' ), 30 );
 	}
@@ -254,12 +273,15 @@ class RMA_Siparis_Akisi {
 	}
 
 	/**
-	 * Sözleşme gövdesi. Fiyat/ad/istasyon gönderilmez. Geçersizse null.
+	 * Sözleşme gövdesi. Ad/istasyon gönderilmez; fiyat yalnız `birimFiyatKurus`
+	 * (WP'nin sunucu hesabı). Geçersizse null.
+	 *
+	 * Kalem alanları: item_id, adet, not?, porsiyon_id?, ekstra_idler?, birim_kurus (int ≥ 0, zorunlu).
 	 *
 	 * @param string $branch_id Şube.
 	 * @param string $masa      Masa no.
 	 * @param string $order_id  calls belge kimliği (callId).
-	 * @param array  $kalemler  Temiz kalemler (item_id, adet, not).
+	 * @param array  $kalemler  Hazırlanmış kalemler.
 	 * @return array|null
 	 */
 	public static function siparis_govdesi( $branch_id, $masa, $order_id, array $kalemler ) {
@@ -273,15 +295,21 @@ class RMA_Siparis_Akisi {
 
 		$items = array();
 		foreach ( $kalemler as $k ) {
-			$id = isset( $k['item_id'] ) ? (int) $k['item_id'] : 0;
-			if ( $id < 1 ) {
-				return null; // Çözülemeyen kalem: sunucu tüm siparişi reddeder.
+			$id    = isset( $k['item_id'] ) ? (int) $k['item_id'] : 0;
+			$kurus = isset( $k['birim_kurus'] ) ? $k['birim_kurus'] : null;
+			if ( $id < 1 || ! is_int( $kurus ) || $kurus < 0 || $kurus > 10000000 ) {
+				return null; // Çözülemeyen kalem/fiyat: sunucu tüm siparişi reddeder.
 			}
-			$satir = array(
-				'itemId' => (string) $id,
-				'adet'   => max( 1, min( 50, (int) ( isset( $k['adet'] ) ? $k['adet'] : 1 ) ) ),
-			);
-			$not   = isset( $k['not'] ) ? trim( (string) $k['not'] ) : '';
+			$satir = array( 'itemId' => (string) $id );
+			if ( isset( $k['porsiyon_id'] ) && '' !== (string) $k['porsiyon_id'] ) {
+				$satir['porsiyonId'] = mb_substr( (string) $k['porsiyon_id'], 0, 60 );
+			}
+			if ( ! empty( $k['ekstra_idler'] ) ) {
+				$satir['ekstraIdler'] = array_slice( array_values( array_map( 'strval', (array) $k['ekstra_idler'] ) ), 0, 10 );
+			}
+			$satir['adet']            = max( 1, min( 50, (int) ( isset( $k['adet'] ) ? $k['adet'] : 1 ) ) );
+			$satir['birimFiyatKurus'] = $kurus;
+			$not                      = isset( $k['not'] ) ? trim( (string) $k['not'] ) : '';
 			if ( '' !== $not ) {
 				$satir['not'] = mb_substr( $not, 0, 140 );
 			}
@@ -298,6 +326,154 @@ class RMA_Siparis_Akisi {
 	}
 
 	/**
+	 * TL → tam sayı kuruş (yarım kuruş yukarı; float hatasına karşı round()).
+	 *
+	 * @param float|int|string $tl Tutar.
+	 * @return int
+	 */
+	public static function kurus( $tl ) {
+		return (int) round( (float) $tl * 100 );
+	}
+
+	/**
+	 * Porsiyon seçenekleri (WP'de kimlik yok: kimlik = ad). "Standart" satırı WP'nin
+	 * gösterim listesindeki gibi, fark 0 satırı yoksa eklenir; kimliği sabit 'Standart'
+	 * (müşterinin gördüğü çevrilmiş etiket ayrıca kabul edilir).
+	 *
+	 * @param int $id Ürün.
+	 * @return array<int,array{id:string,fark:float,etiketler:string[]}>
+	 */
+	public static function porsiyon_secenekleri( $id ) {
+		if ( ! class_exists( 'RMA_Porsiyon' ) ) {
+			return array();
+		}
+		$satirlar = RMA_Porsiyon::oku( $id );
+		if ( empty( $satirlar ) ) {
+			return array();
+		}
+
+		$sec = array();
+		$gos = RMA_Porsiyon::gosterim_listesi( $id );
+		if ( count( $gos ) > count( $satirlar ) ) {
+			$sec[] = array(
+				'id'        => 'Standart',
+				'fark'      => 0.0,
+				'etiketler' => array_values( array_unique( array( 'Standart', (string) $gos[0]['ad'] ) ) ),
+			);
+		}
+		foreach ( $satirlar as $r ) {
+			$sec[] = array( 'id' => (string) $r['ad'], 'fark' => (float) $r['fark'], 'etiketler' => array( (string) $r['ad'] ) );
+		}
+
+		return $sec;
+	}
+
+	/**
+	 * Küçük harf + trim anahtarı; sunucunun `normKey`'i (Türkçe yerel ayar) ile aynı kural.
+	 *
+	 * @param string $s Metin.
+	 * @return string
+	 */
+	private static function anahtar_norm( $s ) {
+		// Sunucu: s.trim().toLocaleLowerCase("tr") — İ→i, I→ı (PHP'nin mb_strtolower'ı İ'yi "i̇" yapar).
+		return mb_strtolower( strtr( trim( (string) $s ), array( 'İ' => 'i', 'I' => 'ı' ) ), 'UTF-8' );
+	}
+
+	/**
+	 * TEK AYRIŞTIRICI: bugünkü "Ad (Porsiyon)" kalem adı ve ekstra ad dizisinden
+	 * sözleşme alanları. Çağrıya (calls/siparis) yazılan alanlar buna bağlı DEĞİL.
+	 *
+	 * - Sondaki parantez, ürünün porsiyon etiketlerinden biriyle (büyük/küçük harf duyarsız)
+	 *   eşleşirse porsiyondur; eşleşmezse ürün adının parçasıdır.
+	 * - Ürünün porsiyonu var ama etiket yoksa/eşleşmediyse: fark 0 olan satır
+	 *   (qmo_siparis_kalem_unit_price taban fiyatı ile tutarlı).
+	 * - Ekstralar tekrarsız (harf duyarsız), ad olarak, en çok 10.
+	 *
+	 * @param string   $urun_adi       Kalem adı ("Lahmacun (Duble)").
+	 * @param int      $item_id        Ürün.
+	 * @param string[] $ekstra_adlari  Doğrulanmış ekstra adları.
+	 * @return array{porsiyonId:string|null,ekstraIdler:string[]}
+	 */
+	public static function kalem_ayristir( $urun_adi, $item_id, array $ekstra_adlari = array() ) {
+		$secenekler = self::porsiyon_secenekleri( (int) $item_id );
+		$porsiyon   = null;
+
+		if ( ! empty( $secenekler ) ) {
+			$etiket = '';
+			if ( preg_match( '/^(.*?)\s*\(([^()]*)\)\s*$/u', (string) $urun_adi, $m ) ) {
+				$etiket = self::anahtar_norm( $m[2] );
+			}
+			if ( '' !== $etiket ) {
+				foreach ( $secenekler as $o ) {
+					foreach ( $o['etiketler'] as $e ) {
+						if ( self::anahtar_norm( $e ) === $etiket ) {
+							$porsiyon = $o['id'];
+							break 2;
+						}
+					}
+				}
+			}
+			if ( null === $porsiyon ) {
+				foreach ( $secenekler as $o ) {
+					if ( abs( $o['fark'] ) < 0.005 ) {
+						$porsiyon = $o['id'];
+						break;
+					}
+				}
+			}
+		}
+
+		$ekstralar = array();
+		$gorulen   = array();
+		foreach ( $ekstra_adlari as $ad ) {
+			$ad = trim( (string) $ad );
+			$k  = self::anahtar_norm( $ad );
+			if ( '' === $ad || isset( $gorulen[ $k ] ) ) {
+				continue;
+			}
+			$gorulen[ $k ] = true;
+			$ekstralar[]   = $ad;
+			if ( count( $ekstralar ) >= 10 ) {
+				break;
+			}
+		}
+
+		return array( 'porsiyonId' => $porsiyon, 'ekstraIdler' => $ekstralar );
+	}
+
+	/**
+	 * Temiz sipariş kalemlerini sözleşme kalemlerine çevirir. Fiyat çözülemezse null.
+	 *
+	 * @param array $temiz qmo_siparis_isle_govde() kalemleri.
+	 * @return array|null
+	 */
+	public static function kalemleri_hazirla( array $temiz ) {
+		$out = array();
+		foreach ( $temiz as $k ) {
+			$id = isset( $k['item_id'] ) ? (int) $k['item_id'] : 0;
+			if ( $id < 1 || ! function_exists( 'qmo_siparis_kalem_unit_price' ) ) {
+				return null;
+			}
+			$ekstra = isset( $k['ekstralar'] ) ? (array) $k['ekstralar'] : array();
+			$ay     = self::kalem_ayristir( isset( $k['urunAdi'] ) ? $k['urunAdi'] : '', $id, $ekstra );
+			$birim  = qmo_siparis_kalem_unit_price( $id, isset( $k['urunAdi'] ) ? $k['urunAdi'] : '', $ay['ekstraIdler'] );
+			if ( null === $birim ) {
+				return null;
+			}
+			$out[] = array(
+				'item_id'      => $id,
+				'adet'         => isset( $k['adet'] ) ? $k['adet'] : 1,
+				'not'          => isset( $k['not'] ) ? $k['not'] : '',
+				'porsiyon_id'  => $ay['porsiyonId'],
+				'ekstra_idler' => $ay['ekstraIdler'],
+				'birim_kurus'  => self::kurus( $birim ),
+			);
+		}
+
+		return $out;
+	}
+
+	/**
 	 * Sipariş yazıldıktan sonra çağrılır. Müşteriyi bekletmez: istek shutdown'da.
 	 *
 	 * @param string $order_id calls belge kimliği.
@@ -311,11 +487,12 @@ class RMA_Siparis_Akisi {
 		}
 
 		$branch  = class_exists( 'QMO_Firestore' ) ? QMO_Firestore::branch_id() : '';
-		$payload = self::siparis_govdesi( $branch, $masa, $order_id, $temiz );
+		$kalem   = self::kalemleri_hazirla( $temiz );
+		$payload = null === $kalem ? null : self::siparis_govdesi( $branch, $masa, $order_id, $kalem );
 		if ( null === $payload ) {
 			self::uyari_ekle(
 				'siparis-yerel',
-				'Sipariş QR Servis\'e iletilemedi: şube kimliği, masa ya da ürün kimliği eksik. Sipariş yalnızca garson çağrısı olarak düştü.'
+				'Sipariş QR Servis\'e iletilemedi: şube kimliği, masa, ürün kimliği ya da birim fiyat çözülemedi. Sipariş yalnızca garson çağrısı olarak düştü.'
 			);
 			return;
 		}
@@ -435,9 +612,121 @@ class RMA_Siparis_Akisi {
 	}
 
 	/**
-	 * Tam menü kalemleri. Atlananlar ayrıca döner (satılmaz).
+	 * Liste tabanı fiyatı (kampanya DEĞİL; kombinde paket fiyatı), TL. Çözülemezse null.
 	 *
-	 * @return array{items:array,atlanan:array}
+	 * @param int $id Ürün.
+	 * @return float|null
+	 */
+	public static function taban_tl( $id ) {
+		if ( class_exists( 'RMA_Kampanya' ) ) {
+			$b = RMA_Kampanya::fiyat_bilgisi( $id );
+			$t = $b['orijinal'];
+		} else {
+			$ham = get_post_meta( $id, 'rma_price', true );
+			$t   = is_numeric( $ham ) ? (float) $ham : null;
+		}
+
+		return ( null === $t || $t < 0 ) ? null : (float) $t;
+	}
+
+	/**
+	 * Liste tabanı, tamsayı kuruş (0..10.000.000). Çözülemezse null.
+	 *
+	 * @param int $id Ürün.
+	 * @return int|null
+	 */
+	public static function fiyat_kurus( $id ) {
+		$tl = self::taban_tl( $id );
+		if ( null === $tl ) {
+			return null;
+		}
+		$k = self::kurus( $tl );
+
+		return $k <= 10000000 ? $k : null;
+	}
+
+	/**
+	 * Porsiyonlar: MUTLAK fiyat = liste tabanı + fark. Hata → string (neden).
+	 *
+	 * @param int        $id    Ürün.
+	 * @param float|null $taban Taban TL.
+	 * @return array|string|null Satırlar, hata nedeni ya da (porsiyon yok) null.
+	 */
+	public static function porsiyon_satirlari( $id, $taban ) {
+		$sec = self::porsiyon_secenekleri( $id );
+		if ( empty( $sec ) ) {
+			return null;
+		}
+		if ( count( $sec ) > 8 ) {
+			return 'porsiyon sayısı 8\'i aşıyor (Standart satırı dahil)';
+		}
+		$out   = array();
+		$gorul = array();
+		foreach ( $sec as $o ) {
+			$ad = mb_substr( trim( $o['id'] ), 0, 60 );
+			$k  = self::anahtar_norm( $ad );
+			if ( '' === $ad || isset( $gorul[ $k ] ) ) {
+				return 'porsiyon adı boş ya da yinelenen: ' . $ad;
+			}
+			$gorul[ $k ] = true;
+			$kurus       = self::kurus( (float) $taban + $o['fark'] );
+			if ( $kurus < 0 ) {
+				return 'porsiyon fiyatı negatif: ' . $ad;
+			}
+			if ( $kurus > 10000000 ) {
+				return 'porsiyon fiyatı sınırı aşıyor: ' . $ad;
+			}
+			$out[] = array( 'id' => $ad, 'ad' => $ad, 'fiyatKurus' => $kurus );
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Ekstralar: ürüne bağlı listeler + manuel satırların birleşimi. Aynı ad (harf duyarsız)
+	 * farklı fiyatla ikinci kez geçerse hata nedeni döner.
+	 *
+	 * @param int $id Ürün.
+	 * @return array|string|null Satırlar, hata nedeni ya da (ekstra yok) null.
+	 */
+	public static function ekstra_satirlari( $id ) {
+		if ( ! class_exists( 'RMA_Ekstra' ) ) {
+			return null;
+		}
+		$out = array();
+		$idx = array();
+		foreach ( RMA_Ekstra::gruplar( $id ) as $g ) {
+			foreach ( (array) ( isset( $g['urunler'] ) ? $g['urunler'] : array() ) as $u ) {
+				$ad = mb_substr( trim( isset( $u['ad'] ) ? (string) $u['ad'] : '' ), 0, 60 );
+				if ( '' === $ad ) {
+					continue;
+				}
+				$kurus = self::kurus( isset( $u['fiyat'] ) ? $u['fiyat'] : 0 );
+				if ( $kurus < 0 || $kurus > 10000000 ) {
+					return 'ekstra fiyatı geçersiz: ' . $ad;
+				}
+				$k = self::anahtar_norm( $ad );
+				if ( isset( $idx[ $k ] ) ) {
+					if ( $out[ $idx[ $k ] ]['fiyatKurus'] !== $kurus ) {
+						return 'aynı ekstra adı farklı fiyatlarla: ' . $ad;
+					}
+					continue;
+				}
+				$idx[ $k ] = count( $out );
+				$out[]     = array( 'id' => $ad, 'ad' => $ad, 'fiyatKurus' => $kurus );
+			}
+		}
+		if ( empty( $out ) ) {
+			return null;
+		}
+
+		return count( $out ) > 30 ? 'ekstra sayısı 30\'u aşıyor' : $out;
+	}
+
+	/**
+	 * Tam menü kalemleri. Gönderilemeyenler (satılmaz) nedenleriyle ayrıca döner.
+	 *
+	 * @return array{items:array,atlanan:array<int,string>}
 	 */
 	public static function menu_kalemleri() {
 		$yazilar = get_posts(
@@ -460,8 +749,27 @@ class RMA_Siparis_Akisi {
 			$kurus = self::fiyat_kurus( $id );
 			$ist   = class_exists( 'RMA_Istasyon' ) ? RMA_Istasyon::urun_istasyonu( $id ) : 'yok';
 
-			if ( '' === $ad || null === $kurus || ! in_array( $ist, array( 'mutfak', 'bar' ), true ) ) {
-				$atlanan[] = $id;
+			if ( '' === $ad ) {
+				$atlanan[ $id ] = 'adsız';
+				continue;
+			}
+			if ( null === $kurus ) {
+				$atlanan[ $id ] = 'fiyat sayı değil';
+				continue;
+			}
+			if ( ! in_array( $ist, array( 'mutfak', 'bar' ), true ) ) {
+				$atlanan[ $id ] = 'istasyon yok';
+				continue;
+			}
+
+			$porsiyonlar = self::porsiyon_satirlari( $id, self::taban_tl( $id ) );
+			if ( is_string( $porsiyonlar ) ) {
+				$atlanan[ $id ] = $porsiyonlar;
+				continue;
+			}
+			$ekstralar = self::ekstra_satirlari( $id );
+			if ( is_string( $ekstralar ) ) {
+				$atlanan[ $id ] = $ekstralar;
 				continue;
 			}
 
@@ -482,7 +790,15 @@ class RMA_Siparis_Akisi {
 				'kategori'   => $kategori,
 				'aktif'      => 'publish' === $y->post_status,
 				'sira'       => (int) $y->menu_order,
+				'wpTukendi'  => class_exists( 'RMA_Tukendi' ) && RMA_Tukendi::urun_tukendi( $id ),
 			);
+			if ( ! empty( $porsiyonlar ) ) {
+				$satir['porsiyonlar'] = $porsiyonlar;
+			}
+			if ( ! empty( $ekstralar ) ) {
+				$satir['ekstralar'] = $ekstralar;
+				$satir['ekstraMaks'] = class_exists( 'RMA_Ekstra' ) ? (int) RMA_Ekstra::AZAMI_SECIM : count( $ekstralar );
+			}
 			if ( ! empty( $y->post_modified_gmt ) && '0000-00-00 00:00:00' !== $y->post_modified_gmt ) {
 				$ts = strtotime( $y->post_modified_gmt . ' UTC' );
 				if ( $ts ) {
@@ -496,30 +812,22 @@ class RMA_Siparis_Akisi {
 	}
 
 	/**
-	 * Müşterinin ödeyeceği taban birim fiyat (kampanya dahil), tamsayı kuruş. Çözülemezse null.
+	 * Meta değişimi kancası: yalnız menüyü etkileyen anahtarlar ve menü ürünleri.
 	 *
-	 * @param int $id Ürün.
-	 * @return int|null
+	 * @param mixed $meta_id  Meta kimliği.
+	 * @param int   $post_id  Yazı.
+	 * @param mixed $meta_key Anahtar.
+	 * @param mixed $deger    Değer (kullanılmaz).
+	 * @return void
 	 */
-	public static function fiyat_kurus( $id ) {
-		$tl = null;
-		if ( class_exists( 'RMA_Kampanya' ) ) {
-			$b = RMA_Kampanya::fiyat_bilgisi( $id );
-			if ( ! empty( $b['aktif'] ) && null !== $b['yeni'] ) {
-				$tl = (float) $b['yeni'];
-			} elseif ( null !== $b['orijinal'] ) {
-				$tl = (float) $b['orijinal'];
-			}
-		} else {
-			$ham = get_post_meta( $id, 'rma_price', true );
-			$tl  = is_numeric( $ham ) ? (float) $ham : null;
+	public static function meta_degisti( $meta_id, $post_id, $meta_key = '', $deger = null ) {
+		unset( $meta_id, $deger );
+		if ( ! in_array( $meta_key, self::TETIK_META, true ) ) {
+			return;
 		}
-		if ( null === $tl || $tl < 0 ) {
-			return null;
+		if ( 'rma_menu_item' === get_post_type( $post_id ) ) {
+			self::menu_degisti();
 		}
-		$kurus = (int) round( $tl * 100 );
-
-		return $kurus <= 10000000 ? $kurus : null;
 	}
 
 	/**
@@ -577,10 +885,14 @@ class RMA_Siparis_Akisi {
 			}
 		}
 		if ( ! empty( $m['atlanan'] ) ) {
-			$mesaj[] = 'istasyonu/fiyatı olmayan, hiç gönderilmeyen ürün kimlikleri: ' . implode( ', ', array_slice( $m['atlanan'], 0, 20 ) ) . ( count( $m['atlanan'] ) > 20 ? ' …' : '' );
+			$yerel = array();
+			foreach ( array_slice( $m['atlanan'], 0, 20, true ) as $uid => $neden ) {
+				$yerel[] = $uid . ' (' . $neden . ')';
+			}
+			$mesaj[] = 'WP\'de elenip hiç gönderilmeyen ürünler: ' . implode( ', ', $yerel ) . ( count( $m['atlanan'] ) > 20 ? ' …' : '' );
 		}
 		if ( $mesaj ) {
-			self::uyari_ekle( 'menu-atlanan', 'Menü senkronunda satılamayan ürünler var: ' . implode( '; ', $mesaj ) . '. Kategoriye mutfak/bar istasyonu atayın ve fiyatı sayı olarak girin.' );
+			self::uyari_ekle( 'menu-atlanan', 'Menü senkronunda satılamayan ürünler var: ' . implode( '; ', $mesaj ) . '. Kategoriye mutfak/bar istasyonu atayın; fiyat sayı, porsiyon fiyatı ≥ 0 olsun; aynı ekstra adı iki listede farklı fiyatla olmasın.' );
 		} else {
 			self::uyari_kaldir( 'menu-atlanan' );
 		}
@@ -593,6 +905,184 @@ class RMA_Siparis_Akisi {
 	 */
 	public static function menu_senkron_gunluk() {
 		self::menu_senkron_calistir( 1 );
+	}
+
+	/* =============================================================
+	   menuStatus — uygulamadaki (etkin) tükendi listesini ÇEK
+	============================================================= */
+
+	/** @var array|null İstek içi önbellek: id => true. */
+	private static $status_bellek = null;
+
+	/**
+	 * `X-QRS-Signature` (menuStatus): t=<unix>,v1=<hex HMAC(siteKey, "<t>.menuStatus:<branchId>")>.
+	 *
+	 * @param string   $branch_id Şube.
+	 * @param string   $anahtar   MENÜ siteKey'i.
+	 * @param int|null $t         Unix saniye (test için).
+	 * @return string
+	 */
+	public static function status_imza_basligi( $branch_id, $anahtar, $t = null ) {
+		$t = null === $t ? time() : (int) $t;
+
+		return 't=' . $t . ',v1=' . hash_hmac( 'sha256', $t . '.menuStatus:' . $branch_id, $anahtar );
+	}
+
+	/**
+	 * menuStatus GET isteği (5 sn). Başarısızsa null.
+	 *
+	 * @param string $branch_id Şube.
+	 * @param string $anahtar   Menü siteKey'i.
+	 * @return array|null {tukendiItemIds:[], surum:int}
+	 */
+	public static function status_cek( $branch_id, $anahtar ) {
+		$url = self::fonksiyon_url( 'menuStatus' );
+		if ( '' === $url ) {
+			return null;
+		}
+		$yan = wp_remote_get(
+			add_query_arg( 'branchId', rawurlencode( $branch_id ), $url ),
+			array(
+				'timeout' => 5,
+				'headers' => array( 'X-QRS-Signature' => self::status_imza_basligi( $branch_id, $anahtar ) ),
+			)
+		);
+		if ( is_wp_error( $yan ) || 200 !== (int) wp_remote_retrieve_response_code( $yan ) ) {
+			return null;
+		}
+		$g = json_decode( wp_remote_retrieve_body( $yan ), true );
+		if ( ! is_array( $g ) || empty( $g['ok'] ) || ! isset( $g['surum'] ) || ! isset( $g['tukendiItemIds'] ) || ! is_array( $g['tukendiItemIds'] ) ) {
+			return null;
+		}
+
+		return $g;
+	}
+
+	/**
+	 * Uygulamadaki tükendi kümesi (id => true). Kapalı / anahtarsız / hata → boş (FAIL-OPEN).
+	 *
+	 * 60 sn transient; `surum` değişmediyse liste yeniden işlenmez (önceki işlenmiş küme
+	 * kullanılır). Küme değişince menü HTML önbelleği tazelenir.
+	 *
+	 * @return array<int,bool>
+	 */
+	public static function tukendi_kumesi() {
+		if ( null !== self::$status_bellek ) {
+			return self::$status_bellek;
+		}
+		self::$status_bellek = array();
+
+		if ( ! self::aktif() ) {
+			return self::$status_bellek;
+		}
+		$branch  = class_exists( 'QMO_Firestore' ) ? QMO_Firestore::branch_id() : '';
+		$anahtar = self::anahtar( 'menu' );
+		if ( '' === $branch || '' === $anahtar ) {
+			return self::$status_bellek;
+		}
+
+		$tkey = 'qrs_menu_status_' . $branch;
+		$onb  = get_transient( $tkey );
+		if ( is_array( $onb ) && isset( $onb['set'] ) ) {
+			self::$status_bellek = (array) $onb['set'];
+			return self::$status_bellek;
+		}
+		if ( false !== get_transient( 'qrs_menu_status_hata_' . $branch ) ) {
+			return self::$status_bellek; // Yakın zamanda hata: menüyü açık bırak, tekrar vurma.
+		}
+
+		$g = self::status_cek( $branch, $anahtar );
+		if ( null === $g ) {
+			set_transient( 'qrs_menu_status_hata_' . $branch, 1, self::STATUS_HATA_TTL );
+			return self::$status_bellek;
+		}
+
+		$surum = (int) $g['surum'];
+		$son   = get_option( self::OPT_STATUS, array() );
+		if ( is_array( $son ) && isset( $son['surum'], $son['set'] ) && (int) $son['surum'] === $surum ) {
+			$kume = (array) $son['set']; // Aynı sürüm: yeniden işleme yok.
+		} else {
+			$kume = array();
+			foreach ( $g['tukendiItemIds'] as $v ) {
+				$n = (int) $v;
+				if ( $n > 0 ) {
+					$kume[ $n ] = true;
+				}
+			}
+			update_option( self::OPT_STATUS, array( 'surum' => $surum, 'set' => $kume ), false );
+			if ( ! is_array( $son ) || ! isset( $son['set'] ) || array_keys( (array) $son['set'] ) !== array_keys( $kume ) ) {
+				self::menu_onbellegini_tazele();
+			}
+		}
+
+		set_transient( $tkey, array( 'surum' => $surum, 'set' => $kume ), self::STATUS_TTL );
+		self::$status_bellek = $kume;
+
+		return $kume;
+	}
+
+	/**
+	 * Menü HTML önbelleğini geçersiz kıl (tükendi listesi değişti).
+	 *
+	 * @return void
+	 */
+	private static function menu_onbellegini_tazele() {
+		if ( class_exists( 'Restaurant_Menu_Automation' ) && method_exists( 'Restaurant_Menu_Automation', 'get_instance' ) ) {
+			Restaurant_Menu_Automation::get_instance()->bump_cache_version();
+		}
+	}
+
+	/**
+	 * Ürün uygulamada tükendi mi? (WP meta'sını İÇERMEZ; bkz. RMA_Tukendi::urun_tukendi_etkin.)
+	 *
+	 * @param int $post_id Ürün.
+	 * @return bool
+	 */
+	public static function uygulamada_tukendi( $post_id ) {
+		$k = self::tukendi_kumesi();
+
+		return ! empty( $k[ (int) $post_id ] );
+	}
+
+	/** Test için istek içi önbelleği sıfırlar. */
+	public static function status_bellegini_sifirla() {
+		self::$status_bellek = null;
+	}
+
+	/* =============================================================
+	   MASA KONTROLÜ (yalnız WP tarafı; Firestore'a okuma/yazma YOK)
+	============================================================= */
+
+	/**
+	 * createQrOrder `masaNo` raporu. Saf: masa satırları → rapor.
+	 *
+	 * @param array $masalar Satırlar: table_name, table_slug.
+	 * @return array{satirlar:array,uyarilar:string[]}
+	 */
+	public static function masa_raporu( array $masalar ) {
+		$satirlar = array();
+		$uyarilar = array();
+		$gorulen  = array();
+
+		foreach ( $masalar as $m ) {
+			$m    = (object) $m;
+			$slug = (string) ( isset( $m->table_slug ) ? $m->table_slug : '' );
+			$ad   = (string) ( isset( $m->table_name ) ? $m->table_name : '' );
+			$satirlar[] = array( 'ad' => $ad, 'masaNo' => $slug );
+
+			$k = self::anahtar_norm( $slug );
+			if ( '' === $slug ) {
+				$uyarilar[] = 'Slug\'ı boş masa: ' . $ad;
+			} elseif ( isset( $gorulen[ $k ] ) ) {
+				$uyarilar[] = 'Yinelenen masaNo (şubede tek masayla eşleşmeli): ' . $slug;
+			}
+			$gorulen[ $k ] = true;
+		}
+		if ( empty( $satirlar ) ) {
+			$uyarilar[] = 'WP\'de kayıtlı masa yok.';
+		}
+
+		return array( 'satirlar' => $satirlar, 'uyarilar' => $uyarilar );
 	}
 
 	/* =============================================================
@@ -741,6 +1231,53 @@ class RMA_Siparis_Akisi {
 	}
 
 	/**
+	 * "Masa kontrolü": WP masalarını okur, raporu kullanıcıya özel kısa ömürlü transient'e yazar.
+	 *
+	 * @return void
+	 */
+	public static function masa_kontrol() {
+		self::yetki_kontrol( 'qmo_siparis_akisi_masa_kontrol' );
+
+		$masalar = array();
+		if ( class_exists( 'QMO_Masalar' ) && QMO_Masalar::tablo_var_mi() ) {
+			$masalar = QMO_Masalar::hepsi();
+		}
+		set_transient( 'qmo_sa_masa_rapor_' . get_current_user_id(), self::masa_raporu( (array) $masalar ), 300 );
+
+		self::geri_don( 'masa' );
+	}
+
+	/**
+	 * Masa raporunu basar (varsa).
+	 *
+	 * @return void
+	 */
+	private static function render_masa_raporu() {
+		$r = get_transient( 'qmo_sa_masa_rapor_' . get_current_user_id() );
+		if ( ! is_array( $r ) ) {
+			return;
+		}
+		$branch = class_exists( 'QMO_Firestore' ) ? QMO_Firestore::branch_id() : '';
+		echo '<h3>Masa kontrolü</h3>';
+		echo '<p class="description">Bu rapor yalnızca WP tarafını gösterir; uygulamadaki <code>tables</code> koleksiyonuyla karşılaştırma bu ekrandan yapılamaz (Firestore\'a okuma/yazma yok). QR siparişinde <code>createQrOrder</code>\'a <code>masaNo</code> olarak aşağıdaki <strong>slug</strong> gönderilir (<code>tableId</code> gönderilmez); şubedeki uygulama masasıyla <strong>tek masaya</strong> eşleşmelidir (sunucu metin/sayı dener). Şube: <code>' . esc_html( $branch ) . '</code>.</p>';
+		if ( ! empty( $r['uyarilar'] ) ) {
+			echo '<div class="notice notice-warning inline"><ul style="list-style:disc;margin-left:1.5em">';
+			foreach ( $r['uyarilar'] as $u ) {
+				echo '<li>' . esc_html( $u ) . '</li>';
+			}
+			echo '</ul></div>';
+		}
+		echo '<table class="widefat striped" style="max-width:520px"><thead><tr><th>Masa adı (WP)</th><th>masaNo (gönderilen)</th></tr></thead><tbody>';
+		foreach ( $r['satirlar'] as $m ) {
+			echo '<tr><td>' . esc_html( $m['ad'] ) . '</td><td><code>' . esc_html( $m['masaNo'] ) . '</code></td></tr>';
+		}
+		echo '</tbody></table>';
+		if ( ! empty( $r['satirlar'] ) ) {
+			echo '<p class="description">Örnek gövde parçası: <code>' . esc_html( wp_json_encode( array( 'branchId' => $branch, 'masaNo' => $r['satirlar'][0]['masaNo'] ) ) ) . '</code></p>';
+		}
+	}
+
+	/**
 	 * Bölümü basar.
 	 *
 	 * @return void
@@ -752,6 +1289,7 @@ class RMA_Siparis_Akisi {
 			'kaydedildi'  => 'Ayarlar kaydedildi.',
 			'esitleme'    => 'Menü senkronu birkaç saniye içinde zamanlandı (WP-Cron çalışmalıdır).',
 			'temizlendi'  => 'Uyarılar temizlendi.',
+			'masa'        => 'Masa kontrolü hazır (aşağıda).',
 		);
 		if ( isset( $etiket[ $durum ] ) ) {
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $etiket[ $durum ] ) . '</p></div>';
@@ -814,6 +1352,13 @@ class RMA_Siparis_Akisi {
 				<p class="description">Her ürün/kategori kaydında ve günde bir kez tam menü gönderilir. Uygulamanın satmaması için her ürünün kategorisine (ya da ürüne) Mutfak veya Bar istasyonu atanmış olmalı.</p>
 			</form>
 			<?php endif; ?>
+
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'qmo_siparis_akisi_masa_kontrol' ); ?>
+				<input type="hidden" name="action" value="qmo_siparis_akisi_masa_kontrol">
+				<p class="rma-actions"><?php submit_button( 'Masa kontrolü', 'secondary', 'submit', false ); ?></p>
+			</form>
+			<?php self::render_masa_raporu(); ?>
 		</div>
 		<?php
 	}

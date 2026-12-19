@@ -93,6 +93,25 @@ class RMA_Tukendi {
     }
 
     /**
+     * ETKİN tükendi = WP meta'sı VEYA QR Servis uygulamasındaki tükendi (menuStatus).
+     *
+     * Müşteriye dönük her yer (menü rozeti, modal, sepet engeli, sipariş doğrulaması)
+     * bunu kullanır. Yönetim ekranları ve syncMenu'nun `wpTukendi` alanı
+     * {@see urun_tukendi()} (yalnız WP meta'sı) kullanır. menuStatus erişilemezse,
+     * akış kapalıysa ya da anahtar yoksa yalnız WP meta'sı geçerlidir (fail-open).
+     *
+     * @param int $post_id Ürün ID.
+     * @return bool
+     */
+    public static function urun_tukendi_etkin( $post_id ) {
+        if ( self::urun_tukendi( $post_id ) ) {
+            return true;
+        }
+
+        return class_exists( 'RMA_Siparis_Akisi' ) && RMA_Siparis_Akisi::uygulamada_tukendi( $post_id );
+    }
+
+    /**
      * Durumu kaydeder. Yalnızca '1' / '0' yazılır.
      *
      * @param int  $post_id Ürün ID.
@@ -136,7 +155,7 @@ class RMA_Tukendi {
      * @return string
      */
     public static function rozet_html( $post_id ) {
-        if ( ! self::urun_tukendi( $post_id ) ) {
+        if ( ! self::urun_tukendi_etkin( $post_id ) ) {
             return '';
         }
 
@@ -177,7 +196,7 @@ class RMA_Tukendi {
             // ID'si taşıyorsa önce o sorulur.
             $item_id = isset( $kalem['item_id'] ) ? (int) $kalem['item_id'] : 0;
             if ( $item_id > 0 && 'rma_menu_item' === get_post_type( $item_id ) ) {
-                if ( self::urun_tukendi( $item_id ) ) {
+                if ( self::urun_tukendi_etkin( $item_id ) ) {
                     return array(
                         'mesaj'     => self::mesaj(),
                         'item_id'   => $item_id,

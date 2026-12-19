@@ -12,6 +12,14 @@
 
 require_once QRMS_PLUGIN_DIR . 'modules/_qmo-ortak/class-qmo-firestore.php';
 require_once QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-istasyon.php';
+require_once QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-tukendi.php';
+require_once QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-porsiyon.php';
+require_once QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-ekstra.php';
+require_once QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-kampanya-db.php';
+require_once QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-kampanya.php';
+require_once QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/admin-kombin-meta.php';
+require_once QRMS_PLUGIN_DIR . 'modules/qr-chatbot/rest-order.php';
+require_once QRMS_PLUGIN_DIR . 'modules/qr-servis-paneli/includes/class-qrms-sp-veri.php';
 require_once QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-siparis-akisi.php';
 
 echo "\nQR Servis sipariş akışı (F5b)\n";
@@ -30,9 +38,7 @@ function qrms_sa_ortam( $aktif = true ) {
 	$GLOBALS['qrms_test']['options']['qmo_branch_id']     = 'b1';
 	$GLOBALS['qrms_test']['options']['qmo_qr_site_key']   = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
 	$GLOBALS['qrms_test']['options']['qmo_menu_site_key'] = 'ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100';
-	if ( $aktif ) {
-		$GLOBALS['qrms_test']['options']['qmo_siparis_akisi'] = 1;
-	}
+	$GLOBALS['qrms_test']['options']['qmo_siparis_akisi'] = $aktif ? 1 : 0;
 }
 
 /**
@@ -105,28 +111,34 @@ qrms_test(
 );
 
 qrms_test(
-	'Gövde: sözleşme biçimi, wpOrderId temizlenir, fiyat/ad/istasyon gönderilmez',
+	'Gövde: sözleşme biçimi (porsiyonId/ekstraIdler/birimFiyatKurus), wpOrderId temizlenir',
 	function () {
 		$g = RMA_Siparis_Akisi::siparis_govdesi(
 			'b1',
 			'5',
 			'ab_cd-12',
 			array(
-				array( 'item_id' => 201, 'adet' => 2, 'not' => 'az pişmiş', 'urunAdi' => 'X', 'ekstralar' => array() ),
-				array( 'item_id' => 305, 'adet' => 99, 'not' => '' ),
+				array( 'item_id' => 201, 'adet' => 2, 'not' => 'az pişmiş', 'porsiyon_id' => 'Duble', 'ekstra_idler' => array( 'Ekstra peynir', 'Acı' ), 'birim_kurus' => 17500, 'urunAdi' => 'X' ),
+				array( 'item_id' => 305, 'adet' => 99, 'not' => '', 'birim_kurus' => 3000 ),
 			)
 		);
 		qrms_assert_same( 'abcd-12', $g['wpOrderId'], 'alt çizgi atılır' );
 		qrms_assert_same( 'ab_cd-12', $g['callId'], 'callId belge kimliği AYNEN' );
-		qrms_assert_same( '201', $g['items'][0]['itemId'], 'itemId string' );
-		qrms_assert_same( 50, $g['items'][1]['adet'], 'adet ≤ 50' );
-		qrms_assert_false( isset( $g['items'][1]['not'] ), 'boş not yok' );
-		qrms_assert_same( array( 'itemId', 'adet', 'not' ), array_keys( $g['items'][0] ), 'yalnız sözleşme alanları' );
+		qrms_assert_same(
+			array( 'itemId' => '201', 'porsiyonId' => 'Duble', 'ekstraIdler' => array( 'Ekstra peynir', 'Acı' ), 'adet' => 2, 'birimFiyatKurus' => 17500, 'not' => 'az pişmiş' ),
+			$g['items'][0],
+			'sözleşmedeki örnek kalem'
+		);
+		qrms_assert_same( array( 'itemId' => '305', 'adet' => 50, 'birimFiyatKurus' => 3000 ), $g['items'][1], 'isteğe bağlılar yok, adet ≤ 50' );
 		qrms_assert_same( array( 'branchId', 'masaNo', 'wpOrderId', 'callId', 'items' ), array_keys( $g ), 'üst alanlar' );
 
-		qrms_assert_same( null, RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', 'x', array( array( 'item_id' => 0, 'adet' => 1 ) ) ), 'çözülmemiş kalem → null' );
-		qrms_assert_same( null, RMA_Siparis_Akisi::siparis_govdesi( '', '5', 'x', array( array( 'item_id' => 1, 'adet' => 1 ) ) ), 'şube yok → null' );
-		$uzun = RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', str_repeat( 'a', 90 ), array( array( 'item_id' => 1, 'adet' => 1, 'not' => str_repeat( 'ş', 200 ) ) ) );
+		$ok = array( 'item_id' => 1, 'adet' => 1, 'birim_kurus' => 100 );
+		qrms_assert_same( null, RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', 'x', array( array( 'item_id' => 0, 'adet' => 1, 'birim_kurus' => 1 ) ) ), 'çözülmemiş kalem → null' );
+		qrms_assert_same( null, RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', 'x', array( array( 'item_id' => 1, 'adet' => 1 ) ) ), 'birimFiyatKurus zorunlu' );
+		qrms_assert_same( null, RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', 'x', array( array( 'item_id' => 1, 'adet' => 1, 'birim_kurus' => 12.5 ) ) ), 'float kuruş reddedilir' );
+		qrms_assert_same( null, RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', 'x', array( array( 'item_id' => 1, 'adet' => 1, 'birim_kurus' => -1 ) ) ), 'negatif reddedilir' );
+		qrms_assert_same( null, RMA_Siparis_Akisi::siparis_govdesi( '', '5', 'x', array( $ok ) ), 'şube yok → null' );
+		$uzun = RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', str_repeat( 'a', 90 ), array( $ok + array( 'not' => str_repeat( 'ş', 200 ) ) ) );
 		qrms_assert_same( 64, strlen( $uzun['wpOrderId'] ), 'wpOrderId ≤ 64' );
 		qrms_assert_same( 140, mb_strlen( $uzun['items'][0]['not'] ), 'not ≤ 140' );
 	}
@@ -138,7 +150,7 @@ qrms_test(
 		qrms_sa_ortam( false );
 		qrms_sa_http( 200 );
 		RMA_Siparis_Akisi::init();
-		RMA_Siparis_Akisi::siparis_bildir( 'doc-1', '5', array( array( 'item_id' => 1, 'adet' => 1 ) ) );
+		RMA_Siparis_Akisi::siparis_bildir( 'doc-1', '5', array( array( 'item_id' => 1, 'adet' => 1, 'birim_kurus' => 1000 ) ) );
 		RMA_Siparis_Akisi::siparis_gonder( 'doc1', array( 'x' => 1 ), 1 );
 		RMA_Siparis_Akisi::menu_senkron_calistir( 1 );
 
@@ -155,7 +167,8 @@ qrms_test(
 	function () {
 		qrms_sa_ortam();
 		qrms_sa_http( 200 );
-		RMA_Siparis_Akisi::siparis_bildir( 'doc-1', '5', array( array( 'item_id' => 7, 'adet' => 1 ) ) );
+		$GLOBALS['qrms_test']['post_meta'][7]['rma_price'] = '10';
+		RMA_Siparis_Akisi::siparis_bildir( 'doc-1', '5', array( array( 'item_id' => 7, 'adet' => 1, 'urunAdi' => 'Kola', 'not' => '', 'ekstralar' => array() ) ) );
 		qrms_assert_same( 1, count( $GLOBALS['qrms_test']['actions']['shutdown'] ), 'shutdown kaydı' );
 		qrms_assert_same( array(), $GLOBALS['qrms_test']['http_calls'], 'istek hemen atılmaz' );
 	}
@@ -165,7 +178,7 @@ qrms_test(
 	'Sipariş: 5xx → aynı wpOrderId ile planlanır; 3. denemeden sonra vazgeçilir',
 	function () {
 		qrms_sa_ortam();
-		$p = RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', 'doc-1', array( array( 'item_id' => 7, 'adet' => 1 ) ) );
+		$p = RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', 'doc-1', array( array( 'item_id' => 7, 'adet' => 1, 'birim_kurus' => 1000 ) ) );
 
 		qrms_sa_http( 503 );
 		RMA_Siparis_Akisi::siparis_gonder( $p['wpOrderId'], $p, 1 );
@@ -187,7 +200,7 @@ qrms_test(
 	'Sipariş: ağ hatası ve 429 ortak sayaçla tekrar edilir',
 	function () {
 		qrms_sa_ortam();
-		$p = RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', 'doc-1', array( array( 'item_id' => 7, 'adet' => 1 ) ) );
+		$p = RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', 'doc-1', array( array( 'item_id' => 7, 'adet' => 1, 'birim_kurus' => 1000 ) ) );
 
 		qrms_mock_http_error();
 		RMA_Siparis_Akisi::siparis_gonder( 'doc1', $p, 1 );
@@ -202,7 +215,7 @@ qrms_test(
 	'Sipariş: 4xx (400/401/404/409) denenmez; 422 itemIdler ile yönetici uyarısı',
 	function () {
 		qrms_sa_ortam();
-		$p = RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', 'doc-1', array( array( 'item_id' => 7, 'adet' => 1 ) ) );
+		$p = RMA_Siparis_Akisi::siparis_govdesi( 'b1', '5', 'doc-1', array( array( 'item_id' => 7, 'adet' => 1, 'birim_kurus' => 1000 ) ) );
 
 		foreach ( array( 400, 401, 404, 409 ) as $k ) {
 			qrms_sa_http( $k, array( 'kod' => 'farkli-icerik' ) );
@@ -264,7 +277,9 @@ qrms_test(
 		$GLOBALS['qrms_test']['term_meta'][2]['rma_istasyon'] = 'bar';
 
 		$m = RMA_Siparis_Akisi::menu_kalemleri();
-		qrms_assert_same( array( 103, 104 ), $m['atlanan'], 'istasyonsuz ve fiyatsız atlanır' );
+		qrms_assert_same( array( 103 => 'istasyon yok', 104 => 'fiyat sayı değil' ), $m['atlanan'], 'istasyonsuz ve fiyatsız atlanır' );
+		qrms_assert_false( $m['items'][0]['wpTukendi'], 'wpTukendi alanı var, varsayılan false' );
+		qrms_assert_false( isset( $m['items'][0]['porsiyonlar'] ) || isset( $m['items'][0]['ekstralar'] ) || isset( $m['items'][0]['ekstraMaks'] ), 'porsiyon/ekstra yoksa alan yok' );
 		qrms_assert_same( 2, count( $m['items'] ), '2 ürün' );
 		qrms_assert_same( 25000, $m['items'][0]['fiyatKurus'], '250 TL = 25000 kuruş (int)' );
 		qrms_assert_same( 'mutfak', $m['items'][0]['istasyon'], 'kategori istasyonu' );
@@ -305,5 +320,446 @@ qrms_test(
 		qrms_sa_http( 401 );
 		RMA_Siparis_Akisi::menu_senkron_calistir( 1 );
 		qrms_assert_false( isset( $GLOBALS['qrms_test']['cron_args']['qmo_menu_senkron'] ), '401 denenmez' );
+	}
+);
+
+
+/**
+ * Menü ürünü kurar (yayında, mutfak istasyonlu).
+ *
+ * @param int    $id    Ürün.
+ * @param string $fiyat rma_price.
+ * @param array  $meta  Ek meta.
+ * @return void
+ */
+function qrms_sa_urun( $id, $fiyat, array $meta = array() ) {
+	$GLOBALS['qrms_test']['posts'][]                      = (object) array(
+		'ID' => $id, 'post_title' => 'Ürün ' . $id, 'post_status' => 'publish', 'menu_order' => 0, 'post_modified_gmt' => '',
+	);
+	$GLOBALS['qrms_test']['post_meta'][ $id ]             = array( 'rma_price' => $fiyat ) + $meta;
+	$GLOBALS['qrms_test']['post_terms'][ $id ]['rma_category'] = array( (object) array( 'term_id' => 1, 'name' => 'K' ) );
+	$GLOBALS['qrms_test']['term_meta'][1]['rma_istasyon'] = 'mutfak';
+}
+
+/**
+ * Kampanya belleğini doldurur (null = kampanya yok).
+ *
+ * @param int|null $yuzde İndirim yüzdesi.
+ * @return void
+ */
+function qrms_sa_kampanya( $yuzde ) {
+	$k    = null === $yuzde ? array() : array(
+		'id' => 9, 'status' => 'active', 'scope_type' => 'all', 'calc_type' => 'percent',
+		'direction' => 'decrease', 'amount' => $yuzde, 'rounding' => 'none',
+	);
+	$ref  = new ReflectionClass( 'RMA_Kampanya' );
+	$prop = $ref->getProperty( 'memo' );
+	$prop->setAccessible( true );
+	$prop->setValue( null, array( 'ham' => $k, 'aktif' => $k ? $k : null ) );
+}
+
+qrms_test(
+	'Kuruş dönüşümü: float tuzakları yuvarlanır, (int) kesmesi yok',
+	function () {
+		qrms_assert_same( 1150, RMA_Siparis_Akisi::kurus( 11.5 ), '11.5' );
+		qrms_assert_same( 115, RMA_Siparis_Akisi::kurus( 1.15 ), '1.15*100 = 114.999… → 115' );
+		qrms_assert_same( 7, RMA_Siparis_Akisi::kurus( 0.07 ), '0.07' );
+		qrms_assert_same( 1999, RMA_Siparis_Akisi::kurus( 19.99 ), '19.99' );
+		qrms_assert_same( 2000, RMA_Siparis_Akisi::kurus( 19.99 + 0.01 ), 'taban+fark' );
+		qrms_assert_same( 30, RMA_Siparis_Akisi::kurus( 0.1 + 0.2 ), '0.1+0.2' );
+		qrms_assert_same( 1235, RMA_Siparis_Akisi::kurus( 12.345 ), 'yarım kuruş yukarı' );
+		qrms_assert_same( 0, RMA_Siparis_Akisi::kurus( 0 ), 'sıfır' );
+		qrms_assert_true( is_int( RMA_Siparis_Akisi::kurus( '35.5' ) ), 'int tipi' );
+	}
+);
+
+qrms_test(
+	'Porsiyon: fark → MUTLAK fiyat (taban + fark), Standart satırı, kampanya tabanı bozmaz',
+	function () {
+		qrms_sa_ortam();
+		$GLOBALS['qrms_test']['posts'] = array();
+		qrms_sa_urun( 201, '100', array( RMA_Porsiyon::META => array( array( 'ad' => 'Duble', 'fark' => 60 ), array( 'ad' => 'Küçük', 'fark' => -20 ) ) ) );
+
+		$p = RMA_Siparis_Akisi::porsiyon_satirlari( 201, RMA_Siparis_Akisi::taban_tl( 201 ) );
+		qrms_assert_same(
+			array(
+				array( 'id' => 'Standart', 'ad' => 'Standart', 'fiyatKurus' => 10000 ),
+				array( 'id' => 'Duble', 'ad' => 'Duble', 'fiyatKurus' => 16000 ),
+				array( 'id' => 'Küçük', 'ad' => 'Küçük', 'fiyatKurus' => 8000 ),
+			),
+			$p,
+			'mutlak fiyat; negatif fark mümkün'
+		);
+
+		// Aktif kampanya liste tabanını değiştirmez.
+		qrms_sa_kampanya( 50 );
+		qrms_assert_same( 10000, RMA_Siparis_Akisi::fiyat_kurus( 201 ), 'fiyatKurus = liste tabanı' );
+		qrms_sa_kampanya( null );
+
+		// Negatif sonuç → atla + uyarı nedeni.
+		qrms_sa_urun( 202, '10', array( RMA_Porsiyon::META => array( array( 'ad' => 'Mini', 'fark' => -15 ) ) ) );
+		$neg = RMA_Siparis_Akisi::porsiyon_satirlari( 202, 10.0 );
+		qrms_assert_true( is_string( $neg ) && false !== strpos( $neg, 'negatif' ), 'taban+fark < 0 → hata nedeni' );
+		$m = RMA_Siparis_Akisi::menu_kalemleri();
+		qrms_assert_true( isset( $m['atlanan'][202] ), 'ürün gönderilmez' );
+		qrms_assert_same( array( 201 ), array_column( $m['items'], 'id' ), 'yalnız geçerli ürün gider' );
+		qrms_assert_same( 3, count( $m['items'][0]['porsiyonlar'] ), 'porsiyonlar gövdede' );
+
+		// Kuruş yuvarlama: 19.99 + 0.01 = 20.00; 19.99 + 0.07.
+		qrms_sa_urun( 205, '19.99', array( RMA_Porsiyon::META => array( array( 'ad' => 'A', 'fark' => 0.01 ), array( 'ad' => 'B', 'fark' => 0.07 ), array( 'ad' => 'C', 'fark' => -19.99 ) ) ) );
+		$r = RMA_Siparis_Akisi::porsiyon_satirlari( 205, RMA_Siparis_Akisi::taban_tl( 205 ) );
+		qrms_assert_same( array( 1999, 2000, 2006, 0 ), array_column( $r, 'fiyatKurus' ), 'Standart, +0.01, +0.07, sonuç tam 0 (negatif değil)' );
+
+		// Fark satırı sıfırsa Standart eklenmez.
+		qrms_sa_urun( 203, '50', array( RMA_Porsiyon::META => array( array( 'ad' => 'Normal', 'fark' => 0 ), array( 'ad' => 'Büyük', 'fark' => 10 ) ) ) );
+		$r = RMA_Siparis_Akisi::porsiyon_satirlari( 203, 50.0 );
+		qrms_assert_same( array( 'Normal', 'Büyük' ), array_column( $r, 'id' ), 'sıfır satır varsa Standart yok' );
+	}
+);
+
+qrms_test(
+	'Ekstra: listelerin birleşimi; aynı ad+aynı fiyat tekilleşir; farklı fiyat → ürün atlanır; ekstraMaks',
+	function () {
+		qrms_sa_ortam();
+		$GLOBALS['qrms_test']['posts'] = array();
+		$GLOBALS['qrms_test']['options']['rma_ekstra_listeleri'] = array(
+			array( 'id' => 'a', 'ad' => 'Sos', 'urunler' => array( array( 'ad' => 'Ekstra peynir', 'fiyat' => 25 ), array( 'ad' => 'Acı', 'fiyat' => 0 ) ) ),
+			array( 'id' => 'b', 'ad' => 'Ek', 'urunler' => array( array( 'ad' => 'ekstra PEYNİR', 'fiyat' => 25 ), array( 'ad' => 'Turşu', 'fiyat' => 5.5 ) ) ),
+			array( 'id' => 'c', 'ad' => 'Çakışan', 'urunler' => array( array( 'ad' => 'Acı', 'fiyat' => 3 ) ) ),
+		);
+		qrms_sa_urun( 301, '10', array( RMA_Ekstra::META_LISTE => array( 'a', 'b' ), RMA_Ekstra::META_MANUEL => array( array( 'ad' => 'Limon', 'fiyat' => 1 ) ) ) );
+		qrms_sa_urun( 302, '10', array( RMA_Ekstra::META_LISTE => array( 'a', 'c' ) ) );
+
+		$e = RMA_Siparis_Akisi::ekstra_satirlari( 301 );
+		qrms_assert_same( array( 'Ekstra peynir', 'Acı', 'Turşu', 'Limon' ), array_column( $e, 'id' ), 'birleşim; "ekstra PEYNİR" ilkine tekilleşir' );
+		qrms_assert_same( array( 2500, 0, 550, 100 ), array_column( $e, 'fiyatKurus' ), 'kuruş' );
+
+		$c = RMA_Siparis_Akisi::ekstra_satirlari( 302 );
+		qrms_assert_true( is_string( $c ) && false !== strpos( $c, 'Acı' ), 'aynı ad farklı fiyat → hata nedeni' );
+
+		$m = RMA_Siparis_Akisi::menu_kalemleri();
+		qrms_assert_same( array( 301 ), array_column( $m['items'], 'id' ), 'çakışan ürün gönderilmez' );
+		qrms_assert_true( isset( $m['atlanan'][302] ), 'uyarı listesinde' );
+		qrms_assert_same( RMA_Ekstra::AZAMI_SECIM, $m['items'][0]['ekstraMaks'], 'ekstraMaks = AZAMI_SECIM' );
+		qrms_assert_same( 4, count( $m['items'][0]['ekstralar'] ), 'ekstralar gövdede' );
+
+		qrms_assert_same( null, RMA_Siparis_Akisi::ekstra_satirlari( 999 ), 'ekstrası olmayan ürün → alan yok' );
+	}
+);
+
+qrms_test(
+	'wpTukendi yalnız WP meta\'sı; uygulama tükendisi sync\'e sızmaz',
+	function () {
+		qrms_sa_ortam();
+		$GLOBALS['qrms_test']['posts'] = array();
+		qrms_sa_urun( 401, '10', array( '_rma_tukendi' => '1' ) );
+		qrms_sa_urun( 402, '10' );
+		$m = RMA_Siparis_Akisi::menu_kalemleri();
+		qrms_assert_true( true === $m['items'][0]['wpTukendi'] && false === $m['items'][1]['wpTukendi'], 'wpTukendi' );
+	}
+);
+
+qrms_test(
+	'Ayrıştırıcı: "Ad (Porsiyon)" + ekstra adları → porsiyonId / ekstraIdler',
+	function () {
+		qrms_sa_ortam();
+		$GLOBALS['qrms_test']['posts'] = array();
+		qrms_sa_urun( 501, '100', array( RMA_Porsiyon::META => array( array( 'ad' => 'Duble', 'fark' => 60 ) ) ) );
+		qrms_sa_urun( 502, '40' );
+
+		$a = RMA_Siparis_Akisi::kalem_ayristir( 'Ürün 501 (duble)', 501, array( 'Ekstra peynir', 'ekstra PEYNİR', ' Acı ', '' ) );
+		qrms_assert_same( 'Duble', $a['porsiyonId'], 'harf duyarsız eşleşir, katalog yazımı döner' );
+		qrms_assert_same( array( 'Ekstra peynir', 'Acı' ), $a['ekstraIdler'], 'tekrarsız, trim' );
+
+		$s = RMA_Siparis_Akisi::kalem_ayristir( 'Ürün 501 (Standart)', 501 );
+		qrms_assert_same( 'Standart', $s['porsiyonId'], 'Standart satırı' );
+
+		$d = RMA_Siparis_Akisi::kalem_ayristir( 'Ürün 501', 501 );
+		qrms_assert_same( 'Standart', $d['porsiyonId'], 'porsiyonlu üründe etiket yoksa fark-0 satırı (birim fiyatla tutarlı)' );
+
+		$u = RMA_Siparis_Akisi::kalem_ayristir( 'Ürün 501 (Uydurma)', 501 );
+		qrms_assert_same( 'Standart', $u['porsiyonId'], 'bilinmeyen parantez porsiyon sayılmaz' );
+
+		$y = RMA_Siparis_Akisi::kalem_ayristir( 'Köfte (Special) (Duble)', 501 );
+		qrms_assert_same( 'Duble', $y['porsiyonId'], 'yalnız SONDAKİ parantez' );
+
+		$n = RMA_Siparis_Akisi::kalem_ayristir( 'Ürün 502 (Acılı)', 502 );
+		qrms_assert_same( null, $n['porsiyonId'], 'porsiyonsuz üründe porsiyonId yok' );
+
+		// Türkçe yerel ayar (sunucu normKey = toLocaleLowerCase('tr')): İ→i, I→ı.
+		$tr = RMA_Siparis_Akisi::kalem_ayristir( 'Ürün 502', 502, array( 'Iğdır', 'IĞDIR', 'İzmir', 'izmir', 'ISPARTA', 'isparta' ) );
+		qrms_assert_same( array( 'Iğdır', 'İzmir', 'ISPARTA', 'isparta' ), $tr['ekstraIdler'], 'Iğdır=IĞDIR, İzmir=izmir ama ISPARTA≠isparta (ı≠i)' );
+
+		$cok = RMA_Siparis_Akisi::kalem_ayristir( 'Ürün 502', 502, array_map( 'strval', range( 1, 15 ) ) );
+		qrms_assert_same( 10, count( $cok['ekstraIdler'] ), 'ekstraIdler ≤ 10' );
+	}
+);
+
+qrms_test(
+	'kalemleri_hazirla: birimFiyatKurus = qmo_siparis_kalem_unit_price × 100 (porsiyon + ekstra + kampanya)',
+	function () {
+		qrms_sa_ortam();
+		$GLOBALS['qrms_test']['posts'] = array();
+		$GLOBALS['qrms_test']['options']['rma_ekstra_listeleri'] = array();
+		qrms_sa_urun( 601, '100', array(
+			RMA_Porsiyon::META      => array( array( 'ad' => 'Duble', 'fark' => 59.99 ) ),
+			RMA_Ekstra::META_MANUEL => array( array( 'ad' => 'Peynir', 'fiyat' => 15 ), array( 'ad' => 'Sos', 'fiyat' => 0.1 ) ),
+		) );
+
+		$k = RMA_Siparis_Akisi::kalemleri_hazirla( array(
+			array( 'item_id' => 601, 'urunAdi' => 'Ürün 601 (Duble)', 'adet' => 2, 'not' => 'az pişmiş', 'ekstralar' => array( 'Peynir', 'Sos' ) ),
+		) );
+		// 100 + 59.99 + 15 + 0.1 = 175.09 TL
+		qrms_assert_same( 17509, $k[0]['birim_kurus'], 'birim fiyat × 100, tam sayı' );
+		qrms_assert_same( 'Duble', $k[0]['porsiyon_id'], 'porsiyon' );
+		qrms_assert_same( array( 'Peynir', 'Sos' ), $k[0]['ekstra_idler'], 'ekstralar' );
+
+		// Kampanya: birim fiyat kampanyalı (WP'nin gerçek hesabı), liste tabanı değil.
+		qrms_sa_kampanya( 10 );
+		$kamp = RMA_Siparis_Akisi::kalemleri_hazirla( array( array( 'item_id' => 601, 'urunAdi' => 'Ürün 601', 'adet' => 1, 'not' => '', 'ekstralar' => array() ) ) );
+		qrms_sa_kampanya( null );
+		qrms_assert_same( 9000, $kamp[0]['birim_kurus'], 'kampanyalı birim fiyat (%10 → 90 TL)' );
+
+		// Fiyat çözülemezse çağrı yapılmaz (null).
+		qrms_assert_same( null, RMA_Siparis_Akisi::kalemleri_hazirla( array( array( 'item_id' => 777, 'urunAdi' => 'Yok', 'adet' => 1 ) ) ), 'fiyat yok → null' );
+	}
+);
+
+qrms_test(
+	'Menü tetikleyicileri: tükendi/porsiyon/ekstra/fiyat meta\'sı değişince senkron planlanır; ilgisiz meta planlamaz',
+	function () {
+		qrms_sa_ortam();
+		$GLOBALS['qrms_test']['posts'] = array();
+		qrms_sa_urun( 701, '10' );
+		$GLOBALS['qrms_test']['post_types'][701] = 'rma_menu_item';
+
+		$ref = new ReflectionProperty( 'RMA_Siparis_Akisi', 'menu_planlandi' );
+		$ref->setAccessible( true );
+
+		$ref->setValue( null, false );
+		RMA_Siparis_Akisi::meta_degisti( 1, 701, '_foo', 'x' );
+		qrms_assert_false( isset( $GLOBALS['qrms_test']['cron']['qmo_menu_senkron'] ), 'ilgisiz meta planlamaz' );
+
+		foreach ( array( '_rma_tukendi', '_rma_porsiyonlar', '_rma_ekstra_manuel', '_rma_ekstra_listeler', 'rma_price' ) as $anahtar ) {
+			$ref->setValue( null, false );
+			$GLOBALS['qrms_test']['cron'] = array();
+			RMA_Siparis_Akisi::meta_degisti( 1, 701, $anahtar, 'x' );
+			qrms_assert_true( isset( $GLOBALS['qrms_test']['cron']['qmo_menu_senkron'] ), "$anahtar → planlandı" );
+		}
+
+		// Debounce: aynı istekte ikinci tetik ikinci olay üretmez.
+		$ref->setValue( null, false );
+		$GLOBALS['qrms_test']['cron_args'] = array();
+		$GLOBALS['qrms_test']['cron']      = array();
+		RMA_Siparis_Akisi::meta_degisti( 1, 701, '_rma_tukendi', '1' );
+		RMA_Siparis_Akisi::meta_degisti( 1, 701, '_rma_porsiyonlar', array() );
+		qrms_assert_same( 1, count( $GLOBALS['qrms_test']['cron_args']['qmo_menu_senkron'] ), 'istek başına tek plan' );
+
+		// Kapalıyken planlanmaz.
+		qrms_sa_ortam( false );
+		$ref->setValue( null, false );
+		RMA_Siparis_Akisi::meta_degisti( 1, 701, '_rma_tukendi', '1' );
+		qrms_assert_false( isset( $GLOBALS['qrms_test']['cron']['qmo_menu_senkron'] ), 'bayrak kapalı → plan yok' );
+	}
+);
+
+qrms_test(
+	'menuStatus imzası: "<t>.menuStatus:<branchId>" — Node ile bağımsız vektör',
+	function () {
+		$key = 'ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100';
+		// Node: createHmac('sha256', key).update('1766000000.menuStatus:b1').digest('hex')
+		qrms_assert_same(
+			't=1766000000,v1=bb667b3046f455bc0c16bfbe90f5b51093718fb32041545e3ac452ee8819d5d1',
+			RMA_Siparis_Akisi::status_imza_basligi( 'b1', $key, 1766000000 ),
+			'ASCII şube'
+		);
+		qrms_assert_same(
+			't=1766000000,v1=f00dd2da16ea54be4eb45f35970491060da58b96bf3cddf9da4d686edc7f8ce9',
+			RMA_Siparis_Akisi::status_imza_basligi( 'sube-ç/1', $key, 1766000000 ),
+			'ham (kodlanmamış) branchId imzalanır'
+		);
+		// Sözleşmedeki PHP örneği.
+		$t = 1766000000;
+		qrms_assert_same( "t=$t,v1=" . hash_hmac( 'sha256', $t . '.menuStatus:' . 'b1', $key ), RMA_Siparis_Akisi::status_imza_basligi( 'b1', $key, $t ), 'sözleşme örneği' );
+	}
+);
+
+/**
+ * menuStatus cevabı kuran HTTP taklidi; çağrı sayacı döner.
+ *
+ * @param array $cevap Gövde.
+ * @param int   $kod   HTTP kodu.
+ * @return void
+ */
+function qrms_sa_status_http( $kod, array $cevap = array() ) {
+	$GLOBALS['qrms_test']['http_calls'] = array();
+	$GLOBALS['qrms_test']['http']       = array( 'response' => array( 'code' => $kod ), 'body' => wp_json_encode( $cevap ) );
+}
+
+qrms_test(
+	'menuStatus: GET + imza başlığı + 5 sn; 60 sn transient; surum aynıysa yeniden işlenmez',
+	function () {
+		qrms_sa_ortam();
+		RMA_Siparis_Akisi::status_bellegini_sifirla();
+		qrms_sa_status_http( 200, array( 'ok' => true, 'branchId' => 'b1', 'tukendiItemIds' => array( '201', '305' ), 'surum' => 42 ) );
+
+		$k = RMA_Siparis_Akisi::tukendi_kumesi();
+		qrms_assert_same( array( 201, 305 ), array_keys( $k ), 'küme' );
+		$c = $GLOBALS['qrms_test']['http_calls'][0];
+		qrms_assert_same( 'https://europe-west1-proje-x.cloudfunctions.net/menuStatus?branchId=b1', $c['url'], 'url' );
+		qrms_assert_same( 5, $c['args']['timeout'], 'timeout 5' );
+		preg_match( '/^t=(\d+),v1=([0-9a-f]{64})$/', $c['args']['headers']['X-QRS-Signature'], $m );
+		qrms_assert_same( hash_hmac( 'sha256', $m[1] . '.menuStatus:b1', RMA_Siparis_Akisi::anahtar( 'menu' ) ), $m[2], 'MENÜ anahtarı ile imza' );
+
+		// Aynı istek: bellek. Yeni istek + transient: HTTP yok.
+		RMA_Siparis_Akisi::tukendi_kumesi();
+		RMA_Siparis_Akisi::status_bellegini_sifirla();
+		RMA_Siparis_Akisi::tukendi_kumesi();
+		qrms_assert_same( 1, count( $GLOBALS['qrms_test']['http_calls'] ), '60 sn içinde ikinci HTTP yok' );
+
+		// Transient bitti, surum AYNI → liste yeniden işlenmez (işlenmiş küme sentinel ile kanıtlanır).
+		$opt        = get_option( 'qmo_menu_status_son' );
+		$opt['set'] = array( 999 => true );
+		update_option( 'qmo_menu_status_son', $opt, false );
+		delete_transient( 'qrs_menu_status_b1' );
+		RMA_Siparis_Akisi::status_bellegini_sifirla();
+		$k2 = RMA_Siparis_Akisi::tukendi_kumesi();
+		qrms_assert_same( 2, count( $GLOBALS['qrms_test']['http_calls'] ), 'transient bitince tek yeni HTTP' );
+		qrms_assert_same( array( 999 ), array_keys( $k2 ), 'surum aynı → önceki işlenmiş küme (yeniden işlenmedi)' );
+
+		// Surum değişti → yeniden işlenir.
+		qrms_sa_status_http( 200, array( 'ok' => true, 'tukendiItemIds' => array( '305' ), 'surum' => 43 ) );
+		delete_transient( 'qrs_menu_status_b1' );
+		RMA_Siparis_Akisi::status_bellegini_sifirla();
+		qrms_assert_same( array( 305 ), array_keys( RMA_Siparis_Akisi::tukendi_kumesi() ), 'yeni surum → yeni küme' );
+		qrms_assert_same( 43, get_option( 'qmo_menu_status_son' )['surum'], 'surum saklandı' );
+	}
+);
+
+qrms_test(
+	'menuStatus FAIL-OPEN: 503/429/ağ hatası → yalnız WP meta\'sı; hata sonrası 30 sn tekrar vurulmaz',
+	function () {
+		foreach ( array( 503, 429, 401, 404 ) as $kod ) {
+			qrms_sa_ortam();
+			RMA_Siparis_Akisi::status_bellegini_sifirla();
+			$GLOBALS['qrms_test']['transients'] = array();
+			qrms_sa_status_http( $kod );
+			qrms_assert_same( array(), RMA_Siparis_Akisi::tukendi_kumesi(), "HTTP $kod → boş küme" );
+		}
+
+		qrms_sa_ortam();
+		RMA_Siparis_Akisi::status_bellegini_sifirla();
+		$GLOBALS['qrms_test']['transients'] = array();
+		qrms_mock_http_error();
+		$GLOBALS['qrms_test']['http_calls'] = array();
+		qrms_assert_same( array(), RMA_Siparis_Akisi::tukendi_kumesi(), 'ağ hatası → boş' );
+		RMA_Siparis_Akisi::status_bellegini_sifirla();
+		RMA_Siparis_Akisi::tukendi_kumesi();
+		qrms_assert_same( 1, count( $GLOBALS['qrms_test']['http_calls'] ), 'hata sonrası kısa sürede yeniden HTTP yok' );
+
+		// Etkin tükendi: WP meta'sı hâlâ çalışır, uygulama listesi yokken sızıntı yok.
+		$GLOBALS['qrms_test']['post_meta'][801]['_rma_tukendi'] = '1';
+		$GLOBALS['qrms_test']['post_meta'][802]['_rma_tukendi'] = '0';
+		qrms_assert_true( RMA_Tukendi::urun_tukendi_etkin( 801 ), 'WP tükendi → etkin' );
+		qrms_assert_false( RMA_Tukendi::urun_tukendi_etkin( 802 ), 'hata anında diğer ürünler satılır' );
+	}
+);
+
+qrms_test(
+	'Etkin tükendi = WP meta\'sı VEYA menuStatus; rozet ve sunucu sipariş engeli ikisini de kullanır; bayrak kapalıysa yalnız WP',
+	function () {
+		qrms_sa_ortam();
+		RMA_Siparis_Akisi::status_bellegini_sifirla();
+		$GLOBALS['qrms_test']['post_types'][901] = 'rma_menu_item';
+		$GLOBALS['qrms_test']['post_types'][902] = 'rma_menu_item';
+		$GLOBALS['qrms_test']['post_meta'][902]['_rma_tukendi'] = '1';
+		qrms_sa_status_http( 200, array( 'ok' => true, 'tukendiItemIds' => array( '901' ), 'surum' => 5 ) );
+
+		qrms_assert_true( RMA_Tukendi::urun_tukendi_etkin( 901 ), 'yalnız uygulamada tükendi → etkin' );
+		qrms_assert_false( RMA_Tukendi::urun_tukendi( 901 ), 'WP meta\'sı DEĞİŞMEDİ (wpTukendi bunu kullanır)' );
+		qrms_assert_true( RMA_Tukendi::urun_tukendi_etkin( 902 ), 'yalnız WP\'de tükendi → etkin' );
+		qrms_assert_contains( 'rma-tukendi-rozet', RMA_Tukendi::rozet_html( 901 ), 'menüde "Tükendi" rozeti' );
+
+		$engel = RMA_Tukendi::siparis_engeli_detay( array( array( 'item_id' => 901, 'urunAdi' => 'X' ) ) );
+		qrms_assert_same( 901, $engel['item_id'], 'SUNUCU doğrulaması uygulama tükendisini keser' );
+
+		// Bayrak kapalı: menuStatus hiç çağrılmaz, davranış bugünkü.
+		qrms_sa_ortam( false );
+		RMA_Siparis_Akisi::status_bellegini_sifirla();
+		$GLOBALS['qrms_test']['http_calls'] = array();
+		qrms_assert_false( RMA_Tukendi::urun_tukendi_etkin( 901 ), 'bayrak kapalı → uygulama listesi yok sayılır' );
+		qrms_assert_same( array(), $GLOBALS['qrms_test']['http_calls'], 'HTTP yok' );
+	}
+);
+
+qrms_test(
+	'Panel: akış açıkken siparis tipi salt görüntü (sunucu reddi + JS + not); kapalıyken bugünkü; garson/hesap etkilenmez',
+	function () {
+		qrms_sa_ortam();
+		update_option(
+			'qmo_firebase_sa',
+			wp_json_encode( array( 'project_id' => 'test-proj', 'client_email' => 'sa@test.iam.gserviceaccount.com', 'private_key' => 'test-key' ) )
+		);
+		set_transient( 'qmo_gcp_token_' . substr( md5( QMO_Firestore::SCOPE_DATASTORE ), 0, 12 ), 'test-token', 3500 );
+
+		$belge   = array( 'durum' => 'bekliyor', 'tip' => 'siparis' );
+		$yazilan = array();
+		$GLOBALS['qrms_test']['http'] = function ( $url, $args = array() ) use ( &$belge, &$yazilan ) {
+			if ( false === strpos( $url, '/documents/calls/S1' ) ) {
+				return array( 'response' => array( 'code' => 404 ), 'body' => '' );
+			}
+			if ( isset( $args['method'] ) && 'PATCH' === $args['method'] ) {
+				$yazilan = array( 'url' => $url );
+			}
+			$alanlar = array();
+			foreach ( $belge as $k => $v ) {
+				$alanlar[ $k ] = array( 'stringValue' => $v );
+			}
+			return array( 'response' => array( 'code' => 200 ), 'body' => wp_json_encode( array( 'name' => 'projects/test-proj/databases/(default)/documents/calls/S1', 'fields' => $alanlar ) ) );
+		};
+
+		qrms_assert_true( QRMS_SP_Veri::siparis_uygulamadan_yonetiliyor(), 'bayrak açık' );
+		$r = QRMS_SP_Veri::durum_degistir( 'S1', 'bekliyor', 'hazirlaniyor' );
+		qrms_assert_same( 'akis-uygulama', is_wp_error( $r ) ? $r->get_error_code() : '', 'siparis tipi geçişi sunucuda reddedilir' );
+		qrms_assert_same( array(), $yazilan, 'Firestore\'a yazma yok' );
+
+		$belge['tip'] = 'garson';
+		$r = QRMS_SP_Veri::durum_degistir( 'S1', 'bekliyor', 'tamamlandi' );
+		qrms_assert_true( true === $r, 'garson çağrısı akış açıkken de yönetilir' );
+
+		// Bayrak kapalı → bugünkü davranış: sipariş geçişi yazılır.
+		qrms_sa_ortam( false );
+		update_option( 'qmo_firebase_sa', wp_json_encode( array( 'project_id' => 'test-proj', 'client_email' => 'sa@test.iam.gserviceaccount.com', 'private_key' => 'test-key' ) ) );
+		$belge   = array( 'durum' => 'bekliyor', 'tip' => 'siparis' );
+		$yazilan = array();
+		qrms_assert_false( QRMS_SP_Veri::siparis_uygulamadan_yonetiliyor(), 'bayrak kapalı' );
+		$r = QRMS_SP_Veri::durum_degistir( 'S1', 'bekliyor', 'hazirlaniyor' );
+		qrms_assert_true( true === $r && ! empty( $yazilan ), 'kapalıyken sipariş geçişi bugünkü gibi yazılır' );
+
+		// İstemci: düğme üretimi bayrağa bağlı; sayfa notu var.
+		$js = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-servis-paneli/assets/js/panel.js' );
+		qrms_assert_contains( "C.saltSiparis && 'siparis' === kayit.tip", $js, 'JS: salt görüntüleme koşulu' );
+		$modul = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-servis-paneli/module.php' );
+		qrms_assert_contains( "'saltSiparis' => QRMS_SP_Veri::siparis_uygulamadan_yonetiliyor()", $modul, 'bayrak JS\'e iletilir' );
+		$sayfa = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-servis-paneli/includes/admin/panel-sayfasi.php' );
+		qrms_assert_contains( 'Bu şubede siparişler QR Servis uygulamasından yönetiliyor', $sayfa, 'sayfa notu' );
+	}
+);
+
+qrms_test(
+	'Masa raporu: WP masaNo (slug) listesi, yinelenen/boş uyarısı; Firestore\'a erişmez',
+	function () {
+		$r = RMA_Siparis_Akisi::masa_raporu( array(
+			(object) array( 'table_name' => 'Bahçe 1', 'table_slug' => 'bahce-1' ),
+			(object) array( 'table_name' => 'Bahçe 1 (kopya)', 'table_slug' => 'BAHCE-1' ),
+			(object) array( 'table_name' => 'Boş', 'table_slug' => '' ),
+		) );
+		qrms_assert_same( array( 'bahce-1', 'BAHCE-1', '' ), array_column( $r['satirlar'], 'masaNo' ), 'gönderilen masaNo = slug' );
+		qrms_assert_same( 2, count( $r['uyarilar'] ), 'yinelenen + boş' );
+		qrms_assert_true( 1 === count( RMA_Siparis_Akisi::masa_raporu( array() )['uyarilar'] ), 'masa yoksa uyarı' );
+
+		$kaynak = file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-siparis-akisi.php' );
+		$govde  = substr( $kaynak, strpos( $kaynak, 'public static function masa_kontrol' ), 700 );
+		qrms_assert_false( false !== strpos( $govde, 'call_yaz' ) || false !== strpos( $govde, 'call_guncelle' ) || false !== strpos( $govde, 'wp_remote_post' ), 'masa kontrolü Firestore\'a yazmaz' );
 	}
 );

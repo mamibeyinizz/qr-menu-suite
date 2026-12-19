@@ -62,6 +62,12 @@ function qrms_sp_panel_sayfasi() {
 		}
 		?>
 
+		<?php if ( QRMS_SP_Veri::siparis_uygulamadan_yonetiliyor() ) : ?>
+			<div class="notice notice-info inline qrms-sp-salt-not" role="note">
+				<p><?php esc_html_e( 'Bu şubede siparişler QR Servis uygulamasından yönetiliyor. Bu panel siparişler için salt görüntülemedir; Garson ve Hesap çağrıları burada yönetilmeye devam eder.', 'qrms' ); ?></p>
+			</div>
+		<?php endif; ?>
+
 		<div class="qrms-sp-serit" id="qrms-sp-serit" hidden role="status"></div>
 
 		<div class="qrms-sp-filtre">

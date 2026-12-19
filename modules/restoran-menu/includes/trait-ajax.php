@@ -639,7 +639,7 @@ trait RMA_Ajax_Trait {
             'price'    => $price,
             'alcohol'  => get_post_meta( $id, 'rma_contains_alcohol', true ),
             'pork'     => get_post_meta( $id, 'rma_contains_pork', true ),
-            'tukendi'  => class_exists( 'RMA_Tukendi' ) ? RMA_Tukendi::urun_tukendi( $id ) : false,
+            'tukendi'  => class_exists( 'RMA_Tukendi' ) ? RMA_Tukendi::urun_tukendi_etkin( $id ) : false,
         ];
     }
 
@@ -818,7 +818,7 @@ trait RMA_Ajax_Trait {
         $title = $this->t_field( $id, 'product', 'title', $post->post_title );
         $img   = $this->render_modal_image( $id, $title );
         $tukendi_banner = '';
-        if ( RMA_Tukendi::urun_tukendi( $id ) ) {
+        if ( RMA_Tukendi::urun_tukendi_etkin( $id ) ) {
             $tukendi_banner = '<p class="rma-modal-tukendi">' . esc_html( $this->t( RMA_Tukendi::MESAJ ) ) . '</p>';
         }
 
@@ -841,7 +841,7 @@ trait RMA_Ajax_Trait {
         }
 
         $attrs = '';
-        if ( RMA_Tukendi::urun_tukendi( $id ) ) {
+        if ( RMA_Tukendi::urun_tukendi_etkin( $id ) ) {
             $attrs .= '<span class="rma-attr rma-attr-tukendi">' . esc_html( $this->t( RMA_Tukendi::ETIKET ) ) . '</span>';
         }
         if ( $servis_disi ) {
@@ -912,7 +912,7 @@ trait RMA_Ajax_Trait {
         $fiyat_bilgi = RMA_Kampanya::fiyat_bilgisi( $id );
         $taban_fiyat = $fiyat_bilgi['aktif'] ? $fiyat_bilgi['yeni'] : $fiyat_bilgi['orijinal'];
 
-        $tukendi  = RMA_Tukendi::urun_tukendi( $id );
+        $tukendi  = RMA_Tukendi::urun_tukendi_etkin( $id );
         $rozet    = RMA_Tukendi::rozet_html( $id );
         if ( '' === $rozet ) {
             $rozet = RMA_Servis_Saati::rozet_html( $id );
