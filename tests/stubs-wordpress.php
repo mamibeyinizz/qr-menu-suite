@@ -350,8 +350,8 @@ function wp_clear_scheduled_hook( $hook ) {
  * @return bool
  */
 function wp_schedule_single_event( $timestamp, $hook, $args = array() ) {
-	unset( $args );
-	$GLOBALS['qrms_test']['cron'][ $hook ] = $timestamp;
+	$GLOBALS['qrms_test']['cron_args'][ $hook ][] = $args;
+	$GLOBALS['qrms_test']['cron'][ $hook ]        = $timestamp;
 
 	return true;
 }
