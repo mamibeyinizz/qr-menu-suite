@@ -169,6 +169,8 @@ function qrms_sp_admin_assets() {
 			'esikSari'    => (int) $ayar['esik_sari'],
 			'esikKirmizi' => (int) $ayar['esik_kirmizi'],
 			'sesVarsayilan' => (int) $ayar['ses'],
+			// QR sipariş akışı açıkken `siparis` kartlarında geçiş düğmesi yok (salt görüntüleme).
+			'saltSiparis' => QRMS_SP_Veri::siparis_uygulamadan_yonetiliyor(),
 			'durumlar'    => QRMS_SP_Veri::durumlar(),
 			'tipler'      => QRMS_SP_Veri::tipler(),
 			'akis'        => QRMS_SP_Veri::akis(),

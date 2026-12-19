@@ -764,6 +764,13 @@ if ( ! function_exists( 'qmo_siparis_isle_govde' ) ) {
 			);
 		}
 
+		// QR Servis sipariş akışı (F5b): çağrı yazıldı, callId = $order_id.
+		// Ayar kapalıyken sınıf hiçbir şey yapmaz; istek shutdown'da gider,
+		// müşteri beklemez.
+		if ( class_exists( 'RMA_Siparis_Akisi' ) ) {
+			RMA_Siparis_Akisi::siparis_bildir( $order_id, $masa, $temiz );
+		}
+
 		// Çevrilecek not var mı?
 		$ceviri_gerekli = false;
 		foreach ( $temiz as $it ) {

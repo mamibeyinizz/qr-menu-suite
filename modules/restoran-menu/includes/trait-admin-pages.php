@@ -1122,6 +1122,7 @@ trait RMA_Admin_Pages_Trait {
         ?>
         <nav class="rma-anchor-nav" aria-label="Sayfa bölümleri">
             <a href="#rma-sepet-siparis">Sepet ile Sipariş</a>
+            <a href="#rma-siparis-akisi">QR Servis Akışı</a>
             <a href="#rma-kategori-sirasi">Kategori Sırası</a>
             <a href="#rma-ice-disa-aktar">Toplu Ürün Aktarımı</a>
             <a href="#rma-malzeme-aktar">Malzeme Aktarımı</a>
@@ -1130,6 +1131,9 @@ trait RMA_Admin_Pages_Trait {
         <?php
 
         $this->render_sepet_siparis_section();
+        if ( class_exists( 'RMA_Siparis_Akisi' ) ) {
+            RMA_Siparis_Akisi::render_bolum();
+        }
         $this->render_category_order_page();
         $this->render_csv_import_page();
         if ( method_exists( $this, 'render_ingredient_csv_section' ) ) {

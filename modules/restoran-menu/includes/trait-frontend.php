@@ -714,7 +714,7 @@ JSCODE;
         // İşletmenin kendi tanımladığı rozetler ("Hızlı Servis", "Acı"…).
         $badges .= RMA_Ozel_Rozet::rozet_html( $id );
 
-        $tukendi     = RMA_Tukendi::urun_tukendi( $id );
+        $tukendi     = RMA_Tukendi::urun_tukendi_etkin( $id );
         $servis_disi = RMA_Servis_Saati::servis_disi_mi( $id );
         // Servis saati dışındaki ürün de tükendi gibi görünür: menüde kalır,
         // etiket alır, sepete eklenemez. İki durum aynı anda olabilir;

@@ -566,6 +566,15 @@ class QRMS_SP_Veri {
 	----------------------------------------------------------------- */
 
 	/**
+	 * QR sipariş akışı açık mı? Açıksa `siparis` tipi kayıtlar WP panelinde salt görüntülenir.
+	 *
+	 * @return bool
+	 */
+	public static function siparis_uygulamadan_yonetiliyor() {
+		return class_exists( 'RMA_Siparis_Akisi' ) && RMA_Siparis_Akisi::aktif();
+	}
+
+	/**
 	 * Bir kaydın durumunu değiştirir.
 	 *
 	 * İstemcinin gördüğü durum ($eski) Firestore'daki güncel durumla
@@ -601,6 +610,12 @@ class QRMS_SP_Veri {
 
 		if ( ! isset( self::tipler()[ $tip ] ) ) {
 			return new WP_Error( 'gecis', __( 'Bu durum değişikliği yapılamaz.', 'qrms' ) );
+		}
+
+		// İKİ DURUM MAKİNESİ OLMAZ: sipariş akışı açıkken siparişler QR Servis
+		// uygulamasından yönetilir; WP paneli bu tipte salt görüntülemedir.
+		if ( 'siparis' === $tip && self::siparis_uygulamadan_yonetiliyor() ) {
+			return new WP_Error( 'akis-uygulama', __( 'Bu şubede siparişler QR Servis uygulamasından yönetiliyor.', 'qrms' ) );
 		}
 
 		// Ham Firestore değeri ("onaylandi" dahil) ve istemcinin gördüğü

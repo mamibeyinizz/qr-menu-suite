@@ -36,6 +36,11 @@ global $wpdb;
  * ---------------------------------------------------------------------- */
 
 delete_option( 'qrms_acil_durum' );
+// QR Servis sipariş akışı (F5b): siteKey'ler kaldırmada silinir.
+foreach ( array( 'qmo_siparis_akisi', 'qmo_qr_site_key', 'qmo_menu_site_key', 'qmo_siparis_akisi_uyari' ) as $qmo_sa_opt ) {
+	delete_option( $qmo_sa_opt );
+}
+wp_clear_scheduled_hook( 'qmo_menu_senkron_gunluk' );
 delete_option( 'qrms_acil_durum_pin_hash' );
 
 $qrms_tablolar = array(

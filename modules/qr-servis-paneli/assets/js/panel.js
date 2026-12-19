@@ -325,6 +325,11 @@
 
 		var hedefler = G.hedefler( akisTip, kayit.tip, kayit.durum );
 
+		// Sipariş akışı QR Servis uygulamasında: WP'de salt görüntüleme.
+		if ( C.saltSiparis && 'siparis' === kayit.tip ) {
+			hedefler = [];
+		}
+
 		hedefler.forEach( function ( hedef ) {
 			var dugme = document.createElement( 'button' );
 			dugme.type = 'button';
