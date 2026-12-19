@@ -38,6 +38,12 @@ class RMA_Siparis_Akisi {
 	/** Toplam deneme (ilk istek dahil). 5xx / ağ / 429 ortak sayaç. */
 	const MAX_DENEME = 3;
 
+	/** syncMenu `masalar` üst sınırı (sunucu >300 → 400, hiçbir şey yazılmaz). */
+	const MASA_MAX = 300;
+
+	/** Sunucu porsiyon sınırı (F5d: 1–10). "Standart" satırı dahil. */
+	const PORSIYON_MAX = 10;
+
 	/** syncMenu üst sınırı (sunucu >2000 → 400). */
 	const MENU_MAX = 2000;
 
@@ -92,6 +98,8 @@ class RMA_Siparis_Akisi {
 		add_action( 'added_post_meta', array( __CLASS__, 'meta_degisti' ), 20, 4 );
 		add_action( 'updated_post_meta', array( __CLASS__, 'meta_degisti' ), 20, 4 );
 		add_action( 'deleted_post_meta', array( __CLASS__, 'meta_degisti' ), 20, 4 );
+		// Masa eklenince / silinince / adı değişince (QMO_Masalar do_action'ı).
+		add_action( 'qmo_masalar_degisti', array( __CLASS__, 'menu_degisti' ), 20 );
 		add_action( 'add_option_rma_ekstra_listeleri', array( __CLASS__, 'menu_degisti' ), 20 );
 		add_action( 'update_option_rma_ekstra_listeleri', array( __CLASS__, 'menu_degisti' ), 20 );
 
@@ -646,6 +654,16 @@ class RMA_Siparis_Akisi {
 	}
 
 	/**
+	 * Porsiyon satır sayısı sunucu sınırında mı? (1–10, "Standart" satırı dahil.)
+	 *
+	 * @param int $n Satır sayısı.
+	 * @return bool
+	 */
+	public static function porsiyon_sayisi_gecerli( $n ) {
+		return $n >= 1 && $n <= self::PORSIYON_MAX;
+	}
+
+	/**
 	 * Porsiyonlar: MUTLAK fiyat = liste tabanı + fark. Hata → string (neden).
 	 *
 	 * @param int        $id    Ürün.
@@ -657,8 +675,8 @@ class RMA_Siparis_Akisi {
 		if ( empty( $sec ) ) {
 			return null;
 		}
-		if ( count( $sec ) > 8 ) {
-			return 'porsiyon sayısı 8\'i aşıyor (Standart satırı dahil)';
+		if ( ! self::porsiyon_sayisi_gecerli( count( $sec ) ) ) {
+			return 'porsiyon sayısı ' . self::PORSIYON_MAX . '\'u aşıyor (Standart satırı dahil)';
 		}
 		$out   = array();
 		$gorul = array();
@@ -859,7 +877,14 @@ class RMA_Siparis_Akisi {
 			return;
 		}
 
-		$r     = self::istek( 'syncMenu', array( 'branchId' => $branch, 'items' => $m['items'] ), $anahtar );
+		$masa    = self::masalar_hazirla( self::masalari_oku() );
+		if ( $masa['uyarilar'] ) {
+			self::uyari_ekle( 'menu-masa', 'Masa senkronu: ' . implode( ' · ', array_slice( $masa['uyarilar'], 0, 10 ) ) . ( count( $masa['uyarilar'] ) > 10 ? ' …' : '' ) );
+		} else {
+			self::uyari_kaldir( 'menu-masa' );
+		}
+
+		$r     = self::istek( 'syncMenu', array_merge( array( 'branchId' => $branch, 'items' => $m['items'] ), $masa['alan'] ), $anahtar );
 		$sinif = self::siniflandir( $r['kod'] );
 
 		if ( 'tekrar' === $sinif && $deneme < self::MAX_DENEME ) {
@@ -877,6 +902,21 @@ class RMA_Siparis_Akisi {
 
 		self::uyari_kaldir( 'menu-hata' );
 		self::uyari_kaldir( 'menu-anahtar' );
+
+		// Sunucunun masa raporu (yalnız `masalar` gönderildiyse).
+		self::uyari_kaldir( 'menu-masa-sunucu' );
+		if ( is_array( $r['govde'] ) && isset( $r['govde']['masalar'] ) && is_array( $r['govde']['masalar'] ) ) {
+			$mr = $r['govde']['masalar'];
+			if ( isset( $mr['atlandi'] ) ) {
+				self::uyari_ekle( 'menu-masa-sunucu', 'Sunucu masa eşitlemesini ATLADI (' . sanitize_text_field( (string) $mr['atlandi'] ) . '). Boş liste onaysız geldi ve şubede aktif WP masası var; masalar değişmedi.' );
+			} elseif ( ! empty( $mr['atlanan'] ) ) {
+				$l = array();
+				foreach ( array_slice( (array) $mr['atlanan'], 0, 10 ) as $a ) {
+					$l[] = ( isset( $a['slug'] ) ? sanitize_text_field( (string) $a['slug'] ) : '?' ) . ' (' . ( isset( $a['neden'] ) ? sanitize_text_field( (string) $a['neden'] ) : '?' ) . ')';
+				}
+				self::uyari_ekle( 'menu-masa-sunucu', 'Sunucu bazı masaları atladı: ' . implode( ', ', $l ) );
+			}
+		}
 
 		$mesaj = array();
 		if ( is_array( $r['govde'] ) && ! empty( $r['govde']['atlanan'] ) ) {
@@ -1052,6 +1092,83 @@ class RMA_Siparis_Akisi {
 	/* =============================================================
 	   MASA KONTROLÜ (yalnız WP tarafı; Firestore'a okuma/yazma YOK)
 	============================================================= */
+
+	/**
+	 * WP masa satırlarını okur (Masa kontrolü ile AYNI kaynak: QMO_Masalar::hepsi()).
+	 *
+	 * @return array|string Satırlar; 'yok' (masa modülü/tablosu yok → alan gönderilmez) ya da 'hata' (DB hatası).
+	 */
+	public static function masalari_oku() {
+		$enjekte = apply_filters( 'qmo_siparis_akisi_masalar', null );
+		if ( is_array( $enjekte ) ) {
+			return $enjekte;
+		}
+		if ( ! class_exists( 'QMO_Masalar' ) || ! QMO_Masalar::tablo_var_mi() ) {
+			return 'yok';
+		}
+		$satirlar = QMO_Masalar::hepsi();
+		global $wpdb;
+		if ( is_object( $wpdb ) && ! empty( $wpdb->last_error ) ) {
+			return 'hata';
+		}
+
+		return (array) $satirlar;
+	}
+
+	/**
+	 * syncMenu `masalar` alanı. Saf: okunan satırlar → gövdeye eklenecek alanlar + uyarılar.
+	 *
+	 * - slug `^[a-z0-9-]{1,64}$`; uymayan / yinelenen slug gönderilmez (uyarı).
+	 * - Liste yalnızca WP'de GERÇEKTEN masa yoksa boş gider ve `masalarBosOnay:true` ile.
+	 *   Masa var ama hiçbiri geçerli değilse ya da okunamadıysa `masalar` HİÇ gönderilmez
+	 *   (sunucu masalara dokunmaz) — boş liste tüm WP masalarını pasifleştirirdi.
+	 * - 300'den fazla geçerli masa: alan gönderilmez (sunucu 400 verir ve ürünleri de yazmaz).
+	 *
+	 * @param array|string $satirlar masalari_oku() sonucu.
+	 * @return array{alan:array,uyarilar:string[]}
+	 */
+	public static function masalar_hazirla( $satirlar ) {
+		if ( 'yok' === $satirlar ) {
+			return array( 'alan' => array(), 'uyarilar' => array() );
+		}
+		if ( ! is_array( $satirlar ) ) {
+			return array( 'alan' => array(), 'uyarilar' => array( 'Masa listesi okunamadı (veritabanı hatası); masalar bu senkronda gönderilmedi, uygulamadaki masalar değişmedi.' ) );
+		}
+		if ( empty( $satirlar ) ) {
+			return array( 'alan' => array( 'masalar' => array(), 'masalarBosOnay' => true ), 'uyarilar' => array() );
+		}
+
+		$liste    = array();
+		$uyarilar = array();
+		$gorulen  = array();
+		foreach ( $satirlar as $m ) {
+			$m    = (object) $m;
+			$slug = isset( $m->table_slug ) ? (string) $m->table_slug : '';
+			$ad   = trim( wp_strip_all_tags( (string) ( isset( $m->table_name ) ? $m->table_name : '' ) ) );
+			if ( 1 !== preg_match( '/^[a-z0-9-]{1,64}$/D', $slug ) ) {
+				$uyarilar[] = 'Slug deseni geçersiz, gönderilmedi: "' . $slug . '" (' . $ad . ')';
+				continue;
+			}
+			if ( isset( $gorulen[ $slug ] ) ) {
+				$uyarilar[] = 'Yinelenen slug, gönderilmedi: ' . $slug;
+				continue;
+			}
+			$gorulen[ $slug ] = true;
+			$ad               = mb_substr( $ad, 0, 60 );
+			$liste[]          = array( 'slug' => $slug, 'ad' => '' !== $ad ? $ad : $slug );
+		}
+
+		if ( count( $liste ) > self::MASA_MAX ) {
+			$uyarilar[] = 'Masa sayısı ' . self::MASA_MAX . '\'ü aşıyor (' . count( $liste ) . '); masalar bu senkronda gönderilmedi.';
+			return array( 'alan' => array(), 'uyarilar' => $uyarilar );
+		}
+		if ( empty( $liste ) ) {
+			$uyarilar[] = 'WP\'de masa var ama hiçbiri geçerli slug taşımıyor; boş liste GÖNDERİLMEDİ (uygulamadaki masalar değişmedi).';
+			return array( 'alan' => array(), 'uyarilar' => $uyarilar );
+		}
+
+		return array( 'alan' => array( 'masalar' => $liste ), 'uyarilar' => $uyarilar );
+	}
 
 	/**
 	 * createQrOrder `masaNo` raporu. Saf: masa satırları → rapor.
