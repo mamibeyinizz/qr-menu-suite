@@ -154,6 +154,8 @@ if ( ! class_exists( 'QMO_Masalar' ) ) {
 				return new WP_Error( 'db', 'Masa kaydedilemedi.' );
 			}
 
+			// QR Servis senkronu (F5b): masa listesi değişti. Dinleyen yoksa no-op.
+			do_action( 'qmo_masalar_degisti' );
 			qmo_masa_cache_temizle( $slug );
 			return true;
 		}
@@ -196,6 +198,9 @@ if ( ! class_exists( 'QMO_Masalar' ) ) {
 				array( '%s' ),
 				array( '%d' )
 			);
+
+			// QR Servis senkronu (F5b): masa listesi değişti. Dinleyen yoksa no-op.
+			do_action( 'qmo_masalar_degisti' );
 
 			return true;
 		}
@@ -400,6 +405,8 @@ if ( ! class_exists( 'QMO_Masalar' ) ) {
 			// Masadaki müşterilerin token'ları anında geçersiz olsun.
 			QMO_Oturum::masayi_kapat( $slug );
 			qmo_masa_cache_temizle( $slug );
+			// QR Servis senkronu (F5b): masa listesi değişti. Dinleyen yoksa no-op.
+			do_action( 'qmo_masalar_degisti' );
 
 			return true;
 		}

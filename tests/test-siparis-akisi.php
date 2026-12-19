@@ -763,3 +763,186 @@ qrms_test(
 		qrms_assert_false( false !== strpos( $govde, 'call_yaz' ) || false !== strpos( $govde, 'call_guncelle' ) || false !== strpos( $govde, 'wp_remote_post' ), 'masa kontrolü Firestore\'a yazmaz' );
 	}
 );
+
+
+qrms_test(
+	'masalar: slug süzme (^[a-z0-9-]{1,64}$), yinelenen, ad ≤60/slug yedeği, gönderilen = QR masaNo',
+	function () {
+		$r = RMA_Siparis_Akisi::masalar_hazirla( array(
+			(object) array( 'table_name' => 'Bahçe 6', 'table_slug' => 'bahce-6' ),
+			(object) array( 'table_name' => '  Masa 31 ', 'table_slug' => '31' ),
+			(object) array( 'table_name' => '', 'table_slug' => 'adsiz' ),
+			(object) array( 'table_name' => str_repeat( 'ş', 80 ), 'table_slug' => 'uzun-ad' ),
+			(object) array( 'table_name' => 'Büyük', 'table_slug' => 'BAHCE-7' ),
+			(object) array( 'table_name' => 'Alt çizgi', 'table_slug' => 'masa_2' ),
+			(object) array( 'table_name' => 'Uzun slug', 'table_slug' => str_repeat( 'a', 65 ) ),
+			(object) array( 'table_name' => 'Boş', 'table_slug' => '' ),
+			(object) array( 'table_name' => 'Satır sonu', 'table_slug' => "masa-9\n" ),
+			(object) array( 'table_name' => 'Yinelenen', 'table_slug' => 'bahce-6' ),
+			(object) array( 'table_name' => 'Edge', 'table_slug' => str_repeat( 'b', 64 ) ),
+		) );
+
+		$slugs = array_column( $r['alan']['masalar'], 'slug' );
+		qrms_assert_same( array( 'bahce-6', '31', 'adsiz', 'uzun-ad', str_repeat( 'b', 64 ) ), $slugs, 'yalnız desene uyan, tekrarsız slug\'lar' );
+		qrms_assert_same( array( 'slug' => '31', 'ad' => 'Masa 31' ), $r['alan']['masalar'][1], 'ad kırpılır' );
+		qrms_assert_same( 'adsiz', $r['alan']['masalar'][2]['ad'], 'ad boşsa slug' );
+		qrms_assert_same( 60, mb_strlen( $r['alan']['masalar'][3]['ad'] ), 'ad ≤ 60' );
+		qrms_assert_same( 6, count( $r['uyarilar'] ), 'her elenen satır için yönetici uyarısı' );
+		qrms_assert_false( isset( $r['alan']['masalarBosOnay'] ), 'dolu listede onay yok' );
+
+		// QR siparişinde giden masaNo ile birebir aynı değer: masa_raporu ve gövde aynı slug.
+		$rapor = RMA_Siparis_Akisi::masa_raporu( array( (object) array( 'table_name' => 'Bahçe 6', 'table_slug' => 'bahce-6' ) ) );
+		$g     = RMA_Siparis_Akisi::siparis_govdesi( 'b1', 'bahce-6', 'doc', array( array( 'item_id' => 1, 'adet' => 1, 'birim_kurus' => 1 ) ) );
+		qrms_assert_same( $rapor['satirlar'][0]['masaNo'], $g['masaNo'], 'masaNo = slug (Masa kontrolü ile aynı)' );
+		qrms_assert_same( $r['alan']['masalar'][0]['slug'], $g['masaNo'], 'senkron slug = createQrOrder masaNo' );
+	}
+);
+
+qrms_test(
+	'masalar: boş liste YALNIZ gerçekten masa yoksa + masalarBosOnay:true; aksi halde alan hiç gönderilmez',
+	function () {
+		$bos = RMA_Siparis_Akisi::masalar_hazirla( array() );
+		qrms_assert_same( array( 'masalar' => array(), 'masalarBosOnay' => true ), $bos['alan'], 'gerçekten boş → [] + onay' );
+
+		$gecersiz = RMA_Siparis_Akisi::masalar_hazirla( array( (object) array( 'table_name' => 'X', 'table_slug' => 'BÜYÜK' ) ) );
+		qrms_assert_same( array(), $gecersiz['alan'], 'masa var ama hiçbiri geçerli değil → alan YOK (boş liste gitmez)' );
+		qrms_assert_true( count( $gecersiz['uyarilar'] ) >= 2, 'uyarı' );
+
+		$hata = RMA_Siparis_Akisi::masalar_hazirla( 'hata' );
+		qrms_assert_same( array(), $hata['alan'], 'okuma hatası → alan yok' );
+		qrms_assert_same( 1, count( $hata['uyarilar'] ), 'okuma hatası uyarısı' );
+
+		$yok = RMA_Siparis_Akisi::masalar_hazirla( 'yok' );
+		qrms_assert_same( array( 'alan' => array(), 'uyarilar' => array() ), $yok, 'masa modülü yok → sessizce alan yok' );
+
+		$cok = array();
+		for ( $i = 1; $i <= 301; $i++ ) {
+			$cok[] = (object) array( 'table_name' => "M $i", 'table_slug' => "m-$i" );
+		}
+		$r301 = RMA_Siparis_Akisi::masalar_hazirla( $cok );
+		qrms_assert_same( array(), $r301['alan'], '301 masa → alan gönderilmez (sunucu 400 verirdi)' );
+		array_pop( $cok );
+		qrms_assert_same( 300, count( RMA_Siparis_Akisi::masalar_hazirla( $cok )['alan']['masalar'] ), '300 masa gider' );
+	}
+);
+
+qrms_test(
+	'syncMenu gövdesi: masalar / masalarBosOnay yalnız doğru durumda; sunucu masa raporu uyarıya dönüşür',
+	function () {
+		qrms_sa_ortam();
+		$GLOBALS['qrms_test']['posts'] = array();
+		qrms_sa_urun( 101, '10' );
+
+		$govde = function () {
+			return json_decode( end( $GLOBALS['qrms_test']['http_calls'] )['args']['body'], true );
+		};
+
+		add_filter( 'qmo_siparis_akisi_masalar', function () {
+			return array( (object) array( 'table_name' => 'Bahçe 6', 'table_slug' => 'bahce-6' ) );
+		} );
+		qrms_sa_http( 200, array( 'ok' => true, 'masalar' => array( 'atlanan' => array( array( 'sira' => 0, 'slug' => 'bahce-6', 'neden' => 'elle-masa-cakismasi' ) ) ) ) );
+		RMA_Siparis_Akisi::menu_senkron_calistir( 1 );
+		$g = $govde();
+		qrms_assert_same( array( array( 'slug' => 'bahce-6', 'ad' => 'Bahçe 6' ) ), $g['masalar'], 'masalar gövdede' );
+		qrms_assert_false( array_key_exists( 'masalarBosOnay', $g ), 'dolu listede onay yok' );
+		qrms_assert_contains( 'elle-masa-cakismasi', get_option( 'qmo_siparis_akisi_uyari' )['menu-masa-sunucu']['mesaj'], 'sunucunun atladığı masa uyarısı' );
+
+		// Sunucu "boş liste onaysız" atladıysa uyarı.
+		qrms_sa_http( 200, array( 'ok' => true, 'masalar' => array( 'atlandi' => 'bos-liste-onaysiz' ) ) );
+		RMA_Siparis_Akisi::menu_senkron_calistir( 1 );
+		qrms_assert_contains( 'bos-liste-onaysiz', get_option( 'qmo_siparis_akisi_uyari' )['menu-masa-sunucu']['mesaj'], 'bos-liste-onaysiz uyarısı' );
+
+		// Temiz yanıt uyarıyı kaldırır.
+		qrms_sa_http( 200, array( 'ok' => true, 'masalar' => array( 'eklenen' => 0, 'atlanan' => array() ) ) );
+		RMA_Siparis_Akisi::menu_senkron_calistir( 1 );
+		qrms_assert_false( isset( get_option( 'qmo_siparis_akisi_uyari' )['menu-masa-sunucu'] ), 'uyarı temizlenir' );
+	}
+);
+
+qrms_test(
+	'syncMenu gövdesi: gerçekten masa yoksa masalar:[] + masalarBosOnay:true; masa hiç okunamıyorsa alan yok',
+	function () {
+		qrms_sa_ortam();
+		$GLOBALS['qrms_test']['posts'] = array();
+		qrms_sa_urun( 101, '10' );
+		qrms_sa_http( 200, array( 'ok' => true ) );
+
+		add_filter( 'qmo_siparis_akisi_masalar', function () {
+			return array();
+		} );
+		RMA_Siparis_Akisi::menu_senkron_calistir( 1 );
+		$raw = end( $GLOBALS['qrms_test']['http_calls'] )['args']['body'];
+		$g   = json_decode( $raw, true );
+		qrms_assert_same( array(), $g['masalar'], 'masalar: []' );
+		qrms_assert_true( true === $g['masalarBosOnay'], 'masalarBosOnay:true' );
+		qrms_assert_contains( '"masalar":[]', $raw, 'JSON\'da [] (nesne {} değil)' );
+
+		// Masa modülü yok → alan hiç yok (eski davranış).
+		qrms_sa_ortam();
+		$GLOBALS['qrms_test']['actions'] = array();
+		qrms_sa_http( 200, array( 'ok' => true ) );
+		RMA_Siparis_Akisi::menu_senkron_calistir( 1 );
+		$g2 = json_decode( end( $GLOBALS['qrms_test']['http_calls'] )['args']['body'], true );
+		qrms_assert_false( array_key_exists( 'masalar', $g2 ) || array_key_exists( 'masalarBosOnay', $g2 ), 'okunamayınca ne masalar ne onay' );
+	}
+);
+
+qrms_test(
+	'Masa değişimi: ekle/sil/ad değişti → debounce\'lu senkron; günlük senkron aynı gövdeyi kurar; bayrak kapalıyken kanca yok',
+	function () {
+		$kaynak = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-masa/class-qmo-masalar.php' );
+		qrms_assert_same( 3, substr_count( $kaynak, "do_action( 'qmo_masalar_degisti' )" ), 'ekle + guncelle + sil' );
+
+		$ref = new ReflectionProperty( 'RMA_Siparis_Akisi', 'menu_planlandi' );
+		$ref->setAccessible( true );
+
+		qrms_sa_ortam();
+		$ref->setValue( null, false );
+		RMA_Siparis_Akisi::init();
+		do_action( 'qmo_masalar_degisti' );
+		do_action( 'qmo_masalar_degisti' );
+		qrms_assert_same( 1, count( $GLOBALS['qrms_test']['cron_args']['qmo_menu_senkron'] ), 'iki masa değişimi → tek planlı senkron' );
+
+		qrms_sa_ortam( false );
+		$GLOBALS['qrms_test']['actions'] = array();
+		$ref->setValue( null, false );
+		RMA_Siparis_Akisi::init();
+		do_action( 'qmo_masalar_degisti' );
+		qrms_assert_false( isset( $GLOBALS['qrms_test']['cron']['qmo_menu_senkron'] ), 'bayrak kapalı → planlanmaz' );
+
+		// Günlük tam senkron de aynı menu_senkron_calistir() yolunu kullanır (masalar dahil).
+		qrms_assert_same( 'menu_senkron_calistir', ( new ReflectionMethod( 'RMA_Siparis_Akisi', 'menu_senkron_gunluk' ) )->getName() === 'menu_senkron_gunluk' ? 'menu_senkron_calistir' : '', 'günlük yol' );
+		$k = file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-siparis-akisi.php' );
+		qrms_assert_true( 1 === preg_match( '/function menu_senkron_gunluk\(\)\s*\{\s*self::menu_senkron_calistir\( 1 \);/', $k ), 'günlük senkron = tam senkron (masalar dahil)' );
+	}
+);
+
+qrms_test(
+	'Porsiyon sınırı 1–10: "Standart" ile 9–10 satır atlanmaz; 10\'u aşan atlanır + uyarı',
+	function () {
+		qrms_assert_true( RMA_Siparis_Akisi::porsiyon_sayisi_gecerli( 1 ), '1' );
+		qrms_assert_true( RMA_Siparis_Akisi::porsiyon_sayisi_gecerli( 9 ), '9 (8 + Standart)' );
+		qrms_assert_true( RMA_Siparis_Akisi::porsiyon_sayisi_gecerli( 10 ), '10' );
+		qrms_assert_false( RMA_Siparis_Akisi::porsiyon_sayisi_gecerli( 11 ), '11 atlanır' );
+		qrms_assert_false( RMA_Siparis_Akisi::porsiyon_sayisi_gecerli( 0 ), '0' );
+
+		qrms_sa_ortam();
+		$GLOBALS['qrms_test']['posts'] = array();
+		$sekiz = array();
+		for ( $i = 1; $i <= 8; $i++ ) {
+			$sekiz[] = array( 'ad' => "P$i", 'fark' => $i );
+		}
+		qrms_sa_urun( 801, '10', array( RMA_Porsiyon::META => $sekiz ) );
+		$r = RMA_Siparis_Akisi::porsiyon_satirlari( 801, 10.0 );
+		qrms_assert_true( is_array( $r ), '8 satır + Standart = 9: artık atlanmaz' );
+		qrms_assert_same( 9, count( $r ), '9 satır gider' );
+		qrms_assert_same( 'Standart', $r[0]['id'], 'Standart dahil' );
+		$m = RMA_Siparis_Akisi::menu_kalemleri();
+		qrms_assert_same( array( 801 ), array_column( $m['items'], 'id' ), 'ürün menüde' );
+		qrms_assert_same( array(), $m['atlanan'], 'atlanan yok' );
+
+		qrms_assert_same( 10, RMA_Siparis_Akisi::PORSIYON_MAX, 'sınır sabiti 10' );
+		$kaynak = file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-siparis-akisi.php' );
+		qrms_assert_contains( "'porsiyon sayısı ' . self::PORSIYON_MAX", $kaynak, 'aşılınca uyarı nedeni' );
+	}
+);
