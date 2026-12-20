@@ -406,10 +406,9 @@ if ( ! function_exists( 'qmo_sa_kaldir_isle' ) ) {
 if ( ! function_exists( 'qmo_sa_gerektiren_ozellikler' ) ) {
 	function qmo_sa_gerektiren_ozellikler() {
 		return array(
-			'QR sipariş (sepet): her iki akışta da önce calls/siparis belgesi servis hesabıyla yazılır; createQrOrder bu belgenin kimliğini ister. Servis hesabı yokken sepet gizlenir.',
+			'QR sipariş (sepet) yalnız \'wp\' modunda (QR Servis Sipariş Akışı kapalı) kapanır: orada sipariş calls/siparis olarak servis hesabıyla yazılır, sepet gizlenir. Akış açıkken ("Siparişler uygulamada") sipariş createQrOrder ile gider, servis hesabı gerekmez.',
 			'WP Servis Paneli (çağrı/sipariş listesi ve durum değiştirme)',
-			'Sipariş iptal uzlaştırması (analitik)',
-			'Sipariş notu çevirisinin uygulamaya yazılması',
+			'Sipariş notu çevirisinin sonradan yazılması (\'wp\' modu; akış açıkken çeviri createQrOrder ile gider)',
 			'/analytics REST ucu (uygulamadaki analitik ekranı)',
 			'/create-user REST ucu (yalnız ana site)',
 			'Elle girilen şube kimliğinin Firestore\'da doğrulanması',

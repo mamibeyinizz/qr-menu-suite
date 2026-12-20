@@ -1185,11 +1185,12 @@ trait RMA_Admin_Pages_Trait {
         <div class="rma-card" id="rma-sepet-siparis">
             <h2 class="rma-card-title">Sepet ile Sipariş</h2>
             <p class="rma-card-desc">Masadan QR ile giren müşterilerin menüden direkt sipariş verebilmesini sağlar. Kapalıyken sepet menünün altında hiç gösterilmez. Varsayılan: kapalı.</p>
-            <p class="description rma-desc">QR sipariş (sipariş akışı açık ya da kapalı) servis hesabı ister: sipariş önce <code>calls</code> kaydı olarak servis hesabıyla yazılır.</p>
+            <p class="description rma-desc">Uygulamaya bağlı sitede (site anahtarı) <strong>QR Servis Sipariş Akışı</strong> açıkken servis hesabı gerekmez: sipariş ve çağrısını uygulama yazar ("Siparişler uygulamada"). Akış kapalıyken ('wp' modu) sipariş <code>calls</code> kaydı olarak servis hesabıyla yazılır.</p>
             <?php
-            if ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali() ) {
-                echo QMO_Baglanti::sa_gerekli_notu( 'Sepet ile Sipariş' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- içerde kaçışlı.
-                echo '<p class="description rma-desc">Servis hesabı olmadığı için sepet müşteriye gösterilmiyor (ayar açık olsa bile).</p>';
+            if ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali()
+                && ! ( class_exists( 'RMA_Siparis_Akisi' ) && RMA_Siparis_Akisi::aktif() ) ) {
+                echo QMO_Baglanti::sa_gerekli_notu( 'Sepet ile Sipariş (\'wp\' modu)' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- içerde kaçışlı.
+                echo '<p class="description rma-desc">Servis hesabı yok ve sipariş akışı kapalı (\'wp\' modu): sepet müşteriye gösterilmiyor. Açmak için Diğer Ayarlar › QR Servis Sipariş Akışı\'nı etkinleştirin ve uygulamada şubenin Sipariş akışını \'Siparişler uygulamada\' yapın.</p>';
             }
             ?>
 

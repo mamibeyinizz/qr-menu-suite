@@ -93,11 +93,13 @@ class QRMS_Siparis_Iptal_Uzlastirma {
 		}
 
 		if ( ! is_array( $belge ) ) {
-			if ( ! class_exists( 'QMO_Firestore' ) ) {
+			if ( self::anahtar_modu() ) {
+				$belge = self::durum_oku( $order_id, 10 );
+			} elseif ( ! class_exists( 'QMO_Firestore' ) ) {
 				return false;
+			} else {
+				$belge = QMO_Firestore::call_oku( $order_id );
 			}
-
-			$belge = QMO_Firestore::call_oku( $order_id );
 
 			if ( is_wp_error( $belge ) ) {
 				return false;
@@ -105,6 +107,56 @@ class QRMS_Siparis_Iptal_Uzlastirma {
 		}
 
 		return self::belgeden_yaz( $order_id, $belge );
+	}
+
+	/**
+	 * Bağlantı 'anahtar' modunda mı? Bu modda durum servis hesabıyla değil callStatus ile okunur.
+	 *
+	 * @return bool
+	 */
+	public static function anahtar_modu() {
+		return class_exists( 'QMO_Baglanti' ) && 'anahtar' === QMO_Baglanti::mod();
+	}
+
+	/**
+	 * 'anahtar' modu: callStatus → belgeden_yaz()'ın beklediği biçim.
+	 *
+	 * callStatus yalnız {durum, tip, guncellenme} döner. Eşleme:
+	 *  - çağrı kimliği: createQrOrder'ın döndürdüğü ve saklanan callId; kayıt yoksa
+	 *    order_id (servis hesabıyla yazılmış eski siparişin belgesi calls/{order_id}).
+	 *  - tip: 'siparis' olmalı; boş/başka → işlem yok (eski belgelerdeki "boş tip = sipariş"
+	 *    gevşekliği burada uygulanmaz).
+	 *  - iptal zamanı: guncellenme (belgenin son yazımı; iptal yazımıyla aynı an olması
+	 *    beklenir), yoksa gözlem anı — eski yoldaki iptalAt → guncellendi → şimdi sırası.
+	 *  - masaNo: saklanan kayıttan; iptalNedeni callStatus'ta yok → reason 'iptal'.
+	 *
+	 * @param string $order_id WP sipariş kimliği.
+	 * @param int    $timeout  Zaman aşımı.
+	 * @return array|WP_Error
+	 */
+	public static function durum_oku( $order_id, $timeout = 5 ) {
+		$kayit   = class_exists( 'RMA_Siparis_Akisi' ) ? RMA_Siparis_Akisi::cagri_kaydi( $order_id ) : null;
+		$call_id = null === $kayit ? (string) $order_id : $kayit['call_id'];
+		$d       = QMO_Baglanti::cagri_durumu( $call_id, $timeout );
+		if ( is_wp_error( $d ) ) {
+			return $d;
+		}
+		if ( 'yok' === $d['durum'] ) {
+			return new WP_Error( 'bulunamadi', 'Çağrı yok.' );
+		}
+
+		$belge = array(
+			'tip'   => '' === $d['tip'] ? 'bilinmiyor' : $d['tip'],
+			'durum' => $d['durum'],
+		);
+		if ( ! empty( $d['guncellenme'] ) ) {
+			$belge['guncellendi'] = $d['guncellenme'];
+		}
+		if ( null !== $kayit && '' !== $kayit['masa'] ) {
+			$belge['masaNo'] = $kayit['masa'];
+		}
+
+		return $belge;
 	}
 
 	/**
@@ -347,15 +399,16 @@ class QRMS_Siparis_Iptal_Uzlastirma {
 			return 'not_found';
 		}
 
-		if ( in_array( $kod, array( 'http_request_failed', 'http_request_not_executed', 'firestore_transport' ), true ) ) {
+		// callStatus (QMO_Baglanti) kodları: ag / limit → transport, imza → auth, yapilandirma → config.
+		if ( in_array( $kod, array( 'http_request_failed', 'http_request_not_executed', 'firestore_transport', 'ag', 'limit' ), true ) ) {
 			return 'transport';
 		}
 
-		if ( in_array( $kod, array( 'sa', 'sign', 'token' ), true ) ) {
+		if ( in_array( $kod, array( 'sa', 'sign', 'token', 'imza' ), true ) ) {
 			return 'auth';
 		}
 
-		if ( 'proje' === $kod ) {
+		if ( 'proje' === $kod || 'yapilandirma' === $kod ) {
 			return 'config';
 		}
 
@@ -580,9 +633,10 @@ class QRMS_Siparis_Iptal_Uzlastirma {
 			'kesme'  => '',
 		);
 
-		// Servis hesabı yoksa (ör. site anahtarıyla bağlı site) Firestore okunamaz:
-		// kilit/aday taraması yapılmadan çıkılır.
-		if ( class_exists( 'QMO_Firestore' ) && ! QMO_Firestore::hazir_mi() ) {
+		// 'anahtar' modunda durum callStatus ile okunur (servis hesabı olsa da olmasa da).
+		// Aksi hâlde servis hesabı yoksa Firestore okunamaz: kilit/aday taraması yapılmadan çıkılır.
+		$anahtar_modu = self::anahtar_modu();
+		if ( ! $anahtar_modu && class_exists( 'QMO_Firestore' ) && ! QMO_Firestore::hazir_mi() ) {
 			$ozet['kesme'] = 'servis_hesabi_yok';
 			return $ozet;
 		}
@@ -630,13 +684,13 @@ class QRMS_Siparis_Iptal_Uzlastirma {
 					break;
 				}
 
-				if ( ! class_exists( 'QMO_Firestore' ) ) {
+				if ( ! $anahtar_modu && ! class_exists( 'QMO_Firestore' ) ) {
 					$ozet['kesme'] = 'config';
 					break;
 				}
 
 				$timeout = min( 15, max( 1, (int) floor( $kalan ) ) );
-				$belge   = QMO_Firestore::call_oku( $order_id, $timeout );
+				$belge   = $anahtar_modu ? self::durum_oku( $order_id, $timeout ) : QMO_Firestore::call_oku( $order_id, $timeout );
 				++$ozet['get'];
 				self::imlec_yaz( $satir );
 

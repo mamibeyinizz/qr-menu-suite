@@ -47,10 +47,11 @@ if ( ! function_exists( 'qmo_rest_order_kaydet' ) ) {
  * @param string      $dil     Notun dili (bilgi amaçlı).
  * @param string|null $api_key Önceden çözülmüş Gemini anahtarı.
  * @param string|null $model   Önceden çözülmüş model adı.
+ * @param float       $timeout Zaman aşımı (sn); varsayılan 20.
  * @return array{notTr:string,hata:bool}
  */
 if ( ! function_exists( 'qmo_not_cevir' ) ) {
-	function qmo_not_cevir( $not, $dil, $api_key = null, $model = null ) {
+	function qmo_not_cevir( $not, $dil, $api_key = null, $model = null, $timeout = 20 ) {
 		unset( $dil ); // Dil algılamasına güvenilmez; not boş değilse daima çevrilir.
 
 		$not = trim( (string) $not );
@@ -90,7 +91,7 @@ if ( ! function_exists( 'qmo_not_cevir' ) ) {
 		$resp = wp_remote_post(
 			$url,
 			array(
-				'timeout' => 20,
+				'timeout' => (float) $timeout,
 				'headers' => array( 'Content-Type' => 'application/json' ),
 				'body'    => wp_json_encode( $body ),
 			)
@@ -114,6 +115,136 @@ if ( ! function_exists( 'qmo_not_cevir' ) ) {
 		return array(
 			'notTr' => $txt,
 			'hata'  => false,
+		);
+	}
+}
+
+/**
+ * Servis hesabısız yol: notları createQrOrder'dan ÖNCE çevirir (notTr olarak gider).
+ *
+ * Bütün notlar için TEK süre bütçesi vardır (varsayılan 6 sn, `qmo_siparis_ceviri_butce`
+ * filtresi, en çok 20 sn = eski not başı zaman aşımı); her istek kalan bütçeyle sınırlanır.
+ * Bütçe biterse ya da çeviri hata/zaman aşımı verirse o not için notTr gönderilmez
+ * (sunucu notOrijinal'i yazar); sipariş bekletilmez. Aynı not bir kez çevrilir.
+ *
+ * @param array  $temiz Temiz kalemler.
+ * @param string $dil   Not dili.
+ * @return array<int,string> Kalem sırası → Türkçe not (yalnız başarılılar).
+ */
+if ( ! function_exists( 'qmo_siparis_notlari_cevir' ) ) {
+	function qmo_siparis_notlari_cevir( array $temiz, $dil ) {
+		$notlar = array();
+		foreach ( array_values( $temiz ) as $i => $it ) {
+			$n = isset( $it['not'] ) ? trim( (string) $it['not'] ) : '';
+			if ( '' !== $n ) {
+				$notlar[ $i ] = $n;
+			}
+		}
+		$butce = max( 0.0, min( 20.0, (float) apply_filters( 'qmo_siparis_ceviri_butce', 6 ) ) );
+		if ( empty( $notlar ) || $butce <= 0 ) {
+			return array();
+		}
+		$api_key = get_option( 'gemini_api_key' );
+		if ( ! $api_key ) {
+			return array(); // Anahtar yok: istek atılmaz, notOrijinal gider.
+		}
+		$model = qmo_gemini_model();
+
+		$db_kapali = qmo_db_serbest_birak();
+		$bitis     = microtime( true ) + $butce;
+		$bellek    = array();
+		$cikti     = array();
+		foreach ( $notlar as $i => $n ) {
+			if ( ! array_key_exists( $n, $bellek ) ) {
+				$kalan = $bitis - microtime( true );
+				if ( $kalan < 0.5 ) {
+					break; // Bütçe bitti: kalan notlar çevrilmeden gider.
+				}
+				$c          = qmo_not_cevir( $n, $dil, $api_key, $model, min( 20.0, $kalan ) );
+				$bellek[ $n ] = $c['hata'] ? null : (string) $c['notTr'];
+			}
+			if ( null !== $bellek[ $n ] && '' !== $bellek[ $n ] ) {
+				$cikti[ $i ] = $bellek[ $n ];
+			}
+		}
+		qmo_db_geri_baglan( $db_kapali );
+
+		return $cikti;
+	}
+}
+
+/**
+ * Servis hesabısız sipariş ('anahtar' modu + sipariş akışı açık).
+ *
+ * `calls`'a servis hesabıyla yazım YOK: çeviri → createQrOrder (callId'siz, eşzamanlı) →
+ * dönen callId saklanır → analitik. Başarısızlıkta masaya garson çağrısı (createCall)
+ * yedeklenir, müşteriye mevcut genel hata döner.
+ *
+ * @param string $masa       Masa.
+ * @param array  $temiz      Temiz kalemler.
+ * @param string $dil        Not dili.
+ * @param string $order_id   WP sipariş kimliği.
+ * @param string $session_id Analitik oturum.
+ * @return array{success:bool,msg:string,http:int}
+ */
+if ( ! function_exists( 'qmo_siparis_sunucu_yolu' ) ) {
+	function qmo_siparis_sunucu_yolu( $masa, array $temiz, $dil, $order_id, $session_id ) {
+		$t0        = microtime( true );
+		$not_trler = qmo_siparis_notlari_cevir( $temiz, $dil );
+		$t1        = microtime( true );
+		$r         = RMA_Siparis_Akisi::sunucu_siparisi( $order_id, $masa, $temiz, $not_trler, $dil );
+
+		/**
+		 * Süre ölçümü (ms): çeviri ve createQrOrder (+ gerekirse callStatus kurtarması).
+		 *
+		 * @param int   $ceviri_ms Çeviri.
+		 * @param int   $istek_ms  createQrOrder.
+		 * @param array $r         Sonuç (ok, kod; anahtar/sır yok).
+		 */
+		do_action( 'qmo_siparis_sure', (int) round( ( $t1 - $t0 ) * 1000 ), (int) round( ( microtime( true ) - $t1 ) * 1000 ), array( 'ok' => $r['ok'], 'kod' => $r['kod'] ) );
+
+		if ( ! $r['ok'] && 401 !== $r['kod'] ) {
+			RMA_Siparis_Akisi::garson_yedegi( $masa, $order_id ); // 401: aynı QR anahtarı createCall'da da reddedilir.
+		}
+
+		$neden = '';
+		if ( ! $r['ok'] ) {
+			$neden = 'akis-kapali' === $r['sunucu_kod'] ? 'akis_kapali' : ( 0 === $r['kod'] ? 'unconfirmed' : 'not_created' );
+		}
+		qmo_analitik_siparis_yaz(
+			$r['ok'] ? 'order_sent' : 'order_failed',
+			$masa,
+			$temiz,
+			array(
+				'order_id'        => $order_id,
+				'session_id'      => $session_id,
+				'reason'          => $neden,
+				'firestore_items' => qmo_siparis_firestore_items_from_temiz( $temiz ),
+			)
+		);
+
+		if ( ! $r['ok'] ) {
+			qmo_log_critical(
+				'QR order (createQrOrder) failed',
+				array(
+					'order_id'   => $order_id,
+					'session_id' => $session_id,
+					'masa'       => $masa,
+					'code'       => (string) $r['kod'],
+					'error'      => $r['sunucu_kod'],
+				)
+			);
+			return array(
+				'success' => false,
+				'msg'     => qmo_ceviri_chat( __( 'Sipariş iletilemedi, lütfen garsona bildirin.', 'qrms' ) ),
+				'http'    => 500,
+			);
+		}
+
+		return array(
+			'success' => true,
+			'msg'     => '',
+			'http'    => 200,
 		);
 	}
 }
@@ -426,8 +557,12 @@ if ( ! function_exists( 'qmo_siparis_isle' ) ) {
 if ( ! function_exists( 'qmo_siparis_isle_govde' ) ) {
 	function qmo_siparis_isle_govde( $masa, $items, $dil, $session_id, $idem_ham = '' ) {
 
+		// Bağlantı: 'anahtar' modu + sipariş akışı açık → servis hesabısız yol (createQrOrder
+		// çağrıyı kendisi yazar). Aksi hâlde sipariş `calls`'a servis hesabıyla yazılır.
+		$sunucu_yolu = class_exists( 'RMA_Siparis_Akisi' ) && RMA_Siparis_Akisi::sunucu_yolu();
+
 		// Firebase yapılandırması.
-		if ( ! QMO_Firestore::hazir_mi() ) {
+		if ( ! $sunucu_yolu && ! QMO_Firestore::hazir_mi() ) {
 			return array(
 				'success' => false,
 				'msg'     => 'Sipariş sistemi yapılandırılmamış.',
@@ -624,6 +759,10 @@ if ( ! function_exists( 'qmo_siparis_isle_govde' ) ) {
 				'msg'     => $mesaj,
 				'http'    => 409,
 			);
+		}
+
+		if ( $sunucu_yolu ) {
+			return qmo_siparis_sunucu_yolu( $masa, $temiz, $dil, $order_id, $session_id );
 		}
 
 		// ÖNCE ham notlarla yaz (çeviri yok) — müşteri beklemesin, garson
@@ -836,7 +975,9 @@ if ( ! function_exists( 'qmo_analitik_siparis_yaz' ) ) {
 		$fs_items = array();
 		if ( ! empty( $meta['firestore_items'] ) && is_array( $meta['firestore_items'] ) ) {
 			$fs_items = $meta['firestore_items'];
-		} elseif ( '' !== $order_id && class_exists( 'QMO_Firestore' ) && QMO_Firestore::hazir_mi() ) {
+		} elseif ( '' !== $order_id && class_exists( 'QMO_Firestore' ) && QMO_Firestore::hazir_mi()
+			&& ! ( class_exists( 'RMA_Siparis_Akisi' ) && RMA_Siparis_Akisi::sunucu_yolu() ) ) {
+			// Servis hesabısız yolda calls/{order_id} yoktur (çağrı qr_…_c); servis hesabıyla okunmaz.
 			$oku = QMO_Firestore::call_oku( $order_id, 5 );
 			if ( ! is_wp_error( $oku ) && isset( $oku['items'] ) && is_array( $oku['items'] ) ) {
 				$fs_items = $oku['items'];

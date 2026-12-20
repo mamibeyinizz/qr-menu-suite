@@ -28,10 +28,21 @@ Servis hesabı JSON'ı gerekmez:
 4. Site ana site değilse ve test başarılıysa **Servis hesabını bu siteden kaldır** ile `qmo_firebase_sa`
    silinebilir (wp-config `QMO_FIREBASE_SA_JSON` sabiti varsa o satırı elle silin).
 
-**Servis hesabı kaldırılınca kapananlar:** QR sipariş/sepet (sipariş akışı açıkken de: `calls/siparis`
-servis hesabıyla yazılır, `createQrOrder` bu kaydın kimliğini ister), WP Servis Paneli, iptal uzlaştırması,
-not çevirisinin yazılması, `/analytics`, `/create-user` (ana site), elle girilen şube kimliğinin doğrulanması.
-İlgili ekranlarda "Bu özellik servis hesabı gerektirir; personel uygulamasını kullanın" notu çıkar.
+5. **QR sipariş (1.3.1):** servis hesabısız sipariş yalnız **"Siparişler uygulamada"** modunda çalışır.
+   Uygulamada şube kartında **Sipariş akışı → Siparişler uygulamada** (`branches/{id}.siparisAkisi='uygulama'`)
+   yapın, WP'de **Diğer Ayarlar › QR Servis Sipariş Akışı**'nı etkinleştirin, menüyü eşitleyin ve
+   **Masa kontrolü** ile masaların uygulamada olduğunu görün. Bundan sonra sepet açıktır; sipariş
+   `createQrOrder` ile (callId'siz) gider, sipariş çağrısını sunucu yazar. Uygulamada akış açılmamışsa sipariş
+   alınmaz (409 `akis-kapali`): müşteri genel hatayı görür, masaya garson çağrısı gider, yönetici uyarısı çıkar.
+
+**Bağlantı modu `anahtar` iken** (servis hesabı dursa da) akış açıksa sipariş yeni yoldan gider: `calls`'a servis
+hesabıyla yazım yok; not çevirisi `createQrOrder`'dan önce yapılır (toplam bütçe 6 sn, `qmo_siparis_ceviri_butce`,
+en çok 20 sn; hata/zaman aşımında `notTr` gönderilmez); iptal uzlaştırması `callStatus` ile okur.
+
+**Servis hesabı kaldırılınca kapananlar:** QR sipariş/sepet **yalnız 'wp' modunda** (sipariş akışı kapalı:
+`calls/siparis` servis hesabıyla yazılır), WP Servis Paneli, 'wp' modunda not çevirisinin sonradan yazılması,
+`/analytics`, `/create-user` (ana site), elle girilen şube kimliğinin doğrulanması. İlgili ekranlarda
+"Bu özellik servis hesabı gerektirir; personel uygulamasını kullanın" notu çıkar.
 
 `pairSite` adresi varsayılan olarak `https://europe-west1-mami-af076.cloudfunctions.net/pairSite`;
 `QMO_PAIR_URL` sabiti ya da `qmo_pair_url` filtresiyle değişir (yalnız https ve `*.cloudfunctions.net` /
@@ -39,6 +50,14 @@ not çevirisinin yazılması, `/analytics`, `/create-user` (ana site), elle giri
 bölümünde, davranışları değişmedi.
 
 ## Sürüm notları
+
+- **1.3.1** — Faz C1c: QR sipariş servis hesabı olmadan. `anahtar` modu + sipariş akışı açıkken sipariş
+  `createQrOrder`'a callId'siz ve eşzamanlı gider (satır başına `notTr`, üst düzeyde `notDili`); dönen callId
+  siparişe bağlanır (2 gün). Ağ zaman aşımında `qr_<şube>_<wpOrderId>_c` `callStatus` ile doğrulanır. Başarısızlıkta
+  (409 `akis-kapali` dahil) yönetici uyarısı + masaya `createCall` garson çağrısı, müşteriye genel hata. Idempotency
+  tekrarı ve iptal uzlaştırması bu modda `callStatus`/saklanan kayıtla çalışır (servis hesabıyla `calls` okunmaz).
+  Sepet: `anahtar` + akış açık → görünür; 'wp' modu + servis hesabı yok → gizli + yönetici notu. `servis_hesabi`
+  modunda sipariş yolu değişmedi.
 
 - **1.3.0** — Çok müşterili hazırlık, Faz C1: servis hesabısız mod. `QMO_Baglanti` bağlantı katmanı
   (`anahtar` | `servis_hesabi` | `yok`), "Uygulamaya bağla" kartı (eşleştirme kodu → `pairSite`), bağlantı testi,

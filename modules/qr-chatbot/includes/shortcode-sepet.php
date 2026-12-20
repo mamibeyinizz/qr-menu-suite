@@ -116,9 +116,15 @@ if ( ! function_exists( 'qmo_sepet_aktif_mi' ) ) {
 		if ( (int) get_option( 'qmo_sepet_aktif', 0 ) !== 1 ) {
 			return false; // Önce ucuz kontrol: kapalıyken bağlantı option'ları okunmaz.
 		}
-		// Site anahtarıyla bağlı ama servis hesabı yok: sipariş yazılamaz (calls/siparis
-		// servis hesabı ister), sepet gösterilmez — müşteri sepeti doldurup hata almasın.
-		return ! ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali() );
+		// Site anahtarıyla bağlı, servis hesabı yok: sipariş yalnız "Siparişler uygulamada"
+		// yolundan (sipariş akışı açık → createQrOrder) gider. Akış kapalıyken ('wp' modu)
+		// sipariş calls'a servis hesabıyla yazılır; o zaman sepet gösterilmez — müşteri
+		// sepeti doldurup hata almasın. Servis hesabı olan / bağlanmamış sitede eski davranış.
+		if ( ! ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali() ) ) {
+			return true;
+		}
+
+		return class_exists( 'RMA_Siparis_Akisi' ) && RMA_Siparis_Akisi::aktif();
 	}
 }
 

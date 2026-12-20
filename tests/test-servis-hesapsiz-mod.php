@@ -482,7 +482,7 @@ qrms_test(
 		$GLOBALS['qrms_test']['http_calls'] = array();
 		$GLOBALS['qrms_test']['http']       = qrms_shm_yanit( 200, array( 'durum' => 'onaylandi', 'tip' => 'garson', 'guncellenme' => '2026-12-20T10:00:00Z' ) );
 		$d = QMO_Baglanti::cagri_durumu( 'CALL1' );
-		qrms_assert_same( array( 'durum' => 'onaylandi', 'tip' => 'garson' ), $d, 'durum' );
+		qrms_assert_same( array( 'durum' => 'onaylandi', 'tip' => 'garson', 'guncellenme' => '2026-12-20T10:00:00Z' ), $d, 'durum (+ guncellenme, 1.3.1)' );
 		$c = $GLOBALS['qrms_test']['http_calls'][0];
 		qrms_assert_same( 'https://europe-west1-test-k.cloudfunctions.net/callStatus', $c['url'], 'callStatus ucu' );
 		qrms_assert_same( '{"branchId":"sube-k","callId":"CALL1"}', $c['args']['body'], 'ham gövde' );
@@ -666,14 +666,16 @@ qrms_test(
 
 		qrms_assert_same( array(), $r['uyarilar'], 'PHP uyarısı/notice yok' );
 		qrms_assert_same( 0, count( $GLOBALS['qrms_test']['http_calls'] ), 'hiçbir HTTP isteği yok (çeviri PATCH dahil)' );
-		qrms_assert_same( false, $o['sepet'], 'sepet gizli (ayar açık olsa bile)' );
+		qrms_assert_same( false, $o['sepet'], 'sepet gizli (ayar açık olsa bile; sipariş akışı kapalı = \'wp\' modu)' );
 		qrms_assert_true( is_wp_error( $o['panel'] ), 'servis paneli verisi yok' );
 		qrms_assert_true( is_wp_error( $o['durum'] ), 'panel durum değişikliği yok' );
 		qrms_assert_true( is_wp_error( $o['listele'] ), 'call_listele hata' );
 		qrms_assert_true( is_wp_error( $o['oku'] ), 'call_oku hata' );
 		qrms_assert_same( false, $o['siparis']['success'], 'sipariş reddedilir' );
 		qrms_assert_same( 500, $o['siparis']['http'], 'sipariş 500 (mevcut mesaj)' );
-		qrms_assert_same( 'servis_hesabi_yok', $o['uzlastirma']['kesme'], 'iptal uzlaştırma kilit/tarama olmadan çıkar' );
+		// 1.3.1: 'anahtar' modunda uzlaştırma callStatus ile çalışır; aday yokken istek atmaz.
+		qrms_assert_same( '', $o['uzlastirma']['kesme'], 'iptal uzlaştırma callStatus yoluyla tur atar' );
+		qrms_assert_same( 0, $o['uzlastirma']['get'], 'aday yok: callStatus isteği yok' );
 		qrms_assert_same( 500, $o['analytics']->get_status(), '/analytics 500' );
 		qrms_assert_same( 500, $o['createuser']->get_status(), '/create-user 500' );
 		qrms_assert_true( is_wp_error( $o['sube'] ), 'şube doğrulaması "doğrulanamadı"' );
@@ -700,7 +702,7 @@ qrms_test(
 			qrms_assert_contains( 'QMO_Baglanti::sa_gerekli_notu(', file_get_contents( QRMS_PLUGIN_DIR . $f ), 'not: ' . $f );
 		}
 		qrms_assert_contains( 'servis hesabı gerektirir', file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-masa-oturum-guvenligi/firebase-ayarlari-sayfasi.php' ), 'REST uçları satırı' );
-		qrms_assert_contains( 'QR siparişi ise servis hesabı ister', file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-siparis-akisi.php' ), 'sipariş akışı ekranında belirtildi' );
+		qrms_assert_contains( 'akış açıkken QR siparişi servis hesabı istemez', file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-siparis-akisi.php' ), 'sipariş akışı ekranında belirtildi (1.3.1)' );
 	}
 );
 
