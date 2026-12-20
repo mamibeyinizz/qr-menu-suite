@@ -81,7 +81,43 @@ function qrms_gh_firestore_hazir( $proje = 'test-gh-proj' ) {
 		3500
 	);
 
+	// Tekilleştirme sorgusu (documents:runQuery) ve durum ucunun belge okuması
+	// senaryoya göre taklit edilir; varsayılan: bekleyen çağrı YOK, belge YOK.
+	$GLOBALS['qrms_gh_sorgu'] = 'bos';
+	$GLOBALS['qrms_gh_belge'] = null;
+
 	$GLOBALS['qrms_test']['http'] = function ( $url ) use ( $proje ) {
+		if ( false !== strpos( $url, "/{$proje}/databases/(default)/documents:runQuery" ) ) {
+			$sorgu = $GLOBALS['qrms_gh_sorgu'];
+			if ( 'hata' === $sorgu ) {
+				return new WP_Error( 'zaman_asimi', 'mock: sorgu zaman aşımı' );
+			}
+			if ( 'bos' === $sorgu ) {
+				return array(
+					'response' => array( 'code' => 200 ),
+					'body'     => wp_json_encode( array( array( 'readTime' => '2026-12-20T10:00:00Z' ) ) ),
+				);
+			}
+			return array(
+				'response' => array( 'code' => 200 ),
+				'body'     => wp_json_encode(
+					array( array( 'document' => qrms_gh_belge_json( $proje, $sorgu['id'], $sorgu ) ) )
+				),
+			);
+		}
+		if ( preg_match( "#/{$proje}/databases/\\(default\\)/documents/calls/([A-Za-z0-9_-]+)$#", $url, $m ) ) {
+			$belge = $GLOBALS['qrms_gh_belge'];
+			if ( 'hata' === $belge ) {
+				return new WP_Error( 'zaman_asimi', 'mock: okuma zaman aşımı' );
+			}
+			if ( ! is_array( $belge ) ) {
+				return array( 'response' => array( 'code' => 404 ), 'body' => '{}' );
+			}
+			return array(
+				'response' => array( 'code' => 200 ),
+				'body'     => wp_json_encode( qrms_gh_belge_json( $proje, $m[1], $belge ) ),
+			);
+		}
 		if ( false !== strpos( $url, "/{$proje}/databases/(default)/documents/calls" ) ) {
 			return array(
 				'response' => array( 'code' => 200 ),
@@ -92,6 +128,43 @@ function qrms_gh_firestore_hazir( $proje = 'test-gh-proj' ) {
 		}
 		return new WP_Error( 'beklenmeyen_url', 'mock kapsamı dışı: ' . $url );
 	};
+}
+
+/**
+ * Firestore REST biçiminde çağrı belgesi üretir.
+ *
+ * @param string $proje  Proje kimliği.
+ * @param string $id     Belge kimliği.
+ * @param array  $alanlar masa, tip, durum, olusturma (ISO), sube (isteğe bağlı).
+ * @return array
+ */
+function qrms_gh_belge_json( $proje, $id, $alanlar ) {
+	return array(
+		'name'   => "projects/{$proje}/databases/(default)/documents/calls/{$id}",
+		'fields' => array(
+			'branchId'  => array( 'stringValue' => isset( $alanlar['sube'] ) ? $alanlar['sube'] : QMO_Firestore::branch_id() ),
+			'masaNo'    => array( 'stringValue' => $alanlar['masa'] ),
+			'tip'       => array( 'stringValue' => $alanlar['tip'] ),
+			'durum'     => array( 'stringValue' => $alanlar['durum'] ),
+			'createdAt' => array( 'timestampValue' => $alanlar['olusturma'] ),
+		),
+	);
+}
+
+/**
+ * Bu testte yapılan HTTP isteklerinden yalnızca çağrı BELGESİ YAZIMLARINI sayar
+ * (sorgu / okuma hariç).
+ *
+ * @return array
+ */
+function qrms_gh_yazimlar() {
+	$yaz = array();
+	foreach ( $GLOBALS['qrms_test']['http_calls'] as $c ) {
+		if ( false === strpos( $c['url'], ':runQuery' ) && ! preg_match( '#/documents/calls/[A-Za-z0-9_-]+$#', $c['url'] ) ) {
+			$yaz[] = $c;
+		}
+	}
+	return $yaz;
 }
 
 /**
@@ -125,8 +198,12 @@ qrms_test(
 		qrms_assert_true( ! empty( $json['data']['mesaj'] ), 'frontend alanı (res.data.mesaj) korunur' );
 		qrms_assert_true( ! empty( $json['data']['msg'] ), 'frontend alanı (res.data.msg) korunur' );
 
-		qrms_assert_same( 1, count( $GLOBALS['qrms_test']['http_calls'] ), 'tek Firestore yazım isteği' );
-		$govde = $GLOBALS['qrms_test']['http_calls'][0]['args']['body'];
+		qrms_assert_same( 1, count( qrms_gh_yazimlar() ), 'tek Firestore yazım isteği' );
+		qrms_assert_same( 2, count( $GLOBALS['qrms_test']['http_calls'] ), 'toplam 2 istek: 1 tekilleştirme sorgusu + 1 yazım' );
+		$govde = qrms_gh_yazimlar()[0]['args']['body'];
+		qrms_assert_same( 'T1', $json['data']['cagriId'], 'yanıt oluşturulan çağrının kimliğini taşır' );
+		qrms_assert_same( false, $json['data']['mevcut'], 'yeni çağrı: mevcut=false' );
+		qrms_assert_same( 'masa-201', $json['data']['masa'], 'yanıt oturumdaki masayı taşır (ön yüz kayıt anahtarı)' );
 		qrms_assert_true( false !== strpos( $govde, '"masaNo":{"stringValue":"masa-201"}' ), 'masa oturumdan Firestore\'a yazıldı' );
 		qrms_assert_true( false !== strpos( $govde, '"tip":{"stringValue":"garson"}' ), 'tip garson' );
 
@@ -150,7 +227,7 @@ qrms_test(
 		qrms_assert_true( $json['success'], 'başarılı' );
 		qrms_assert_same( 180, $json['data']['cooldown'], 'hesap için öntanımlı pencere garsondan uzun (180sn) — bkz. FIX #3' );
 
-		$govde = $GLOBALS['qrms_test']['http_calls'][0]['args']['body'];
+		$govde = qrms_gh_yazimlar()[0]['args']['body'];
 		qrms_assert_true( false !== strpos( $govde, '"tip":{"stringValue":"hesap"}' ), 'tip hesap' );
 
 		qrms_assert_same( 1, count( $wpdb->inserts ), 'tam olarak bir analitik satırı yazıldı' );
@@ -405,13 +482,17 @@ qrms_test(
 
 		// success:false dalı.
 		qrms_assert_true(
-			(bool) preg_match( "/durumUygula\\( btn, 'idle' \\);\\s*\\n\\s*yaz\\( bar, mesaj, true \\);/", $js ),
-			'success:false yanıtında idle\'a dönülür, sonra hata metni yazılır'
+			(bool) preg_match( "/sonucaDon\\( btn, tip \\);\\s*\\n\\s*yaz\\( bar, mesaj, true \\);/", $js ),
+			'success:false yanıtında önceki duruma (bekleyen çağrı yoksa idle) dönülür, sonra hata metni yazılır'
 		);
 		// ağ hatası (.catch) dalı.
 		qrms_assert_true(
-			(bool) preg_match( "/\\.catch\\( function \\(\\) \\{\\s*\\n\\s*durumUygula\\( btn, 'idle' \\);/", $js ),
-			'.catch() içinde de idle\'a dönülür — UI kilitli kalmaz'
+			(bool) preg_match( "/\\.catch\\( function \\(\\) \\{\\s*\\n\\s*sonucaDon\\( btn, tip \\);/", $js ),
+			'.catch() içinde de önceki duruma dönülür — UI kilitli kalmaz'
+		);
+		qrms_assert_true(
+			(bool) preg_match( "/function sonucaDon\\( btn, tip \\) \\{.*?durumUygula\\( btn, 'idle' \\);/s", $js ),
+			'sonucaDon: bekleyen çağrı kaydı yoksa butonu idle\'a döndürür'
 		);
 	}
 );
@@ -475,6 +556,294 @@ qrms_test(
 		foreach ( array( 'garsonCagriliyor', 'garsonCagrildiBtn', 'hesapIsteniyor', 'hesapIstendiBtn' ) as $anahtar ) {
 			qrms_assert_contains( "'{$anahtar}'", $boot, $anahtar . ' qmo_chat_js_metinleri() localize köprüsünde' );
 			qrms_assert_contains( "qmo_ceviri_chat(", $boot, 'qmo_ceviri_chat köprüsü kullanılıyor' );
+		}
+	}
+);
+
+/* =========================================================================
+   Bekleyen çağrı tekilleştirme + durum ucu + ön yüz durum makinesi
+========================================================================= */
+
+qrms_test(
+	'tekilleştirme: aynı masa+tip için "bekliyor" çağrı varsa YENİ BELGE YAZILMAZ, mevcut:true + cagriId döner',
+	function () {
+		qrms_gh_oturum_kur( 'masa-301' );
+		qrms_gh_firestore_hazir();
+		$wpdb = qrms_gh_wpdb();
+		$GLOBALS['qrms_gh_sorgu'] = array(
+			'id'        => 'MEVCUT42',
+			'masa'      => 'masa-301',
+			'tip'       => 'garson',
+			'durum'     => 'bekliyor',
+			'olusturma' => gmdate( 'Y-m-d\TH:i:s\Z', time() - 120 ),
+		);
+
+		qmo_ajax_garson_cagir();
+
+		$json = $GLOBALS['qrms_test']['json'];
+		qrms_assert_true( $json['success'], 'başarılı yanıt (müşteri hata görmez)' );
+		qrms_assert_same( true, $json['data']['mevcut'], 'mevcut:true' );
+		qrms_assert_same( 'MEVCUT42', $json['data']['cagriId'], 'mevcut çağrının kimliği döner' );
+		qrms_assert_true( ! empty( $json['data']['olusturma'] ), 'olusturma zamanı döner' );
+		qrms_assert_same( 60, $json['data']['cooldown'], 'eski alanlar korunur (cooldown)' );
+		qrms_assert_true( ! empty( $json['data']['msg'] ) && ! empty( $json['data']['mesaj'] ), 'eski alanlar korunur (msg/mesaj)' );
+		qrms_assert_same( 0, count( qrms_gh_yazimlar() ), 'Firestore\'a YENİ belge yazılmadı' );
+		qrms_assert_same( 1, count( $GLOBALS['qrms_test']['http_calls'] ), 'tek istek: tek tekilleştirme sorgusu (1 belge okuması)' );
+		qrms_assert_same( 1, count( $wpdb->inserts ), 'basış müşteri isteği olarak sayılır (analitik, Firestore yazımından bağımsız)' );
+
+		$sorgu = $GLOBALS['qrms_test']['http_calls'][0]['args']['body'];
+		qrms_assert_contains( '"limit":1', $sorgu, 'sorgu limit 1' );
+		foreach ( array( 'masaNo' => 'masa-301', 'tip' => 'garson', 'durum' => 'bekliyor' ) as $alan => $deger ) {
+			qrms_assert_true( false !== strpos( $sorgu, '"stringValue":"' . $deger . '"' ), "sorgu {$alan} eşitliği" );
+		}
+		qrms_assert_true( false !== strpos( $sorgu, '"branchId"' ), 'sorgu branchId eşitliği' );
+		qrms_assert_false( false !== strpos( $sorgu, 'orderBy' ), 'sıralama yok (ek bileşik indeks gerekmez)' );
+	}
+);
+
+qrms_test(
+	'tekilleştirme: hesap isteği sorgusu tip=hesap ile yapılır (garson çağrısı hesabı yutmaz)',
+	function () {
+		qrms_gh_oturum_kur( 'masa-302' );
+		qrms_gh_firestore_hazir();
+		qrms_gh_wpdb();
+
+		qmo_ajax_hesap_iste();
+
+		$sorgu = $GLOBALS['qrms_test']['http_calls'][0]['args']['body'];
+		qrms_assert_true( false !== strpos( $sorgu, '"stringValue":"hesap"' ), 'sorgu tip=hesap' );
+		qrms_assert_false( false !== strpos( $sorgu, '"stringValue":"garson"' ), 'sorguda garson yok' );
+		qrms_assert_same( 1, count( qrms_gh_yazimlar() ), 'bekleyen yoksa yeni çağrı yazıldı' );
+	}
+);
+
+qrms_test(
+	'tekilleştirme FAIL-OPEN: sorgu zaman aşımına uğrarsa çağrı yine oluşturulur (müşteri çağrısı kaybolmaz)',
+	function () {
+		qrms_gh_oturum_kur( 'masa-303' );
+		qrms_gh_firestore_hazir();
+		qrms_gh_wpdb();
+		$GLOBALS['qrms_gh_sorgu'] = 'hata';
+
+		qmo_ajax_garson_cagir();
+
+		$json = $GLOBALS['qrms_test']['json'];
+		qrms_assert_true( $json['success'], 'başarılı' );
+		qrms_assert_same( false, $json['data']['mevcut'], 'mevcut:false' );
+		qrms_assert_same( 1, count( qrms_gh_yazimlar() ), 'çağrı yazıldı' );
+	}
+);
+
+qrms_test(
+	'tekilleştirme: 2 saatten eski "bekliyor" kayıt unutulmuş sayılır, yeni çağrı oluşturulur',
+	function () {
+		qrms_gh_oturum_kur( 'masa-304' );
+		qrms_gh_firestore_hazir();
+		qrms_gh_wpdb();
+		$GLOBALS['qrms_gh_sorgu'] = array(
+			'id'        => 'ESKI1',
+			'masa'      => 'masa-304',
+			'tip'       => 'garson',
+			'durum'     => 'bekliyor',
+			'olusturma' => gmdate( 'Y-m-d\TH:i:s\Z', time() - 3 * 3600 ),
+		);
+
+		qmo_ajax_garson_cagir();
+
+		qrms_assert_same( false, $GLOBALS['qrms_test']['json']['data']['mevcut'], 'eski kayıt yutmaz' );
+		qrms_assert_same( 1, count( qrms_gh_yazimlar() ), 'yeni çağrı yazıldı' );
+	}
+);
+
+qrms_test(
+	'qmo_cagri_tekil_karar: WP_Error / boş / zamansız / kimliği bozuk kayıt → null (çağrı oluşturulur)',
+	function () {
+		$simdi = 1788000000;
+		$iso   = gmdate( 'Y-m-d\TH:i:s\Z', $simdi - 30 );
+		qrms_assert_same( null, qmo_cagri_tekil_karar( new WP_Error( 'x', 'y' ), $simdi ), 'WP_Error' );
+		qrms_assert_same( null, qmo_cagri_tekil_karar( null, $simdi ), 'kayıt yok' );
+		qrms_assert_same( null, qmo_cagri_tekil_karar( array( 'id' => 'A1' ), $simdi ), 'zaman bilinmiyor' );
+		qrms_assert_same( null, qmo_cagri_tekil_karar( array( 'id' => '../', 'createdAt' => $iso ), $simdi ), 'kimlik temizlenince boş' );
+		$ok = qmo_cagri_tekil_karar( array( 'id' => 'A1', 'createdAt' => $iso ), $simdi );
+		qrms_assert_same( 'A1', $ok['id'], 'geçerli kayıt' );
+	}
+);
+
+qrms_test(
+	'qmo_cagri_durum_coz: durum eşlemesi + başka masa/şube/tip sızdırılmaz ("yok")',
+	function () {
+		$sube = QMO_Firestore::branch_id();
+		$b    = function ( $durum, $masa = 'm1', $tip = 'garson', $s = null ) use ( $sube ) {
+			return array( 'masaNo' => $masa, 'tip' => $tip, 'durum' => $durum, 'branchId' => null === $s ? $sube : $s );
+		};
+		qrms_assert_same( 'bekliyor', qmo_cagri_durum_coz( $b( 'bekliyor' ), 'm1', $sube ), 'bekliyor' );
+		foreach ( array( 'onaylandi', 'hazirlaniyor', 'serviste', 'tamamlandi' ) as $d ) {
+			qrms_assert_same( 'onaylandi', qmo_cagri_durum_coz( $b( $d ), 'm1', $sube ), $d . ' → onaylandi' );
+		}
+		qrms_assert_same( 'iptal', qmo_cagri_durum_coz( $b( 'iptal' ), 'm1', $sube ), 'iptal' );
+		qrms_assert_same( 'yok', qmo_cagri_durum_coz( $b( 'bilinmeyen' ), 'm1', $sube ), 'bilinmeyen durum → yok' );
+		qrms_assert_same( 'yok', qmo_cagri_durum_coz( $b( 'bekliyor', 'm2' ), 'm1', $sube ), 'başka masa → yok' );
+		qrms_assert_same( 'yok', qmo_cagri_durum_coz( $b( 'bekliyor', 'm1', 'garson', 'baska-sube' ), 'm1', $sube ), 'başka şube → yok' );
+		qrms_assert_same( 'yok', qmo_cagri_durum_coz( $b( 'bekliyor', 'm1', 'siparis' ), 'm1', $sube ), 'garson/hesap dışı tip → yok' );
+		qrms_assert_same( 'yok', qmo_cagri_durum_coz( null, 'm1', $sube ), 'belge yok' );
+		qrms_assert_same( 'yok', qmo_cagri_durum_coz( $b( 'bekliyor', '' ), '', $sube ), 'masa boşsa eşleşme yok' );
+	}
+);
+
+/**
+ * cagri_durum ucunu çağırır; yanıtı döndürür.
+ *
+ * @param string $id Çağrı kimliği.
+ * @return array
+ */
+function qrms_gh_durum_sor( $id ) {
+	$_POST['cagriId'] = $id;
+	$GLOBALS['qrms_test']['http_calls'] = array();
+	qmo_ajax_cagri_durum();
+	return $GLOBALS['qrms_test']['json'];
+}
+
+qrms_test(
+	'cagri_durum ucu: kendi masasının çağrısı için bekliyor/onaylandi/iptal döner; her sorgu 1 belge okuması',
+	function () {
+		qrms_gh_oturum_kur( 'masa-310' );
+		qrms_gh_firestore_hazir();
+		$iso = gmdate( 'Y-m-d\TH:i:s\Z', time() - 60 );
+
+		$GLOBALS['qrms_gh_belge'] = array( 'masa' => 'masa-310', 'tip' => 'garson', 'durum' => 'bekliyor', 'olusturma' => $iso );
+		$j = qrms_gh_durum_sor( 'CAGRI1' );
+		qrms_assert_true( $j['success'], 'başarılı' );
+		qrms_assert_same( 'bekliyor', $j['data']['durum'], 'bekliyor' );
+		qrms_assert_same( 'CAGRI1', $j['data']['cagriId'], 'cagriId geri döner' );
+		qrms_assert_same( 1, count( $GLOBALS['qrms_test']['http_calls'] ), 'tek belge okuması' );
+
+		$GLOBALS['qrms_gh_belge']['durum'] = 'onaylandi';
+		qrms_assert_same( 'onaylandi', qrms_gh_durum_sor( 'CAGRI1' )['data']['durum'], 'onaylandi' );
+
+		$GLOBALS['qrms_gh_belge']['durum'] = 'iptal';
+		qrms_assert_same( 'iptal', qrms_gh_durum_sor( 'CAGRI1' )['data']['durum'], 'iptal' );
+	}
+);
+
+qrms_test(
+	'cagri_durum ucu: başka masanın çağrısı ve var olmayan belge "yok" döner (varlık sızdırılmaz)',
+	function () {
+		qrms_gh_oturum_kur( 'masa-311' );
+		qrms_gh_firestore_hazir();
+		$iso = gmdate( 'Y-m-d\TH:i:s\Z', time() - 60 );
+
+		$GLOBALS['qrms_gh_belge'] = array( 'masa' => 'masa-BASKA', 'tip' => 'garson', 'durum' => 'bekliyor', 'olusturma' => $iso );
+		qrms_assert_same( 'yok', qrms_gh_durum_sor( 'CAGRI2' )['data']['durum'], 'başka masa → yok' );
+
+		$GLOBALS['qrms_gh_belge'] = null; // 404
+		$j = qrms_gh_durum_sor( 'CAGRI3' );
+		qrms_assert_true( $j['success'], '404 hata değil' );
+		qrms_assert_same( 'yok', $j['data']['durum'], 'belge yok → yok' );
+	}
+);
+
+qrms_test(
+	'cagri_durum ucu: oturum yok → 403 oturum_bitti; geçersiz kimlik → 400; Firestore okuma hatası → 503 gecici',
+	function () {
+		qrms_gh_oturum_kur( 'masa-312' );
+		qrms_gh_firestore_hazir();
+
+		$j = qrms_gh_durum_sor( '../..' );
+		qrms_assert_same( 400, $j['status'], 'kimlik temizlenince boş → 400' );
+
+		$j = qrms_gh_durum_sor( str_repeat( 'a', 65 ) );
+		qrms_assert_same( 400, $j['status'], '64 karakterden uzun → 400' );
+
+		$GLOBALS['qrms_gh_belge'] = 'hata';
+		$j = qrms_gh_durum_sor( 'CAGRI4' );
+		qrms_assert_same( 503, $j['status'], 'okuma hatası → 503' );
+		qrms_assert_same( 'gecici', $j['data']['kod'], 'gecici kodu (ön yüz durumu korur)' );
+
+		unset( $_COOKIE[ QMO_Oturum::COOKIE ] );
+		$j = qrms_gh_durum_sor( 'CAGRI5' );
+		qrms_assert_same( 403, $j['status'], 'oturumsuz → 403' );
+		qrms_assert_same( 'oturum_bitti', $j['data']['kod'], 'oturum_bitti kodu' );
+		qrms_assert_same( 0, count( $GLOBALS['qrms_test']['http_calls'] ), 'oturumsuz istek Firestore\'a gitmez' );
+	}
+);
+
+qrms_test(
+	'cagri_durum ucu: nonce yoksa Firestore\'a gidilmez; hız sınırı pencerede 12 isteği aşınca 429',
+	function () {
+		qrms_gh_oturum_kur( 'masa-313' );
+		qrms_gh_firestore_hazir();
+		$GLOBALS['qrms_gh_belge'] = array( 'masa' => 'masa-313', 'tip' => 'garson', 'durum' => 'bekliyor', 'olusturma' => gmdate( 'Y-m-d\TH:i:s\Z' ) );
+
+		for ( $i = 1; $i <= 12; $i++ ) {
+			qrms_assert_true( qrms_gh_durum_sor( 'CAGRI6' )['success'], "istek {$i} geçer" );
+		}
+		$j = qrms_gh_durum_sor( 'CAGRI6' );
+		qrms_assert_same( 429, $j['status'], '13. istek 429' );
+		qrms_assert_same( 'limit', $j['data']['kod'], 'limit kodu (ön yüz durumu korur)' );
+		qrms_assert_same( 0, count( $GLOBALS['qrms_test']['http_calls'] ), 'sınırı aşan istek Firestore\'a gitmez (okuma maliyeti yok)' );
+	}
+);
+
+qrms_test(
+	'cagri_durum kaynağı: nonce doğrulanır, oturum çerezi YENİLENMEZ (qmo_oturum_zorla yok), uç iki action\'a bağlı',
+	function () {
+		$kaynak = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/ajax-waiter-bill.php' );
+		qrms_assert_contains( "add_action( 'wp_ajax_cagri_durum'", $kaynak, 'giriş yapmış kullanıcı action\'ı' );
+		qrms_assert_contains( "add_action( 'wp_ajax_nopriv_cagri_durum'", $kaynak, 'ziyaretçi action\'ı' );
+		$basla = strpos( $kaynak, 'function qmo_ajax_cagri_durum()' );
+		qrms_assert_true( false !== $basla, 'işlev var' );
+		$govde = substr( $kaynak, $basla );
+		qrms_assert_contains( 'qmo_nonce_dogrula()', $govde, 'nonce doğrulanır' );
+		qrms_assert_contains( 'qmo_oturum()', $govde, 'oturum yalnız doğrulanır' );
+		qrms_assert_false( false !== strpos( $govde, 'qmo_oturum_zorla' ), 'yoklama oturum çerezini yenilemez (boşta kalma süresi uzamaz)' );
+		qrms_assert_contains( 'qmo_sayac_arttir', $govde, 'hız sınırı' );
+	}
+);
+
+qrms_test(
+	'buttons.js durum makinesi: bekleniyor korunur, sessionStorage, 20sn yoklama, visibilitychange, aria-disabled, eski sunucuya geri düşüş',
+	function () {
+		$js = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/assets/js/buttons.js' );
+		$cd = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/assets/js/cagri-durum.js' );
+
+		qrms_assert_contains( "action: 'cagri_durum'", $js, 'durum ucu çağrılır' );
+		qrms_assert_contains( "DEPO_ONEK = 'qmoCagri:'", $js, 'sessionStorage anahtarı' );
+		qrms_assert_contains( 'window.sessionStorage.setItem', $js, 'kayıt yazılır' );
+		qrms_assert_contains( "'visibilitychange'", $js, 'sekme görünürlüğü dinlenir' );
+		qrms_assert_contains( "setAttribute( 'aria-disabled', 'true' )", $js, 'disabled iken aria-disabled' );
+		qrms_assert_contains( "removeAttribute( 'aria-disabled' )", $js, 'idle/hatirlat\'ta aria-disabled kalkar' );
+		qrms_assert_contains( 'function duyur(', $js, 'aria-live duyurusu' );
+		qrms_assert_contains( 'cooldownBaslat( btn, yanit.data && yanit.data.cooldown )', $js, 'cagriId yoksa eski cooldown yolu' );
+		qrms_assert_contains( 'YOKLAMA_MS = 20000', $cd, '20 sn yoklama' );
+		qrms_assert_contains( 'BEKLEME_UST_MS = 600000', $cd, '10 dk üst sınır' );
+	}
+);
+
+qrms_test(
+	'ön yüz: cagri-durum.js buttons.js\'in bağımlılığı olarak kayıtlı; durum metinleri katalogda ve localize köprüsünde; canlı bölge aria-live="polite"',
+	function () {
+		$boot   = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/chatbot.php' );
+		$katalog = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-ceviri/includes/ui-stringler.php' );
+		$kisa   = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/includes/shortcode-buttons.php' );
+
+		qrms_assert_contains( "wp_register_script( 'qmo-cagri-durum'", $boot, 'yeni script kayıtlı' );
+		qrms_assert_true( (bool) preg_match( "/wp_register_script\\( 'qmo-buttons'[^;]*'qmo-cagri-durum'/", $boot ), 'qmo-buttons qmo-cagri-durum\'a bağımlı' );
+		qrms_assert_contains( 'aria-live="polite"', $kisa, 'kısa kod canlı bölgesi' );
+
+		$metinler = array(
+			'garsonBekleniyorBtn' => '✓ Çağrıldı · bekleniyor',
+			'hesapBekleniyorBtn'  => '✓ İstendi · bekleniyor',
+			'garsonGeliyorBtn'    => '✓ Garson geliyor',
+			'hesapGeliyorBtn'     => '✓ Hesap geliyor',
+			'tekrarHatirlatBtn'   => 'Tekrar hatırlat',
+			'garsonGeliyorMsg'    => 'Garson çağrınız onaylandı, garson geliyor.',
+			'hesapGeliyorMsg'     => 'Hesap talebiniz onaylandı, hesap geliyor.',
+			'tekrarHatirlatMsg'   => 'Çağrınız hâlâ bekliyor. Tekrar hatırlatabilirsiniz.',
+			'cagriSonlandi'       => 'Çağrı durumu güncellendi.',
+		);
+		foreach ( $metinler as $anahtar => $tr ) {
+			qrms_assert_contains( "'{$anahtar}'", $boot, $anahtar . ' localize köprüsünde' );
+			qrms_assert_contains( "'" . $tr . "'", $katalog, $tr . ' çeviri kataloğunda' );
 		}
 	}
 );

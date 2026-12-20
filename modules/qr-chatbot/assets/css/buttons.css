@@ -160,3 +160,16 @@
 		animation-duration: 1.6s;
 	}
 }
+
+/* "✓ Çağrıldı · bekleniyor" gibi uzun durum yazıları dar (320px) alt çubukta
+   buton kutusundan taşmasın: tam metin aria-label'da kalır, görünen yazı
+   tek satırda kısaltılır. */
+.qmo-cagri-btn.is-success .qmo-cagri-etiket,
+.qmo-cagri-btn.is-hatirlat .qmo-cagri-etiket,
+.hfb-footer__call-btn.is-success .qmo-cagri-etiket,
+.hfb-footer__call-btn.is-hatirlat .qmo-cagri-etiket {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

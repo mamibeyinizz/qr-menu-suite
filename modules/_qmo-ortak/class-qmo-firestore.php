@@ -369,7 +369,26 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 		 * @return true|WP_Error
 		 */
 		public static function cagri_olustur( $masa, $tip ) {
-			$res = self::call_yaz(
+			$res = self::cagri_olustur_kayit( $masa, $tip );
+			if ( is_wp_error( $res ) ) {
+				return $res;
+			}
+			return true;
+		}
+
+		/**
+		 * Garson / hesap çağrısı oluştur ve oluşan belgenin kimliğini döndür.
+		 *
+		 * cagri_olustur() ile aynı belgeyi aynı alanlarla yazar; farkı, ön yüzün
+		 * durum sorgulayabilmesi için belge kimliği ile yazılan zamanı vermesidir.
+		 *
+		 * @param string $masa Masa slug'ı (doğrulanmış oturumdan gelir).
+		 * @param string $tip  'garson' | 'hesap'.
+		 * @return array{id:string,olusturma:string}|WP_Error id: Firestore sonuç adı çözülemezse boş.
+		 */
+		public static function cagri_olustur_kayit( $masa, $tip ) {
+			$simdi = gmdate( 'Y-m-d\TH:i:s\Z' );
+			$res   = self::call_yaz(
 				array(
 					'branchId'     => array( 'stringValue' => self::branch_id() ),
 					'masaNo'       => array( 'stringValue' => (string) $masa ),
@@ -377,13 +396,103 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 					'durum'        => array( 'stringValue' => 'bekliyor' ),
 					'onaylayanUid' => array( 'stringValue' => '' ),
 					'onaylayanAd'  => array( 'stringValue' => '' ),
-					'createdAt'    => array( 'timestampValue' => gmdate( 'Y-m-d\TH:i:s\Z' ) ),
+					'createdAt'    => array( 'timestampValue' => $simdi ),
 				)
 			);
 			if ( is_wp_error( $res ) ) {
 				return $res;
 			}
-			return true;
+			$parca = explode( '/', (string) ( isset( $res['name'] ) ? $res['name'] : '' ) );
+			return array(
+				'id'        => preg_replace( '/[^A-Za-z0-9_-]/', '', (string) end( $parca ) ),
+				'olusturma' => $simdi,
+			);
+		}
+
+		/**
+		 * Aynı şube + masa + tip için durumu "bekliyor" olan çağrıyı arar.
+		 *
+		 * TEK sorgu, limit 1, yalnızca eşitlik süzgeçleri: Firestore bunu mevcut tek
+		 * alan indekslerinin birleşimiyle karşılar (bileşik indeks gerekmez; sıralama
+		 * ve aralık süzgeci bilinçli olarak YOK). Maliyet: 1 sorgu = en fazla 1 okuma.
+		 *
+		 * @param string $masa    Masa slug'ı.
+		 * @param string $tip     'garson' | 'hesap'.
+		 * @param int    $timeout HTTP zaman aşımı (sn); müşteri isteğini geciktirmemek için kısa.
+		 * @return array|null|WP_Error Normalize belge (id, createdAt, …); yoksa null;
+		 *                             okunamadıysa WP_Error (çağıran çağrıyı yine de oluşturmalı).
+		 */
+		public static function bekleyen_cagri_bul( $masa, $tip, $timeout = 4 ) {
+			$token = self::access_token( self::SCOPE_DATASTORE );
+			if ( is_wp_error( $token ) ) {
+				return $token;
+			}
+
+			$project = self::project_id();
+			if ( '' === $project ) {
+				return new WP_Error( 'proje', 'Firebase proje kimliği bulunamadı.' );
+			}
+
+			$esit = static function ( $alan, $deger ) {
+				return array(
+					'fieldFilter' => array(
+						'field' => array( 'fieldPath' => $alan ),
+						'op'    => 'EQUAL',
+						'value' => array( 'stringValue' => (string) $deger ),
+					),
+				);
+			};
+
+			$sorgu = array(
+				'structuredQuery' => array(
+					'from'  => array( array( 'collectionId' => 'calls' ) ),
+					'where' => array(
+						'compositeFilter' => array(
+							'op'      => 'AND',
+							'filters' => array(
+								$esit( 'branchId', self::branch_id() ),
+								$esit( 'masaNo', $masa ),
+								$esit( 'tip', $tip ),
+								$esit( 'durum', 'bekliyor' ),
+							),
+						),
+					),
+					'limit' => 1,
+				),
+			);
+
+			$resp = wp_remote_post(
+				"https://firestore.googleapis.com/v1/projects/{$project}/databases/(default)/documents:runQuery",
+				array(
+					'timeout' => max( 1, min( 15, (int) $timeout ) ),
+					'headers' => array(
+						'Authorization' => 'Bearer ' . $token,
+						'Content-Type'  => 'application/json',
+					),
+					'body'    => wp_json_encode( $sorgu ),
+				)
+			);
+			if ( is_wp_error( $resp ) ) {
+				return $resp;
+			}
+
+			$code = (int) wp_remote_retrieve_response_code( $resp );
+			if ( $code < 200 || $code >= 300 ) {
+				return new WP_Error( 'firestore', 'Firestore hatası (' . $code . ')' );
+			}
+
+			$ham = json_decode( wp_remote_retrieve_body( $resp ), true );
+			if ( ! is_array( $ham ) ) {
+				return new WP_Error( 'firestore', 'Firestore yanıtı çözülemedi.' );
+			}
+
+			foreach ( $ham as $satir ) {
+				// Eşleşme yoksa runQuery yalnızca readTime içeren bir satır döner.
+				if ( isset( $satir['document']['fields'] ) ) {
+					return self::belge_coz( $satir['document'] );
+				}
+			}
+			return null;
 		}
 
 		/**
