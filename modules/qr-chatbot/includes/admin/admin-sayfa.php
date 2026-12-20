@@ -1496,9 +1496,14 @@ if ( ! function_exists( 'qmo_chatbot_sayfa_firebase' ) ) {
 				<tr>
 					<th scope="row"><label for="qmo_branch_id">Şube kimliği</label></th>
 					<td>
+						<?php if ( defined( 'QRSERVIS_BRANCH_ID' ) && QRSERVIS_BRANCH_ID ) : ?>
+							<code><?php echo esc_html( (string) QRSERVIS_BRANCH_ID ); ?></code>
+							<p class="description">Şube kimliği <code>wp-config.php</code> içindeki <code>QRSERVIS_BRANCH_ID</code> sabitinden okunuyor; buradan değiştirilemez.</p>
+						<?php else : ?>
 						<input type="text" id="qmo_branch_id" name="qmo_branch_id"
 							value="<?php echo esc_attr( get_option( 'qmo_branch_id', '' ) ); ?>" class="regular-text" />
-						<p class="description">Garson/hesap çağrıları, siparişler ve analitik sorguları bu şube kimliğiyle eşleşir.</p>
+						<p class="description">Garson/hesap çağrıları, siparişler ve analitik sorguları bu şube kimliğiyle eşleşir. Kaydederken Firestore'da <code>branches/{kimlik}</code> belgesinin varlığı denetlenir.</p>
+						<?php endif; ?>
 					</td>
 				</tr>
 				<tr>

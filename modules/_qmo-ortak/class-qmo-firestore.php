@@ -281,6 +281,51 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 		}
 
 		/**
+		 * branches/{id} belgesi var mı? (Şube kimliği kaydedilmeden önce doğrulama.)
+		 *
+		 * @param string $sube_id Şube kimliği.
+		 * @return true|false|WP_Error true: var; false: yok (404 / geçersiz kimlik);
+		 *                             WP_Error: doğrulanamadı (kimlik bilgisi, ağ, izin, 5xx).
+		 */
+		public static function sube_var_mi( $sube_id ) {
+			$sube_id = (string) $sube_id;
+			if ( '' === $sube_id || false !== strpos( $sube_id, '/' ) || '.' === $sube_id || '..' === $sube_id ) {
+				return false;
+			}
+
+			$token = self::access_token( self::SCOPE_DATASTORE );
+			if ( is_wp_error( $token ) ) {
+				return $token;
+			}
+
+			$project = self::project_id();
+			if ( '' === $project ) {
+				return new WP_Error( 'proje', 'Firebase proje kimliği bulunamadı.' );
+			}
+
+			$resp = wp_remote_get(
+				"https://firestore.googleapis.com/v1/projects/{$project}/databases/(default)/documents/branches/" . rawurlencode( $sube_id ),
+				array(
+					'timeout' => 8,
+					'headers' => array( 'Authorization' => 'Bearer ' . $token ),
+				)
+			);
+			if ( is_wp_error( $resp ) ) {
+				return $resp;
+			}
+
+			$kod = (int) wp_remote_retrieve_response_code( $resp );
+			if ( 200 === $kod ) {
+				return true;
+			}
+			if ( 404 === $kod ) {
+				return false;
+			}
+
+			return new WP_Error( 'firestore', 'Firestore hatası (' . $kod . ')' );
+		}
+
+		/**
 		 * calls koleksiyonuna doküman yaz.
 		 *
 		 * @param array       $fields      Firestore alan dizisi.
@@ -423,6 +468,12 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 		 *                             okunamadıysa WP_Error (çağıran çağrıyı yine de oluşturmalı).
 		 */
 		public static function bekleyen_cagri_bul( $masa, $tip, $timeout = 4 ) {
+			// Şube kimliği yoksa süzgeç "branchId == ''" olurdu; sorgu atılmaz.
+			if ( '' === self::branch_id() ) {
+				self::hata_kaydi( 'bekleyen_cagri_sube_bos' );
+				return new WP_Error( 'sube', 'Şube kimliği tanımlı değil.' );
+			}
+
 			$token = self::access_token( self::SCOPE_DATASTORE );
 			if ( is_wp_error( $token ) ) {
 				return $token;
@@ -495,16 +546,23 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 			return null;
 		}
 
+		/** Bileşik indeks eksikliği bayrağı (transient adı). */
+		const INDEKS_EKSIK_TRANSIENT = 'qmo_calls_indeks_eksik';
+
 		/**
-		 * Çağrı ve siparişleri listeler.
+		 * Çağrı ve siparişleri listeler — YALNIZCA bu sitenin şubesi için.
 		 *
-		 * SORGU BİÇİMİ NEDEN BÖYLE: Firestore'da eşitlik (branchId) ile başka
-		 * bir alana göre sıralama (createdAt) BİRLİKTE kullanıldığında bileşik
-		 * indeks gerekir; indeksi olmayan projede sorgu 400 döner. Restoran
-		 * sahibinin Firebase konsolundan indeks oluşturması beklenemez, bu
-		 * yüzden sorgu tek alanda kalır (createdAt üzerinde aralık + sıralama,
-		 * otomatik tek alan indeksiyle çalışır) ve şube süzmesi PHP tarafında
-		 * yapılır.
+		 * SORGU BİÇİMİ: `branchId ==` + `createdAt >=` + `createdAt` sıralaması.
+		 * Bu birleşim `calls` üzerinde bileşik indeks ister:
+		 *   koleksiyon `calls` · branchId ARTAN (ASC) · createdAt AZALAN (DESC)
+		 * (sorgu kapsamı: Koleksiyon). İndeks yoksa Firestore 400 FAILED_PRECONDITION
+		 * döner; bu durumda sorgu BİR KEZ eski biçime (şube süzgeci yok, PHP'de
+		 * süzülür) düşer ve yönetici uyarısı bayrağı 1 saat kurulur. Bayrak
+		 * sürerken eski biçim doğrudan kullanılır (her yoklamada başarısız istek yok).
+		 *
+		 * `branch_id()` boşsa Firestore'a hiç sorgu atılmaz: boş liste + hata kaydı.
+		 * Servis hesabı rules'u atladığı için süzgeçsiz sorgu tüm şubelerin
+		 * çağrılarını indirirdi.
 		 *
 		 * @param array $args {
 		 *     @type string $since Bu andan sonrası (RFC3339, UTC).
@@ -513,6 +571,12 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 		 * @return array|WP_Error Normalize edilmiş kayıtlar.
 		 */
 		public static function call_listele( array $args = array() ) {
+			$sube = self::branch_id();
+			if ( '' === $sube ) {
+				self::hata_kaydi( 'call_listele_sube_bos' );
+				return array();
+			}
+
 			$token = self::access_token( self::SCOPE_DATASTORE );
 			if ( is_wp_error( $token ) ) {
 				return $token;
@@ -530,29 +594,122 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 			$limit = isset( $args['limit'] ) ? (int) $args['limit'] : 100;
 			$limit = max( 1, min( 200, $limit ) );
 
-			$sorgu = array(
-				'structuredQuery' => array(
-					'from'    => array( array( 'collectionId' => 'calls' ) ),
-					'where'   => array(
-						'fieldFilter' => array(
-							'field' => array( 'fieldPath' => 'createdAt' ),
-							'op'    => 'GREATER_THAN_OR_EQUAL',
-							'value' => array( 'timestampValue' => $since ),
+			$yanit = null;
+
+			if ( false === get_transient( self::INDEKS_EKSIK_TRANSIENT ) ) {
+				$yanit = self::calls_sorgula( $project, $token, self::call_listele_sorgusu( $since, $limit, $sube ) );
+
+				if ( ! is_wp_error( $yanit ) && 400 === $yanit['kod'] && self::indeks_eksik_mi( $yanit['govde'] ) ) {
+					set_transient( self::INDEKS_EKSIK_TRANSIENT, 1, HOUR_IN_SECONDS );
+					self::hata_kaydi( 'call_listele_indeks_eksik' );
+					$yanit = null; // Eski sorguya bir kez düş.
+				}
+			}
+
+			if ( null === $yanit ) {
+				$yanit = self::calls_sorgula( $project, $token, self::call_listele_sorgusu( $since, $limit, '' ) );
+			}
+
+			if ( is_wp_error( $yanit ) ) {
+				return $yanit;
+			}
+
+			if ( $yanit['kod'] < 200 || $yanit['kod'] >= 300 ) {
+				return new WP_Error( 'firestore', 'Firestore hatası (' . $yanit['kod'] . ')' );
+			}
+
+			$ham = $yanit['govde'];
+
+			if ( ! is_array( $ham ) ) {
+				return array();
+			}
+
+			$kayit = array();
+
+			foreach ( $ham as $satir ) {
+				// runQuery, eşleşme bulunmayan sayfalarda `document` alanı
+				// olmayan satırlar döner; bunlar atlanır.
+				if ( ! isset( $satir['document']['fields'] ) ) {
+					continue;
+				}
+
+				$doc = self::belge_coz( $satir['document'] );
+
+				// Savunma: sorgu süzgeci olsa da (ya da eski sorguya düşülse de) başka
+				// şubenin ya da şubesi olmayan belge asla döndürülmez.
+				if ( ! isset( $doc['branchId'] ) || $doc['branchId'] !== $sube ) {
+					continue;
+				}
+
+				$kayit[] = $doc;
+			}
+
+			return $kayit;
+		}
+
+		/**
+		 * call_listele runQuery gövdesi. SAF.
+		 *
+		 * @param string $since RFC3339 alt sınır.
+		 * @param int    $limit Azami kayıt.
+		 * @param string $sube  Doluysa `branchId ==` süzgeci AND ile eklenir.
+		 * @return array
+		 */
+		public static function call_listele_sorgusu( $since, $limit, $sube = '' ) {
+			$aralik = array(
+				'fieldFilter' => array(
+					'field' => array( 'fieldPath' => 'createdAt' ),
+					'op'    => 'GREATER_THAN_OR_EQUAL',
+					'value' => array( 'timestampValue' => (string) $since ),
+				),
+			);
+
+			if ( '' !== (string) $sube ) {
+				$where = array(
+					'compositeFilter' => array(
+						'op'      => 'AND',
+						'filters' => array(
+							array(
+								'fieldFilter' => array(
+									'field' => array( 'fieldPath' => 'branchId' ),
+									'op'    => 'EQUAL',
+									'value' => array( 'stringValue' => (string) $sube ),
+								),
+							),
+							$aralik,
 						),
 					),
+				);
+			} else {
+				$where = $aralik;
+			}
+
+			return array(
+				'structuredQuery' => array(
+					'from'    => array( array( 'collectionId' => 'calls' ) ),
+					'where'   => $where,
 					'orderBy' => array(
 						array(
 							'field'     => array( 'fieldPath' => 'createdAt' ),
 							'direction' => 'DESCENDING',
 						),
 					),
-					'limit'   => $limit,
+					'limit'   => (int) $limit,
 				),
 			);
+		}
 
-			$url  = "https://firestore.googleapis.com/v1/projects/{$project}/databases/(default)/documents:runQuery";
+		/**
+		 * `calls` üzerinde runQuery gönderir.
+		 *
+		 * @param string $project Proje kimliği.
+		 * @param string $token   Access token.
+		 * @param array  $sorgu   Sorgu gövdesi.
+		 * @return array{kod:int,govde:mixed}|WP_Error
+		 */
+		private static function calls_sorgula( $project, $token, array $sorgu ) {
 			$resp = wp_remote_post(
-				$url,
+				"https://firestore.googleapis.com/v1/projects/{$project}/databases/(default)/documents:runQuery",
 				array(
 					'timeout' => 15,
 					'headers' => array(
@@ -567,37 +724,50 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 				return $resp;
 			}
 
-			$code = wp_remote_retrieve_response_code( $resp );
-			if ( $code < 200 || $code >= 300 ) {
-				return new WP_Error( 'firestore', 'Firestore hatası (' . $code . ')' );
+			return array(
+				'kod'   => (int) wp_remote_retrieve_response_code( $resp ),
+				'govde' => json_decode( wp_remote_retrieve_body( $resp ), true ),
+			);
+		}
+
+		/**
+		 * Firestore hata gövdesi FAILED_PRECONDITION (eksik indeks) mi? SAF.
+		 *
+		 * runQuery hatası tek nesne ya da tek elemanlı dizi olarak gelebilir.
+		 *
+		 * @param mixed $govde Çözülmüş JSON.
+		 * @return bool
+		 */
+		public static function indeks_eksik_mi( $govde ) {
+			if ( is_array( $govde ) && isset( $govde[0] ) && is_array( $govde[0] ) ) {
+				$govde = $govde[0];
 			}
 
-			$ham = json_decode( wp_remote_retrieve_body( $resp ), true );
+			return is_array( $govde )
+				&& isset( $govde['error']['status'] )
+				&& 'FAILED_PRECONDITION' === $govde['error']['status'];
+		}
 
-			if ( ! is_array( $ham ) ) {
-				return array();
+		/**
+		 * Sır içermeyen operasyonel hata kaydı (yalnız olay adı).
+		 *
+		 * @param string $olay Kısa olay adı.
+		 * @return void
+		 */
+		private static function hata_kaydi( $olay ) {
+			if ( function_exists( 'qmo_log_critical' ) ) {
+				qmo_log_critical( 'QMO_Firestore ' . $olay );
 			}
+		}
 
-			$sube   = self::branch_id();
-			$kayit  = array();
-
-			foreach ( $ham as $satir ) {
-				// runQuery, eşleşme bulunmayan sayfalarda `document` alanı
-				// olmayan satırlar döner; bunlar atlanır.
-				if ( ! isset( $satir['document']['fields'] ) ) {
-					continue;
-				}
-
-				$doc = self::belge_coz( $satir['document'] );
-
-				if ( '' !== $sube && isset( $doc['branchId'] ) && $doc['branchId'] !== $sube ) {
-					continue;
-				}
-
-				$kayit[] = $doc;
-			}
-
-			return $kayit;
+		/**
+		 * Belge bu sitenin şubesine mi ait? Boş şube yalnızca boş şubeli belgeyle eşleşir.
+		 *
+		 * @param array $belge belge_coz() çıktısı.
+		 * @return bool
+		 */
+		public static function belge_sube_uygun( array $belge ) {
+			return ( isset( $belge['branchId'] ) ? (string) $belge['branchId'] : '' ) === self::branch_id();
 		}
 
 		/**
@@ -605,7 +775,7 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 		 *
 		 * @param string $doc_id  Belge kimliği (yol değil, yalnızca son parça).
 		 * @param int    $timeout HTTP zaman aşımı (saniye); varsayılan 15.
-		 * @return array|WP_Error Normalize edilmiş belge.
+		 * @return array|WP_Error Normalize edilmiş belge; başka şubenin belgesi için 'bulunamadi'.
 		 */
 		public static function call_oku( $doc_id, $timeout = 15 ) {
 			$doc_id = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $doc_id );
@@ -653,7 +823,14 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 				return new WP_Error( 'bulunamadi', __( 'Kayıt bulunamadı.', 'qrms' ) );
 			}
 
-			return self::belge_coz( $belge );
+			$coz = self::belge_coz( $belge );
+
+			// Başka şubenin belgesi "yok" sayılır (varlığı sızdırılmaz).
+			if ( ! self::belge_sube_uygun( $coz ) ) {
+				return new WP_Error( 'bulunamadi', __( 'Kayıt bulunamadı.', 'qrms' ) );
+			}
+
+			return $coz;
 		}
 
 		/**
@@ -661,13 +838,22 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 		 *
 		 * @param string $doc_id Belge kimliği (yol değil, yalnızca son parça).
 		 * @param array  $fields Firestore biçiminde alanlar.
+		 * @param bool   $sube_dogrulandi Çağıran belgeyi az önce call_oku() ile (şube kontrolüyle) okuduysa true;
+		 *                               false iken yazmadan önce belge okunur ve başka şubeninse 'bulunamadi' döner.
 		 * @return true|WP_Error
 		 */
-		public static function call_guncelle( $doc_id, array $fields ) {
+		public static function call_guncelle( $doc_id, array $fields, $sube_dogrulandi = false ) {
 			$doc_id = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $doc_id );
 
 			if ( '' === $doc_id || empty( $fields ) ) {
 				return new WP_Error( 'girdi', 'Belge kimliği ya da alanlar boş.' );
+			}
+
+			if ( ! $sube_dogrulandi ) {
+				$mevcut = self::call_oku( $doc_id );
+				if ( is_wp_error( $mevcut ) ) {
+					return $mevcut;
+				}
 			}
 
 			$token = self::access_token( self::SCOPE_DATASTORE );
@@ -794,6 +980,25 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 			return '';
 		}
 	}
+}
+
+/* -------------------------------------------------------------------------
+ * Eksik bileşik indeks uyarısı
+ * ---------------------------------------------------------------------- */
+
+if ( ! function_exists( 'qmo_calls_indeks_uyarisi' ) ) {
+	/**
+	 * `calls` bileşik indeksi eksikse yöneticiye (1 saat) gösterilir.
+	 *
+	 * @return void
+	 */
+	function qmo_calls_indeks_uyarisi() {
+		if ( ! current_user_can( 'manage_options' ) || false === get_transient( QMO_Firestore::INDEKS_EKSIK_TRANSIENT ) ) {
+			return;
+		}
+		echo '<div class="notice notice-warning"><p><strong>Firestore indeksi eksik:</strong> servis paneli şu an şube süzgeci olmadan (yavaş ve pahalı) sorgu kullanıyor. Firebase Console › Firestore › İndeksler: koleksiyon <code>calls</code>, alanlar <code>branchId</code> (Artan) + <code>createdAt</code> (Azalan), sorgu kapsamı Koleksiyon.</p></div>';
+	}
+	add_action( 'admin_notices', 'qmo_calls_indeks_uyarisi' );
 }
 
 /* -------------------------------------------------------------------------

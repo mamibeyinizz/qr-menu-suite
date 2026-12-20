@@ -15,6 +15,14 @@ Sihirbazda API anahtarınızı girip **Doğrula ve Kur** deyin. Sunucu adresi
 alanı varsayılan olarak `https://qrmenuofficial.com` gelir; farklı bir
 (staging/yansıma) sunucu kullanmıyorsanız dokunmanıza gerek yok.
 
+## Sürüm notları
+
+- **1.2.4** — Çok müşterili hazırlık, Faz A (hijyen): `QMO_Firestore::call_listele()` artık yalnızca bu sitenin
+  şubesini sorgular (`branchId ==`; bileşik indeks gerekir, eksikse eski sorguya düşer ve yönetici uyarısı gösterir),
+  şube kimliği boşken Firestore'a sorgu atılmaz; `call_oku()` / `call_guncelle()` başka şubenin belgesini "yok" sayar;
+  `qmo_branch_id` kaydedilmeden önce `branches/{id}` varlığı denetlenir (iki ekranda ortak); Taşıma `qmo_ana_site`'ı
+  taşımaz; `uninstall.php` `qr_masa_hmac_key`'i siler; README Taşıma bölümü koda uydu.
+
 ## Lisans sözleşmesi
 
 `POST https://<sunucu>/wp-json/qmls/v1/validate` — gövde:
@@ -1551,7 +1559,8 @@ tek JSON dosyasıyla başka siteye aktarır. WordPress'in kendi dışa aktarmas�
 ayarlar yanlış kayda bağlı kalırdı; bu araç kimlikleri yeni siteye göre yeniden eşler.
 
 - **Gruplar:** ayarlar · menü (ürün, kategori, alerjen) · galeri · sayfalar (+ header/footer şablonu,
-  Elementor kiti, gezinme menüleri, ön sayfa) · bannerlar. Her biri ayrı seçilir.
+  Elementor kiti, gezinme menüleri, ön sayfa) · **QR masalar** (yalnız ad + slug; slug QR adresinde kullanılır,
+  slug'a göre ekler/günceller, silmez) · diller ve çeviriler · bannerlar. Her biri ayrı seçilir.
 - **Kimlik eşleme:** `_thumbnail_id`, `_qmo_banner_gorsel_id`, `_qrmgm_attachment_id`; ayarlarda
   `logo`, `bg_image`, `bg_image_wide`, `arkaplan_gorsel` (görsel), `menu_id` (gezinme menüsü),
   `manual_ids` (ürün listesi); `page_on_front`, `elementor_active_kit`; menü öğelerinin üst ve nesne
@@ -1563,7 +1572,9 @@ ayarlar yanlış kayda bağlı kalırdı; bu araç kimlikleri yeni siteye göre 
 - **Adım adım çalışır:** görseller 4'erli, yazılar 12'şerli, her istek ~18 sn ile sınırlı; ilerleme çubuğu
   gösterilir. Durum, `uploads/qrms-tasima/` altındaki (web'e kapalı) geçici dosyada tutulur ve bitince silinir.
 - **Taşınmayanlar:** lisans anahtarı, API anahtarları (Gemini, Firebase…), şifre/PIN özetleri, durum ve
-  önbellek alanları; siparişler, yorumlar, analiz kayıtları, sohbet kayıtları ve QR masalar. İzin listesi
+  önbellek alanları; **şube kimliği (`qmo_branch_id`), servis hesabı, siteKey'ler ve ana site bayrağı
+  (`qmo_ana_site`)**; siparişler, yorumlar, analiz kayıtları, sohbet kayıtları ve masa oturum anahtarları.
+  `qmo_ana_site` bilerek dışarıda: ana siteden alınan paket, bir şube sitesinde `/create-user` ucunu açmasın. İzin listesi
   `QRMS_Tasima::secenek_izinli()` içindedir; pakette elle eklenen başka option içe aktarmada yazılmaz.
 - **Güvenlik:** yalnız JSON (`unserialize` yok); `manage_options` + nonce; görseller yalnızca paketin kaynak
   sitesinin `/wp-content/uploads/` klasöründen ve görsel uzantılarıyla indirilir (`..`, sorgu, başka alan adı
