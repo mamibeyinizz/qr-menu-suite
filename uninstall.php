@@ -37,7 +37,8 @@ global $wpdb;
 
 delete_option( 'qrms_acil_durum' );
 // QR Servis sipariş akışı (F5b): siteKey'ler kaldırmada silinir.
-foreach ( array( 'qmo_siparis_akisi', 'qmo_qr_site_key', 'qmo_menu_site_key', 'qmo_siparis_akisi_uyari' ) as $qmo_sa_opt ) {
+// Site eşleştirmesi (1.3.0): proje kimliği, uç adresleri, anahtar dönemi, son eşleşme/test.
+foreach ( array( 'qmo_siparis_akisi', 'qmo_qr_site_key', 'qmo_menu_site_key', 'qmo_siparis_akisi_uyari', 'qmo_proje_id', 'qmo_site_uclar', 'qmo_anahtar_epoch', 'qmo_son_eslesme', 'qmo_baglanti_son_test' ) as $qmo_sa_opt ) {
 	delete_option( $qmo_sa_opt );
 }
 wp_clear_scheduled_hook( 'qmo_menu_senkron_gunluk' );

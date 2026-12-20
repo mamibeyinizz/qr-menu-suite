@@ -117,6 +117,10 @@ function qrms_sp_panel_sayfasi() {
  * @return void
  */
 function qrms_sp_firebase_uyarisi() {
+	if ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali() ) {
+		echo QMO_Baglanti::sa_gerekli_notu( __( 'Servis Paneli', 'qrms' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- içerde kaçışlı.
+		return;
+	}
 	?>
 	<div class="qrms-alert qrms-alert-warning">
 		<p>

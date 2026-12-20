@@ -38,6 +38,8 @@ function qrms_sp_ayarlar_sayfasi() {
 					<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
 					<?php esc_html_e( 'Firebase yapılandırılmış; panel canlı veri alıyor.', 'qrms' ); ?>
 				</p>
+			<?php elseif ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali() ) : ?>
+				<?php echo QMO_Baglanti::sa_gerekli_notu( __( 'Servis Paneli', 'qrms' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- içerde kaçışlı. ?>
 			<?php else : ?>
 				<p class="qrms-sp-durum-eksik">
 					<span class="dashicons dashicons-warning" aria-hidden="true"></span>

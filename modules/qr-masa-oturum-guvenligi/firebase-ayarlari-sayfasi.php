@@ -65,6 +65,8 @@ if ( ! function_exists( 'qmo_analiz_ayar_sayfasi' ) ) {
 						<p class="description">
 							<?php if ( $hazir ) : ?>
 								<span class="qmo-durum qmo-durum-ok">✓ Açık</span> — uygulama, müdür/admin Firebase ID token'ı ile buraya POST atar.
+							<?php elseif ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali() ) : ?>
+								<span class="qmo-durum qmo-durum-eksik">✗ Kapalı</span> — bu özellik servis hesabı gerektirir; personel uygulamasını kullanın (uç 500 "yapılandırılmamış" döner).
 							<?php else : ?>
 								<span class="qmo-durum qmo-durum-eksik">✗ Yapılandırma eksik</span> — aşağıdaki service account girilene kadar uç 500 döner.
 							<?php endif; ?>

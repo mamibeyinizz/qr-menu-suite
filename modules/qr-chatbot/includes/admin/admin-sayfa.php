@@ -552,6 +552,10 @@ if ( ! function_exists( 'qmo_chatbot_restoran_verisi_hazir_mi' ) ) {
 	 * @return bool
 	 */
 	function qmo_chatbot_restoran_verisi_hazir_mi() {
+		// Site anahtarıyla bağlı site de hazırdır (çağrılar createCall ile gider).
+		if ( class_exists( 'QMO_Baglanti' ) && 'anahtar' === QMO_Baglanti::mod() ) {
+			return true;
+		}
 		return class_exists( 'QMO_Firestore' ) && QMO_Firestore::hazir_mi();
 	}
 }
@@ -1483,6 +1487,11 @@ if ( ! function_exists( 'qmo_chatbot_sayfa_firebase' ) ) {
 
 		settings_errors();
 
+		// Eşleştirme kartı (Firebase & Şube Ayarları ekranındakiyle aynı); kendi formlarını açar.
+		if ( function_exists( 'qmo_baglan_karti' ) ) {
+			qmo_baglan_karti();
+		}
+
 		$grup = defined( 'QMO_FIREBASE_AYAR_GRUBU' ) ? QMO_FIREBASE_AYAR_GRUBU : 'qmo_firebase_grup';
 		?>
 		<form method="post" action="options.php" id="qmo-firebase-form">
@@ -1492,6 +1501,8 @@ if ( ! function_exists( 'qmo_chatbot_sayfa_firebase' ) ) {
 				<input type="hidden" name="qmo_ana_site" value="1">
 			<?php endif; ?>
 
+			<details class="qmo-gelismis">
+			<summary><strong>Gelişmiş (elle kurulum)</strong> — şube kimliği ve servis hesabı</summary>
 			<table class="form-table" role="presentation">
 				<tr>
 					<th scope="row"><label for="qmo_branch_id">Şube kimliği</label></th>
@@ -1534,6 +1545,7 @@ if ( ! function_exists( 'qmo_chatbot_sayfa_firebase' ) ) {
 			</table>
 
 			<?php submit_button( 'Kaydet' ); ?>
+			</details>
 		</form>
 		<?php
 		qmo_chatbot_sayfa_bitir();

@@ -15,7 +15,36 @@ Sihirbazda API anahtarınızı girip **Doğrula ve Kur** deyin. Sunucu adresi
 alanı varsayılan olarak `https://qrmenuofficial.com` gelir; farklı bir
 (staging/yansıma) sunucu kullanmıyorsanız dokunmanıza gerek yok.
 
+### Siteyi QR Servis uygulamasına bağlama (1.3.0)
+
+Servis hesabı JSON'ı gerekmez:
+
+1. Uygulamada **Şube → Web sitesi → Siteyi bağla** deyin; 8 karakterlik kod çıkar (15 dk, tek kullanımlık).
+2. WP'de **Firebase & Şube Ayarları** (ya da QR Chatbot › Restoran Verisi) › **Uygulamaya bağla** kartına
+   kodu yapıştırıp **Bağla** deyin. Şube kimliği, QR/menü site anahtarları (64 hex), proje kimliği ve uç
+   adresleri `autoload=no` olarak kaydedilir; anahtarlar ekrana ve loga yazılmaz.
+3. **Bağlantıyı test et** (`menuStatus` + `callStatus`, imzalı). Başarılıysa garson/hesap çağrıları
+   `createCall` / `callStatus` uçlarıyla gider.
+4. Site ana site değilse ve test başarılıysa **Servis hesabını bu siteden kaldır** ile `qmo_firebase_sa`
+   silinebilir (wp-config `QMO_FIREBASE_SA_JSON` sabiti varsa o satırı elle silin).
+
+**Servis hesabı kaldırılınca kapananlar:** QR sipariş/sepet (sipariş akışı açıkken de: `calls/siparis`
+servis hesabıyla yazılır, `createQrOrder` bu kaydın kimliğini ister), WP Servis Paneli, iptal uzlaştırması,
+not çevirisinin yazılması, `/analytics`, `/create-user` (ana site), elle girilen şube kimliğinin doğrulanması.
+İlgili ekranlarda "Bu özellik servis hesabı gerektirir; personel uygulamasını kullanın" notu çıkar.
+
+`pairSite` adresi varsayılan olarak `https://europe-west1-mami-af076.cloudfunctions.net/pairSite`;
+`QMO_PAIR_URL` sabiti ya da `qmo_pair_url` filtresiyle değişir (yalnız https ve `*.cloudfunctions.net` /
+`*.run.app`). Elle kurulum alanları (şube kimliği, servis hesabı, siteKey'ler) **Gelişmiş (elle kurulum)**
+bölümünde, davranışları değişmedi.
+
 ## Sürüm notları
+
+- **1.3.0** — Çok müşterili hazırlık, Faz C1: servis hesabısız mod. `QMO_Baglanti` bağlantı katmanı
+  (`anahtar` | `servis_hesabi` | `yok`), "Uygulamaya bağla" kartı (eşleştirme kodu → `pairSite`), bağlantı testi,
+  "Servis hesabını bu siteden kaldır"; `anahtar` modunda garson/hesap çağrısı `createCall`, durum `callStatus`
+  (çağrı kimliği masaya bağlanır); `servis_hesabi` modunda kod yolu aynı. Servis hesabı gerektiren özellikler
+  hesap yokken kapalı ve ekranlarda notlu (sepet gizlenir). Yeni option'lar Taşıma deny listesinde, kaldırmada silinir.
 
 - **1.2.4** — Çok müşterili hazırlık, Faz A (hijyen): `QMO_Firestore::call_listele()` artık yalnızca bu sitenin
   şubesini sorgular (`branchId ==`; bileşik indeks gerekir, eksikse eski sorguya düşer ve yönetici uyarısı gösterir),

@@ -137,6 +137,9 @@ class RMA_Siparis_Akisi {
 	 * @return string
 	 */
 	public static function anahtar( $tur ) {
+		if ( class_exists( 'QMO_Baglanti' ) ) {
+			return QMO_Baglanti::anahtar( $tur );
+		}
 		$sabit = 'qr' === $tur ? 'QMO_QR_SITE_KEY' : 'QMO_MENU_SITE_KEY';
 		if ( defined( $sabit ) && '' !== trim( (string) constant( $sabit ) ) ) {
 			return trim( (string) constant( $sabit ) );
@@ -169,6 +172,9 @@ class RMA_Siparis_Akisi {
 	 * @return string
 	 */
 	public static function imza_basligi( $ham_govde, $anahtar, $t = null ) {
+		if ( class_exists( 'QMO_Baglanti' ) ) {
+			return QMO_Baglanti::imza_basligi( $ham_govde, $anahtar, $t ); // Ortak imza (createCall/callStatus da kullanır).
+		}
 		$t   = null === $t ? time() : (int) $t;
 		$imz = hash_hmac( 'sha256', $t . '.' . $ham_govde, $anahtar );
 
@@ -182,11 +188,15 @@ class RMA_Siparis_Akisi {
 	 * @return string Boşsa proje kimliği yok.
 	 */
 	public static function fonksiyon_url( $fonksiyon ) {
-		$proje = class_exists( 'QMO_Firestore' ) ? QMO_Firestore::project_id() : '';
-		if ( '' === $proje ) {
-			return '';
+		// Eşleştirmeyle gelen uç adresi (beyaz listeden geçmiş) önceliklidir.
+		$url = class_exists( 'QMO_Baglanti' ) ? QMO_Baglanti::uc_url( $fonksiyon ) : '';
+		if ( '' === $url ) {
+			$proje = class_exists( 'QMO_Firestore' ) ? QMO_Firestore::project_id() : '';
+			if ( '' === $proje ) {
+				return '';
+			}
+			$url = 'https://europe-west1-' . rawurlencode( $proje ) . '.cloudfunctions.net/' . $fonksiyon;
 		}
-		$url = 'https://europe-west1-' . rawurlencode( $proje ) . '.cloudfunctions.net/' . $fonksiyon;
 
 		return (string) apply_filters( 'qmo_siparis_akisi_url', $url, $fonksiyon );
 	}
@@ -963,6 +973,9 @@ class RMA_Siparis_Akisi {
 	 * @return string
 	 */
 	public static function status_imza_basligi( $branch_id, $anahtar, $t = null ) {
+		if ( class_exists( 'QMO_Baglanti' ) ) {
+			return QMO_Baglanti::status_imza_basligi( $branch_id, $anahtar, $t );
+		}
 		$t = null === $t ? time() : (int) $t;
 
 		return 't=' . $t . ',v1=' . hash_hmac( 'sha256', $t . '.menuStatus:' . $branch_id, $anahtar );
@@ -1418,7 +1431,13 @@ class RMA_Siparis_Akisi {
 		?>
 		<div class="rma-card" id="rma-siparis-akisi">
 			<h2 class="rma-card-title">QR Servis Sipariş Akışı</h2>
-			<p class="rma-card-desc">QR siparişlerini Mutfak/Bar/Garson uygulamasına bağlar ve menüyü uygulamayla eşitler. Kapalıyken eklenti bugünkü gibi çalışır, uygulamaya hiçbir istek gitmez. Varsayılan: kapalı. <strong>Anahtarları QR Servis yöneticisi verir; açmadan önce her iki anahtarı da girin.</strong></p>
+			<p class="rma-card-desc">QR siparişlerini Mutfak/Bar/Garson uygulamasına bağlar ve menüyü uygulamayla eşitler. Kapalıyken eklenti bugünkü gibi çalışır, uygulamaya hiçbir istek gitmez. Varsayılan: kapalı. <strong>Anahtarlar "Uygulamaya bağla" (Firebase &amp; Şube Ayarları) ile otomatik gelir; elle girmek için aşağıdaki Gelişmiş bölümünü kullanın.</strong></p>
+			<p class="description">Menü senkronu ve tükendi bilgisi yalnız menü anahtarıyla çalışır. <strong>QR siparişi ise servis hesabı ister</strong> (akış açıkken de): sipariş önce <code>calls/siparis</code> olarak servis hesabıyla yazılır, <code>createQrOrder</code> o kaydın kimliğini ister. Akış kapalıyken ('wp' modu) siparişler zaten yalnız bu kayıtla düşer.</p>
+			<?php
+			if ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali() ) {
+				echo QMO_Baglanti::sa_gerekli_notu( 'QR sipariş' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- içerde kaçışlı.
+			}
+			?>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" autocomplete="off">
 				<?php wp_nonce_field( 'qmo_siparis_akisi_kaydet' ); ?>
@@ -1433,6 +1452,8 @@ class RMA_Siparis_Akisi {
 					<span>Sipariş akışını etkinleştir</span>
 				</label>
 
+				<details class="qmo-gelismis">
+				<summary><strong>Gelişmiş (elle kurulum)</strong> — siteKey'ler</summary>
 				<table class="form-table" role="presentation">
 					<?php
 					foreach ( array(
@@ -1457,6 +1478,7 @@ class RMA_Siparis_Akisi {
 					</tr>
 					<?php } ?>
 				</table>
+				</details>
 
 				<p class="rma-actions"><?php submit_button( 'Kaydet', 'primary', 'submit', false ); ?></p>
 			</form>

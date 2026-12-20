@@ -176,6 +176,8 @@ function get_option( $name, $default = false ) {
  */
 function update_option( $name, $value, $autoload = null ) {
 	$GLOBALS['qrms_test']['options'][ $name ] = $value;
+	// Son yazımın autoload bayrağı (sır option'ları autoload=no yazılmalı).
+	$GLOBALS['qrms_test']['autoload'][ $name ] = $autoload;
 
 	return true;
 }

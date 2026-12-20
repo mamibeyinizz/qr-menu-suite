@@ -77,13 +77,17 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 		}
 
 		/**
-		 * Firebase proje kimliği.
+		 * Firebase proje kimliği: servis hesabından; yoksa eşleştirmede kaydedilen qmo_proje_id.
 		 *
 		 * @return string
 		 */
 		public static function project_id() {
 			$sa = self::sa();
-			return ! empty( $sa['project_id'] ) ? (string) $sa['project_id'] : '';
+			if ( ! empty( $sa['project_id'] ) ) {
+				return (string) $sa['project_id'];
+			}
+			$p = (string) get_option( 'qmo_proje_id', '' );
+			return preg_match( '/^[a-z0-9-]{4,40}$/', $p ) ? $p : '';
 		}
 
 		/**
@@ -131,6 +135,11 @@ if ( ! class_exists( 'QMO_Firestore' ) ) {
 		 * @return string|WP_Error
 		 */
 		public static function access_token( $scope = self::SCOPE_DATASTORE ) {
+			// Servis hesabı kaldırıldıysa önbellekte kalmış token da kullanılmaz.
+			if ( ! self::hazir_mi() ) {
+				return new WP_Error( 'sa', 'Firebase service account tanımlı değil. QR Menü → Ayarlar bölümünden ekleyin.' );
+			}
+
 			$cache_key = 'qmo_gcp_token_' . substr( md5( $scope ), 0, 12 );
 			$cached    = get_transient( $cache_key );
 			if ( $cached ) {

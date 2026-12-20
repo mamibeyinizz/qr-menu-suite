@@ -124,7 +124,8 @@ class QRMS_Tasima {
 
 		// Gizli anahtar, kimlik doğrulama ve siteye/sunucuya bağlı durum asla taşınmaz.
 		// qmo_ana_site da burada: ana siteden alınan paket bir şube sitesinde /create-user ucunu açmasın.
-		$yasak = '/(api_key|apikey|secret|hash|pin$|_pin|license|lisans|_sa$|firebase|ana_site|menu_json_data|db_surum|version|cache|hmac|token|branch_id|session|salt|password|parola)/i';
+		// Site eşleştirmesi (proje, uçlar, anahtar dönemi, son eşleşme/test, siteKey'ler) şubeye özeldir.
+		$yasak = '/(api_key|apikey|secret|hash|pin$|_pin|license|lisans|_sa$|firebase|ana_site|menu_json_data|db_surum|version|cache|hmac|token|branch_id|session|salt|password|parola|proje_id|site_uclar|anahtar_epoch|son_eslesme|site_key|baglanti_son_test)/i';
 
 		return ! preg_match( $yasak, $ad );
 	}
