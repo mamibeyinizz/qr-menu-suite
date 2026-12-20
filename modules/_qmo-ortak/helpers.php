@@ -673,7 +673,19 @@ if ( ! function_exists( 'qmo_siparis_idempotent_durum' ) ) {
 			),
 		);
 
-		if ( class_exists( 'QMO_Firestore' ) && QMO_Firestore::hazir_mi() ) {
+		// Servis hesabısız yol ('anahtar' + sipariş akışı): calls/{order_id} yoktur ve servis
+		// hesabıyla okunmaz. callStatus masa/kalem döndürmediği için içerik denetimi transient'ten;
+		// aynı wpOrderId'ye farklı içeriği sunucu da 409 farkli-icerik ile reddeder. order_sent
+		// yalnız sunucu 200 (callId) döndükten sonra yazıldığından tekrar ağsız yanıtlanır.
+		$sunucu_yolu = class_exists( 'RMA_Siparis_Akisi' ) && RMA_Siparis_Akisi::sunucu_yolu();
+		if ( $sunucu_yolu && is_array( $rec ) && ( empty( $rec['masa'] ) || (string) $rec['masa'] === $masa )
+			&& ( empty( $rec['body_hash'] ) || (string) $rec['body_hash'] === $body_hash )
+			&& null !== RMA_Siparis_Akisi::cagri_kaydi( $order_id )
+			&& class_exists( 'QRMS_Analitik' ) && QRMS_Analitik::siparis_olayi_var_mi( $order_id, 'order_sent' ) ) {
+			return $replay_yanit;
+		}
+
+		if ( ! $sunucu_yolu && class_exists( 'QMO_Firestore' ) && QMO_Firestore::hazir_mi() ) {
 			$oku = QMO_Firestore::call_oku( $order_id, 5 );
 			if ( ! is_wp_error( $oku ) && is_array( $oku ) ) {
 				$kanon = qmo_siparis_canonical_firestore( $oku );

@@ -4,9 +4,12 @@
  *
  * Sözleşme: mamibeyinizz/aiapp docs/F1_TASARIM.md (F2.1 syncMenu, F5a createQrOrder).
  *
- *  - createQrOrder: `calls/siparis` yazıldıktan sonra, dönen belge kimliği
- *    (callId) ile çağrılır. Müşteri beklemez (shutdown). 5xx / ağ hatası / 429'da
- *    AYNI wpOrderId ile en çok 3 deneme (ortak sayaç); 4xx'te deneme yok.
+ *  - createQrOrder ('servis_hesabi' modu): `calls/siparis` yazıldıktan sonra, dönen
+ *    belge kimliği (callId) ile çağrılır. Müşteri beklemez (shutdown). 5xx / ağ hatası /
+ *    429'da AYNI wpOrderId ile en çok 3 deneme (ortak sayaç); 4xx'te deneme yok.
+ *  - createQrOrder ('anahtar' modu, 1.3.1): callId GÖNDERİLMEZ; sipariş çağrısını sunucu
+ *    siparişle aynı transaction'da yazar ve callId'yi döner (sunucu_siparisi()). İstek
+ *    yanıttan önce, eşzamanlı gider: müşteri sonucu görür, servis hesabı kullanılmaz.
  *  - syncMenu: ürün/kategori kaydında (debounce'lu) + günlük tam senkron.
  *
  * Ayar `qmo_siparis_akisi` KAPALIYKEN hiçbir kanca kaydedilmez, hiçbir HTTP
@@ -580,6 +583,225 @@ class RMA_Siparis_Akisi {
 			'siparis-' . ( 422 === $r['kod'] ? '422' : 'hata' ),
 			'QR siparişi (' . $wp_order_id . ') QR Servis\'e iletilemedi: ' . $neden . '. Sipariş garson çağrısı olarak düştü, fiş oluşmadı.' . $ek
 		);
+	}
+
+	/* =============================================================
+	   SİPARİŞ → createQrOrder, servis hesabısız ('anahtar' modu)
+	============================================================= */
+
+	/** Sipariş → çağrı kaydı transient öneki (ardına md5(order_id)). */
+	const CAGRI_ONEK = 'qmo_sip_cagri_';
+
+	/** Kayıt ömrü: iptal uzlaştırma penceresinin (1 gün) üstünde. */
+	const CAGRI_TTL = 2 * DAY_IN_SECONDS;
+
+	/** callStatus kurtarma okuması zaman aşımı (sn). */
+	const DURUM_TIMEOUT = 5;
+
+	/**
+	 * Sipariş servis hesabısız yoldan mı gider? Bağlantı 'anahtar' (servis hesabı olsa da
+	 * olmasa da) VE sipariş akışı açık. Akış kapalıyken ('wp' modu) sipariş servis
+	 * hesabıyla `calls`'a yazılır; servis hesabı yoksa QR sipariş kapalıdır.
+	 *
+	 * @return bool
+	 */
+	public static function sunucu_yolu() {
+		return self::aktif() && class_exists( 'QMO_Baglanti' ) && 'anahtar' === QMO_Baglanti::mod();
+	}
+
+	/**
+	 * Sunucu çağrısı modunun gövdesi: callId yok; satır başına notTr (çevrildiyse) ve notDili.
+	 *
+	 * @param string $branch_id Şube.
+	 * @param string $masa      Masa no (sunucu masa kaydıyla tutarlılığı denetler).
+	 * @param string $order_id  WP sipariş kimliği (wpOrderId'nin kaynağı).
+	 * @param array  $kalemler  kalemleri_hazirla() çıktısı.
+	 * @param array  $not_trler Kalem sırası → Türkçe not (yalnız başarılı çeviriler).
+	 * @param string $dil       Müşteri notlarının dili.
+	 * @return array|null
+	 */
+	public static function sunucu_govdesi( $branch_id, $masa, $order_id, array $kalemler, array $not_trler, $dil ) {
+		$p = self::siparis_govdesi( $branch_id, $masa, $order_id, $kalemler );
+		if ( null === $p ) {
+			return null;
+		}
+		unset( $p['callId'] );
+
+		foreach ( $p['items'] as $i => $satir ) {
+			$tr = isset( $not_trler[ $i ] ) ? trim( (string) $not_trler[ $i ] ) : '';
+			if ( '' !== $tr && isset( $satir['not'] ) ) {
+				$p['items'][ $i ]['notTr'] = mb_substr( $tr, 0, 280 );
+			}
+		}
+
+		$dil = strtolower( trim( (string) $dil ) );
+		if ( preg_match( '/^[a-z]{2,3}(-[a-z]{2,4})?$/', $dil ) ) {
+			$p['notDili'] = $dil;
+		}
+
+		return $p;
+	}
+
+	/**
+	 * Sözleşmedeki sunucu çağrı kimliği: calls/qr_<branchId>_<wpOrderId>_c.
+	 *
+	 * @param string $branch_id Şube.
+	 * @param string $order_id  WP sipariş kimliği.
+	 * @return string
+	 */
+	public static function sunucu_cagri_id( $branch_id, $order_id ) {
+		$wp = self::wp_order_id( $order_id );
+		if ( '' === (string) $branch_id || '' === $wp ) {
+			return '';
+		}
+
+		return 'qr_' . $branch_id . '_' . $wp . '_c';
+	}
+
+	/**
+	 * Siparişin çağrı kimliğini ve masasını saklar (durum/uzlaştırma callStatus'u bununla sorar).
+	 *
+	 * @param string $order_id WP sipariş kimliği.
+	 * @param string $call_id  createQrOrder'ın döndürdüğü callId.
+	 * @param string $masa     Masa.
+	 * @return void
+	 */
+	public static function cagri_kaydet( $order_id, $call_id, $masa ) {
+		set_transient( self::CAGRI_ONEK . md5( (string) $order_id ), array( 'c' => (string) $call_id, 'm' => (string) $masa ), self::CAGRI_TTL );
+		if ( class_exists( 'QMO_Baglanti' ) ) {
+			QMO_Baglanti::cagri_sahibi_yaz( $call_id, $masa );
+		}
+	}
+
+	/**
+	 * Siparişin kayıtlı çağrısı.
+	 *
+	 * @param string $order_id WP sipariş kimliği.
+	 * @return array{call_id:string,masa:string}|null
+	 */
+	public static function cagri_kaydi( $order_id ) {
+		$k = get_transient( self::CAGRI_ONEK . md5( (string) $order_id ) );
+		if ( ! is_array( $k ) || empty( $k['c'] ) ) {
+			return null;
+		}
+		$id = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $k['c'] );
+
+		return '' === $id ? null : array( 'call_id' => $id, 'masa' => isset( $k['m'] ) ? (string) $k['m'] : '' );
+	}
+
+	/**
+	 * Servis hesabısız sipariş: createQrOrder (callId'siz) eşzamanlı.
+	 *
+	 * Ağ hatasında sipariş sunucuda yazılmış olabilir: sözleşmedeki çağrı kimliği callStatus
+	 * ile sorulur (eski yoldaki call_oku kurtarmasının karşılığı). Başarısızlıkta yönetici
+	 * uyarısı yazılır; 409 akis-kapali'de hiçbir belge yazılmamıştır.
+	 *
+	 * Veritabanı: dış istekler sürerken bağlantı bırakılır; gereken option'lar önceden
+	 * okunur (çalışma zamanı önbelleğinde kalır).
+	 *
+	 * @param string $order_id  WP sipariş kimliği.
+	 * @param string $masa      Masa.
+	 * @param array  $temiz     Temiz kalemler.
+	 * @param array  $not_trler Kalem sırası → Türkçe not.
+	 * @param string $dil       Not dili.
+	 * @return array{ok:bool,call_id:string,kod:int,sunucu_kod:string}
+	 */
+	public static function sunucu_siparisi( $order_id, $masa, array $temiz, array $not_trler, $dil ) {
+		$sonuc  = array( 'ok' => false, 'call_id' => '', 'kod' => -1, 'sunucu_kod' => '' );
+		$branch = class_exists( 'QMO_Firestore' ) ? QMO_Firestore::branch_id() : '';
+		$kalem  = self::kalemleri_hazirla( $temiz );
+		$p      = null === $kalem ? null : self::sunucu_govdesi( $branch, $masa, $order_id, $kalem, $not_trler, $dil );
+		if ( null === $p ) {
+			self::uyari_ekle(
+				'siparis-yerel',
+				'QR siparişi QR Servis\'e iletilemedi: şube kimliği, masa, ürün kimliği ya da birim fiyat çözülemedi. Müşteriye hata gösterildi.'
+			);
+			$sonuc['sunucu_kod'] = 'yerel';
+			return $sonuc;
+		}
+
+		$anahtar = self::anahtar( 'qr' );
+		self::fonksiyon_url( 'createQrOrder' ); // Option'lar bağlantı açıkken önbelleğe girsin.
+		QMO_Baglanti::uc_url( 'callStatus' );
+
+		$db_kapali = function_exists( 'qmo_db_serbest_birak' ) ? qmo_db_serbest_birak() : false;
+
+		$r             = self::istek( 'createQrOrder', $p, $anahtar );
+		$sonuc['kod']  = (int) $r['kod'];
+		$govde         = is_array( $r['govde'] ) ? $r['govde'] : array();
+		$call_id       = isset( $govde['callId'] ) ? preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $govde['callId'] ) : '';
+		if ( 200 === $sonuc['kod'] && '' !== $call_id ) {
+			$sonuc['ok']      = true;
+			$sonuc['call_id'] = $call_id;
+		} elseif ( 0 === $sonuc['kod'] ) {
+			// Zaman aşımı yanıttan sonra da olabilir: sunucu yazdıysa çağrı vardır.
+			$beklenen = self::sunucu_cagri_id( $branch, $order_id );
+			$d        = '' === $beklenen ? null : QMO_Baglanti::cagri_durumu( $beklenen, self::DURUM_TIMEOUT );
+			if ( is_array( $d ) && 'siparis' === $d['tip'] && '' !== $d['durum'] && 'yok' !== $d['durum'] ) {
+				$sonuc['ok']      = true;
+				$sonuc['call_id'] = $beklenen;
+			}
+		}
+
+		if ( function_exists( 'qmo_db_geri_baglan' ) ) {
+			qmo_db_geri_baglan( $db_kapali );
+		}
+
+		if ( $sonuc['ok'] ) {
+			self::cagri_kaydet( $order_id, $sonuc['call_id'], $masa );
+			self::uyari_kaldir( 'siparis-akis-kapali' );
+			return $sonuc;
+		}
+
+		$sonuc['sunucu_kod'] = isset( $govde['kod'] ) ? sanitize_key( (string) $govde['kod'] ) : '';
+		$wp_id               = self::wp_order_id( $order_id );
+
+		if ( 401 === $sonuc['kod'] ) {
+			QMO_Baglanti::imza_hatasi_kaydet( 'createQrOrder' );
+		}
+		if ( 409 === $sonuc['kod'] && 'akis-kapali' === $sonuc['sunucu_kod'] ) {
+			self::uyari_ekle(
+				'siparis-akis-kapali',
+				'QR siparişi (' . $wp_id . ') alınamadı: Uygulamada bu şubenin Sipariş akışını \'Siparişler uygulamada\' yapın. Hiçbir sipariş belgesi yazılmadı; masaya garson çağrısı gönderilmeye çalışıldı.'
+			);
+			return $sonuc;
+		}
+
+		$ek = '';
+		if ( 422 === $sonuc['kod'] && ! empty( $govde['itemIdler'] ) ) {
+			$ek = ' Menüde karşılığı olmayan / istasyonu ya da fiyatı bozuk ürün kimlikleri: '
+				. implode( ', ', array_map( 'sanitize_text_field', array_map( 'strval', (array) $govde['itemIdler'] ) ) )
+				. '. Menü senkronunu ve ürünlerin kategori istasyonunu kontrol edin.';
+		}
+		$neden = 0 === $sonuc['kod'] ? 'ağ hatası / zaman aşımı, sipariş uygulamada bulunamadı' : 'HTTP ' . $sonuc['kod'] . ( '' !== $sonuc['sunucu_kod'] ? ' / ' . $sonuc['sunucu_kod'] : '' );
+		self::uyari_ekle(
+			'siparis-' . ( 422 === $sonuc['kod'] ? '422' : 'hata' ),
+			'QR siparişi (' . $wp_id . ') QR Servis\'e iletilemedi: ' . $neden . '. Müşteriye hata gösterildi; masaya garson çağrısı gönderilmeye çalışıldı.' . $ek
+		);
+
+		return $sonuc;
+	}
+
+	/**
+	 * Sipariş iletilemediğinde masaya garson çağrısı (createCall) — sipariş sessizce kaybolmasın.
+	 * Sunucu aynı masa+tip için bekleyen çağrıyı tekilleştirir.
+	 *
+	 * @param string $masa     Masa.
+	 * @param string $order_id WP sipariş kimliği (istemciKimligi tohumu).
+	 * @return bool Çağrı yazıldı / zaten bekliyor.
+	 */
+	public static function garson_yedegi( $masa, $order_id ) {
+		if ( ! class_exists( 'QMO_Baglanti' ) ) {
+			return false;
+		}
+		$istemci = QMO_Baglanti::istemci_kimligi( (string) $masa, 0, 'siparis-yedek|' . $order_id, 1, 0 );
+		$c       = QMO_Baglanti::cagri_olustur( (string) $masa, 'garson', $istemci );
+		if ( is_wp_error( $c ) ) {
+			return false;
+		}
+		QMO_Baglanti::cagri_sahibi_yaz( $c['id'], $masa );
+
+		return true;
 	}
 
 	/* =============================================================
@@ -1432,10 +1654,10 @@ class RMA_Siparis_Akisi {
 		<div class="rma-card" id="rma-siparis-akisi">
 			<h2 class="rma-card-title">QR Servis Sipariş Akışı</h2>
 			<p class="rma-card-desc">QR siparişlerini Mutfak/Bar/Garson uygulamasına bağlar ve menüyü uygulamayla eşitler. Kapalıyken eklenti bugünkü gibi çalışır, uygulamaya hiçbir istek gitmez. Varsayılan: kapalı. <strong>Anahtarlar "Uygulamaya bağla" (Firebase &amp; Şube Ayarları) ile otomatik gelir; elle girmek için aşağıdaki Gelişmiş bölümünü kullanın.</strong></p>
-			<p class="description">Menü senkronu ve tükendi bilgisi yalnız menü anahtarıyla çalışır. <strong>QR siparişi ise servis hesabı ister</strong> (akış açıkken de): sipariş önce <code>calls/siparis</code> olarak servis hesabıyla yazılır, <code>createQrOrder</code> o kaydın kimliğini ister. Akış kapalıyken ('wp' modu) siparişler zaten yalnız bu kayıtla düşer.</p>
+			<p class="description">Menü senkronu ve tükendi bilgisi yalnız menü anahtarıyla çalışır. <strong>Uygulamaya bağlı sitede (site anahtarı) akış açıkken QR siparişi servis hesabı istemez:</strong> <code>createQrOrder</code> siparişi ve sipariş çağrısını aynı anda yazar. Bunun için uygulamada şubenin <strong>Sipariş akışı 'Siparişler uygulamada'</strong> olmalıdır; değilse sipariş alınmaz, masaya garson çağrısı gider ve burada uyarı çıkar. Akış kapalıyken ('wp' modu) sipariş <code>calls/siparis</code> olarak servis hesabıyla yazılır.</p>
 			<?php
-			if ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali() ) {
-				echo QMO_Baglanti::sa_gerekli_notu( 'QR sipariş' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- içerde kaçışlı.
+			if ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali() && ! $aktif ) {
+				echo QMO_Baglanti::sa_gerekli_notu( 'QR sipariş (\'wp\' modu)' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- içerde kaçışlı.
 			}
 			?>
 

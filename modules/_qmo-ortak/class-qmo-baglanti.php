@@ -355,11 +355,12 @@ if ( ! class_exists( 'QMO_Baglanti' ) ) {
 		}
 
 		/**
-		 * callStatus. {durum, tip} ('yok' dahil) ya da WP_Error.
+		 * callStatus. {durum, tip, guncellenme} ('yok' dahil) ya da WP_Error.
+		 * guncellenme: belgenin son yazım anı (ISO 8601, sunucunun updateTime'ı); yoksa ''.
 		 *
 		 * @param string $call_id Çağrı kimliği.
 		 * @param int    $timeout Zaman aşımı.
-		 * @return array{durum:string,tip:string}|WP_Error
+		 * @return array{durum:string,tip:string,guncellenme:string}|WP_Error
 		 */
 		public static function cagri_durumu( $call_id, $timeout = 5 ) {
 			$sube = class_exists( 'QMO_Firestore' ) ? QMO_Firestore::branch_id() : (string) get_option( 'qmo_branch_id', '' );
@@ -379,8 +380,11 @@ if ( ! class_exists( 'QMO_Baglanti' ) ) {
 
 			if ( 200 === $r['kod'] && is_array( $r['govde'] ) && isset( $r['govde']['durum'] ) ) {
 				return array(
-					'durum' => sanitize_key( (string) $r['govde']['durum'] ),
-					'tip'   => isset( $r['govde']['tip'] ) ? sanitize_key( (string) $r['govde']['tip'] ) : '',
+					'durum'       => sanitize_key( (string) $r['govde']['durum'] ),
+					'tip'         => isset( $r['govde']['tip'] ) ? sanitize_key( (string) $r['govde']['tip'] ) : '',
+					'guncellenme' => isset( $r['govde']['guncellenme'] ) && is_string( $r['govde']['guncellenme'] )
+						? substr( preg_replace( '/[^0-9TZ:.+-]/', '', $r['govde']['guncellenme'] ), 0, 40 )
+						: '',
 				);
 			}
 
