@@ -75,6 +75,7 @@ if ( ! function_exists( 'qmo_chatbot_buton_varliklarini_kaydet' ) ) {
 		$css    = QRMS_Helpers::asset_version( 'modules/qr-chatbot/assets/css/buttons.css' );
 		$js     = QRMS_Helpers::asset_version( 'modules/qr-chatbot/assets/js/buttons.js' );
 		$shared = QRMS_Helpers::asset_version( 'modules/qr-chatbot/assets/js/qmo-chatbot-shared.js' );
+		$durum  = QRMS_Helpers::asset_version( 'modules/qr-chatbot/assets/js/cagri-durum.js' );
 
 		if ( ! wp_script_is( 'qmo-chatbot-shared', 'registered' ) ) {
 			wp_register_script( 'qmo-chatbot-shared', $url . 'js/qmo-chatbot-shared.js', array(), $shared, true );
@@ -83,7 +84,10 @@ if ( ! function_exists( 'qmo_chatbot_buton_varliklarini_kaydet' ) ) {
 		$toast_css = QRMS_Helpers::asset_version( 'modules/qr-chatbot/assets/css/cagri-toast.css' );
 		wp_register_style( 'qmo-cagri-toast', $url . 'css/cagri-toast.css', array(), $toast_css );
 		wp_register_style( 'qmo-buttons', $url . 'css/buttons.css', array( 'qmo-cagri-toast' ), $css );
-		wp_register_script( 'qmo-buttons', $url . 'js/buttons.js', array( 'qmo-chatbot-shared' ), $js, true );
+		// cagri-durum.js: bekleyen çağrı durumunun saf karar mantığı (DOM'suz);
+		// buttons.js'ten önce yüklenir (window.qmoCagriDurum).
+		wp_register_script( 'qmo-cagri-durum', $url . 'js/cagri-durum.js', array(), $durum, true );
+		wp_register_script( 'qmo-buttons', $url . 'js/buttons.js', array( 'qmo-chatbot-shared', 'qmo-cagri-durum' ), $js, true );
 
 		// [qr_garson_hesap] / [ikili_buton] aynı dosyaları kullanır; ayrı bir
 		// tema dosyası yok. Bu handle bir TAKMA ADDIR: kendi kaynağı yoktur,
@@ -164,6 +168,16 @@ if ( ! function_exists( 'qmo_chat_js_metinleri' ) ) {
 			'garsonCagrildiBtn'  => qmo_ceviri_chat( __( '✓ Çağrıldı', 'qrms' ) ),
 			'hesapIsteniyor'     => qmo_ceviri_chat( __( 'İsteniyor...', 'qrms' ) ),
 			'hesapIstendiBtn'    => qmo_ceviri_chat( __( '✓ İstendi', 'qrms' ) ),
+			// Çağrı gönderildikten sonraki "garsonda bekliyor" durumları (buttons.js).
+			'garsonBekleniyorBtn' => qmo_ceviri_chat( __( '✓ Çağrıldı · bekleniyor', 'qrms' ) ),
+			'hesapBekleniyorBtn'  => qmo_ceviri_chat( __( '✓ İstendi · bekleniyor', 'qrms' ) ),
+			'garsonGeliyorBtn'    => qmo_ceviri_chat( __( '✓ Garson geliyor', 'qrms' ) ),
+			'hesapGeliyorBtn'     => qmo_ceviri_chat( __( '✓ Hesap geliyor', 'qrms' ) ),
+			'tekrarHatirlatBtn'   => qmo_ceviri_chat( __( 'Tekrar hatırlat', 'qrms' ) ),
+			'garsonGeliyorMsg'    => qmo_ceviri_chat( __( 'Garson çağrınız onaylandı, garson geliyor.', 'qrms' ) ),
+			'hesapGeliyorMsg'     => qmo_ceviri_chat( __( 'Hesap talebiniz onaylandı, hesap geliyor.', 'qrms' ) ),
+			'tekrarHatirlatMsg'   => qmo_ceviri_chat( __( 'Çağrınız hâlâ bekliyor. Tekrar hatırlatabilirsiniz.', 'qrms' ) ),
+			'cagriSonlandi'       => qmo_ceviri_chat( __( 'Çağrı durumu güncellendi.', 'qrms' ) ),
 			// Model [CALL_BILL] üretmeden "hesabı getiriyorum" dediğinde
 			// gösterilen onay butonu (chatbot.js hesapBalonu).
 			'hesapSorusu'        => qmo_ceviri_chat( __( 'Hesap talebinizi iletmek için dokunun:', 'qrms' ) ),

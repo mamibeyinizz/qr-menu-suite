@@ -4,6 +4,12 @@
  * Action adları (garson_cagir, hesap_iste) eski eklentiyle aynıdır.
  * Sunucu uçları Firestore yazdığı için bu göçte yok; uç gelince
  * aynı POST gövdesi çalışır.
+ *
+ * Çağrı gönderildikten sonra buton "bekleniyor" durumunda kalır; çağrı
+ * kimliği sessionStorage'a yazılır (sayfa yenilenince geri gelir) ve
+ * cagri_durum ucu 20 sn'de bir, en çok 10 dk, yalnız sekme görünürken
+ * yoklanır. Saf karar mantığı cagri-durum.js'tedir (window.qmoCagriDurum).
+ * Sunucu cagriId döndürmezse (eski sunucu) eski 60 sn cooldown çalışır.
  */
 ( function () {
 	'use strict';
@@ -21,6 +27,7 @@
 
 	var istek = window.qmoChatShared.istek;
 	var metin = window.qmoChatShared.metin;
+	var CD = window.qmoCagriDurum;
 
 	// Sunucu başarı yanıtında 'cooldown' göndermezse (ör. eski önbelleklenmiş
 	// JS ile eşleşen bir yanıt) düşülecek yedek — ajax-waiter-bill.php'deki
@@ -124,10 +131,17 @@
 	 * aralarında tutarsız bir ara hal oluşmaz.
 	 *
 	 * @param {HTMLButtonElement} btn
-	 * @param {'idle'|'loading'|'success'} durum
-	 * @param {string} [durumMetni] loading/success için görünen metin.
+	 * @param {'idle'|'loading'|'success'|'hatirlat'} durum
+	 *        hatirlat: buton AÇIK (tıklanabilir), yalnız etiketi "Tekrar hatırlat".
+	 * @param {string} [durumMetni] loading/success/hatirlat için görünen metin.
+	 * @param {{sessiz?:boolean,kalanMs?:number}} [secenek] sessiz: titreşim yok
+	 *        (sayfa yenilenince geri yükleme); kalanMs: geri sayım çubuğu süresi.
 	 */
-	function durumUygula( btn, durum, durumMetni ) {
+	function durumUygula( btn, durum, durumMetni, secenek ) {
+		secenek = secenek || {};
+		// evreUygula() aynı evreyi gereksiz yeniden çizmesin diye bıraktığı iz;
+		// durum başka bir yoldan değişiyorsa silinir.
+		delete btn.dataset.qmoEvre;
 		// '.qmo-cagri-etiket': shortcode-buttons.php'de ikon da bir <span>
 		// olduğu için (qmo-cagri-ikon) isimsiz 'span' seçici ikonu ezip
 		// state metnini yanlış yere yazıyordu. HFB footer (trait-frontend.php)
@@ -142,8 +156,9 @@
 			}
 			btn.disabled = false;
 			btn.removeAttribute( 'aria-busy' );
+			btn.removeAttribute( 'aria-disabled' );
 			btn.removeAttribute( 'aria-label' );
-			btn.classList.remove( 'is-success', 'is-disabled', 'is-loading' );
+			btn.classList.remove( 'is-success', 'is-disabled', 'is-loading', 'is-hatirlat' );
 			btn.style.removeProperty( '--qmo-cd' );
 			tikTemizle( btn );
 			if ( span && btn.dataset.qmoIdleLabel ) {
@@ -158,20 +173,40 @@
 			btn.dataset.qmoIdleLabel = span.textContent;
 		}
 
-		if ( 'loading' === durum ) {
+		if ( 'hatirlat' === durum ) {
+			// 10 dk doldu: buton yeniden tıklanabilir; basış normal istek
+			// gönderir, sunucu mevcut bekleyen çağrıyı bulup yenisini açmaz.
+			var zamanlayiciH = cooldownZamanlayicilari.get( btn );
+			if ( zamanlayiciH ) {
+				clearTimeout( zamanlayiciH );
+				cooldownZamanlayicilari.delete( btn );
+			}
+			btn.disabled = false;
+			btn.removeAttribute( 'aria-busy' );
+			btn.removeAttribute( 'aria-disabled' );
+			btn.classList.remove( 'is-success', 'is-disabled', 'is-loading' );
+			btn.classList.add( 'is-hatirlat' );
+			btn.style.removeProperty( '--qmo-cd' );
+			tikTemizle( btn );
+		} else if ( 'loading' === durum ) {
 			btn.disabled = true;
 			btn.setAttribute( 'aria-busy', 'true' );
+			btn.setAttribute( 'aria-disabled', 'true' );
 			btn.classList.add( 'is-disabled', 'is-loading' );
-			btn.classList.remove( 'is-success' );
+			btn.classList.remove( 'is-success', 'is-hatirlat' );
 			tikTemizle( btn );
 			btn.insertAdjacentHTML( 'afterbegin', IKON_SPINNER );
 		} else if ( 'success' === durum ) {
 			btn.disabled = true;
 			btn.removeAttribute( 'aria-busy' );
-			btn.classList.remove( 'is-disabled', 'is-loading' );
+			btn.setAttribute( 'aria-disabled', 'true' );
+			btn.classList.remove( 'is-disabled', 'is-loading', 'is-hatirlat' );
 			btn.classList.add( 'is-success' );
 			tikTemizle( btn );
-			if ( navigator.vibrate ) {
+			if ( secenek.kalanMs > 0 ) {
+				btn.style.setProperty( '--qmo-cd', ( secenek.kalanMs / 1000 ) + 's' );
+			}
+			if ( ! secenek.sessiz && navigator.vibrate ) {
 				navigator.vibrate( 25 );
 			}
 			// İkonun yerine çizilerek beliren tik; etiketteki "✓" karakteri
@@ -214,6 +249,274 @@
 			durumUygula( btn, 'idle' );
 		}, sn * 1000 ) );
 	}
+
+	// ── Bekleyen çağrı durumu ─────────────────────────────────────────────
+	// Tip başına tek durum (alt çubuk + kısa kod butonları aynı tipi paylaşır).
+	// durumlar[tip] = { kayit, yoklaZ, gecisZ, yolda, son } — kayit: bkz. cagri-durum.js.
+	var TIPLER = [ 'garson', 'hesap' ];
+	var durumlar = {};
+	var DEPO_ONEK = 'qmoCagri:';
+	var MIN_YOKLAMA_ARASI_MS = 5000;
+
+	function tipButonlari( tip ) {
+		return document.querySelectorAll( '[data-qmo-cagri="' + tip + '"]' );
+	}
+
+	function depoOku( tip ) {
+		try {
+			return window.sessionStorage.getItem( DEPO_ONEK + tip );
+		} catch ( err ) {
+			return null;
+		}
+	}
+
+	function depoYaz( tip, kayit ) {
+		try {
+			if ( kayit ) {
+				window.sessionStorage.setItem( DEPO_ONEK + tip, JSON.stringify( kayit ) );
+			} else {
+				window.sessionStorage.removeItem( DEPO_ONEK + tip );
+			}
+		} catch ( err ) {
+			// sessionStorage kapalıysa durum yalnız bu sayfada yaşar.
+		}
+	}
+
+	function durumNesnesi( tip ) {
+		if ( ! durumlar[ tip ] ) {
+			durumlar[ tip ] = { kayit: null, yoklaZ: 0, gecisZ: 0, yolda: false, son: 0 };
+		}
+		return durumlar[ tip ];
+	}
+
+	function zamanlayicilariDurdur( d ) {
+		clearTimeout( d.yoklaZ );
+		clearTimeout( d.gecisZ );
+		d.yoklaZ = 0;
+		d.gecisZ = 0;
+	}
+
+	/**
+	 * Ekran okuyucu bildirimi (toast YOK): .qmo-cagri-durum aria-live="polite"
+	 * bölgesinin metni önce boşaltılır, sonra yazılır; aynı metin art arda
+	 * gelse de okunur. Sayfada birden fazla çubuk varsa yalnız ilkine yazılır
+	 * (aynı durum iki kez okunmasın).
+	 */
+	function duyur( tip, mesaj ) {
+		var ilk = tipButonlari( tip )[ 0 ];
+		var bar = ilk && ilk.closest( '.qmo-cagri-bar' );
+		var el = bar && bar.querySelector( '.qmo-cagri-durum' );
+		if ( ! el ) {
+			return;
+		}
+		el.hidden = false;
+		el.classList.remove( 'is-hata' );
+		el.textContent = '';
+		setTimeout( function () {
+			el.textContent = mesaj;
+		}, 60 );
+	}
+
+	function evreMetni( evre, tip ) {
+		var a = CD.metinAnahtari( evre, tip );
+		return {
+			buton: a.buton ? metin( a.buton, CD.YEDEK[ a.buton ] ) : '',
+			duyuru: metin( a.duyuru, CD.YEDEK[ a.duyuru ] || '' )
+		};
+	}
+
+	/**
+	 * Kaydın şimdiki evresini tip'in tüm butonlarına yansıtır ve zamanlayıcıları
+	 * kurar. Evre 'bitti' ise butonlar normale döner, kayıt silinir.
+	 *
+	 * @param {string}  tip
+	 * @param {boolean} sessiz true: ekran okuyucuya duyurma (geri yükleme).
+	 */
+	function evreUygula( tip, sessiz ) {
+		var d = durumNesnesi( tip );
+		var simdi = Date.now();
+		var evre = CD.faz( d.kayit, simdi );
+		var butonlar = tipButonlari( tip );
+		var onceki = d.evre;
+		var i;
+
+		zamanlayicilariDurdur( d );
+		d.evre = evre;
+
+		if ( 'bitti' === evre ) {
+			d.kayit = null;
+			depoYaz( tip, null );
+			for ( i = 0; i < butonlar.length; i++ ) {
+				durumUygula( butonlar[ i ], 'idle' );
+			}
+			if ( onceki && 'bitti' !== onceki && ! sessiz ) {
+				duyur( tip, evreMetni( 'bitti', tip ).duyuru );
+			}
+			return;
+		}
+
+		var m = evreMetni( evre, tip );
+		var kalan = CD.kalanMs( d.kayit, simdi );
+		for ( i = 0; i < butonlar.length; i++ ) {
+			// Yükleniyor (yeni basış) durumundaki butona dokunma; aynı evrede
+			// olan butonu yeniden çizme (tik/geri sayım animasyonu sıçramasın).
+			if ( butonlar[ i ].classList.contains( 'is-loading' ) || butonlar[ i ].dataset.qmoEvre === evre ) {
+				continue;
+			}
+			if ( 'hatirlat' === evre ) {
+				durumUygula( butonlar[ i ], 'hatirlat', m.buton );
+			} else {
+				durumUygula( butonlar[ i ], 'success', m.buton, { sessiz: true, kalanMs: kalan } );
+			}
+			butonlar[ i ].dataset.qmoEvre = evre;
+		}
+		if ( ! sessiz && onceki !== evre && 'hatirlat' === evre ) {
+			duyur( tip, m.duyuru );
+		}
+
+		// Evre sınırında yeniden değerlendir (sekme gizliyken de çalışır; ucuz).
+		if ( kalan > 0 ) {
+			d.gecisZ = setTimeout( function () {
+				evreUygula( tip, false );
+			}, kalan + 50 );
+		}
+		yoklamaPlanla( tip );
+	}
+
+	function yoklamaPlanla( tip ) {
+		var d = durumNesnesi( tip );
+		clearTimeout( d.yoklaZ );
+		d.yoklaZ = 0;
+		var bekle = CD.sonrakiYoklamaMs( d.kayit, Date.now(), 'hidden' !== document.visibilityState );
+		if ( bekle < 0 ) {
+			return;
+		}
+		d.yoklaZ = setTimeout( function () {
+			yokla( tip );
+		}, bekle );
+	}
+
+	/** Sunucudan çağrı durumunu bir kez sorar ve sonucu uygular. */
+	function yokla( tip ) {
+		var d = durumNesnesi( tip );
+		var kayit = d.kayit;
+		if ( ! kayit || d.yolda ) {
+			return;
+		}
+		d.yolda = true;
+		d.son = Date.now();
+
+		istek( { action: 'cagri_durum', cagriId: kayit.cagriId } ).then( function ( yanit ) {
+			d.yolda = false;
+			if ( d.kayit !== kayit ) {
+				return; // bu arada yeni çağrı / bitiş oldu.
+			}
+			if ( yanit && yanit.success && yanit.data && yanit.data.durum ) {
+				var sonuc = CD.durumUygula( kayit, yanit.data.durum, Date.now() );
+				d.kayit = sonuc.kayit;
+				if ( sonuc.kayit ) {
+					depoYaz( tip, sonuc.kayit );
+				}
+				if ( sonuc.degisti && sonuc.kayit && 'onaylandi' === sonuc.kayit.durum ) {
+					// Müşteriye görünür onay: toast + ekran okuyucu.
+					var ilk = tipButonlari( tip )[ 0 ];
+					var bar = ilk && ilk.closest( '.qmo-cagri-bar' );
+					if ( bar ) {
+						yaz( bar, evreMetni( 'geliyor', tip ).duyuru, false );
+					}
+				}
+				evreUygula( tip, true );
+				if ( ! sonuc.kayit ) {
+					duyur( tip, evreMetni( 'bitti', tip ).duyuru );
+				}
+				return;
+			}
+			// Hata: 403 (nonce/oturum bitti) → yoklamayı bırak, durum korunur.
+			// 429/503/diğer → durum korunur, sıradaki turda tekrar denenir.
+			var kod = yanit && yanit.data && yanit.data.kod;
+			if ( 'oturum_bitti' === kod ) {
+				return;
+			}
+			yoklamaPlanla( tip );
+		} ).catch( function () {
+			d.yolda = false;
+			if ( d.kayit === kayit ) {
+				yoklamaPlanla( tip ); // ağ hatası: durum korunur, tekrar denenir.
+			}
+		} );
+	}
+
+	function kayitBaslat( tip, veri ) {
+		if ( ! CD ) {
+			return false; // cagri-durum.js yüklenemediyse eski cooldown yolu.
+		}
+		var kayit = CD.kayitOlustur( veri, tip, Date.now() );
+		if ( ! kayit ) {
+			return false;
+		}
+		var d = durumNesnesi( tip );
+		d.kayit = kayit;
+		d.evre = null;
+		depoYaz( tip, kayit );
+		evreUygula( tip, true );
+		return true;
+	}
+
+	function geriYukle() {
+		if ( ! CD ) {
+			return;
+		}
+		var bilinenMasa = ( typeof qmoData !== 'undefined' && qmoData.masa ) ? String( qmoData.masa ) : '';
+		TIPLER.forEach( function ( tip ) {
+			if ( ! tipButonlari( tip ).length ) {
+				return;
+			}
+			var ham = depoOku( tip );
+			if ( ! ham ) {
+				return;
+			}
+			var kayit = CD.kayitAyikla( ham, tip, bilinenMasa, Date.now() );
+			if ( ! kayit ) {
+				depoYaz( tip, null );
+				return;
+			}
+			var d = durumNesnesi( tip );
+			d.kayit = kayit;
+			evreUygula( tip, true );
+			// Çağrı bu arada onaylanmış/iptal edilmiş olabilir; masa eşleşmesini
+			// de sunucu doğrular ('yok' → normale döner).
+			if ( 'geliyor' !== d.evre ) {
+				yokla( tip );
+			}
+		} );
+	}
+
+	document.addEventListener( 'visibilitychange', function () {
+		if ( ! CD ) {
+			return;
+		}
+		TIPLER.forEach( function ( tip ) {
+			var d = durumlar[ tip ];
+			if ( ! d || ! d.kayit ) {
+				return;
+			}
+			if ( 'hidden' === document.visibilityState ) {
+				clearTimeout( d.yoklaZ ); // gizliyken yoklama durur.
+				d.yoklaZ = 0;
+				return;
+			}
+			// Görünür oldu: evreyi yeniden hesapla; hâlâ bekliyorsa hemen sor
+			// (art arda sekme geçişlerinde sunucuyu yormamak için en az 5 sn ara).
+			evreUygula( tip, true );
+			if ( d.kayit && 'bekliyor' === d.evre ) {
+				if ( Date.now() - d.son >= MIN_YOKLAMA_ARASI_MS ) {
+					yokla( tip );
+				} else {
+					yoklamaPlanla( tip );
+				}
+			}
+		} );
+	} );
 
 	// ── Hesap sonrası puanlama paneli ─────────────────────────────────────
 	// Yapılandırma (qmoData.hesapPuan) yalnızca Yorum & Feedback modülü açık ve
@@ -283,6 +586,20 @@
 		} );
 	}
 
+	/**
+	 * Başarısız istekten sonra butonu önceki hâline döndürür: "Tekrar
+	 * hatırlat" evresindeyse oraya, değilse normale.
+	 */
+	function sonucaDon( btn, tip ) {
+		var d = durumlar[ tip ];
+		if ( d && d.kayit ) {
+			btn.classList.remove( 'is-loading' );
+			evreUygula( tip, true );
+			return;
+		}
+		durumUygula( btn, 'idle' );
+	}
+
 	document.addEventListener( 'click', function ( e ) {
 		var btn = e.target.closest( '[data-qmo-cagri]' );
 		// disabled kontrolü: yerel <button disabled> zaten click üretmez ama
@@ -302,13 +619,23 @@
 
 		istek( { action: action } ).then( function ( yanit ) {
 			if ( yanit && yanit.success ) {
-				durumUygula( btn, 'success', 'hesap' === tip
-					? metin( 'hesapIstendiBtn', '✓ İstendi' )
-					: metin( 'garsonCagrildiBtn', '✓ Çağrıldı' ) );
 				yaz( bar, 'hesap' === tip
 					? metin( 'hesapIletildi', 'Hesap talebiniz iletildi.' )
 					: metin( 'garsonIletildi', 'Garson çağrınız iletildi.' ), false );
-				cooldownBaslat( btn, yanit.data && yanit.data.cooldown );
+				btn.classList.remove( 'is-loading' );
+				if ( kayitBaslat( tip, yanit.data ) ) {
+					// Yeni sunucu: buton "bekleniyor"da kalır, durum yoklanır.
+					// Aynı tipin tüm butonları (ör. footer + kısa kod) birlikte güncellenir.
+					if ( navigator.vibrate ) {
+						navigator.vibrate( 25 );
+					}
+				} else {
+					// Eski sunucu (cagriId yok): önceki davranış, sabit cooldown.
+					durumUygula( btn, 'success', 'hesap' === tip
+						? metin( 'hesapIstendiBtn', '✓ İstendi' )
+						: metin( 'garsonCagrildiBtn', '✓ Çağrıldı' ) );
+					cooldownBaslat( btn, yanit.data && yanit.data.cooldown );
+				}
 				if ( 'hesap' === tip ) {
 					try {
 						puanPaneliniPlanla();
@@ -328,11 +655,17 @@
 					mesaj = yanit.data.msg;
 				}
 			}
-			durumUygula( btn, 'idle' );
+			sonucaDon( btn, tip );
 			yaz( bar, mesaj, true );
 		} ).catch( function () {
-			durumUygula( btn, 'idle' );
+			sonucaDon( btn, tip );
 			yaz( bar, metin( 'baglantiHatasi', 'Bağlantı hatası oluştu.' ), true );
 		} );
 	} );
+
+	if ( 'loading' === document.readyState ) {
+		document.addEventListener( 'DOMContentLoaded', geriYukle );
+	} else {
+		geriYukle();
+	}
 }() );
