@@ -653,7 +653,7 @@ qrms_test(
 );
 
 qrms_test(
-	'metinler: kaldırma onayındaki sipariş maddesi yalnız \'wp\' modunda; uzlaştırma listeden çıktı; ekran notları; README + sürüm 1.3.2',
+	'metinler: kaldırma onayındaki sipariş maddesi yalnız \'wp\' modunda; uzlaştırma listeden çıktı; ekran notları; README + sürüm 1.3.3',
 	function () {
 		$liste = implode( "\n", qmo_sa_gerektiren_ozellikler() );
 		qrms_assert_contains( "yalnız 'wp' modunda", $liste, 'sipariş maddesi' );
@@ -679,11 +679,11 @@ qrms_test(
 		qrms_assert_contains( 'RMA_Siparis_Akisi::aktif()', $adm, 'not yalnız wp modunda' );
 
 		$readme = file_get_contents( QRMS_PLUGIN_DIR . 'README.md' );
-		qrms_assert_contains( '**1.3.2**', $readme, 'sürüm notu' );
+		qrms_assert_contains( '**1.3.3**', $readme, 'sürüm notu' );
 		qrms_assert_contains( 'Sipariş akışı → Siparişler uygulamada', $readme, 'kurulum adımı' );
 		$ana = file_get_contents( QRMS_PLUGIN_DIR . 'qr-menu-suite.php' );
-		qrms_assert_contains( 'Version:           1.3.2', $ana, 'eklenti başlığı' );
-		qrms_assert_contains( "define( 'QRMS_VERSION', '1.3.2' );", $ana, 'sabit' );
+		qrms_assert_contains( 'Version:           1.3.3', $ana, 'eklenti başlığı' );
+		qrms_assert_contains( "define( 'QRMS_VERSION', '1.3.3' );", $ana, 'sabit' );
 	}
 );
 

@@ -15,6 +15,18 @@ Sihirbazda API anahtarınızı girip **Doğrula ve Kur** deyin. Sunucu adresi
 alanı varsayılan olarak `https://qrmenuofficial.com` gelir; farklı bir
 (staging/yansıma) sunucu kullanmıyorsanız dokunmanıza gerek yok.
 
+### İşletme kodu (1.3.3)
+
+Ana sitedeki `/create-user` ucu şubenin **işletme kodunu** destekler (uygulama: Faz D). Kodlu şubede e-posta
+`<ad>+<kod>@qrservis.local`, kodsuzda `<ad>@qrservis.local`; ad `[a-z0-9._-]`, kod `[a-z0-9-]` (3–20, baş/son tire yok,
+ayrılmış sözcük yok) ve `+` ikisinde de yasaktır. İstekte `isletmeKodu` ya da `kodluKullaniciAdi` varsa uç kodlu yolu
+izler: kodu isteğe güvenmeden `branches/{branchId}.isletmeKodu`'ndan servis hesabıyla okur, `isletmeKodlari/{kod}.branchId`
+ile doğrular, e-postayı kendisi hesaplayıp istekteki `eposta` ile birebir karşılaştırır; tutmayan her durumda 400 döner
+ve hesap açılmaz. Aynı kod + aynı ad ya da aynı şubede eski biçimli aynı ad 409'dur. Yanıt `{success, uid, isletmeKodu, email}`
+(kodsuzda `isletmeKodu:""`); kodlu yoldaki hata yanıtları da `isletmeKodu` taşır — uygulama alanı göremezse
+"WP eklentisini güncelleyin" der, bu yüzden **ana siteyi şubeler kod almadan önce 1.3.3'e güncelleyin**.
+Doğrulayıcı `tests/fixtures/isletme-kodu.json` (aiapp `bc1c222` kopyası) ile test edilir.
+
 ### Siteyi QR Servis uygulamasına bağlama (1.3.0)
 
 Servis hesabı JSON'ı gerekmez:
@@ -50,6 +62,10 @@ hata/zaman aşımında `notTr` gönderilmez); iptal uzlaştırması `callStatus`
 bölümünde, davranışları değişmedi.
 
 ## Sürüm notları
+
+- **1.3.3** — Faz D-WP: `/create-user` işletme kodu uyumu (kodlu e-posta `<ad>+<kod>@qrservis.local`, kodu şubeden
+  okuyup `isletmeKodlari` ile doğrulama, e-posta birebir kontrolü, kod içi/eski biçim çakışmada 409, yanıtta
+  `isletmeKodu` + `email`). Kodsuz yol aynı; yalnız kullanıcı adında `+` reddedilir.
 
 - **1.3.2** — Faz C1d: sipariş isteği süre tavanı. 'anahtar' yolunda tek son tarih: toplam 22 sn
   (`qmo_siparis_toplam_butce`, 10–25 arası kısılır). Her çağrının zaman aşımı = min(kendi tavanı, kalan − 1):
