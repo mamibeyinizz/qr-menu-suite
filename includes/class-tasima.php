@@ -117,13 +117,14 @@ class QRMS_Tasima {
 	public static function secenek_izinli( $ad ) {
 		$ad = (string) $ad;
 
-		$izin = '/^(hfb_|qmo_banner_slider_settings$|qmo_chatbot_|qmo_sepet_aktif$|qmo_ana_site$|gemini_|qrm_settings$|qrm_reward_templates$|qrmenu_|qrmgm_settings$|qrms_calisma_saatleri|qrms_marka_kimligi$|qrms_login_ayarlar$|qrms_iu_imlec$|qrms_mm_malzeme_fiyat$|rma_color_settings$|rma_nav_design_settings$|rma_typo_settings$|rma_ceviri_(ek_metinler|url_yonlendir|urun_tipleri|tampon_acik|toplama_acik)$|rma_ozel_rozetler$|rma_suggestions_settings$|splash_screen_options$|blogname$|blogdescription$)/';
+		$izin = '/^(hfb_|qmo_banner_slider_settings$|qmo_chatbot_|qmo_sepet_aktif$|gemini_|qrm_settings$|qrm_reward_templates$|qrmenu_|qrmgm_settings$|qrms_calisma_saatleri|qrms_marka_kimligi$|qrms_login_ayarlar$|qrms_iu_imlec$|qrms_mm_malzeme_fiyat$|rma_color_settings$|rma_nav_design_settings$|rma_typo_settings$|rma_ceviri_(ek_metinler|url_yonlendir|urun_tipleri|tampon_acik|toplama_acik)$|rma_ozel_rozetler$|rma_suggestions_settings$|splash_screen_options$|blogname$|blogdescription$)/';
 		if ( ! preg_match( $izin, $ad ) ) {
 			return false;
 		}
 
 		// Gizli anahtar, kimlik doğrulama ve siteye/sunucuya bağlı durum asla taşınmaz.
-		$yasak = '/(api_key|apikey|secret|hash|pin$|_pin|license|lisans|_sa$|firebase|menu_json_data|db_surum|version|cache|hmac|token|branch_id|session|salt|password|parola)/i';
+		// qmo_ana_site da burada: ana siteden alınan paket bir şube sitesinde /create-user ucunu açmasın.
+		$yasak = '/(api_key|apikey|secret|hash|pin$|_pin|license|lisans|_sa$|firebase|ana_site|menu_json_data|db_surum|version|cache|hmac|token|branch_id|session|salt|password|parola)/i';
 
 		return ! preg_match( $yasak, $ad );
 	}

@@ -702,7 +702,7 @@ qrms_test(
 		);
 		set_transient( 'qmo_gcp_token_' . substr( md5( QMO_Firestore::SCOPE_DATASTORE ), 0, 12 ), 'test-token', 3500 );
 
-		$belge   = array( 'durum' => 'bekliyor', 'tip' => 'siparis' );
+		$belge   = array( 'durum' => 'bekliyor', 'tip' => 'siparis', 'branchId' => QMO_Firestore::branch_id() ); // Belge bu sitenin şubesine ait (call_oku şube kontrolü).
 		$yazilan = array();
 		$GLOBALS['qrms_test']['http'] = function ( $url, $args = array() ) use ( &$belge, &$yazilan ) {
 			if ( false === strpos( $url, '/documents/calls/S1' ) ) {
@@ -730,7 +730,7 @@ qrms_test(
 		// Bayrak kapalı → bugünkü davranış: sipariş geçişi yazılır.
 		qrms_sa_ortam( false );
 		update_option( 'qmo_firebase_sa', wp_json_encode( array( 'project_id' => 'test-proj', 'client_email' => 'sa@test.iam.gserviceaccount.com', 'private_key' => 'test-key' ) ) );
-		$belge   = array( 'durum' => 'bekliyor', 'tip' => 'siparis' );
+		$belge   = array( 'durum' => 'bekliyor', 'tip' => 'siparis', 'branchId' => QMO_Firestore::branch_id() ); // Belge bu sitenin şubesine ait (call_oku şube kontrolü).
 		$yazilan = array();
 		qrms_assert_false( QRMS_SP_Veri::siparis_uygulamadan_yonetiliyor(), 'bayrak kapalı' );
 		$r = QRMS_SP_Veri::durum_degistir( 'S1', 'bekliyor', 'hazirlaniyor' );

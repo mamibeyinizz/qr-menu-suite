@@ -114,7 +114,8 @@ $qrms_optionlar = array(
 	'qmo_branch_id',
 	'qmo_ana_site',
 	'qmo_korumali_sayfalar',
-	'qmo_oturum_anahtar',
+	'qr_masa_hmac_key',
+	'qmo_oturum_anahtar', // Eski ad; zararsız, silinmeye devam eder.
 	'qmo_sir_autoload_gocu',
 	'gemini_api_key',
 	'qrm_settings',

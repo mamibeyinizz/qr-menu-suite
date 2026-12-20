@@ -44,21 +44,26 @@ if ( ! function_exists( 'qmo_firebase_ayarlarini_kaydet' ) ) {
 	function qmo_firebase_ayarlarini_kaydet() {
 		$grup = QMO_FIREBASE_AYAR_GRUBU;
 
-		register_setting(
-			$grup,
-			'qmo_branch_id',
-			array(
-				'type'              => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
-			)
-		);
-
+		// SIRA ÖNEMLİ: options.php seçenekleri kayıt sırasıyla yazar. Servis hesabı
+		// önce kaydedilir ki aynı formda girilen yeni JSON, şube doğrulamasında
+		// (branches/{id} GET) kullanılabilsin.
 		register_setting(
 			$grup,
 			'qmo_firebase_sa',
 			array(
 				'type'              => 'string',
 				'sanitize_callback' => 'qmo_sa_json_temizle',
+			)
+		);
+
+		// Şube kimliği İKİ ekrandan kaydedilir (Firebase & Şube Ayarları ve QR
+		// Chatbot › Restoran Verisi); ikisi de bu gruba yazar, doğrulama tek yerde.
+		register_setting(
+			$grup,
+			'qmo_branch_id',
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => 'qmo_sube_kimligi_temizle',
 			)
 		);
 
@@ -70,6 +75,61 @@ if ( ! function_exists( 'qmo_firebase_ayarlarini_kaydet' ) ) {
 				'sanitize_callback' => 'qmo_bool_temizle',
 			)
 		);
+	}
+}
+
+/**
+ * Şube kimliğini kaydetmeden önce Firestore'da doğrular (branches/{id}).
+ *
+ * - QRSERVIS_BRANCH_ID sabiti tanımlıysa değer sabitten gelir; form değeri yok sayılır.
+ * - 404 (şube yok) → kayıt YAPILMAZ, mevcut değer korunur, hata gösterilir.
+ * - Doğrulanamadı (servis hesabı yok/geçersiz, ağ, izin, 5xx) → kaydedilir, uyarı gösterilir.
+ * - Boş değer (temizleme) ve değişmemiş değer doğrulanmaz.
+ *
+ * @param string $in Girdi.
+ * @return string
+ */
+if ( ! function_exists( 'qmo_sube_kimligi_temizle' ) ) {
+	function qmo_sube_kimligi_temizle( $in ) {
+		$mevcut = (string) get_option( 'qmo_branch_id', '' );
+
+		if ( defined( 'QRSERVIS_BRANCH_ID' ) && QRSERVIS_BRANCH_ID ) {
+			return $mevcut;
+		}
+
+		$yeni = sanitize_text_field( (string) $in );
+		if ( '' === $yeni ) {
+			return '';
+		}
+
+		// Değişmediyse (ör. yalnızca servis hesabı kaydedilirken gizli alanla yeniden
+		// gönderilen değer) ağa çıkılmaz.
+		if ( $yeni === $mevcut ) {
+			return $yeni;
+		}
+
+		$var = QMO_Firestore::sube_var_mi( $yeni );
+
+		if ( false === $var ) {
+			add_settings_error(
+				'qmo_branch_id',
+				'qmo_sube_yok',
+				'Bu şube kimliği Firestore\'da bulunamadı (branches/' . $yeni . '). Kayıt yapılmadı; kimliği uygulamadaki şube ekranından kopyalayın.',
+				'error'
+			);
+			return $mevcut;
+		}
+
+		if ( is_wp_error( $var ) ) {
+			add_settings_error(
+				'qmo_branch_id',
+				'qmo_sube_dogrulanamadi',
+				'Şube kimliği kaydedildi ama doğrulanamadı (Firebase bağlantısı/servis hesabı kontrol edilemedi). Kimliğin doğru olduğundan emin olun; yanlış kimlik çağrıların başka şubeye düşmesine yol açar.',
+				'warning'
+			);
+		}
+
+		return $yeni;
 	}
 }
 
@@ -140,9 +200,14 @@ if ( ! function_exists( 'qmo_firebase_ayar_formu' ) ) {
 				<tr>
 					<th scope="row"><label for="qmo_branch_id">Şube Kimliği (branchId)</label></th>
 					<td>
+						<?php if ( defined( 'QRSERVIS_BRANCH_ID' ) && QRSERVIS_BRANCH_ID ) : ?>
+							<code><?php echo esc_html( (string) QRSERVIS_BRANCH_ID ); ?></code>
+							<p class="description">Şube kimliği <code>wp-config.php</code> içindeki <code>QRSERVIS_BRANCH_ID</code> sabitinden okunuyor; buradan değiştirilemez.</p>
+						<?php else : ?>
 						<input type="text" id="qmo_branch_id" name="qmo_branch_id"
 							value="<?php echo esc_attr( get_option( 'qmo_branch_id', '' ) ); ?>" class="regular-text" />
-						<p class="description">Garson/hesap çağrıları, siparişler ve analitik sorguları bu şube kimliğiyle eşleşir.</p>
+						<p class="description">Garson/hesap çağrıları, siparişler ve analitik sorguları bu şube kimliğiyle eşleşir. Kaydederken Firestore'da <code>branches/{kimlik}</code> belgesinin varlığı denetlenir.</p>
+						<?php endif; ?>
 					</td>
 				</tr>
 				<tr>

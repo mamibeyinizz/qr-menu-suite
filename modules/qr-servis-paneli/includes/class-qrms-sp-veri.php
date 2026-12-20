@@ -651,7 +651,8 @@ class QRMS_SP_Veri {
 				(string) get_current_user_id(),
 				$kullanici ? (string) $kullanici->display_name : '',
 				time()
-			)
+			),
+			true // Belge yukarıda call_oku() ile (şube kontrolüyle) okundu.
 		);
 
 		if ( is_wp_error( $sonuc ) ) {

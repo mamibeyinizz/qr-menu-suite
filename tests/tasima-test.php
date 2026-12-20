@@ -22,7 +22,7 @@ function esit( $beklenen, $gelen, $ad ) {
 foreach ( array( 'hfb_header_options', 'rma_color_settings', 'rma_nav_design_settings', 'rma_typo_settings', 'splash_screen_options', 'qrms_marka_kimligi', 'qrms_login_ayarlar', 'qrmenu_active_langs', 'qmo_chatbot_banned_words', 'gemini_system_prompt', 'blogname' ) as $ad ) {
 	esit( true, QRMS_Tasima::secenek_izinli( $ad ), "izinli: $ad" );
 }
-foreach ( array( 'qrms_api_key', 'qrms_server_url', 'qrms_active_modules', 'qrms_revoke_since', 'qrms_acil_durum', 'qrms_acil_durum_pin_hash', 'gemini_api_key', 'qmo_firebase_sa', 'gemini_menu_json_data', 'qrm_db_version', 'qr_masa_hmac_key', 'rma_cache_version', 'siteurl', 'home', 'admin_email', 'active_plugins', 'users_can_register', 'default_role', 'qmo_branch_id' ) as $ad ) {
+foreach ( array( 'qrms_api_key', 'qrms_server_url', 'qrms_active_modules', 'qrms_revoke_since', 'qrms_acil_durum', 'qrms_acil_durum_pin_hash', 'gemini_api_key', 'qmo_firebase_sa', 'gemini_menu_json_data', 'qrm_db_version', 'qr_masa_hmac_key', 'rma_cache_version', 'siteurl', 'home', 'admin_email', 'active_plugins', 'users_can_register', 'default_role', 'qmo_branch_id', 'qmo_ana_site' ) as $ad ) {
 	esit( false, QRMS_Tasima::secenek_izinli( $ad ), "yasak: $ad" );
 }
 

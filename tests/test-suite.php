@@ -24,6 +24,7 @@ require_once __DIR__ . '/test-hata-sayfalari.php';
 require_once __DIR__ . '/test-menu-muhendisligi.php';
 require_once __DIR__ . '/test-servis-paneli.php';
 require_once __DIR__ . '/test-siparis-akisi.php';
+require_once __DIR__ . '/test-coklu-musteri-hijyen.php';
 
 require_once __DIR__ . '/test-core.php';
 require_once __DIR__ . '/test-textdomain-lifecycle.php';

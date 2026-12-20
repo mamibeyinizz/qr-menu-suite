@@ -65,6 +65,8 @@ function qrms_gh_wpdb() {
  * @return void
  */
 function qrms_gh_firestore_hazir( $proje = 'test-gh-proj' ) {
+	// Şube kimliği olmadan Firestore sorgusu atılmaz (bekleyen_cagri_bul / call_listele).
+	update_option( 'qmo_branch_id', 'sube-gh' );
 	update_option(
 		'qmo_firebase_sa',
 		wp_json_encode(
