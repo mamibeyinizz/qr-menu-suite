@@ -36,8 +36,8 @@ Servis hesabı JSON'ı gerekmez:
    alınmaz (409 `akis-kapali`): müşteri genel hatayı görür, masaya garson çağrısı gider, yönetici uyarısı çıkar.
 
 **Bağlantı modu `anahtar` iken** (servis hesabı dursa da) akış açıksa sipariş yeni yoldan gider: `calls`'a servis
-hesabıyla yazım yok; not çevirisi `createQrOrder`'dan önce yapılır (toplam bütçe 6 sn, `qmo_siparis_ceviri_butce`,
-en çok 20 sn; hata/zaman aşımında `notTr` gönderilmez); iptal uzlaştırması `callStatus` ile okur.
+hesabıyla yazım yok; not çevirisi `createQrOrder`'dan önce yapılır (toplam bütçe 3 sn, `qmo_siparis_ceviri_butce`;
+hata/zaman aşımında `notTr` gönderilmez); iptal uzlaştırması `callStatus` ile okur.
 
 **Servis hesabı kaldırılınca kapananlar:** QR sipariş/sepet **yalnız 'wp' modunda** (sipariş akışı kapalı:
 `calls/siparis` servis hesabıyla yazılır), WP Servis Paneli, 'wp' modunda not çevirisinin sonradan yazılması,
@@ -50,6 +50,14 @@ en çok 20 sn; hata/zaman aşımında `notTr` gönderilmez); iptal uzlaştırmas
 bölümünde, davranışları değişmedi.
 
 ## Sürüm notları
+
+- **1.3.2** — Faz C1d: sipariş isteği süre tavanı. 'anahtar' yolunda tek son tarih: toplam 22 sn
+  (`qmo_siparis_toplam_butce`, 10–25 arası kısılır). Her çağrının zaman aşımı = min(kendi tavanı, kalan − 1):
+  çeviri 3, createQrOrder 10, callStatus kurtarma 4, garson yedeği 5 sn. Kalan < 3 sn ise kurtarma / garson yedeği
+  atlanır ve yönetici uyarısı yazılır. İstek başında `ignore_user_abort(true)` ve `set_time_limit(40)` denenir.
+  `qmo_siparis_sure` kancası artık `kalan_ms` ve `atlanan` verir. Bilinen sınır: bütçe biterken createQrOrder'ın
+  sonucu bilinmiyorsa (zaman aşımı, kurtarma atlandı) sipariş uygulamada olabilir; müşteri hata görür, yönetici
+  uyarısı "uygulamada kontrol edin" der. En kötü istek süresi ≈ 22 sn (eskiden ~36 sn).
 
 - **1.3.1** — Faz C1c: QR sipariş servis hesabı olmadan. `anahtar` modu + sipariş akışı açıkken sipariş
   `createQrOrder`'a callId'siz ve eşzamanlı gider (satır başına `notTr`, üst düzeyde `notDili`); dönen callId

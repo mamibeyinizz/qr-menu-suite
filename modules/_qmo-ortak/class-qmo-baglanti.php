@@ -323,7 +323,7 @@ if ( ! class_exists( 'QMO_Baglanti' ) ) {
 		 * @param string $istemci  istemciKimligi.
 		 * @return array{id:string,yeni:bool}|WP_Error
 		 */
-		public static function cagri_olustur( $masa, $tip, $istemci ) {
+		public static function cagri_olustur( $masa, $tip, $istemci, $timeout = 10 ) {
 			$sube = class_exists( 'QMO_Firestore' ) ? QMO_Firestore::branch_id() : (string) get_option( 'qmo_branch_id', '' );
 			if ( '' === $sube ) {
 				return new WP_Error( 'yapilandirma', 'Şube kimliği yok.' );
@@ -338,7 +338,7 @@ if ( ! class_exists( 'QMO_Baglanti' ) ) {
 					'istemciKimligi' => (string) $istemci,
 				),
 				self::anahtar( 'qr' ),
-				10
+				$timeout
 			);
 
 			if ( 200 === $r['kod'] && is_array( $r['govde'] ) && isset( $r['govde']['id'] ) ) {

@@ -210,9 +210,10 @@ class RMA_Siparis_Akisi {
 	 * @param string $fonksiyon createQrOrder | syncMenu.
 	 * @param array  $payload   Gövde.
 	 * @param string $anahtar   siteKey.
+	 * @param float  $timeout   Zaman aşımı (sn); varsayılan 15.
 	 * @return array{kod:int,govde:array|null,hata:string}
 	 */
-	public static function istek( $fonksiyon, array $payload, $anahtar ) {
+	public static function istek( $fonksiyon, array $payload, $anahtar, $timeout = 15 ) {
 		$url = self::fonksiyon_url( $fonksiyon );
 		if ( '' === $url ) {
 			return array( 'kod' => -1, 'govde' => null, 'hata' => 'Firebase proje kimliği yok' );
@@ -222,7 +223,7 @@ class RMA_Siparis_Akisi {
 		$yan = wp_remote_post(
 			$url,
 			array(
-				'timeout' => 15,
+				'timeout' => $timeout,
 				'headers' => array(
 					'Content-Type'    => 'application/json',
 					'X-QRS-Signature' => self::imza_basligi( $ham, $anahtar ),
@@ -595,8 +596,93 @@ class RMA_Siparis_Akisi {
 	/** Kayıt ömrü: iptal uzlaştırma penceresinin (1 gün) üstünde. */
 	const CAGRI_TTL = 2 * DAY_IN_SECONDS;
 
-	/** callStatus kurtarma okuması zaman aşımı (sn). */
-	const DURUM_TIMEOUT = 5;
+	/** callStatus kurtarma okuması zaman aşımı tavanı (sn). */
+	const DURUM_TIMEOUT = 4;
+
+	/** createQrOrder (servis hesabısız yol) zaman aşımı tavanı (sn). */
+	const SIPARIS_TIMEOUT = 10;
+
+	/** Garson yedeği (createCall) zaman aşımı tavanı (sn). */
+	const YEDEK_TIMEOUT = 5;
+
+	/** Toplam istek bütçesi varsayılanı ve sınırları (sn). */
+	const TOPLAM_BUTCE = 22;
+
+	/** Bir adım için kalan süre bundan azsa adım atlanır (sn). */
+	const ADIM_ESIK = 3;
+
+	/** @var float|null İstek son tarihi (microtime). */
+	private static $bitis = null;
+
+	/** @var array<int,string> Bütçe yüzünden atlanan adımlar. */
+	private static $atlanan = array();
+
+	/**
+	 * Sipariş isteği için tek son tarih kurar. Toplam bütçe `qmo_siparis_toplam_butce`
+	 * filtresiyle değişir, 10–25 sn arasına kısılır. İstek PHP başlangıcından beri çok
+	 * geçmemişse (≤5 sn) o an başlangıç sayılır (kilit/önyükleme süresi bütçeden düşer).
+	 *
+	 * @return void
+	 */
+	public static function sure_baslat() {
+		$butce = (float) apply_filters( 'qmo_siparis_toplam_butce', self::TOPLAM_BUTCE );
+		$butce = max( 10.0, min( 25.0, $butce ) );
+		$simdi = microtime( true );
+		$bas   = $simdi;
+		if ( ! empty( $_SERVER['REQUEST_TIME_FLOAT'] ) ) {
+			$rt = (float) $_SERVER['REQUEST_TIME_FLOAT'];
+			if ( $rt <= $simdi && ( $simdi - $rt ) <= 5.0 ) {
+				$bas = $rt;
+			}
+		}
+		self::$bitis   = $bas + $butce;
+		self::$atlanan = array();
+	}
+
+	/**
+	 * Kalan bütçe (sn). Son tarih kurulmamışsa büyük bir değer (sınırsız).
+	 *
+	 * @return float
+	 */
+	public static function kalan() {
+		return null === self::$bitis ? 1000.0 : max( 0.0, self::$bitis - microtime( true ) );
+	}
+
+	/**
+	 * Bir ağ çağrısının zaman aşımı: min(tavan, kalan − 1). 1 sn'den azsa 0 (çağrı yapılmaz).
+	 *
+	 * @param float $tavan Adımın kendi tavanı.
+	 * @return float
+	 */
+	public static function sinirla( $tavan ) {
+		$t = min( (float) $tavan, self::kalan() - 1.0 );
+
+		return $t >= 1.0 ? $t : 0.0;
+	}
+
+	/**
+	 * Kalan süre eşiğin (3 sn) üstünde mi? Değilse adım "atlandı" olarak kaydedilir.
+	 *
+	 * @param string $adim Adım adı (kurtarma | yedek).
+	 * @return bool
+	 */
+	public static function adim_yapilabilir( $adim ) {
+		if ( self::kalan() >= self::ADIM_ESIK ) {
+			return true;
+		}
+		self::$atlanan[] = (string) $adim;
+
+		return false;
+	}
+
+	/**
+	 * Atlanan adımlar.
+	 *
+	 * @return array<int,string>
+	 */
+	public static function atlananlar() {
+		return self::$atlanan;
+	}
 
 	/**
 	 * Sipariş servis hesabısız yoldan mı gider? Bağlantı 'anahtar' (servis hesabı olsa da
@@ -726,7 +812,13 @@ class RMA_Siparis_Akisi {
 
 		$db_kapali = function_exists( 'qmo_db_serbest_birak' ) ? qmo_db_serbest_birak() : false;
 
-		$r             = self::istek( 'createQrOrder', $p, $anahtar );
+		$t_istek = self::sinirla( self::SIPARIS_TIMEOUT );
+		$r       = $t_istek > 0
+			? self::istek( 'createQrOrder', $p, $anahtar, $t_istek )
+			: array( 'kod' => 0, 'govde' => null, 'hata' => 'butce' );
+		if ( $t_istek <= 0 ) {
+			self::$atlanan[] = 'siparis';
+		}
 		$sonuc['kod']  = (int) $r['kod'];
 		$govde         = is_array( $r['govde'] ) ? $r['govde'] : array();
 		$call_id       = isset( $govde['callId'] ) ? preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $govde['callId'] ) : '';
@@ -736,7 +828,10 @@ class RMA_Siparis_Akisi {
 		} elseif ( 0 === $sonuc['kod'] ) {
 			// Zaman aşımı yanıttan sonra da olabilir: sunucu yazdıysa çağrı vardır.
 			$beklenen = self::sunucu_cagri_id( $branch, $order_id );
-			$d        = '' === $beklenen ? null : QMO_Baglanti::cagri_durumu( $beklenen, self::DURUM_TIMEOUT );
+			$t_durum  = self::sinirla( self::DURUM_TIMEOUT );
+			$d        = ( '' === $beklenen || ! self::adim_yapilabilir( 'kurtarma' ) || $t_durum <= 0 )
+				? null
+				: QMO_Baglanti::cagri_durumu( $beklenen, $t_durum );
 			if ( is_array( $d ) && 'siparis' === $d['tip'] && '' !== $d['durum'] && 'yok' !== $d['durum'] ) {
 				$sonuc['ok']      = true;
 				$sonuc['call_id'] = $beklenen;
@@ -773,7 +868,11 @@ class RMA_Siparis_Akisi {
 				. implode( ', ', array_map( 'sanitize_text_field', array_map( 'strval', (array) $govde['itemIdler'] ) ) )
 				. '. Menü senkronunu ve ürünlerin kategori istasyonunu kontrol edin.';
 		}
-		$neden = 0 === $sonuc['kod'] ? 'ağ hatası / zaman aşımı, sipariş uygulamada bulunamadı' : 'HTTP ' . $sonuc['kod'] . ( '' !== $sonuc['sunucu_kod'] ? ' / ' . $sonuc['sunucu_kod'] : '' );
+		$neden = 0 === $sonuc['kod']
+			? ( in_array( 'kurtarma', self::$atlanan, true ) || in_array( 'siparis', self::$atlanan, true )
+				? 'ağ hatası / zaman aşımı; süre bütçesi bittiği için sipariş durumu doğrulanamadı (uygulamada kontrol edin)'
+				: 'ağ hatası / zaman aşımı, sipariş uygulamada bulunamadı' )
+			: 'HTTP ' . $sonuc['kod'] . ( '' !== $sonuc['sunucu_kod'] ? ' / ' . $sonuc['sunucu_kod'] : '' );
 		self::uyari_ekle(
 			'siparis-' . ( 422 === $sonuc['kod'] ? '422' : 'hata' ),
 			'QR siparişi (' . $wp_id . ') QR Servis\'e iletilemedi: ' . $neden . '. Müşteriye hata gösterildi; masaya garson çağrısı gönderilmeye çalışıldı.' . $ek
@@ -794,8 +893,17 @@ class RMA_Siparis_Akisi {
 		if ( ! class_exists( 'QMO_Baglanti' ) ) {
 			return false;
 		}
+		$t = self::sinirla( self::YEDEK_TIMEOUT );
+		if ( ! self::adim_yapilabilir( 'yedek' ) || $t <= 0 ) {
+			// Bütçe bitti: istek atılmaz; yönetici garsona elle bildirsin.
+			self::uyari_ekle(
+				'siparis-yedek-atlandi',
+				'QR siparişi (' . self::wp_order_id( $order_id ) . ') iletilemedi ve süre bütçesi bittiği için masaya garson çağrısı gönderilemedi. Masayı (' . sanitize_text_field( (string) $masa ) . ') elle kontrol edin.'
+			);
+			return false;
+		}
 		$istemci = QMO_Baglanti::istemci_kimligi( (string) $masa, 0, 'siparis-yedek|' . $order_id, 1, 0 );
-		$c       = QMO_Baglanti::cagri_olustur( (string) $masa, 'garson', $istemci );
+		$c       = QMO_Baglanti::cagri_olustur( (string) $masa, 'garson', $istemci, $t );
 		if ( is_wp_error( $c ) ) {
 			return false;
 		}
