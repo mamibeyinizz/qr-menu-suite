@@ -1193,7 +1193,7 @@ qrms_test(
 		// autoload='yes' ile yazılan sır, her istekte alloptions'a yüklenir:
 		// bir option dökümü ya da başka bir eklentideki açık anahtarı sızdırır.
 		qrms_assert_contains( 'function qmo_autoload_kapat', $help, 'autoload kapatıcı' );
-		qrms_assert_contains( "array( 'qmo_firebase_sa', 'gemini_api_key' )", $help, 'sır listesi' );
+		qrms_assert_contains( "array( 'qmo_firebase_sa', 'gemini_api_key', 'qmo_qr_site_key', 'qmo_menu_site_key' )", $help, 'sır listesi' );
 		qrms_assert_contains( 'function qmo_sirlari_autoload_disina_al', $help, 'tek seferlik göç' );
 
 		// Hem kayıt anında hem mevcut kurulumlar için bağlanmalı.

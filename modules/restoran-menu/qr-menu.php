@@ -40,6 +40,8 @@ require_once __DIR__ . '/includes/trait-kampanya-admin.php';
 require_once __DIR__ . '/includes/trait-kampanya-banner-admin.php';
 require_once __DIR__ . '/includes/class-tukendi.php';
 require_once __DIR__ . '/includes/class-istasyon.php';
+// Bağlantı katmanı (siteKey + uç adresleri); ortak.php'yi yüklemeden kullanılabilir.
+require_once dirname( __DIR__ ) . '/_qmo-ortak/class-qmo-baglanti.php';
 require_once __DIR__ . '/includes/class-siparis-akisi.php';
 require_once __DIR__ . '/includes/class-porsiyon.php';
 require_once __DIR__ . '/includes/class-ekstra.php';

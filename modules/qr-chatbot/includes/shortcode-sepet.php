@@ -113,7 +113,12 @@ if ( ! function_exists( 'qmo_sepet_order_url' ) ) {
  */
 if ( ! function_exists( 'qmo_sepet_aktif_mi' ) ) {
 	function qmo_sepet_aktif_mi() {
-		return (int) get_option( 'qmo_sepet_aktif', 0 ) === 1;
+		if ( (int) get_option( 'qmo_sepet_aktif', 0 ) !== 1 ) {
+			return false; // Önce ucuz kontrol: kapalıyken bağlantı option'ları okunmaz.
+		}
+		// Site anahtarıyla bağlı ama servis hesabı yok: sipariş yazılamaz (calls/siparis
+		// servis hesabı ister), sepet gösterilmez — müşteri sepeti doldurup hata almasın.
+		return ! ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali() );
 	}
 }
 

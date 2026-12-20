@@ -1185,6 +1185,13 @@ trait RMA_Admin_Pages_Trait {
         <div class="rma-card" id="rma-sepet-siparis">
             <h2 class="rma-card-title">Sepet ile Sipariş</h2>
             <p class="rma-card-desc">Masadan QR ile giren müşterilerin menüden direkt sipariş verebilmesini sağlar. Kapalıyken sepet menünün altında hiç gösterilmez. Varsayılan: kapalı.</p>
+            <p class="description rma-desc">QR sipariş (sipariş akışı açık ya da kapalı) servis hesabı ister: sipariş önce <code>calls</code> kaydı olarak servis hesabıyla yazılır.</p>
+            <?php
+            if ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali() ) {
+                echo QMO_Baglanti::sa_gerekli_notu( 'Sepet ile Sipariş' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- içerde kaçışlı.
+                echo '<p class="description rma-desc">Servis hesabı olmadığı için sepet müşteriye gösterilmiyor (ayar açık olsa bile).</p>';
+            }
+            ?>
 
             <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
                 <?php wp_nonce_field( 'qmo_sepet_ayar_kaydet' ); ?>

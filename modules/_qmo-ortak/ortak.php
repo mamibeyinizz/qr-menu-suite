@@ -40,6 +40,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/class-qmo-oturum.php';
 require_once __DIR__ . '/class-qmo-firestore.php';
+require_once __DIR__ . '/class-qmo-baglanti.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/color-defaults.php';
 require_once __DIR__ . '/assets.php';

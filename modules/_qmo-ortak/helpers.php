@@ -1526,7 +1526,7 @@ if ( ! function_exists( 'qmo_sir_option_adlari' ) ) {
 	 * @return string[]
 	 */
 	function qmo_sir_option_adlari() {
-		return array( 'qmo_firebase_sa', 'gemini_api_key' );
+		return array( 'qmo_firebase_sa', 'gemini_api_key', 'qmo_qr_site_key', 'qmo_menu_site_key' );
 	}
 }
 

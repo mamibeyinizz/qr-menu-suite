@@ -580,6 +580,13 @@ class QRMS_Siparis_Iptal_Uzlastirma {
 			'kesme'  => '',
 		);
 
+		// Servis hesabı yoksa (ör. site anahtarıyla bağlı site) Firestore okunamaz:
+		// kilit/aday taraması yapılmadan çıkılır.
+		if ( class_exists( 'QMO_Firestore' ) && ! QMO_Firestore::hazir_mi() ) {
+			$ozet['kesme'] = 'servis_hesabi_yok';
+			return $ozet;
+		}
+
 		if ( ! self::kilit_al() ) {
 			$ozet['kesme'] = 'kilit';
 			return $ozet;

@@ -73,6 +73,8 @@ require_once __DIR__ . '/test-floating-layers.php';
 require_once __DIR__ . '/test-restoran-menu-mobile.php';
 require_once __DIR__ . '/test-onbellek-dayaniklilik.php';
 require_once __DIR__ . '/test-ceviri-kapsam.php';
+// EN SONDA: QMO_Baglanti sınıfını yükler (önceki dosyalar sınıfsız koşmuş olur).
+require_once __DIR__ . '/test-servis-hesapsiz-mod.php';
 
 if ( empty( $GLOBALS['qrms_failures'] ) ) {
 	echo "\033[32mTüm testler geçti\033[0m (" . $GLOBALS['qrms_assertions'] . " doğrulama)\n\n";

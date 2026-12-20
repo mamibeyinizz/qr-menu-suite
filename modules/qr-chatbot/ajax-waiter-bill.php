@@ -20,6 +20,13 @@
  * DURUM UCU: cagri_durum — ön yüz bekleyen çağrısının durumunu (bekliyor |
  * onaylandi | iptal | yok) yoklar. Yalnız KENDİ masasının çağrısı sorgulanabilir.
  *
+ * BAĞLANTI MODU (QMO_Baglanti::mod()):
+ *   - 'anahtar'       : çağrı imzalı createCall ucuyla, durum callStatus ile gider.
+ *                       Tekilleştirme sunucudadır (istemci tarafı sorgu atlanır).
+ *                       callStatus masa döndürmediği için çağrı kimliği masaya
+ *                       transient ile bağlanır; başka masanın kimliği sorulmaz.
+ *   - 'servis_hesabi' : bugünkü Firestore (servis hesabı) yolu, birebir aynı.
+ *
  * @package QR_Menu_Official
  */
 
@@ -134,6 +141,17 @@ if ( ! function_exists( 'qmo_cagri_durum_coz' ) ) {
 }
 
 /**
+ * Çağrılar imzalı site uçlarından mı gidiyor? ('anahtar' modu.)
+ *
+ * @return bool
+ */
+if ( ! function_exists( 'qmo_cagri_anahtar_modu' ) ) {
+	function qmo_cagri_anahtar_modu() {
+		return class_exists( 'QMO_Baglanti' ) && 'anahtar' === QMO_Baglanti::mod();
+	}
+}
+
+/**
  * Garson çağır.
  */
 if ( ! function_exists( 'qmo_ajax_garson_cagir' ) ) {
@@ -180,7 +198,8 @@ if ( ! function_exists( 'qmo_cagri_gonder' ) ) {
 		// Masa DAİMA oturumdan; istemcinin gönderdiği masa_no yok sayılır.
 		$masa = $sess['masa'];
 
-		if ( ! QMO_Firestore::hazir_mi() ) {
+		$anahtar_modu = qmo_cagri_anahtar_modu();
+		if ( ! $anahtar_modu && ! QMO_Firestore::hazir_mi() ) {
 			wp_send_json_error( array( 'msg' => qmo_ceviri_chat( __( 'Çağrı sistemi şu anda kullanılamıyor.', 'qrms' ) ) ), 503 );
 		}
 
@@ -213,6 +232,11 @@ if ( ! function_exists( 'qmo_cagri_gonder' ) ) {
 				'masa_no'    => $masa,
 			)
 		);
+
+		if ( $anahtar_modu ) {
+			qmo_cagri_gonder_anahtar( $sess, $tip, $saniye );
+			return;
+		}
 
 		// Firestore istekleri (sorgu + yazım) en çok 4 + 15 saniye sürebilir;
 		// bağlantı o süre boyunca kullanılmayacağı için bırakılır.
@@ -278,6 +302,54 @@ if ( ! function_exists( 'qmo_cagri_gonder' ) ) {
 }
 
 /**
+ * 'anahtar' modu: imzalı createCall. Tekilleştirme sunucuda (aynı şube + masa + tip
+ * için bekleyen çağrı varsa aynı kimlik, yeni:false). Yanıt şekli Firestore yoluyla aynı.
+ *
+ * istemciKimligi kovası varsayılan olarak hız sınırı penceresidir (garson 60 sn,
+ * hesap 180 sn): sınırı geçen her basış yeni kovaya düşer, böylece onaylanmış bir
+ * çağrının ardından gelen yeni çağrı eski kimliğe bağlanıp yutulmaz.
+ * qmo_cagri_istemci_kova_sn filtresiyle değişir.
+ *
+ * @param array  $sess   Oturum (masa, issued).
+ * @param string $tip    garson | hesap.
+ * @param int    $saniye Hız sınırı penceresi (yanıttaki cooldown).
+ * @return void
+ */
+if ( ! function_exists( 'qmo_cagri_gonder_anahtar' ) ) {
+	function qmo_cagri_gonder_anahtar( $sess, $tip, $saniye ) {
+		$masa    = (string) $sess['masa'];
+		$kova    = (int) apply_filters( 'qmo_cagri_istemci_kova_sn', $saniye, $tip );
+		$istemci = QMO_Baglanti::istemci_kimligi( $masa, isset( $sess['issued'] ) ? (int) $sess['issued'] : 0, $tip, $kova, time() );
+
+		$db_kapali = qmo_db_serbest_birak();
+		$sonuc     = QMO_Baglanti::cagri_olustur( $masa, $tip, $istemci );
+		qmo_db_geri_baglan( $db_kapali );
+
+		if ( is_wp_error( $sonuc ) ) {
+			qmo_log( 'Çağrı (createCall) iletilemedi: ' . $sonuc->get_error_code() );
+			wp_send_json_error( array( 'msg' => qmo_ceviri_chat( __( 'Çağrı iletilemedi, lütfen tekrar deneyin.', 'qrms' ) ) ), 500 );
+			return;
+		}
+
+		QMO_Baglanti::cagri_sahibi_yaz( $sonuc['id'], $masa );
+
+		wp_send_json_success(
+			array(
+				'msg'       => qmo_ceviri_chat( __( 'İletildi', 'qrms' ) ),
+				'mesaj'     => qmo_ceviri_chat( __( 'Talep alındı.', 'qrms' ) ),
+				'cooldown'  => $saniye,
+				'mevcut'    => ! $sonuc['yeni'],
+				'cagriId'   => $sonuc['id'],
+				// Sunucu oluşturma zamanını döndürmez; yeni çağrıda şimdi, mevcutta boş
+				// (ön yüz boş/eski zamanı "şimdi" sayar).
+				'olusturma' => $sonuc['yeni'] ? gmdate( 'Y-m-d\TH:i:s\Z' ) : '',
+				'masa'      => $masa,
+			)
+		);
+	}
+}
+
+/**
  * Bekleyen çağrının durumu: { durum: bekliyor|onaylandi|iptal|yok, cagriId }.
  *
  * Nonce + masa oturumu zorunlu; oturum çerezi YENİLENMEZ (yoklama, müşteri
@@ -309,7 +381,8 @@ if ( ! function_exists( 'qmo_ajax_cagri_durum' ) ) {
 			return;
 		}
 
-		if ( ! QMO_Firestore::hazir_mi() ) {
+		$anahtar_modu = qmo_cagri_anahtar_modu();
+		if ( ! $anahtar_modu && ! QMO_Firestore::hazir_mi() ) {
 			wp_send_json_error( array( 'kod' => 'gecici', 'msg' => qmo_ceviri_chat( __( 'Çağrı sistemi şu anda kullanılamıyor.', 'qrms' ) ) ), 503 );
 			return;
 		}
@@ -317,6 +390,35 @@ if ( ! function_exists( 'qmo_ajax_cagri_durum' ) ) {
 		$sayac = qmo_sayac_arttir( 'qmo_cd_' . md5( $masa . '|' . qmo_ip_hash() ), QMO_CAGRI_DURUM_PENCERE_SN );
 		if ( $sayac > QMO_CAGRI_DURUM_AZAMI ) {
 			wp_send_json_error( array( 'kod' => 'limit', 'msg' => qmo_ceviri_chat( __( 'Çağrınız iletildi, lütfen bekleyin.', 'qrms' ) ) ), 429 );
+			return;
+		}
+
+		if ( $anahtar_modu ) {
+			// callStatus masa döndürmez: kimlik bu masaya bağlı değilse sunucuya sorulmaz.
+			if ( QMO_Baglanti::cagri_sahibi( $id ) !== (string) $masa ) {
+				wp_send_json_success( array( 'durum' => 'yok', 'cagriId' => $id ) );
+				return;
+			}
+			$db_kapali = qmo_db_serbest_birak();
+			$d         = QMO_Baglanti::cagri_durumu( $id, 5 );
+			qmo_db_geri_baglan( $db_kapali );
+
+			if ( is_wp_error( $d ) ) {
+				wp_send_json_error( array( 'kod' => 'gecici', 'msg' => qmo_ceviri_chat( __( 'Bağlantı hatası oluştu.', 'qrms' ) ) ), 503 );
+				return;
+			}
+			$belge = 'yok' === $d['durum'] ? null : array(
+				'masaNo'   => (string) $masa,
+				'branchId' => QMO_Firestore::branch_id(),
+				'tip'      => $d['tip'],
+				'durum'    => $d['durum'],
+			);
+			wp_send_json_success(
+				array(
+					'durum'   => qmo_cagri_durum_coz( $belge, $masa, QMO_Firestore::branch_id() ),
+					'cagriId' => $id,
+				)
+			);
 			return;
 		}
 
