@@ -238,7 +238,7 @@ qrms_test(
 		qrms_assert_same( 'en', $g['notDili'], 'notDili' );
 		qrms_assert_true( ! array_key_exists( 'callId', $g ), 'callId yok' );
 		qrms_assert_same( 0, qrms_ssh_sa_istekleri(), 'PATCH/Firestore yok' );
-		qrms_assert_true( (float) qrms_shm_cagrilar( 'generativelanguage' )[0]['args']['timeout'] <= 6.0, 'çeviri zaman aşımı bütçeyle sınırlı (≤ 6 sn)' );
+		qrms_assert_true( (float) qrms_shm_cagrilar( 'generativelanguage' )[0]['args']['timeout'] <= 3.0, 'çeviri zaman aşımı bütçeyle sınırlı (≤ 3 sn, 1.3.2)' );
 
 		// Uzun çeviri 280'e kırpılır; geçersiz dil kodu gönderilmez (sunucu varsayılanı tr).
 		$GLOBALS['qrms_test']['http_calls'] = array();
@@ -398,7 +398,7 @@ qrms_test(
 		qrms_assert_same( true, $s['success'], 'sunucuda yazılmış: başarı' );
 		$cs = qrms_ssh_govdeler( 'callStatus' );
 		qrms_assert_same( array( 'branchId' => 'sube-k', 'callId' => 'qr_sube-k_22222222-2222-4222-8222-222222222222_c' ), $cs[0], 'callStatus gövdesi' );
-		qrms_assert_same( 5, (int) qrms_shm_cagrilar( 'callStatus' )[0]['args']['timeout'], 'kurtarma zaman aşımı 5 sn' );
+		qrms_assert_true( (float) qrms_shm_cagrilar( 'callStatus' )[0]['args']['timeout'] <= 4.0, 'kurtarma zaman aşımı ≤ 4 sn (1.3.2)' );
 		qrms_assert_same( 'qr_sube-k_22222222-2222-4222-8222-222222222222_c', RMA_Siparis_Akisi::cagri_kaydi( '22222222-2222-4222-8222-222222222222' )['call_id'], 'saklandı' );
 		qrms_assert_same( 0, count( qrms_shm_cagrilar( 'createCall' ) ), 'yedek gerekmedi' );
 
@@ -653,7 +653,7 @@ qrms_test(
 );
 
 qrms_test(
-	'metinler: kaldırma onayındaki sipariş maddesi yalnız \'wp\' modunda; uzlaştırma listeden çıktı; ekran notları; README + sürüm 1.3.1',
+	'metinler: kaldırma onayındaki sipariş maddesi yalnız \'wp\' modunda; uzlaştırma listeden çıktı; ekran notları; README + sürüm 1.3.2',
 	function () {
 		$liste = implode( "\n", qmo_sa_gerektiren_ozellikler() );
 		qrms_assert_contains( "yalnız 'wp' modunda", $liste, 'sipariş maddesi' );
@@ -679,10 +679,220 @@ qrms_test(
 		qrms_assert_contains( 'RMA_Siparis_Akisi::aktif()', $adm, 'not yalnız wp modunda' );
 
 		$readme = file_get_contents( QRMS_PLUGIN_DIR . 'README.md' );
-		qrms_assert_contains( '**1.3.1**', $readme, 'sürüm notu' );
+		qrms_assert_contains( '**1.3.2**', $readme, 'sürüm notu' );
 		qrms_assert_contains( 'Sipariş akışı → Siparişler uygulamada', $readme, 'kurulum adımı' );
 		$ana = file_get_contents( QRMS_PLUGIN_DIR . 'qr-menu-suite.php' );
-		qrms_assert_contains( 'Version:           1.3.1', $ana, 'eklenti başlığı' );
-		qrms_assert_contains( "define( 'QRMS_VERSION', '1.3.1' );", $ana, 'sabit' );
+		qrms_assert_contains( 'Version:           1.3.2', $ana, 'eklenti başlığı' );
+		qrms_assert_contains( "define( 'QRMS_VERSION', '1.3.2' );", $ana, 'sabit' );
+	}
+);
+
+/* =========================================================================
+   7) Faz C1d (1.3.2): tek son tarih (deadline), kısalan timeout'lar, atlanan adımlar
+========================================================================= */
+
+/**
+ * Son tarihi B sn sonrasına kurar (sure_baslat'ın yerine; gerçek bütçe 10–25 sn olduğundan
+ * testte süreyi kısaltmak için).
+ *
+ * @param float $b Saniye.
+ * @return void
+ */
+function qrms_ssh_bitis( $b ) {
+	$ref = new ReflectionProperty( 'RMA_Siparis_Akisi', 'bitis' );
+	$ref->setAccessible( true );
+	$ref->setValue( null, microtime( true ) + $b );
+	$ref2 = new ReflectionProperty( 'RMA_Siparis_Akisi', 'atlanan' );
+	$ref2->setAccessible( true );
+	$ref2->setValue( null, array() );
+}
+
+/**
+ * Gecikmeli sahte uç: istek süresi = min(gecikme, timeout); gecikme > timeout ise zaman aşımı.
+ *
+ * @param float $gecikme Saniye.
+ * @return callable
+ */
+function qrms_ssh_yavas( $gecikme ) {
+	return static function ( $url, $args ) use ( $gecikme ) {
+		$t = (float) $args['timeout'];
+		usleep( (int) ( min( $gecikme, $t ) * 1e6 ) );
+		return $gecikme > $t ? new WP_Error( 'http_request_failed', 'cURL error 28' ) : qrms_shm_yanit( 200, array( 'id' => 'y', 'yeni' => true, 'ok' => true, 'callId' => 'qr_sube-k_x_c' ) );
+	};
+}
+
+qrms_test(
+	'bütçe: sure_baslat toplam bütçeyi 10–25 sn arasına kısar (varsayılan 22); sinirla = min(tavan, kalan−1)',
+	function () {
+		$_SERVER['REQUEST_TIME_FLOAT'] = microtime( true ) - 100; // Çok eski: başlangıç olarak sayılmaz (>5 sn).
+		$kalan = static function ( $v ) {
+			$f = static function () use ( $v ) {
+				return $v;
+			};
+			add_filter( 'qmo_siparis_toplam_butce', $f );
+			RMA_Siparis_Akisi::sure_baslat();
+			unset( $GLOBALS['qrms_test']['actions']['qmo_siparis_toplam_butce'] );
+			return RMA_Siparis_Akisi::kalan();
+		};
+		$k100 = $kalan( 100 );
+		qrms_assert_true( abs( $k100 - 25.0 ) < 0.5, '100 → 25 (' . $k100 . ')' );
+		qrms_assert_true( abs( $kalan( 1 ) - 10.0 ) < 0.5, '1 → 10' );
+		RMA_Siparis_Akisi::sure_baslat();
+		qrms_assert_true( abs( RMA_Siparis_Akisi::kalan() - 22.0 ) < 0.5, 'varsayılan 22' );
+		qrms_assert_same( 10.0, RMA_Siparis_Akisi::sinirla( 10 ), 'bol bütçede tavan' );
+		$_SERVER['REQUEST_TIME_FLOAT'] = microtime( true ) - 2.0; // İstek 2 sn önce başladı: bütçeden düşer.
+		RMA_Siparis_Akisi::sure_baslat();
+		qrms_assert_true( abs( RMA_Siparis_Akisi::kalan() - 20.0 ) < 0.5, 'istek başlangıcı bütçeye dahil' );
+		$_SERVER['REQUEST_TIME_FLOAT'] = microtime( true ) - 100;
+		RMA_Siparis_Akisi::sure_baslat();
+		qrms_assert_true( RMA_Siparis_Akisi::sinirla( 99 ) < 22.0 && RMA_Siparis_Akisi::sinirla( 99 ) > 20.0, 'tavan büyükse kalan−1' );
+		qrms_ssh_bitis( 1.5 );
+		qrms_assert_same( 0.0, RMA_Siparis_Akisi::sinirla( 10 ), 'kalan−1 < 1 → çağrı yok' );
+		qrms_ssh_bitis( 2.0 );
+		qrms_assert_same( false, RMA_Siparis_Akisi::adim_yapilabilir( 'yedek' ), 'kalan < 3 → adım atlanır' );
+		qrms_assert_same( array( 'yedek' ), RMA_Siparis_Akisi::atlananlar(), 'atlanan kaydı' );
+	}
+);
+
+qrms_test(
+	'süre tavanı: tüm uçlar asılı (en küçük bütçe 10 sn) → toplam ≤ bütçe+1; kurtarma ve yedek atlanır, uyarılar yazılır, hata yanıtı döner',
+	function () {
+		$db = qrms_ssh_ortam( false );
+		$B  = 10;
+		$f  = static function () use ( $B ) {
+			return $B;
+		};
+		add_filter( 'qmo_siparis_toplam_butce', $f );
+		$GLOBALS['qrms_test']['http'] = qrms_ssh_yavas( 99 ); // Her uç zaman aşımına kadar bekler.
+		$gelen = null;
+		add_action(
+			'qmo_siparis_sure',
+			static function ( $c, $i, $r ) use ( &$gelen ) {
+				$gelen = $r;
+			},
+			10,
+			3
+		);
+
+		$t0 = microtime( true );
+		$s  = qrms_ssh_siparis( 'no ice', 'en' );
+		$toplam = microtime( true ) - $t0;
+		unset( $GLOBALS['qrms_test']['actions']['qmo_siparis_toplam_butce'] );
+
+		qrms_assert_true( $toplam <= $B + 1, 'toplam süre ≤ bütçe+1 (' . round( $toplam, 2 ) . ' sn)' );
+		qrms_assert_same( 500, $s['http'], 'müşteriye genel hata' );
+		qrms_assert_same( 0, count( qrms_shm_cagrilar( 'callStatus' ) ), 'kurtarma atlandı' );
+		qrms_assert_same( 0, count( qrms_shm_cagrilar( 'createCall' ) ), 'yedek atlandı' );
+		qrms_assert_true( in_array( 'kurtarma', $gelen['atlanan'], true ) && in_array( 'yedek', $gelen['atlanan'], true ), 'atlananlar: ' . implode( ',', $gelen['atlanan'] ) );
+		$u = get_option( RMA_Siparis_Akisi::OPT_UYARI );
+		qrms_assert_true( isset( $u['siparis-hata'] ) && isset( $u['siparis-yedek-atlandi'] ), 'uyarılar yazıldı' );
+		qrms_assert_contains( 'doğrulanamadı', $u['siparis-hata']['mesaj'], 'neden metni' );
+		qrms_assert_same( 'order_failed', $db->satirlar[0]['event_type'], 'analitik order_failed' );
+		qrms_assert_true( $gelen['kalan_ms'] <= 3000, 'kalan bütçe raporlandı (' . $gelen['kalan_ms'] . ' ms)' );
+		foreach ( qrms_shm_cagrilar( '' ) as $c ) {
+			qrms_assert_true( (float) $c['args']['timeout'] <= 10.0, 'hiçbir timeout 10 sn üstü değil' );
+		}
+	}
+);
+
+qrms_test(
+	'süre tavanı: createQrOrder hemen ağ hatası verirse kurtarma ve yedek bütçe içinde çalışır (tek ağ hatası ≤ 22 sn toplam)',
+	function () {
+		qrms_ssh_ortam( false );
+		qrms_ssh_http(
+			array(
+				'createQrOrder' => new WP_Error( 'http_request_failed', 'cURL error 28' ),
+				'callStatus'    => qrms_ssh_yavas( 99 ),
+				'createCall'    => qrms_ssh_yavas( 99 ),
+			)
+		);
+		$t0 = microtime( true );
+		$s  = qrms_ssh_siparis();
+		$toplam = microtime( true ) - $t0;
+		qrms_assert_same( 500, $s['http'], 'hata' );
+		qrms_assert_true( $toplam <= 4 + 5 + 1, 'kurtarma 4 + yedek 5 sn tavanı (' . round( $toplam, 2 ) . ' sn)' );
+		qrms_assert_same( 4.0, (float) qrms_shm_cagrilar( 'callStatus' )[0]['args']['timeout'], 'callStatus 4' );
+		qrms_assert_same( 5.0, (float) qrms_shm_cagrilar( 'createCall' )[0]['args']['timeout'], 'createCall 5' );
+		$u = (array) get_option( RMA_Siparis_Akisi::OPT_UYARI, array() );
+		qrms_assert_true( ! isset( $u['siparis-yedek-atlandi'] ), 'yedek atlanmadı' );
+	}
+);
+
+qrms_test(
+	'süre tavanı: timeout değerleri kalan süreye göre kısalır (çeviri ≤ 3, createQrOrder ≤ 10, callStatus ≤ 4, createCall ≤ 5)',
+	function () {
+		qrms_ssh_ortam( false );
+		qrms_ssh_http(
+			array(
+				'generativelanguage' => qrms_ssh_gemini( 'buzsuz' ),
+				'createQrOrder'      => new WP_Error( 'http_request_failed', 'cURL error 28' ),
+				'callStatus'         => qrms_shm_yanit( 200, array( 'durum' => 'yok' ) ),
+				'createCall'         => qrms_shm_yanit( 200, array( 'id' => 'y9', 'yeni' => true ) ),
+			)
+		);
+		$temiz = array( array( 'urunAdi' => 'Kola', 'item_id' => 7, 'adet' => 1, 'not' => 'no ice', 'ekstralar' => array() ) );
+
+		// Bol bütçe (22): kendi tavanları.
+		RMA_Siparis_Akisi::sure_baslat();
+		$nt = qmo_siparis_notlari_cevir( $temiz, 'en' );
+		$r  = RMA_Siparis_Akisi::sunucu_siparisi( 'oid-d2', '5', $temiz, $nt, 'en' );
+		RMA_Siparis_Akisi::garson_yedegi( '5', 'oid-d2' );
+		$t = static function ( $parca ) {
+			return (float) qrms_shm_cagrilar( $parca )[0]['args']['timeout'];
+		};
+		qrms_assert_true( abs( $t( 'generativelanguage' ) - 3.0 ) < 0.01, 'çeviri 3' );
+		qrms_assert_same( 10.0, $t( 'createQrOrder' ), 'createQrOrder 10' );
+		qrms_assert_same( 4.0, $t( 'callStatus' ), 'callStatus 4' );
+		qrms_assert_same( 5.0, $t( 'createCall' ), 'createCall 5' );
+		qrms_assert_same( array(), RMA_Siparis_Akisi::atlananlar(), 'atlanan yok' );
+
+		// Dar bütçe (7 sn kalan): her timeout = min(tavan, kalan−1).
+		$GLOBALS['qrms_test']['http_calls'] = array();
+		qrms_ssh_bitis( 7 );
+		RMA_Siparis_Akisi::sunucu_siparisi( 'oid-d3', '5', $temiz, array(), 'en' );
+		qrms_assert_true( $t( 'createQrOrder' ) <= 6.0 && $t( 'createQrOrder' ) > 5.0, 'createQrOrder ≈ kalan−1' );
+		qrms_assert_true( $t( 'callStatus' ) <= 4.0, 'callStatus ≤ 4' );
+		unset( $r );
+	}
+);
+
+qrms_test(
+	'süre tavanı: sipariş yolu ignore_user_abort(true) kurar; \'servis_hesabi\' modu son tarihe tabi değil',
+	function () {
+		qrms_ssh_ortam( false );
+		qrms_ssh_http( array( 'createQrOrder' => qrms_ssh_siparis_ok() ) );
+		ignore_user_abort( false );
+		qrms_ssh_siparis();
+		qrms_assert_same( 1, ignore_user_abort(), 'ignore_user_abort açık' );
+		$src = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/rest-order.php' );
+		qrms_assert_contains( '@set_time_limit( 40 )', $src, 'set_time_limit denemesi (sessiz)' );
+		qrms_assert_contains( "function_exists( 'set_time_limit' )", $src, 'function_exists koruması' );
+
+		// Eski yol: sure_baslat çağrılmaz (qmo_siparis_isle_govde'de yalnız sunucu yolu dalında).
+		$govde = substr( $src, strpos( $src, 'function qmo_siparis_isle_govde' ) );
+		qrms_assert_same( 1, substr_count( $src, 'RMA_Siparis_Akisi::sure_baslat()' ), 'tek çağrı noktası' );
+		qrms_assert_true( false === strpos( $govde, 'sure_baslat' ), 'eski yol gövdesinde yok' );
+	}
+);
+
+qrms_test(
+	'qmo_siparis_sure kancası: kalan bütçe (kalan_ms) ve atlanan adımlar',
+	function () {
+		qrms_ssh_ortam( false );
+		qrms_ssh_http( array( 'createQrOrder' => qrms_ssh_siparis_ok() ) );
+		$gelen = null;
+		add_action(
+			'qmo_siparis_sure',
+			static function ( $c, $i, $r ) use ( &$gelen ) {
+				$gelen = $r;
+			},
+			10,
+			3
+		);
+		qrms_ssh_siparis();
+		qrms_assert_true( is_array( $gelen ) && array_key_exists( 'kalan_ms', $gelen ) && array_key_exists( 'atlanan', $gelen ), 'alanlar var' );
+		qrms_assert_true( $gelen['kalan_ms'] > 15000 && $gelen['kalan_ms'] <= 22000, 'kalan ≈ 22 sn − kullanılan' );
+		qrms_assert_same( array(), $gelen['atlanan'], 'atlanan yok' );
+		qrms_assert_true( ! isset( $gelen['anahtar'] ), 'sır yok' );
 	}
 );

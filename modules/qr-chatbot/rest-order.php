@@ -122,7 +122,7 @@ if ( ! function_exists( 'qmo_not_cevir' ) ) {
 /**
  * Servis hesabısız yol: notları createQrOrder'dan ÖNCE çevirir (notTr olarak gider).
  *
- * Bütün notlar için TEK süre bütçesi vardır (varsayılan 6 sn, `qmo_siparis_ceviri_butce`
+ * Bütün notlar için TEK süre bütçesi vardır (varsayılan 3 sn, `qmo_siparis_ceviri_butce`
  * filtresi, en çok 20 sn = eski not başı zaman aşımı); her istek kalan bütçeyle sınırlanır.
  * Bütçe biterse ya da çeviri hata/zaman aşımı verirse o not için notTr gönderilmez
  * (sunucu notOrijinal'i yazar); sipariş bekletilmez. Aynı not bir kez çevrilir.
@@ -140,7 +140,9 @@ if ( ! function_exists( 'qmo_siparis_notlari_cevir' ) ) {
 				$notlar[ $i ] = $n;
 			}
 		}
-		$butce = max( 0.0, min( 20.0, (float) apply_filters( 'qmo_siparis_ceviri_butce', 6 ) ) );
+		// Varsayılan 3 sn; filtre ne verirse versin toplam istek bütçesini aşamaz.
+		$butce = max( 0.0, min( 20.0, (float) apply_filters( 'qmo_siparis_ceviri_butce', 3 ) ) );
+		$butce = min( $butce, RMA_Siparis_Akisi::kalan() - 1.0 );
 		if ( empty( $notlar ) || $butce <= 0 ) {
 			return array();
 		}
@@ -189,23 +191,42 @@ if ( ! function_exists( 'qmo_siparis_notlari_cevir' ) ) {
  */
 if ( ! function_exists( 'qmo_siparis_sunucu_yolu' ) ) {
 	function qmo_siparis_sunucu_yolu( $masa, array $temiz, $dil, $order_id, $session_id ) {
+		// Müşteri sayfayı kapatsa da sipariş ve yedek tamamlansın; PHP süre sınırı mümkünse
+		// genişletilir (paylaşımlı hostingte başarısız olabilir: sessiz). Asıl koruma son tarihtir.
+		if ( function_exists( 'ignore_user_abort' ) ) {
+			ignore_user_abort( true );
+		}
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 40 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,Squiz.PHP.DiscouragedFunctions.Discouraged
+		}
+		RMA_Siparis_Akisi::sure_baslat();
+
 		$t0        = microtime( true );
 		$not_trler = qmo_siparis_notlari_cevir( $temiz, $dil );
 		$t1        = microtime( true );
 		$r         = RMA_Siparis_Akisi::sunucu_siparisi( $order_id, $masa, $temiz, $not_trler, $dil );
 
-		/**
-		 * Süre ölçümü (ms): çeviri ve createQrOrder (+ gerekirse callStatus kurtarması).
-		 *
-		 * @param int   $ceviri_ms Çeviri.
-		 * @param int   $istek_ms  createQrOrder.
-		 * @param array $r         Sonuç (ok, kod; anahtar/sır yok).
-		 */
-		do_action( 'qmo_siparis_sure', (int) round( ( $t1 - $t0 ) * 1000 ), (int) round( ( microtime( true ) - $t1 ) * 1000 ), array( 'ok' => $r['ok'], 'kod' => $r['kod'] ) );
-
 		if ( ! $r['ok'] && 401 !== $r['kod'] ) {
 			RMA_Siparis_Akisi::garson_yedegi( $masa, $order_id ); // 401: aynı QR anahtarı createCall'da da reddedilir.
 		}
+		/**
+		 * Süre ölçümü (ms): çeviri ve createQrOrder (+ kurtarma, yedek dahil, tümü sonunda).
+		 *
+		 * @param int   $ceviri_ms Çeviri.
+		 * @param int   $istek_ms  createQrOrder + kurtarma + garson yedeği.
+		 * @param array $r         ok, kod, kalan_ms (kalan bütçe), atlanan (bütçe yüzünden atlanan adımlar: siparis|kurtarma|yedek). Sır yok.
+		 */
+		do_action(
+			'qmo_siparis_sure',
+			(int) round( ( $t1 - $t0 ) * 1000 ),
+			(int) round( ( microtime( true ) - $t1 ) * 1000 ),
+			array(
+				'ok'       => $r['ok'],
+				'kod'      => $r['kod'],
+				'kalan_ms' => (int) round( RMA_Siparis_Akisi::kalan() * 1000 ),
+				'atlanan'  => RMA_Siparis_Akisi::atlananlar(),
+			)
+		);
 
 		$neden = '';
 		if ( ! $r['ok'] ) {
