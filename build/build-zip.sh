@@ -16,7 +16,7 @@
 
 set -euo pipefail
 
-for cmd in git tar zip mktemp find; do
+for cmd in git tar zip unzip sha256sum mktemp find; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         echo "Error: required command '$cmd' not found in PATH." >&2
         exit 1
@@ -115,6 +115,29 @@ rm -f "$ZIP_PATH"
     zip -X -r -q "$ZIP_PATH" "$SLUG"
 )
 
+# Sunucu (Eklenti sürümleri) yüklemeyi reddetmesin: kök klasör ve ana dosyadaki Version: başlığı denetlenir.
+if [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
+    echo "Error: version '$VERSION' is not semver (x.y.z); the update server will reject it." >&2
+    exit 1
+fi
+if unzip -Z1 "$ZIP_PATH" | grep -qv "^$SLUG/"; then
+    echo "Error: zip contains entries outside '$SLUG/'." >&2
+    exit 1
+fi
+ZIP_VERSION="$(unzip -p "$ZIP_PATH" "$SLUG/$MAIN_FILE" | head -c 8192 | grep -m1 -oP '^[ \t/*#@]*Version:\s*\K[^\s*]+')"
+if [[ "$ZIP_VERSION" != "$VERSION" ]]; then
+    echo "Error: Version header inside zip ('$ZIP_VERSION') != '$VERSION'." >&2
+    exit 1
+fi
+CONST_VERSION="$(grep -m1 -oP "define\(\s*'QRMS_VERSION',\s*'\K[^']+" "$STAGE_DIR/$MAIN_FILE" || true)"
+if [[ "$CONST_VERSION" != "$VERSION" ]]; then
+    echo "Error: QRMS_VERSION ('$CONST_VERSION') != Version header ('$VERSION')." >&2
+    exit 1
+fi
+SHA256="$(sha256sum "$ZIP_PATH" | cut -d' ' -f1)"
+echo "$SHA256  $(basename "$ZIP_PATH")" > "$ZIP_PATH.sha256"
+
 echo "Built: $ZIP_PATH"
 echo "Version: $VERSION"
 du -h "$ZIP_PATH" | cut -f1 | xargs -I{} echo "Size: {}"
+echo "SHA-256: $SHA256 (panelde yükleme sonrası gösterilen değerle aynı olmalı)"
