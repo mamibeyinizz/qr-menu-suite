@@ -290,23 +290,30 @@ function qrm_privacy_politika_metni() {
 /* -------------------------------------------------------------------------
  * SAKLAMA SÜRESİ
  *
- * Varsayılan 0 = süresiz saklama. İşletmenin yorum arşivini haber vermeden
- * silmek kabul edilemez; mekanizma sunulur, süreyi işletme seçer.
+ * Varsayılan 365 gün (KVKK 4/2-d: amaç için gereken süre kadar). Yalnızca
+ * option hiç yazılmamışsa geçerlidir; işletmenin kaydettiği değer (0 dahil)
+ * korunur. IP adresleri ayrıca 30 günde silinir: hız sınırı transient ile
+ * tutulur, veritabanındaki IP'ye ihtiyaç yoktur.
  * ---------------------------------------------------------------------- */
+
+if (!defined('QRM_PRIVACY_SAKLAMA_VARSAYILAN')) {
+    define('QRM_PRIVACY_SAKLAMA_VARSAYILAN', 365);
+}
 
 add_action('qrm_privacy_saklama_temizligi', 'qrm_privacy_saklama_uygula');
 
-// Süre değiştiğinde görev kurulur ya da kaldırılır (0 yapıldığında öksüz cron kalmaz).
+// Süre değiştiğinde ve yönetim panelinde (option hiç yokken de) görev kurulur.
 add_action('add_option_qrm_saklama_gun', 'qrm_privacy_saklama_cron_kur');
 add_action('update_option_qrm_saklama_gun', 'qrm_privacy_saklama_cron_kur');
+add_action('admin_init', 'qrm_privacy_saklama_cron_kur');
 
 /**
- * Saklama süresi (gün). 0 ise temizlik çalışmaz.
+ * Saklama süresi (gün). 0 ise kişisel veri temizliği çalışmaz.
  *
  * @return int
  */
 function qrm_privacy_saklama_gun() {
-    $gun = (int) get_option('qrm_saklama_gun', 0);
+    $gun = (int) get_option('qrm_saklama_gun', QRM_PRIVACY_SAKLAMA_VARSAYILAN);
 
     /**
      * Kişisel veri saklama süresi (gün).
@@ -317,6 +324,15 @@ function qrm_privacy_saklama_gun() {
 }
 
 /**
+ * IP saklama süresi (gün). 0 ise IP ayrıca silinmez.
+ *
+ * @return int
+ */
+function qrm_privacy_ip_saklama_gun() {
+    return max(0, (int) apply_filters('qrm_privacy_ip_saklama_gun', 30));
+}
+
+/**
  * Günlük temizlik görevini kurar veya kaldırır.
  *
  * @return void
@@ -324,7 +340,7 @@ function qrm_privacy_saklama_gun() {
 function qrm_privacy_saklama_cron_kur() {
     $planli = wp_next_scheduled('qrm_privacy_saklama_temizligi');
 
-    if (qrm_privacy_saklama_gun() > 0) {
+    if (qrm_privacy_saklama_gun() > 0 || qrm_privacy_ip_saklama_gun() > 0) {
         if (!$planli) {
             wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'qrm_privacy_saklama_temizligi');
         }
@@ -337,60 +353,107 @@ function qrm_privacy_saklama_cron_kur() {
 }
 
 /**
- * Süresi dolmuş kayıtların kişisel alanlarını temizler.
+ * Sorguyu, etkilenen satır sınırdan az olana dek 500'lük partilerle tekrarlar.
  *
- * Yorumlar anonimleştirilir (puan/metin kalır), form gönderimleri ve kullanılmış
- * ödül kodlarının kimlik alanları silinir. Her çalıştırmada sınırlı sayıda satır
- * işlenir; büyük tablolar tek seferde kilitlenmez.
- *
- * @return void
+ * @param string $sql   %d (LIMIT) ile biten hazır SQL şablonu.
+ * @param array  $args  LIMIT dışındaki prepare argümanları.
+ * @param int    $sinir Parti boyu.
+ * @param int    $tur   Bir çalıştırmadaki en fazla parti.
+ * @return int Toplam etkilenen satır.
  */
-function qrm_privacy_saklama_uygula() {
-    $gun = qrm_privacy_saklama_gun();
-
-    if ($gun <= 0) {
-        return;
-    }
-
+function qrm_privacy_parti_calistir($sql, array $args, $sinir, $tur) {
     global $wpdb;
 
-    $sinir  = (int) apply_filters('qrm_privacy_saklama_toplu_sinir', 500);
-    $esik   = gmdate('Y-m-d H:i:s', time() - ($gun * DAY_IN_SECONDS));
-    $yorum  = $wpdb->prefix . 'qrm_reviews';
-    $odul   = $wpdb->prefix . 'qrm_reward_codes';
-    $gonderi = $wpdb->prefix . 'qrm_cf_submissions';
+    $toplam = 0;
+    for ($i = 0; $i < $tur; $i++) {
+        $n = (int) $wpdb->query($wpdb->prepare($sql, array_merge($args, [$sinir])));
+        $toplam += max(0, $n);
+        if ($n < $sinir) {
+            break;
+        }
+    }
 
-    $wpdb->query(
-        $wpdb->prepare(
+    return $toplam;
+}
+
+/**
+ * Süresi dolmuş kayıtların kişisel alanlarını temizler.
+ *
+ * Yorumlar anonimleştirilir (puan/metin kalır), form gönderimleri silinir,
+ * ödül kodlarının e-posta + IP alanı boşaltılır. 30 günden eski IP'ler her
+ * durumda silinir. Partili (500) çalışır; büyük tablolar kilitlenmez.
+ *
+ * @return array<string,int> Tür başına etkilenen satır.
+ */
+function qrm_privacy_saklama_uygula() {
+    global $wpdb;
+
+    $sinir   = max(1, (int) apply_filters('qrm_privacy_saklama_toplu_sinir', 500));
+    $tur     = max(1, (int) apply_filters('qrm_privacy_saklama_parti_tur', 20));
+    $yorum   = $wpdb->prefix . 'qrm_reviews';
+    $odul    = $wpdb->prefix . 'qrm_reward_codes';
+    $gonderi = $wpdb->prefix . 'qrm_cf_submissions';
+    $gonderi_var = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $gonderi)) === $gonderi;
+    $sonuc   = ['yorum' => 0, 'odul' => 0, 'form' => 0, 'odul_ip' => 0, 'form_ip' => 0];
+
+    $gun = qrm_privacy_saklama_gun();
+    if ($gun > 0) {
+        $esik = gmdate('Y-m-d H:i:s', time() - ($gun * DAY_IN_SECONDS));
+
+        $sonuc['yorum'] = qrm_privacy_parti_calistir(
             "UPDATE {$yorum}
                 SET customer_name = %s, customer_phone = '', is_anonymous = 1, internal_note = NULL
               WHERE created_at < %s
                 AND ( customer_phone <> '' OR ( customer_name <> '' AND customer_name <> %s ) )
               LIMIT %d",
-            QRM_PRIVACY_ANON_AD,
-            $esik,
-            QRM_PRIVACY_ANON_AD,
-            $sinir
-        )
-    );
+            [QRM_PRIVACY_ANON_AD, $esik, QRM_PRIVACY_ANON_AD],
+            $sinir,
+            $tur
+        );
 
-    $wpdb->query(
-        $wpdb->prepare(
+        $sonuc['odul'] = qrm_privacy_parti_calistir(
             "UPDATE {$odul} SET email = NULL, ip_address = ''
               WHERE created_at < %s AND ( email IS NOT NULL OR ip_address <> '' )
               LIMIT %d",
-            $esik,
-            $sinir
-        )
-    );
-
-    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $gonderi)) === $gonderi) {
-        $wpdb->query(
-            $wpdb->prepare("DELETE FROM {$gonderi} WHERE created_at < %s LIMIT %d", $esik, $sinir)
+            [$esik],
+            $sinir,
+            $tur
         );
+
+        if ($gonderi_var) {
+            $sonuc['form'] = qrm_privacy_parti_calistir(
+                "DELETE FROM {$gonderi} WHERE created_at < %s LIMIT %d",
+                [$esik],
+                $sinir,
+                $tur
+            );
+        }
     }
 
-    if (function_exists('qrm_pro_flush_review_stats')) {
+    $ip_gun = qrm_privacy_ip_saklama_gun();
+    if ($ip_gun > 0) {
+        $ip_esik = gmdate('Y-m-d H:i:s', time() - ($ip_gun * DAY_IN_SECONDS));
+
+        $sonuc['odul_ip'] = qrm_privacy_parti_calistir(
+            "UPDATE {$odul} SET ip_address = '' WHERE created_at < %s AND ip_address <> '' LIMIT %d",
+            [$ip_esik],
+            $sinir,
+            $tur
+        );
+
+        if ($gonderi_var) {
+            $sonuc['form_ip'] = qrm_privacy_parti_calistir(
+                "UPDATE {$gonderi} SET ip_address = '' WHERE created_at < %s AND ip_address <> '' LIMIT %d",
+                [$ip_esik],
+                $sinir,
+                $tur
+            );
+        }
+    }
+
+    if ($sonuc['yorum'] > 0 && function_exists('qrm_pro_flush_review_stats')) {
         qrm_pro_flush_review_stats();
     }
+
+    return $sonuc;
 }

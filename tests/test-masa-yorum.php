@@ -1004,8 +1004,9 @@ qrms_test(
 		// Yorum metni ve puan korunur, kimlik alanları anonimleştirilir.
 		qrms_assert_contains( 'QRM_PRIVACY_ANON_AD', $gizli, 'anonimleştirme sabiti' );
 
-		// Saklama varsayılanı süresiz olmalı: arşivi habersiz silmek kabul edilemez.
-		qrms_assert_contains( "get_option('qrm_saklama_gun', 0)", $gizli, 'varsayılan süresiz' );
+		// Saklama varsayılanı 365 gün (yalnız option yokken; kayıtlı değer korunur).
+		qrms_assert_contains( "get_option('qrm_saklama_gun', QRM_PRIVACY_SAKLAMA_VARSAYILAN)", $gizli, 'varsayılan 365' );
+		qrms_assert_contains( '0 = süresiz (önerilmez, KVKK)', $ayar, 'ayar ekranı 0 uyarısı' );
 		qrms_assert_contains( 'qrm_privacy_saklama_temizligi', $gizli, 'temizlik cronu' );
 		qrms_assert_contains( 'qrm_saklama_gun', $ayar, 'ayar ekranında süre alanı' );
 

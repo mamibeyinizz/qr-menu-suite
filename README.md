@@ -136,8 +136,10 @@ Test: `php tests/guncelleme-test.php` (sahte HTTP).
 
 ### Doğrulama ve kısıtlama
 
-- **İmza:** Sunucu cevabı `status`, `domain`, `modules` ve Ed25519 `sig` alanlarını
-  taşır. İmzalanan mesaj: `"qrms1\n" + status + "\n" + domain + "\n" + implode(",", modules)`.
+- **İmza:** Sunucu cevabı `status`, `domain`, `modules`, `valid_until` ve Ed25519 `sig`
+  alanlarını taşır. İmzalanan mesaj (`QRMS_License_Client::signed_message()`):
+  `"qrms2\n" + status + "\n" + domain + "\n" + implode(",", modules) + "\n" + (int) valid_until`.
+  Güncelleme cevabı ayrı biçimle (`qrmsu1`, `QRMS_Guncelleme::imzali_mesaj()`) imzalanır.
   İmza eklentideki açık anahtarla (`QRMS_License_Client::PUBLIC_KEY`) doğrulanır.
   İmzasız, bozuk imzalı veya başka alan adı için üretilmiş cevap `unreachable`
   sayılır: modüller ne açılır ne kapanır. Sunucu 404 `invalid` gibi hata

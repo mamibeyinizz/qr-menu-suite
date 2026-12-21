@@ -311,10 +311,10 @@ function qrm_pro_admin_settings() {
                         <th><label for="qrm_saklama_gun"><?php esc_html_e('Saklama süresi', 'qrms'); ?></label></th>
                         <td>
                             <input type="number" id="qrm_saklama_gun" name="qrm_saklama_gun" min="0" step="1" class="small-text"
-                                   value="<?php echo esc_attr((string) get_option('qrm_saklama_gun', 0)); ?>">
+                                   value="<?php echo esc_attr((string) get_option('qrm_saklama_gun', defined('QRM_PRIVACY_SAKLAMA_VARSAYILAN') ? QRM_PRIVACY_SAKLAMA_VARSAYILAN : 365)); ?>">
                             <?php esc_html_e('gün', 'qrms'); ?>
                             <p class="description">
-                                <?php esc_html_e('Bu süreden eski kayıtlarda ad, telefon ve dahili not günlük olarak anonimleştirilir; form gönderimleri silinir. Yorum metni ve puan istatistik için korunur. 0 = süresiz saklama (varsayılan).', 'qrms'); ?>
+                                <?php esc_html_e('Bu süreden eski kayıtlarda ad, telefon ve dahili not günlük olarak anonimleştirilir; form gönderimleri silinir. Yorum metni ve puan istatistik için korunur. Varsayılan 365 gün. 0 = süresiz (önerilmez, KVKK). IP adresleri her durumda 30 günde silinir.', 'qrms'); ?>
                             </p>
                         </td>
                     </tr>
