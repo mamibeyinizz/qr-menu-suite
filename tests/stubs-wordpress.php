@@ -1678,6 +1678,24 @@ function selected( $selected, $current = true, $echo = true ) {
 }
 
 /**
+ * Devre dışı alan mı? (disabled='disabled' — WP __checked_selected_helper ile aynı biçim)
+ *
+ * @param mixed $disabled Değer.
+ * @param mixed $current  Karşılaştırılan.
+ * @param bool  $echo     Yazdır.
+ * @return string
+ */
+function disabled( $disabled, $current = true, $echo = true ) {
+	$out = ( (string) $disabled === (string) $current ) ? " disabled='disabled'" : '';
+
+	if ( $echo ) {
+		echo $out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+
+	return $out;
+}
+
+/**
  * Ek dosyanın adresi. Testte kimlik varsa sahte bir adres döner.
  *
  * @param int    $id   Ek dosya kimliği.

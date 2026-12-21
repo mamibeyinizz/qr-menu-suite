@@ -21,6 +21,23 @@ function qrms_hfb() {
 }
 
 /**
+ * Garson/hesap butonları b10d729'dan beri QR Chatbot modülü lisanslıyken açılır
+ * (call_module_licensed). Bu testler o kapıdan önce yazıldı; modülü geçici etkinleştirir.
+ *
+ * @param callable $fn Test gövdesi.
+ * @return void
+ */
+function qrms_hfb_chatbot_lisansli( $fn ) {
+	$eski = get_option( 'qrms_active_modules', array() );
+	update_option( 'qrms_active_modules', array_values( array_unique( array_merge( (array) $eski, array( 'qr-chatbot' ) ) ) ) );
+	try {
+		$fn();
+	} finally {
+		update_option( 'qrms_active_modules', $eski );
+	}
+}
+
+/**
  * Çeviri modülünün dil seçici kısa kodunu taklit eder.
  *
  * @return void
@@ -1483,48 +1500,52 @@ qrms_test(
 qrms_test(
 	'sanitize_footer_input yeni alanları temizler, mevcutları korur',
 	function () {
-		$hfb = qrms_hfb();
-		$cur = $hfb->get_footer_options();
-		$cur['brand_line1'] = 'Kayıtlı Marka';
-		$cur['phone']       = '0212 111 22 33';
+		qrms_hfb_chatbot_lisansli(
+			function () {
+			$hfb = qrms_hfb();
+			$cur = $hfb->get_footer_options();
+			$cur['brand_line1'] = 'Kayıtlı Marka';
+			$cur['phone']       = '0212 111 22 33';
 
-		$temiz = $hfb->sanitize_footer_input(
-			array(
-				'hfb_footer_brand_line1'             => '  Yeni Marka  ',
-				'hfb_footer_address'                 => "Cadde 1\n<script>x</script>",
-				'hfb_footer_contact_title'           => 'İletişim',
-				'hfb_footer_phone'                   => '0212 111 22 33',
-				'hfb_footer_email'                   => 'info@ornek.test',
-				'hfb_footer_brand_font_family'       => 'Comic Sans',
-				'hfb_footer_brand_font_size_desktop' => '99',
-				'hfb_footer_brand_font_color'        => '#abcdef',
-				'hfb_footer_menu_item_hover_color'   => '#112233',
-				'hfb_footer_logo_width_desktop'      => '999',
-				'hfb_footer_call_enabled'            => '1',
-				'hfb_footer_call_garson_label'       => '  Garson  ',
-				'hfb_footer_btn_bg_color'            => 'red',
-				'hfb_footer_btn_shape'               => 'hexagon',
-				'hfb_footer_btn_font_size'           => '12',
-			),
-			$cur
+			$temiz = $hfb->sanitize_footer_input(
+				array(
+					'hfb_footer_brand_line1'             => '  Yeni Marka  ',
+					'hfb_footer_address'                 => "Cadde 1\n<script>x</script>",
+					'hfb_footer_contact_title'           => 'İletişim',
+					'hfb_footer_phone'                   => '0212 111 22 33',
+					'hfb_footer_email'                   => 'info@ornek.test',
+					'hfb_footer_brand_font_family'       => 'Comic Sans',
+					'hfb_footer_brand_font_size_desktop' => '99',
+					'hfb_footer_brand_font_color'        => '#abcdef',
+					'hfb_footer_menu_item_hover_color'   => '#112233',
+					'hfb_footer_logo_width_desktop'      => '999',
+					'hfb_footer_call_enabled'            => '1',
+					'hfb_footer_call_garson_label'       => '  Garson  ',
+					'hfb_footer_btn_bg_color'            => 'red',
+					'hfb_footer_btn_shape'               => 'hexagon',
+					'hfb_footer_btn_font_size'           => '12',
+				),
+				$cur
+			);
+
+			qrms_assert_same( 'Yeni Marka', $temiz['brand_line1'], 'marka temizlendi' );
+			qrms_assert_same( '0212 111 22 33', $temiz['phone'], 'telefon durur' );
+			qrms_assert_contains( 'Cadde 1', $temiz['address'], 'adres durur' );
+			qrms_assert_true( false === strpos( $temiz['address'], '<script>' ), 'script yok' );
+			qrms_assert_same( 'info@ornek.test', $temiz['email'], 'e-posta durur' );
+			qrms_assert_same( 'Playfair Display', $temiz['brand_font_family'], 'bilinmeyen font reddedildi' );
+			qrms_assert_same( 32, (int) $temiz['brand_font_size_desktop'], 'punto üst sınır' );
+			qrms_assert_same( '#abcdef', $temiz['brand_font_color'], 'renk' );
+			qrms_assert_same( '#112233', $temiz['menu_item_hover_color'], 'menü hover rengi' );
+			qrms_assert_same( 320, (int) $temiz['logo_width_desktop'], 'logo genişlik üst sınır' );
+			qrms_assert_same( 1, (int) $temiz['call_enabled'], 'çağrı açık' );
+			qrms_assert_same( 'Garson', $temiz['call_garson_label'], 'buton metni' );
+			qrms_assert_same( '#c9a84c', $temiz['btn_bg_color'], 'geçersiz buton rengi varsayılan' );
+			qrms_assert_same( 'pill', $temiz['btn_shape'], 'geçersiz şekil varsayılan' );
+			qrms_assert_same( 12, (int) $temiz['btn_font_size'], 'buton punto' );
+			qrms_assert_same( 'QR MENU', $hfb->get_footer_options()['brand_line1'], 'depo değişmedi' );
+			}
 		);
-
-		qrms_assert_same( 'Yeni Marka', $temiz['brand_line1'], 'marka temizlendi' );
-		qrms_assert_same( '0212 111 22 33', $temiz['phone'], 'telefon durur' );
-		qrms_assert_contains( 'Cadde 1', $temiz['address'], 'adres durur' );
-		qrms_assert_true( false === strpos( $temiz['address'], '<script>' ), 'script yok' );
-		qrms_assert_same( 'info@ornek.test', $temiz['email'], 'e-posta durur' );
-		qrms_assert_same( 'Playfair Display', $temiz['brand_font_family'], 'bilinmeyen font reddedildi' );
-		qrms_assert_same( 32, (int) $temiz['brand_font_size_desktop'], 'punto üst sınır' );
-		qrms_assert_same( '#abcdef', $temiz['brand_font_color'], 'renk' );
-		qrms_assert_same( '#112233', $temiz['menu_item_hover_color'], 'menü hover rengi' );
-		qrms_assert_same( 320, (int) $temiz['logo_width_desktop'], 'logo genişlik üst sınır' );
-		qrms_assert_same( 1, (int) $temiz['call_enabled'], 'çağrı açık' );
-		qrms_assert_same( 'Garson', $temiz['call_garson_label'], 'buton metni' );
-		qrms_assert_same( '#c9a84c', $temiz['btn_bg_color'], 'geçersiz buton rengi varsayılan' );
-		qrms_assert_same( 'pill', $temiz['btn_shape'], 'geçersiz şekil varsayılan' );
-		qrms_assert_same( 12, (int) $temiz['btn_font_size'], 'buton punto' );
-		qrms_assert_same( 'QR MENU', $hfb->get_footer_options()['brand_line1'], 'depo değişmedi' );
 	}
 );
 
@@ -1590,93 +1611,105 @@ qrms_test(
 qrms_test(
 	'garson butonları oturum yokken uyarı basar, önizlemede stilli görünür',
 	function () {
-		$hfb  = qrms_hfb();
-		$opts = $hfb->get_footer_options();
-		$opts['call_enabled']      = 1;
-		$opts['call_garson_label'] = 'Garson Çağır';
-		$opts['call_hesap_label']  = 'Hesap İste';
+		qrms_hfb_chatbot_lisansli(
+			function () {
+			$hfb  = qrms_hfb();
+			$opts = $hfb->get_footer_options();
+			$opts['call_enabled']      = 1;
+			$opts['call_garson_label'] = 'Garson Çağır';
+			$opts['call_hesap_label']  = 'Hesap İste';
 
-		$html = $hfb->render_footer( $opts );
-		qrms_assert_contains( 'Lütfen QR kodunu okutarak masanızdan erişin', $html, 'oturumsuz uyarı' );
-		qrms_assert_true( false === strpos( $html, 'data-qmo-cagri' ), 'sahte çağrı yok' );
+			$html = $hfb->render_footer( $opts );
+			qrms_assert_contains( 'Lütfen QR kodunu okutarak masanızdan erişin', $html, 'oturumsuz uyarı' );
+			qrms_assert_true( false === strpos( $html, 'data-qmo-cagri' ), 'sahte çağrı yok' );
 
-		$GLOBALS['qrms_test']['is_admin'] = true;
-		$onizleme = $hfb->render_footer( $opts );
-		qrms_assert_contains( 'hfb-footer__call-btn', $onizleme, 'önizlemede buton' );
-		qrms_assert_contains( 'Garson Çağır', $onizleme, 'garson metni' );
-		qrms_assert_contains( 'Hesap İste', $onizleme, 'hesap metni' );
-		qrms_assert_true( false === strpos( $onizleme, 'data-qmo-cagri' ), 'önizlemede AJAX bağlanmaz' );
-		qrms_assert_contains( 'hfb-icon--call', $onizleme, 'önizlemede zil/fiş ikonu' );
-		qrms_assert_contains( 'hfb-footer__cq', $onizleme, 'sütun kabı çağrı çubuğunun dışında' );
+			$GLOBALS['qrms_test']['is_admin'] = true;
+			$onizleme = $hfb->render_footer( $opts );
+			qrms_assert_contains( 'hfb-footer__call-btn', $onizleme, 'önizlemede buton' );
+			qrms_assert_contains( 'Garson Çağır', $onizleme, 'garson metni' );
+			qrms_assert_contains( 'Hesap İste', $onizleme, 'hesap metni' );
+			qrms_assert_true( false === strpos( $onizleme, 'data-qmo-cagri' ), 'önizlemede AJAX bağlanmaz' );
+			qrms_assert_contains( 'hfb-icon--call', $onizleme, 'önizlemede zil/fiş ikonu' );
+			qrms_assert_contains( 'hfb-footer__cq', $onizleme, 'sütun kabı çağrı çubuğunun dışında' );
+			}
+		);
 	}
 );
 
 qrms_test(
 	'footer çağrı buton stili admin altı alanı CSS değişkenine basılır',
 	function () {
-		$hfb  = qrms_hfb();
-		$opts = $hfb->get_footer_options();
-		$opts['call_enabled']    = 1;
-		$opts['btn_bg_color']    = '#112233';
-		$opts['btn_text_color']  = '#fefefe';
-		$opts['btn_shape']       = 'rounded';
-		$opts['btn_font_family'] = 'Inter';
-		$opts['btn_font_size']   = 18;
-		$opts['btn_font_weight'] = 700;
+		qrms_hfb_chatbot_lisansli(
+			function () {
+			$hfb  = qrms_hfb();
+			$opts = $hfb->get_footer_options();
+			$opts['call_enabled']    = 1;
+			$opts['btn_bg_color']    = '#112233';
+			$opts['btn_text_color']  = '#fefefe';
+			$opts['btn_shape']       = 'rounded';
+			$opts['btn_font_family'] = 'Inter';
+			$opts['btn_font_size']   = 18;
+			$opts['btn_font_weight'] = 700;
 
-		$html = $hfb->render_footer( $opts );
+			$html = $hfb->render_footer( $opts );
 
-		qrms_assert_contains( '--hfb-btn-bg:#112233', $html, 'zemin rengi değişkeni' );
-		qrms_assert_contains( '--hfb-btn-color:#fefefe', $html, 'yazı rengi değişkeni' );
-		qrms_assert_contains( '--hfb-btn-radius:10px', $html, 'yuvarlatılmış şekil' );
-		qrms_assert_contains( '--hfb-btn-font:', $html, 'font yığını basılır' );
-		qrms_assert_contains( 'Inter', $html, 'Inter font yığını' );
-		qrms_assert_contains( '--hfb-btn-size:18px', $html, 'punto' );
-		qrms_assert_contains( '--hfb-btn-weight:700', $html, 'kalınlık' );
-		qrms_assert_contains( 'hfb-footer__call--warn', $html, 'oturumsuz uyarı sınıfı (sticky seçici)' );
-		qrms_assert_true( false === strpos( $html, 'data-qmo-cagri' ), 'oturumsuzken AJAX yok' );
+			qrms_assert_contains( '--hfb-btn-bg:#112233', $html, 'zemin rengi değişkeni' );
+			qrms_assert_contains( '--hfb-btn-color:#fefefe', $html, 'yazı rengi değişkeni' );
+			qrms_assert_contains( '--hfb-btn-radius:10px', $html, 'yuvarlatılmış şekil' );
+			qrms_assert_contains( '--hfb-btn-font:', $html, 'font yığını basılır' );
+			qrms_assert_contains( 'Inter', $html, 'Inter font yığını' );
+			qrms_assert_contains( '--hfb-btn-size:18px', $html, 'punto' );
+			qrms_assert_contains( '--hfb-btn-weight:700', $html, 'kalınlık' );
+			qrms_assert_contains( 'hfb-footer__call--warn', $html, 'oturumsuz uyarı sınıfı (sticky seçici)' );
+			qrms_assert_true( false === strpos( $html, 'data-qmo-cagri' ), 'oturumsuzken AJAX yok' );
 
-		$GLOBALS['qrms_test']['is_admin'] = true;
-		$onizleme = $hfb->render_footer( $opts );
-		qrms_assert_contains( '--hfb-btn-bg:#112233', $onizleme, 'önizlemede zemin' );
-		qrms_assert_contains( '--hfb-btn-radius:10px', $onizleme, 'önizlemede şekil' );
-		qrms_assert_contains( 'hfb-icon--call', $onizleme, 'önizlemede ikon' );
-		qrms_assert_true( false === strpos( $onizleme, 'data-qmo-cagri' ), 'önizlemede AJAX yok' );
+			$GLOBALS['qrms_test']['is_admin'] = true;
+			$onizleme = $hfb->render_footer( $opts );
+			qrms_assert_contains( '--hfb-btn-bg:#112233', $onizleme, 'önizlemede zemin' );
+			qrms_assert_contains( '--hfb-btn-radius:10px', $onizleme, 'önizlemede şekil' );
+			qrms_assert_contains( 'hfb-icon--call', $onizleme, 'önizlemede ikon' );
+			qrms_assert_true( false === strpos( $onizleme, 'data-qmo-cagri' ), 'önizlemede AJAX yok' );
+			}
+		);
 	}
 );
 
 qrms_test(
 	'AJAX önizleme footer buton stil alanlarını döndürür',
 	function () {
-		$hfb = qrms_hfb();
-		$GLOBALS['qrms_test']['is_admin'] = true;
+		qrms_hfb_chatbot_lisansli(
+			function () {
+			$hfb = qrms_hfb();
+			$GLOBALS['qrms_test']['is_admin'] = true;
 
-		$_POST = array(
-			'nonce' => 'test',
-			'data'  => array(
-				'hfb_footer_call_enabled'     => '1',
-				'hfb_footer_call_garson_label' => 'Garson',
-				'hfb_footer_btn_bg_color'     => '#445566',
-				'hfb_footer_btn_text_color'   => '#aabbcc',
-				'hfb_footer_btn_shape'        => 'square',
-				'hfb_footer_btn_font_family'  => 'Poppins',
-				'hfb_footer_btn_font_size'    => '20',
-				'hfb_footer_btn_font_weight'  => '500',
-			),
+			$_POST = array(
+				'nonce' => 'test',
+				'data'  => array(
+					'hfb_footer_call_enabled'     => '1',
+					'hfb_footer_call_garson_label' => 'Garson',
+					'hfb_footer_btn_bg_color'     => '#445566',
+					'hfb_footer_btn_text_color'   => '#aabbcc',
+					'hfb_footer_btn_shape'        => 'square',
+					'hfb_footer_btn_font_family'  => 'Poppins',
+					'hfb_footer_btn_font_size'    => '20',
+					'hfb_footer_btn_font_weight'  => '500',
+				),
+			);
+
+			$hfb->ajax_preview();
+			$yanit = $GLOBALS['qrms_test']['json'];
+
+			qrms_assert_true( is_array( $yanit ) && ! empty( $yanit['success'] ), 'başarılı yanıt' );
+			$footer = $yanit['data']['footer'];
+			qrms_assert_contains( '--hfb-btn-bg:#445566', $footer, 'önizleme zemin' );
+			qrms_assert_contains( '--hfb-btn-color:#aabbcc', $footer, 'önizleme yazı' );
+			qrms_assert_contains( '--hfb-btn-radius:0', $footer, 'önizleme köşeli' );
+			qrms_assert_contains( 'Poppins', $footer, 'önizleme font' );
+			qrms_assert_contains( '--hfb-btn-size:20px', $footer, 'önizleme punto' );
+			qrms_assert_contains( '--hfb-btn-weight:500', $footer, 'önizleme kalınlık' );
+			qrms_assert_contains( 'hfb-footer__call-btn', $footer, 'önizlemede buton (admin)' );
+			}
 		);
-
-		$hfb->ajax_preview();
-		$yanit = $GLOBALS['qrms_test']['json'];
-
-		qrms_assert_true( is_array( $yanit ) && ! empty( $yanit['success'] ), 'başarılı yanıt' );
-		$footer = $yanit['data']['footer'];
-		qrms_assert_contains( '--hfb-btn-bg:#445566', $footer, 'önizleme zemin' );
-		qrms_assert_contains( '--hfb-btn-color:#aabbcc', $footer, 'önizleme yazı' );
-		qrms_assert_contains( '--hfb-btn-radius:0', $footer, 'önizleme köşeli' );
-		qrms_assert_contains( 'Poppins', $footer, 'önizleme font' );
-		qrms_assert_contains( '--hfb-btn-size:20px', $footer, 'önizleme punto' );
-		qrms_assert_contains( '--hfb-btn-weight:500', $footer, 'önizleme kalınlık' );
-		qrms_assert_contains( 'hfb-footer__call-btn', $footer, 'önizlemede buton (admin)' );
 	}
 );
 
