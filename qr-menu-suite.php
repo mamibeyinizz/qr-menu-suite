@@ -3,7 +3,7 @@
  * Plugin Name:       QR Menu Suite
  * Plugin URI:        https://qrmenuofficial.com
  * Description:       Restoranlar için modüler QR menü sistemi. Modüller lisans sunucusundan gelen listeye göre etkinleşir.
- * Version:           1.3.3
+ * Version:           1.4.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            QR Menu Official
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'QRMS_VERSION', '1.3.3' );
+define( 'QRMS_VERSION', '1.4.0' );
 define( 'QRMS_PLUGIN_FILE', __FILE__ );
 define( 'QRMS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'QRMS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -40,6 +40,7 @@ require_once QRMS_PLUGIN_DIR . 'includes/class-smtp.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-ozellik-arama.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-hizli-ayarlar.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-yon-bilgisi.php';
+require_once QRMS_PLUGIN_DIR . 'includes/class-qrms-guncelleme.php';
 
 /**
  * Plugin bileşenlerinin hook'larını kaydeder.
@@ -72,6 +73,9 @@ function qrms_bootstrap() {
 	// Acil durum: PIN korumalı modül anahtarları + bakım modu.
 	QRMS_Acil_Durum::init();
 	QRMS_Tasima::init();
+
+	// WP güncelleme ekranı: lisanstan bağımsız kaydedilir, teklif yalnız geçerli lisansla gelir.
+	QRMS_Guncelleme::init();
 
 	// E-posta: SMTP ayarı varsa wp_mail() onunla gider.
 	QRMS_SMTP::init();

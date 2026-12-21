@@ -682,8 +682,8 @@ qrms_test(
 		qrms_assert_contains( '**1.3.3**', $readme, 'sürüm notu' );
 		qrms_assert_contains( 'Sipariş akışı → Siparişler uygulamada', $readme, 'kurulum adımı' );
 		$ana = file_get_contents( QRMS_PLUGIN_DIR . 'qr-menu-suite.php' );
-		qrms_assert_contains( 'Version:           1.3.3', $ana, 'eklenti başlığı' );
-		qrms_assert_contains( "define( 'QRMS_VERSION', '1.3.3' );", $ana, 'sabit' );
+		qrms_assert_true( (bool) preg_match( '/^ \* Version:\s+(\S+)$/m', $ana, $qrms_sv ) && version_compare( $qrms_sv[1], '1.3.3', '>=' ), 'başlık (≥ 1.3.3)' );
+		qrms_assert_contains( "define( 'QRMS_VERSION', '" . $qrms_sv[1] . "' );", $ana, 'sabit = başlık' );
 	}
 );
 

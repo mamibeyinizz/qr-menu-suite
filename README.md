@@ -61,7 +61,34 @@ hata/zaman aşımında `notTr` gönderilmez); iptal uzlaştırması `callStatus`
 `*.run.app`). Elle kurulum alanları (şube kimliği, servis hesabı, siteKey'ler) **Gelişmiş (elle kurulum)**
 bölümünde, davranışları değişmedi.
 
+## Güncelleme (1.4.0)
+
+1.4.0'dan itibaren eklenti, WordPress'in kendi **Eklentiler / Güncellemeler** ekranından tek tıkla güncellenir
+(`includes/class-qrms-guncelleme.php`, yalnız çekirdek kancaları; dış kütüphane yok). Bu sürümün kendisi bir kez elle yüklenir.
+
+- En çok 12 saatte bir `POST <lisans sunucusu>/v1/update-check` (sunucu adresi lisans ayarındaki `qrms_server_url`);
+  hata/imza sorununda 1 saat sonra yeniden denenir.
+- Cevap Ed25519 imzalıdır (`QRMS_License_Client::PUBLIC_KEY`, mesaj `qrmsu1\n…`); imza, alan adı, sürüm, paket adresi
+  tutarsızsa yok sayılır. Paket `upgrader_pre_download` ile indirilir; boyut ve SHA-256 imzalı değerle uyuşmazsa kurulmaz.
+- Lisans yok/geçersizse teklif yok; Eklentiler listesinde "Güncellemeler için lisans gerekli" yazar.
+- Otomatik arka plan güncellemesi kapalı gelir; WP'nin "Otomatik güncellemeyi etkinleştir" bağlantısı sizin kararınız.
+- Güncelleme bitince önbellek temizlenir ve lisans hemen yeniden doğrulanır (modüller kapanmaz). Sürüme bağlı ayar
+  migrasyon kancası henüz yok; ayar sözleşmesi değişirse ayrıca eklenmeli.
+
+**Telefondan yayın:**
+1. Bilgisayarda/CI'da `bash build/build-zip.sh` → `build/dist/qr-menu-suite-<sürüm>.zip` + `.sha256`
+   (kök klasör `qr-menu-suite/`, `Version:` = `QRMS_VERSION`; uyuşmazsa betik durur).
+2. Zip'i telefona alın → `qrmenuofficial.com/yonetim/` → **Eklenti sürümleri** → zip, sürüm, PHP/WP alanları, notlar → **Yükle (taslak)**.
+3. Karttaki SHA-256'yı `.sha256` dosyasıyla karşılaştırın → **Yayına al**. Siteler 12 saat içinde görür
+   (hemen görmek için WP'de Güncellemeler → "Tekrar kontrol et").
+4. Sorun çıkarsa **Geri çek**; düzeltip daha yüksek sürüm yayınlayın.
+
+Test: `php tests/guncelleme-test.php` (sahte HTTP).
+
 ## Sürüm notları
+
+- **1.4.0** — Faz C2b: WP güncelleme ekranından tek tıkla güncelleme (imzalı update-check, SHA-256/boyut doğrulamalı
+  indirme, 12 sa önbellek / 1 sa geri çekilme, lisanssız teklif yok). `build/build-zip.sh` sürüm/kök denetimi + `.sha256`.
 
 - **1.3.3** — Faz D-WP: `/create-user` işletme kodu uyumu (kodlu e-posta `<ad>+<kod>@qrservis.local`, kodu şubeden
   okuyup `isletmeKodlari` ile doğrulama, e-posta birebir kontrolü, kod içi/eski biçim çakışmada 409, yanıtta

@@ -3104,6 +3104,74 @@ function get_role( $role ) {
 	return new QRMS_Test_WP_Role( $role, $kayit['caps'] );
 }
 
+/**
+ * Site transient taklitleri (tek site: normal transient deposu).
+ *
+ * @param string $name Ad.
+ * @return mixed
+ */
+function get_site_transient( $name ) {
+	return get_transient( $name );
+}
+
+/**
+ * @param string $name       Ad.
+ * @param mixed  $value      Değer.
+ * @param int    $expiration Süre.
+ * @return bool
+ */
+function set_site_transient( $name, $value, $expiration = 0 ) {
+	return set_transient( $name, $value, $expiration );
+}
+
+/**
+ * @param string $name Ad.
+ * @return bool
+ */
+function delete_site_transient( $name ) {
+	return delete_transient( $name );
+}
+
+/**
+ * wpautop taklidi: boş satırla ayrılan bloklar <p>, tek satır sonu <br />.
+ *
+ * @param string $text Metin.
+ * @return string
+ */
+function wpautop( $text ) {
+	$parcalar = preg_split( "/\n\s*\n/", trim( (string) $text ) );
+	$cikti    = '';
+	foreach ( $parcalar as $p ) {
+		if ( '' !== $p ) {
+			$cikti .= '<p>' . str_replace( "\n", "<br />\n", $p ) . "</p>\n";
+		}
+	}
+
+	return $cikti;
+}
+
+/**
+ * download_url taklidi: $GLOBALS['qrms_test']['download'] (dize gövde | WP_Error | callable) geçici dosyaya yazılır.
+ *
+ * @param string $url     Adres.
+ * @param int    $timeout Süre.
+ * @return string|WP_Error
+ */
+function download_url( $url, $timeout = 300 ) {
+	$GLOBALS['qrms_test']['downloads'][] = $url;
+	$d = isset( $GLOBALS['qrms_test']['download'] ) ? $GLOBALS['qrms_test']['download'] : new WP_Error( 'http_404', 'Not Found' );
+	if ( is_callable( $d ) ) {
+		$d = call_user_func( $d, $url );
+	}
+	if ( is_wp_error( $d ) ) {
+		return $d;
+	}
+	$yol = tempnam( sys_get_temp_dir(), 'qrmsdl' );
+	file_put_contents( $yol, (string) $d );
+
+	return $yol;
+}
+
 require_once QRMS_PLUGIN_DIR . 'includes/class-helpers.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-license-client.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-module-loader.php';
@@ -3117,3 +3185,4 @@ require_once QRMS_PLUGIN_DIR . 'includes/class-qrms-login.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-query-monitor.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-qrms-hata-sayfalari.php';
 require_once QRMS_PLUGIN_DIR . 'includes/class-hizli-ayarlar.php';
+require_once QRMS_PLUGIN_DIR . 'includes/class-qrms-guncelleme.php';
