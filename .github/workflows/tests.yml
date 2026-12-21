@@ -1,0 +1,67 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: none
+          coverage: none
+
+      - name: php -l (değişen .php dosyaları)
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            git diff --name-only --diff-filter=ACMR "$BASE" HEAD -- '*.php' > lint.txt
+          else
+            git ls-files '*.php' > lint.txt
+          fi
+          echo "$(wc -l < lint.txt) dosya"
+          fail=0
+          while IFS= read -r f; do
+            [ -f "$f" ] || continue
+            php -l "$f" > /dev/null || fail=1
+          done < lint.txt
+          exit $fail
+
+      - name: test-suite
+        run: php tests/test-suite.php
+      - name: tasima-test
+        run: php tests/tasima-test.php
+      - name: guncelleme-test
+        run: php tests/guncelleme-test.php
+      - name: istek-siniri-test
+        run: php tests/istek-siniri-test.php
+      - name: arama-kelime-test
+        run: php tests/arama-kelime-test.php
+
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: node testleri (DOM'suz, ağsız)
+        run: |
+          node tests/cagri-durum-test.js
+          node tests/ozellik-arama-test.js
+          node tests/servis-paneli-sayac-test.js

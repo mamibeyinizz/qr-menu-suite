@@ -249,7 +249,7 @@ qrms_test(
 	function () {
 		qrms_assert_same( '', RMA_Siparis_Akisi::maske( '' ), 'boş' );
 		$m = RMA_Siparis_Akisi::maske( 'a1b2c3d4e5f6' );
-		qrms_assert_true( str_ends_with( $m, 'e5f6' ) && false === strpos( $m, 'a1b2' ), 'maske' );
+		qrms_assert_true( 'e5f6' === substr( $m, -4 ) && false === strpos( $m, 'a1b2' ), 'maske' );
 	}
 );
 

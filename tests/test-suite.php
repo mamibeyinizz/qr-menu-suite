@@ -80,6 +80,7 @@ require_once __DIR__ . '/test-servis-hesapsiz-mod.php';
 require_once __DIR__ . '/test-siparis-servis-hesapsiz.php';
 // Faz D-WP: /create-user işletme kodu (rest-create-user.php test-servis-hesapsiz-mod.php'den yüklenir).
 require_once __DIR__ . '/test-create-user-isletme-kodu.php';
+require_once __DIR__ . '/test-saklama.php';
 
 if ( empty( $GLOBALS['qrms_failures'] ) ) {
 	echo "\033[32mTüm testler geçti\033[0m (" . $GLOBALS['qrms_assertions'] . " doğrulama)\n\n";
