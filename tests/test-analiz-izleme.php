@@ -62,6 +62,43 @@ qrms_test(
 	}
 );
 
+qrms_test(
+	'arama motoru botları sayılmaz, telefonlar sayılır',
+	function () {
+		$_POST['security'] = wp_create_nonce( QRMS_Analitik::NONCE_TAKIP );
+		$beklenen = array(
+			'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' => false,
+			'Mozilla/5.0 (compatible; bingbot/2.0)' => false,
+			'Mozilla/5.0 (Linux; Android 11; moto g) Chrome-Lighthouse' => false,
+			'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1' => true,
+			'Mozilla/5.0 (Linux; Android 9; CUBOT X19) Chrome/120 Mobile Safari/537.36' => true,
+			'' => true,
+		);
+
+		foreach ( $beklenen as $ua => $sayilir ) {
+			$_SERVER['HTTP_USER_AGENT'] = $ua;
+			qrms_assert_same( $sayilir, QRMS_Analitik::izleme_gecerli_mi(), '' === $ua ? '(boş)' : $ua );
+		}
+		unset( $_SERVER['HTTP_USER_AGENT'] );
+	}
+);
+
+qrms_test(
+	'aynı ağdaki farklı telefonlar ayrı ziyaretçi, aynı telefon tek ziyaretçidir',
+	function () {
+		$ozet = new ReflectionMethod( 'QRMS_Analitik', 'ip_hash' );
+		$ozet->setAccessible( true );
+		$_SERVER['REMOTE_ADDR']     = '10.0.0.5';
+		$_SERVER['HTTP_USER_AGENT'] = 'iPhone';
+		$a = $ozet->invoke( null );
+		qrms_assert_same( $a, $ozet->invoke( null ), 'aynı cihaz' );
+		$_SERVER['HTTP_USER_AGENT'] = 'Android';
+		qrms_assert_true( $a !== $ozet->invoke( null ), 'farklı cihaz' );
+		qrms_assert_same( 32, strlen( $a ), 'sütun uzunluğu' );
+		unset( $_SERVER['HTTP_USER_AGENT'] );
+	}
+);
+
 echo "\nQR Analiz saklama politikası\n";
 
 qrms_test(

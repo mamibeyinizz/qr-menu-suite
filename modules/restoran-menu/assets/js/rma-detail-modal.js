@@ -111,10 +111,10 @@
         });
     }
 
-    function analitikDetay(id) {
+    function analitikDetay(id, onbellekten) {
         var an = global.qrmsAnalitikOnyuz;
         if (!an || typeof an.yaz !== 'function' || !id) return;
-        an.yaz('item_detail_open', { item_id: String(id) });
+        an.yaz('item_detail_open', { item_id: String(id), tik: onbellekten ? 1 : 0 });
     }
 
     function open(id) {
@@ -127,7 +127,7 @@
 
         if (cache[id]) {
             render(cache[id]);
-            analitikDetay(id);
+            analitikDetay(id, true);
         } else {
             render('<div class="qrms-detail-loading" aria-hidden="true"></div>');
             fetchDetails(id);

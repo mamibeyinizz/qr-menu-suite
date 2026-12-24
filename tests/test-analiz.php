@@ -1840,7 +1840,8 @@ qrms_test(
 		$js       = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-analiz/assets/js/analitik-urunler.js' );
 
 		qrms_assert_contains( "yaz('item_detail_open'", $frontend, 'ana menü modalı' );
-		qrms_assert_contains( 'rmaAnalitikDetay(id)', $frontend, 'gösterimde yazılır' );
+		qrms_assert_contains( 'rmaAnalitikDetay(id, onbellekten)', $frontend, 'gösterimde yazılır, önbellekten açılış bildirilir' );
+		qrms_assert_contains( 'analitikDetay(id, true)', $modal, 'vitrin modalında önbellekten açılış tıklama sayılır' );
 		qrms_assert_contains( "yaz('item_detail_open'", $modal, 'vitrin/slider modalı' );
 		qrms_assert_false( false !== strpos( $urun, 'bilinçli olarak YOKTUR' ), 'Faz 3 yorumu kalktı' );
 		qrms_assert_contains( 'qrms-an-detay-cards', $urun, 'ürünler bölümü' );

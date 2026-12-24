@@ -473,7 +473,7 @@ function qrms_module_qr_analiz_urunler_assets() {
 				'cardDetailRate'  => __( 'Açılma oranı', 'qrms' ),
 				'events'          => __( 'olay', 'qrms' ),
 				'clickHint'       => __( 'Misafirin ürüne dokunma sayısı', 'qrms' ),
-				'detailRateHint'  => __( 'Dokunulan ürünlerin ne kadarında detay açıldı. Kısa süreli olarak %100\'ü geçebilir.', 'qrms' ),
+				'detailRateHint'  => __( 'Dokunulan ürünlerin ne kadarında detay açıldı.', 'qrms' ),
 				'justStartedTitle' => __( 'Toplanmaya yeni başlandı', 'qrms' ),
 				'justStartedDetail' => __( 'Detay modalı açılışları toplanmaya yeni başladı. Bu bir hata değil; misafirler ürün kartına dokundukça oran burada görünecek.', 'qrms' ),
 				'filterName'      => __( 'Filtre', 'qrms' ),

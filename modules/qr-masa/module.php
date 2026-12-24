@@ -45,7 +45,28 @@ function qrms_module_qr_masa_init() {
 		QRMS_Admin::register_module_page( 'qr-masa', 'qmo_masalar_sayfasi' );
 
 		add_action( 'admin_enqueue_scripts', 'qrms_module_qr_masa_admin_assets' );
+		add_action( 'admin_init', 'qrms_module_qr_masa_tablo_hazirla' );
 	}
+}
+
+/**
+ * Masa tablosunu ilk yönetim isteğinde kurar.
+ *
+ * Tablo yalnızca "QR Masa" ekranı açılınca kuruluyordu; yeni kurulumda
+ * Genel Bakış ve yorum raporları olmayan tabloyu sorgulayıp hata yazıyordu.
+ *
+ * @return void
+ */
+function qrms_module_qr_masa_tablo_hazirla() {
+	if ( '1' === get_option( 'qrms_masa_tablo_surum' ) ) {
+		return;
+	}
+
+	if ( ! QMO_Masalar::tablo_var_mi() ) {
+		QMO_Masalar::tablo_kur();
+	}
+
+	update_option( 'qrms_masa_tablo_surum', '1' );
 }
 
 /**

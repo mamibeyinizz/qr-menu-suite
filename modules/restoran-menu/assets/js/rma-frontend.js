@@ -1228,10 +1228,12 @@ function rmaPrepImage(idx) {
     img.addEventListener('error', done, { once: true });
 }
 
-function rmaAnalitikDetay(id) {
+// onbellekten=true: detay önceden yüklendiği için sunucuya detay isteği gitmedi,
+// yani tıklama orada sayılmadı. tik=1 ile aynı istekte sayılması istenir.
+function rmaAnalitikDetay(id, onbellekten) {
     var an = window.qrmsAnalitikOnyuz;
     if (!an || typeof an.yaz !== 'function' || !id) return;
-    an.yaz('item_detail_open', { item_id: String(id) });
+    an.yaz('item_detail_open', { item_id: String(id), tik: onbellekten ? 1 : 0 });
 }
 
 // Açık kartın komşularını (önceki + sonraki) sessizce önceden yükle —
@@ -1249,6 +1251,7 @@ function rmaPrefetch(idx) {
 function rmaShow(idx) {
     var id = rmaIds[idx];
     if (id == null) return;
+    var onbellekten = !!rmaCache[id];
     rmaFetch(id, false, function (html) {
         if (html == null) return;
         var inner = qs('.rma-modal-inner', modal);
@@ -1257,7 +1260,7 @@ function rmaShow(idx) {
         rmaIdx = idx;
         rmaPrepImage(idx);
         rmaPrefetch(idx);
-        rmaAnalitikDetay(id);
+        rmaAnalitikDetay(id, onbellekten);
     });
 }
 
@@ -1283,6 +1286,7 @@ function rmaSwipe(step) {
 
     rmaBusy = true;
     var id = rmaIds[ni];
+    var onbellekten = !!rmaCache[id];
 
     // 1) mevcut kartı kayma yönünde savur + solup git
     modalBox.style.transition = 'transform .20s ' + RMA_EASE_OUT + ', opacity .20s ease-out';
@@ -1299,7 +1303,7 @@ function rmaSwipe(step) {
             if (inner) inner.innerHTML = html;
             modalBox.scrollTop = 0;
             rmaPrepImage(ni);
-            rmaAnalitikDetay(id);
+            rmaAnalitikDetay(id, onbellekten);
         }
         // 2) yeni kartı karşı tarafa ışınla (animasyonsuz)
         modalBox.style.transition = 'none';

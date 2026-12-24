@@ -484,7 +484,7 @@ if ( ! function_exists( 'qrms_module_qr_ceviri_admin_menu' ) ) {
 			QRMS_Admin::register_module_subpage( 'qr-ceviri', QRMS_CEVIRI_KLASIK_SAYFA, 'qrmenu_trans_page' )
 		);
 
-		add_submenu_page(
+		$kanca = add_submenu_page(
 			'',
 			'QR Çeviri',
 			'QR Çeviri',
@@ -492,6 +492,11 @@ if ( ! function_exists( 'qrms_module_qr_ceviri_admin_menu' ) ) {
 			QRMS_CEVIRI_ESKI_SAYFA,
 			'qrms_module_qr_ceviri_eski_adresi_yonlendir'
 		);
+
+		// Yönetim başlığı basılmadan yönlendir (aksi hâlde ekran boş kalır).
+		if ( $kanca ) {
+			add_action( 'load-' . $kanca, 'qrms_module_qr_ceviri_eski_adresi_yonlendir' );
+		}
 	}
 }
 

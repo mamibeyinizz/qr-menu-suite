@@ -688,6 +688,12 @@ trait RMA_Helpers_Trait {
         if ( '' === $deger ) {
             return '';
         }
+        // Türkçe Excel/CSV yazımı: "385,50", "1.250,50", "1.250", "385 TL", "₺385".
+        // Noktalı biçime çevrilir; aksi hâlde virgüllü fiyatlı ürün içe aktarımda düşüyordu.
+        $deger = trim( (string) preg_replace( '/^(?:₺|TL)\s*|\s*(?:₺|TL)$/iu', '', $deger ) );
+        if ( preg_match( '/^(?:\d+|\d{1,3}(?:\.\d{3})+),\d{1,2}$/', $deger ) || preg_match( '/^[1-9]\d{0,2}(?:\.\d{3})+$/', $deger ) ) {
+            $deger = str_replace( [ '.', ',' ], [ '', '.' ], $deger );
+        }
         // Negatif olmayan tam sayı veya en fazla 2 ondalıklı sayı: "0", "245", "245.5", "245.50".
         if ( ! preg_match( '/^\d+(\.\d{1,2})?$/', $deger ) ) {
             return null;

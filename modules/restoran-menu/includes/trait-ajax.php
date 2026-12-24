@@ -735,9 +735,9 @@ trait RMA_Ajax_Trait {
      *
      * PERF: Üretilen HTML, `the_content` filtre zincirini (kısa kod, oEmbed,
      * tema filtreleri) çalıştırdığı için pahalıdır. Sonuç ürün + dil bazında
-     * önbelleklenir. Görüntülenme sayacı önbellekten bağımsız işler ve
-     * yalnızca gerçek açılışlarda artar — komşu kartların sessiz ön yüklemesi
-     * (prefetch) artık sayacı şişirmez ve gereksiz yazma sorgusu üretmez.
+     * önbelleklenir. Tıklama sayımı QR Analiz modülündedir; eski rma_views
+     * sayacı hiçbir ekranda okunmadığı hâlde her açılışta 3 yazma sorgusu
+     * üretiyordu, kaldırıldı.
      */
     public function ajax_get_product_details() {
         @ini_set( 'display_errors', '0' );
@@ -763,23 +763,6 @@ trait RMA_Ajax_Trait {
         if ( ! $this->urun_menude_gorunur( $id ) ) {
             wp_send_json_error();
             die();
-        }
-
-        $is_prefetch = ! empty( $_POST['prefetch'] );
-        if ( ! $is_prefetch ) {
-            // GÜVENLİK: uç kimliksizdir (nonce yumuşak kontrol edilir); sayaç
-            // öncesinde hiçbir sınır yoktu, scriptle tekrarlanan istek her
-            // seferinde ayrı bir postmeta UPDATE'i üretiyordu. IP+ürün başına
-            // dakikada bir yazımla sınırlamak gerçek ziyaretçiyi etkilemez
-            // (aynı ürünü dakikada bir kereden fazla "açmaz") ama script'li
-            // tekrarların DB'ye yazma yükünü keser.
-            $ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-            $kilit  = 'rma_view_' . $id . '_' . md5( $ip );
-
-            if ( false === get_transient( $kilit ) ) {
-                set_transient( $kilit, 1, MINUTE_IN_SECONDS );
-                update_post_meta( $id, 'rma_views', (int) get_post_meta( $id, 'rma_views', true ) + 1 );
-            }
         }
 
         $cache_key = $this->cache_key( 'item', [ 'id' => $id ] );

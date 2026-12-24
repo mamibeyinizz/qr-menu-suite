@@ -29,10 +29,9 @@
  * ekran tek seferde her şeyi çekmeye çalışmaz.
  *
  * "Detay modalı açılma oranı" item_detail_open ile product_click'i
- * karşılaştırır. Modal açılışı ön yüz beacon'ından yazılır (önbellekten
- * açılışlar dahil); product_click hâlâ AJAX detay isteğine bağlıdır ve
- * prefetch sayılmaz. Önbellekten açılış tıklamayı atladığı için oran %100'ü
- * geçebilir; payda sıfırken oran 0'dır.
+ * karşılaştırır. Modal açılışı ön yüz beacon'ından yazılır; product_click
+ * AJAX detay isteğinde, önceden yüklenmiş açılışta ise beacon ile yazılır
+ * (tik=1). Sessiz ön yükleme sayılmaz; payda sıfırken oran 0'dır.
  *
  * @package QR_Menu_Suite
  */
@@ -235,8 +234,8 @@ if ( ! function_exists( 'qrms_analitik_urun_detay_hesapla' ) ) {
 	/**
 	 * Detay modalı açılışı / ürün tıklaması — saf fonksiyon.
 	 *
-	 * Payda (product_click) sıfırken oran 0'dır. Önbellekten açılan
-	 * modallar tıklama yazmadığı için oran %100'ü geçebilir.
+	 * Payda (product_click) sıfırken oran 0'dır. 1.4.0 ve öncesinin kayıtlarında
+	 * önbellekten açılışlar tıklama yazmıyordu; o dönem oran %100'ü geçebilir.
 	 *
 	 * @param array $sayaclar QRMS_Analitik::olay_sayaclari() satırları.
 	 * @return array{click:int,open:int,oran:int,bos:bool}
@@ -610,7 +609,7 @@ if ( ! function_exists( 'qrms_analitik_sayfa_urunler' ) ) {
 					</h2>
 				</div>
 				<p class="qrms-an-panel-note">
-					<?php esc_html_e( 'Modalın gerçekten gösterildiği an sayılır (önbellekten açılışlar dahil). Ürün tıklaması hâlâ AJAX isteğine bağlıdır ve sessiz ön yükleme sayılmaz; bu yüzden oran %100\'ü geçebilir. Tıklama sıfırken oran 0\'dır.', 'qrms' ); ?>
+					<?php esc_html_e( 'Ürün detayının ekranda gerçekten göründüğü an sayılır. Menünün arka planda sessizce hazırladığı komşu ürünler sayılmaz.', 'qrms' ); ?>
 				</p>
 				<div id="qrms-an-detay-bos" hidden></div>
 				<div class="qrms-an-cards" id="qrms-an-detay-cards" aria-live="polite">

@@ -1299,11 +1299,11 @@ class QRMS_Analitik {
 	}
 
 	/**
-	 * Ziyaretçi IP'sinin tuzlanmış kısa hash'i.
+	 * Ziyaretçinin (IP + tarayıcı) tuzlanmış kısa hash'i.
 	 *
-	 * Ham IP hiçbir zaman saklanmaz. Hash biçimi eski eklentiyle birebir aynı
-	 * tutuldu; böylece geçiş öncesi ve sonrası kayıtlar aynı ziyaretçi için
-	 * aynı değeri üretir ve "tekil ziyaretçi" sayıları bölünmez.
+	 * Ham IP ve tarayıcı kimliği hiçbir zaman saklanmaz. Tarayıcı kimliği
+	 * eklenmeden restoranın Wi-Fi'ındaki bütün telefonlar TEK ziyaretçi
+	 * sayılıyor, hunideki ve sepetteki oturumlar da birbirine karışıyordu.
 	 *
 	 * @return string
 	 */
@@ -1318,9 +1318,10 @@ class QRMS_Analitik {
 		}
 
 		$ip   = trim( explode( ',', $ham )[0] );
+		$ua   = isset( $_SERVER['HTTP_USER_AGENT'] ) ? substr( (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ), 0, 300 ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- yalnızca özeti alınır.
 		$tuz  = defined( 'AUTH_SALT' ) ? AUTH_SALT : 'qrms_analitik';
 
-		return substr( hash( 'sha256', $ip . $tuz ), 0, 32 );
+		return substr( hash( 'sha256', $ip . '|' . $ua . '|' . $tuz ), 0, 32 );
 	}
 
 	/**
@@ -1616,7 +1617,22 @@ class QRMS_Analitik {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$nonce = isset( $_POST['security'] ) ? sanitize_text_field( wp_unslash( $_POST['security'] ) ) : '';
 
-		return '' !== $nonce && (bool) wp_verify_nonce( $nonce, self::NONCE_TAKIP );
+		return '' !== $nonce && ! self::bot_mu() && (bool) wp_verify_nonce( $nonce, self::NONCE_TAKIP );
+	}
+
+	/**
+	 * İstek bir arama motoru / izleme botundan mı geliyor?
+	 *
+	 * Googlebot, Lighthouse gibi botlar JavaScript çalıştırdığı için menü
+	 * uçlarına uğrar ve "menü görüntüleme" olarak sayılırdı. "Cubot" bir telefon
+	 * markasıdır, dışarıda bırakılır. Boş UA bot sayılmaz.
+	 *
+	 * @return bool
+	 */
+	public static function bot_mu() {
+		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- yalnızca desenle karşılaştırılır.
+
+		return 1 === preg_match( '/(?<!cu)bot\b|crawl|spider|slurp|mediapartners|facebookexternalhit|lighthouse|pagespeed|headlesschrome|uptime|monitor|inspectiontool/i', $ua );
 	}
 
 	/**
@@ -1922,7 +1938,7 @@ class QRMS_Analitik {
 	public static function ajax_onyuz() {
 		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
-		if ( '' === $nonce || ! wp_verify_nonce( $nonce, self::NONCE_ONYUZ ) ) {
+		if ( '' === $nonce || self::bot_mu() || ! wp_verify_nonce( $nonce, self::NONCE_ONYUZ ) ) {
 			wp_send_json_success();
 		}
 
@@ -1987,6 +2003,13 @@ class QRMS_Analitik {
 		}
 
 		self::kaydet( $satir );
+
+		// Ön yüklenmiş (önbellekteki) detay açılışı sunucuya detay isteği
+		// göndermez; izle_urun_tiklama() çalışmadığı için tıklama burada yazılır.
+		if ( 'item_detail_open' === $tip && ! empty( $_POST['tik'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			self::kaydet( array_merge( $satir, array( 'event_type' => 'product_click' ) ) );
+		}
+
 		wp_send_json_success();
 	}
 

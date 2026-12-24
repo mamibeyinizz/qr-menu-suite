@@ -824,15 +824,13 @@ qrms_test(
 );
 
 qrms_test(
-	'GÜVENLİK: rma_views kimliksiz uçta IP+ürün başına hız sınırlı',
+	'PERFORMANS: kimliksiz ürün detayı ucu veritabanına yazmaz',
 	function () {
 		$kaynak = file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/trait-ajax.php' );
+		$uc     = substr( $kaynak, strpos( $kaynak, 'function ajax_get_product_details' ), 2500 );
 
-		// Uç kimliksizdir (soft nonce); sayaç öncesinde hiçbir sınır yoktu,
-		// scriptle tekrarlanan istek her seferinde ayrı bir postmeta UPDATE'i
-		// üretiyordu.
-		qrms_assert_contains( "'rma_view_' . \$id . '_' . md5( \$ip )", $kaynak, 'IP+ürün başına kilit anahtarı' );
-		qrms_assert_contains( 'set_transient( $kilit, 1, MINUTE_IN_SECONDS )', $kaynak, 'dakikalık pencere' );
+		// rma_views hiçbir ekranda okunmuyordu; her açılışta 3 yazma üretiyordu.
+		qrms_assert_false( strpos( $uc, 'update_post_meta' ), 'postmeta yazılmaz' );
 	}
 );
 
@@ -1257,6 +1255,11 @@ qrms_test(
 		qrms_assert_same( '0', $h->sanitize_price_value( '0' ), 'sıfır kabul edilir (ücretsiz/dahil ürün)' );
 		qrms_assert_same( '', $h->sanitize_price_value( '' ), 'boş = fiyat belirtilmemiş, geçerli kalır' );
 		qrms_assert_same( '', $h->sanitize_price_value( '   ' ), 'yalnız boşluk da boşa eşit' );
+		qrms_assert_same( '385.50', $h->sanitize_price_value( '385,50' ), 'Türkçe virgüllü ondalık' );
+		qrms_assert_same( '1250.50', $h->sanitize_price_value( '1.250,50' ), 'binlik nokta + virgül' );
+		qrms_assert_same( '1250', $h->sanitize_price_value( '1.250' ), 'binlik nokta' );
+		qrms_assert_same( '385', $h->sanitize_price_value( '385 TL' ), 'para birimi soneki' );
+		qrms_assert_same( '385.5', $h->sanitize_price_value( '₺385,5' ), 'para birimi öneki' );
 	}
 );
 
@@ -1274,7 +1277,8 @@ qrms_test(
 	function () {
 		$h = new RMA_Test_Ayar_Harness();
 		qrms_assert_same( null, $h->sanitize_price_value( 'abc yüz lira' ), 'düz metin' );
-		qrms_assert_same( null, $h->sanitize_price_value( '245,50' ), 'virgüllü — beklenen biçim nokta' );
+		qrms_assert_same( null, $h->sanitize_price_value( '245,505' ), 'üç ondalıklı virgül belirsiz' );
+		qrms_assert_same( null, $h->sanitize_price_value( '12.34,50' ), 'bozuk binlik ayırma' );
 		qrms_assert_same( null, $h->sanitize_price_value( '1e3' ), 'bilimsel gösterim kabul edilmez' );
 		qrms_assert_same( null, $h->sanitize_price_value( '245.5.5' ), 'birden fazla nokta' );
 		qrms_assert_same( null, $h->sanitize_price_value( '<script>alert(1)</script>' ), 'HTML/JS payload' );
@@ -1815,7 +1819,7 @@ qrms_test(
 			'uc_ondalik'     => array( 'pid' => 612, 'eski' => '60.00', 'gecersiz' => '999999.999' ),
 			'negatif'        => array( 'pid' => 613, 'eski' => '75.00', 'gecersiz' => '-321' ),
 			'metin'          => array( 'pid' => 614, 'eski' => '80.00', 'gecersiz' => 'abc' ),
-			'virgullu'       => array( 'pid' => 615, 'eski' => '85.00', 'gecersiz' => '12,50' ),
+			'virgullu'       => array( 'pid' => 615, 'eski' => '85.00', 'gecersiz' => '12,505' ),
 			'html'           => array( 'pid' => 616, 'eski' => '90.00', 'gecersiz' => '<b>90</b>' ),
 			'js'             => array( 'pid' => 617, 'eski' => '95.00', 'gecersiz' => '<script>alert(1)</script>' ),
 		);

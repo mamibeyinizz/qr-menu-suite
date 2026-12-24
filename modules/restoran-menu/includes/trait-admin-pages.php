@@ -241,7 +241,7 @@ trait RMA_Admin_Pages_Trait {
         // (admin_page_<slug>) hook'unu üretir ama '' PHP 8.1+ üzerinde
         // plugin_basename() içindeki null deprecation uyarısını doğurmaz.
         foreach ( array_keys( $this->get_legacy_page_map() ) as $slug ) {
-            add_submenu_page(
+            $kanca = add_submenu_page(
                 '',
                 'QR Menü',
                 'QR Menü',
@@ -249,6 +249,11 @@ trait RMA_Admin_Pages_Trait {
                 $slug,
                 [ $this, 'redirect_legacy_page' ]
             );
+            // Yönlendirme çıktıdan ÖNCE yapılmalı: sayfa geri çağrısı çalıştığında
+            // yönetim başlığı basılmış olur, başlık gönderilemez ve ekran boş kalır.
+            if ( $kanca ) {
+                add_action( 'load-' . $kanca, [ $this, 'redirect_legacy_page' ] );
+            }
         }
     }
 

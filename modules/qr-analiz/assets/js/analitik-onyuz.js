@@ -42,6 +42,10 @@
 			govde.append( 'item_id', String( extra.item_id ) );
 		}
 
+		if ( extra.tik ) {
+			govde.append( 'tik', '1' );
+		}
+
 		try {
 			global.fetch( CFG.ajaxUrl, {
 				method: 'POST',

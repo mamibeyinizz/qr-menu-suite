@@ -405,7 +405,7 @@
 				ikon: 'dashicons-chart-line',
 				etiket: metin( 'cardDetailRate', 'Açılma oranı' ),
 				deger: '%' + ORTAK.sayi( detay.oran ),
-				alt: metin( 'detailRateHint', 'Açılış / tıklama. Önbellek yüzünden %100\'ü geçebilir.' )
+				alt: metin( 'detailRateHint', 'Açılış / tıklama.' )
 			}
 		];
 
