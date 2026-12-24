@@ -126,7 +126,7 @@ if unzip -Z1 "$ZIP_PATH" | grep -qv "^$SLUG/"; then
     echo "Error: zip contains entries outside '$SLUG/'." >&2
     exit 1
 fi
-ZIP_VERSION="$(unzip -p "$ZIP_PATH" "$SLUG/$MAIN_FILE" | head -c 8192 | grep -m1 -oP '^[ \t/*#@]*Version:\s*\K[^\s*]+')"
+ZIP_VERSION="$({ unzip -p "$ZIP_PATH" "$SLUG/$MAIN_FILE" 2>/dev/null || true; } | head -c 8192 | grep -m1 -oP '^[ \t/*#@]*Version:\s*\K[^\s*]+')"
 if [[ "$ZIP_VERSION" != "$VERSION" ]]; then
     echo "Error: Version header inside zip ('$ZIP_VERSION') != '$VERSION'." >&2
     exit 1
