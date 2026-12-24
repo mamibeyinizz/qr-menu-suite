@@ -113,13 +113,30 @@ function qrm_pro_spam_guard_basic() {
     return qrm_pro_rate_limit_guard();
 }
 
+/**
+ * Matematik sorusu sorulsun mu?
+ *
+ * Yorum formu yalnız imzalı masa oturumuyla açılır; o müşteriye ayrıca toplama
+ * sordurmak gönderimi yarıda bıraktırıyordu. İletişim formu herkese açıktır,
+ * orada soru durur.
+ *
+ * @param string $form_source 'review' | 'contact'.
+ * @return bool
+ */
+function qrm_pro_captcha_gerekli($form_source = 'review') {
+    if ($form_source === 'contact') {
+        return true;
+    }
+    return !(function_exists('qmo_oturum') && qmo_oturum());
+}
+
 // Birleşik spam kontrolü (yorum/iletişim formu): zaman tuzağı + matematik captcha + akış koruması.
 // Sorun yoksa true, varsa hata mesajı (string) döner.
 function qrm_pro_spam_guard() {
     if (!qrm_pro_check_ts_token(isset($_POST['qrm_ts']) ? $_POST['qrm_ts'] : '')) {
         return qrm_ceviri_review(__('Form çok hızlı gönderildi, lütfen birkaç saniye bekleyip tekrar deneyin.', 'qrms'));
     }
-    if (!qrm_pro_check_captcha(
+    if (qrm_pro_captcha_gerekli(isset($_POST['qrm_form_source']) ? sanitize_key(wp_unslash($_POST['qrm_form_source'])) : 'review') && !qrm_pro_check_captcha(
         isset($_POST['qrm_captcha']) ? $_POST['qrm_captcha'] : '',
         isset($_POST['qrm_captcha_hash']) ? $_POST['qrm_captcha_hash'] : ''
     )) {
@@ -155,9 +172,27 @@ function qrm_pro_cooldown_exempt() {
     return function_exists('current_user_can') && current_user_can('edit_posts');
 }
 
+/**
+ * Ziyaretçi anahtarı: masa oturumu varsa o telefon + o oturum, yoksa IP.
+ *
+ * Restoranda bütün masalar aynı Wi-Fi'den, yani aynı IP'den çıkar: yalnız IP'ye
+ * bakmak bir masanın yorumundan sonra diğer masaları da bekletiyordu.
+ *
+ * @return string
+ */
+function qrm_pro_ziyaretci_anahtari() {
+    $oturum = function_exists('qmo_oturum') ? qmo_oturum() : false;
+    if (is_array($oturum) && !empty($oturum['masa'])) {
+        $ua     = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
+        $issued = isset($oturum['issued']) ? (string) $oturum['issued'] : '';
+        return 'ot_' . md5(implode('|', [qrm_pro_client_ip(), $ua, $oturum['masa'], $issued]));
+    }
+    return 'ip_' . md5(qrm_pro_client_ip());
+}
+
 /** Verilen kimlik bilgilerinden transient anahtarları üretir. */
 function qrm_pro_cooldown_keys($identifiers = []) {
-    $keys = ['qrm_cd_ip_' . md5(qrm_pro_client_ip())];
+    $keys = ['qrm_cd_' . qrm_pro_ziyaretci_anahtari()];
 
     if (!empty($identifiers['email'])) {
         $email = strtolower(trim((string) $identifiers['email']));

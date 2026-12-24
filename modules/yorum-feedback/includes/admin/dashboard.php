@@ -751,10 +751,7 @@ function qrm_pro_admin_dashboard() {
                             <span><?php echo esc_html(date_i18n('d.m.Y H:i', strtotime($r->created_at))); ?></span>
                             <?php if ($r->table_no): ?>
                                 <span class="qrm-rv-meta-sep" aria-hidden="true">·</span>
-                                <span><?php
-                                    /* translators: %s: masa numarası. */
-                                    printf(esc_html__('Masa %s', 'qrms'), esc_html($r->table_no));
-                                ?></span>
+                                <span><?php echo esc_html(qrm_pro_masa_metni($r->table_no)); ?></span>
                             <?php endif; ?>
                         </div>
                         <?php if (trim((string) $r->comment) !== ''): ?>

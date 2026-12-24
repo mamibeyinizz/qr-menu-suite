@@ -283,6 +283,35 @@ function qrm_pro_admin_settings() {
                     </table>
                 </div>
 
+                <div class="qrm-card">
+                    <h3><?php esc_html_e('Düşük puan uyarısı', 'qrms'); ?></h3>
+                    <p class="description"><?php esc_html_e('Düşük puan geldiği anda masa numarası ve yorumla birlikte e-posta alırsınız; müşteri masadan kalkmadan ilgilenebilirsiniz.', 'qrms'); ?></p>
+                    <table class="form-table">
+                        <tr>
+                            <th><?php esc_html_e('Durum', 'qrms'); ?></th>
+                            <td><label><input type="checkbox" name="qrm_low_alert_enabled" value="1" <?php checked(!empty($settings['qrm_low_alert_enabled']), true); ?>> <?php esc_html_e('Düşük puanda e-posta gönder', 'qrms'); ?></label></td>
+                        </tr>
+                        <tr>
+                            <th><label for="qrm_low_alert_threshold"><?php esc_html_e('Uyarı eşiği', 'qrms'); ?></label></th>
+                            <td>
+                                <select id="qrm_low_alert_threshold" name="qrm_low_alert_threshold">
+                                    <?php foreach (['2', '2.5', '3', '3.5'] as $qrm_esik): ?>
+                                        <option value="<?php echo esc_attr($qrm_esik); ?>" <?php selected((float) $settings['qrm_low_alert_threshold'], (float) $qrm_esik); ?>><?php echo esc_html(sprintf(__('Ortalama %s ve altı', 'qrms'), str_replace('.', ',', $qrm_esik))); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><label for="qrm_low_alert_email"><?php esc_html_e('Alıcı e-posta', 'qrms'); ?></label></th>
+                            <td>
+                                <input type="email" id="qrm_low_alert_email" name="qrm_low_alert_email" class="regular-text"
+                                       value="<?php echo esc_attr($settings['qrm_low_alert_email']); ?>" placeholder="<?php echo esc_attr(get_option('admin_email')); ?>">
+                                <p class="description"><?php esc_html_e('Boş bırakırsanız site yöneticisinin adresine gider.', 'qrms'); ?></p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
             <div class="qrm-card">
                 <h3><?php esc_html_e('KVKK / Pazarlama İzni', 'qrms'); ?></h3>
                 <p class="description">
@@ -504,6 +533,14 @@ function qrm_pro_admin_save_settings() {
             ? floatval(wp_unslash($_POST['qrm_trend_drop_threshold']))
             : 0.5,
     ]);
+
+    $settings['qrm_low_alert_enabled'] = isset($_POST['qrm_low_alert_enabled']) ? 1 : 0;
+    if (isset($_POST['qrm_low_alert_threshold'])) {
+        $settings['qrm_low_alert_threshold'] = max(1, min(4, floatval(wp_unslash($_POST['qrm_low_alert_threshold']))));
+    }
+    if (isset($_POST['qrm_low_alert_email'])) {
+        $settings['qrm_low_alert_email'] = sanitize_email(wp_unslash($_POST['qrm_low_alert_email']));
+    }
 
     if (array_key_exists('qrm_consent_text', $_POST)) {
         $settings['qrm_consent_text'] = sanitize_text_field(wp_unslash($_POST['qrm_consent_text']));

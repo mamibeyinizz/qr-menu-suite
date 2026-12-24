@@ -310,11 +310,11 @@ qrms_test(
 		// bir numaralandırma orakülüdür; hız sınırı olmadan saniyeler içinde
 		// binlerce slug denenip gerçek masa listesi çıkarılabilir.
 		qrms_assert_contains( "qmo_sayac_arttir( 'qmo_masa_deneme_' . qmo_ip_hash(), MINUTE_IN_SECONDS )", $kaynak, 'IP başına dakikalık sayaç' );
-		qrms_assert_contains( '$deneme > 20', $kaynak, 'eşik aşıldığında kilitlenir' );
+		qrms_assert_contains( '$deneme > qmo_masa_deneme_limiti()', $kaynak, 'eşik aşıldığında kilitlenir' );
 
 		// Sınır, gerçek geçerlilik kontrolünden ÖNCE uygulanmalı — aksi hâlde
 		// saldırgan yine "geçerli mi değil mi" farkını görebilir.
-		$sinir_pos = strpos( $kaynak, '$deneme > 20' );
+		$sinir_pos = strpos( $kaynak, '$deneme > qmo_masa_deneme_limiti()' );
 		$kontrol_pos = strpos( $kaynak, 'qmo_masa_gecerli_mi( $gelen_masa )' );
 		qrms_assert_true( false !== $sinir_pos && false !== $kontrol_pos && $sinir_pos < $kontrol_pos, 'hız sınırı geçerlilik kontrolünden önce çalışır' );
 	}

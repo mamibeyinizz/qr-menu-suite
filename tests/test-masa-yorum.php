@@ -390,6 +390,7 @@ qrms_test(
 
 require_once QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/rewards/db.php';
 require_once QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/rewards/functions.php';
+require_once QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/rewards/popup-render.php';
 
 echo "\nÖdül kodu talep doğrulaması\n";
 
@@ -565,6 +566,7 @@ require_once QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/security.php';
 // onay metnini qrm_pro_consent_from_request() (consent.php) ile çözer.
 require_once QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/masa.php';
 require_once QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/consent.php';
+require_once QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/dusuk-puan-uyarisi.php';
 require_once QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/ajax/submit-review.php';
 
 // Bu bölümün taklidi yalnızca insert() karşılar; sonraki bölümlere sızmaması
@@ -841,6 +843,28 @@ qrms_test(
 );
 
 qrms_test(
+	'aynı Wi-Fi (tek IP) — bir masanın yorumu diğer masayı bekletmez; form masayı ve toplamayı sormaz',
+	function () {
+		$eski = $_COOKIE;
+
+		$_COOKIE[ QMO_Oturum::COOKIE ] = QMO_Oturum::token_uret( 'masa-1' );
+		$bir                           = qrm_pro_cooldown_keys();
+		qrms_assert_same( '1', qrm_pro_oturum_masa_etiketi(), 'masa etiketi oturumdan' );
+		qrms_assert_same( '1', qrm_pro_resolve_masa_for_submission( '7' )['table_no'], 'yazılan numara değil oturum geçerli' );
+		qrms_assert_false( qrm_pro_captcha_gerekli( 'review' ), 'masa oturumunda toplama sorulmaz' );
+		qrms_assert_true( qrm_pro_captcha_gerekli( 'contact' ), 'iletişim formunda soru durur' );
+
+		$_COOKIE[ QMO_Oturum::COOKIE ] = QMO_Oturum::token_uret( 'masa-2' );
+		qrms_assert_true( $bir !== qrm_pro_cooldown_keys(), 'anahtar masaya göre ayrılır' );
+
+		unset( $_COOKIE[ QMO_Oturum::COOKIE ] );
+		qrms_assert_true( qrm_pro_captcha_gerekli( 'review' ), 'oturumsuz istekte soru zorunlu' );
+
+		$_COOKIE = $eski;
+	}
+);
+
+qrms_test(
 	'yazma başarısız olursa istatistik önbelleği boşuna geçersizlenmez',
 	function () {
 		set_transient( QRM_PRO_STATS_TRANSIENT, array( 'total' => 7 ), 60 );
@@ -1072,6 +1096,44 @@ qrms_test(
 );
 
 qrms_test(
+	'düşük puan uyarısı: yalnız açıkken ve eşik altında; metin masa+puan taşır',
+	function () {
+		$ayar = qrm_pro_default_settings();
+		qrms_assert_false( qrm_pro_dusuk_puan_mi( $ayar, 1.0 ), 'mevcut kurulumda kapalı' );
+		$ayar['qrm_low_alert_enabled'] = 1;
+		qrms_assert_true( qrm_pro_dusuk_puan_mi( $ayar, 3.0 ), 'eşik dahil' );
+		qrms_assert_false( qrm_pro_dusuk_puan_mi( $ayar, 3.2 ), 'eşik üstü' );
+		qrms_assert_false( qrm_pro_dusuk_puan_mi( $ayar, 0 ), 'puansız gönderim uyarı üretmez' );
+
+		$metin = qrm_pro_dusuk_puan_metni( $ayar, 5, 1.8, array( 'rating_1' => 2 ), 'Soğuk <b>çorba</b>', '4' );
+		qrms_assert_true( false !== strpos( $metin[0], 'Masa 4' ) && false !== strpos( $metin[0], '1,8/5' ), 'konu: masa ve puan' );
+		qrms_assert_true( false !== strpos( $metin[1], '&lt;b&gt;' ), 'yorum kaçışlanır' );
+	}
+);
+
+qrms_test(
+	'ödül Google koşulundan bağımsızsa puan ne olursa olsun verilir, link aranmaz',
+	function () {
+		$ayar = array_merge(
+			qrm_pro_default_settings(),
+			array( 'qrm_reward_enabled' => 1, 'google_review_url' => '', 'qrm_reward_google_required' => 0 )
+		);
+		qrms_assert_true( qrm_reward_is_active( $ayar ), 'link olmadan etkin' );
+		qrms_assert_true( qrm_reward_hak_var( $ayar, 2.0 ), 'düşük puan da ödül alır' );
+		qrms_assert_false( false !== strpos( qrm_reward_popup_metni( $ayar, 'qrm_reward_popup_text' ), 'Google' ), 'varsayılan metin Google vaat etmez' );
+
+		$ayar['qrm_reward_google_required'] = 1;
+		qrms_assert_false( qrm_reward_is_active( $ayar ), 'koşul açıkken link şart' );
+		$ayar['google_review_url'] = 'https://g.page/r/test/review';
+		qrms_assert_true( qrm_reward_hak_var( $ayar, 4.0 ), 'eşik üstü' );
+		qrms_assert_false( qrm_reward_hak_var( $ayar, 2.0 ), 'eşik altı' );
+
+		unset( $ayar['qrm_reward_google_required'] );
+		qrms_assert_true( qrm_reward_google_sart( $ayar ), 'mevcut kurulumda davranış değişmez' );
+	}
+);
+
+qrms_test(
 	'GÜVENLİK: ödül kodu sorgulama/kullanma uçlarında hız sınırı var',
 	function () {
 		$kaynak = file_get_contents( QRMS_PLUGIN_DIR . 'modules/yorum-feedback/includes/ajax/rewards.php' );
@@ -1080,7 +1142,7 @@ qrms_test(
 		// değiştiriyor; hiçbir hız sınırı yoktu — edit_posts taşıyan bir hesap
 		// kodu brute-force ederek e-posta toplayabilir/kuponları yakabilirdi.
 		qrms_assert_true(
-			substr_count( $kaynak, 'qrm_reward_rate_limit(20, 300)' ) === 2,
+			substr_count( $kaynak, "qrm_reward_rate_limit(120, 300, 'kasa_' . get_current_user_id())" ) === 2,
 			'lookup ve mark_used ikisinde de hız sınırı'
 		);
 	}

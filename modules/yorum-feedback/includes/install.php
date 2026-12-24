@@ -118,7 +118,8 @@ function qrm_pro_install() {
     }
 
     // Ayarlar (yeni kurulumda varsayılanlar yazılır)
-    add_option('qrm_settings', qrm_pro_default_settings());
+    // Yeni kurulumda ödül Google yorumuna bağlanmaz (bkz. qrm_reward_google_sart()).
+    add_option('qrm_settings', array_merge(qrm_pro_default_settings(), ['qrm_reward_google_required' => 0, 'qrm_low_alert_enabled' => 1]));
 
     // Ödül modülü tabloları / varsayılan şablonlar (v4.1.0)
     qrm_reward_install();

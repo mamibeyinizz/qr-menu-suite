@@ -721,7 +721,7 @@ function qrm_cf_reward_response(array $fields, array $data, $submission_id) {
     $eligible  = !empty($settings['google_review_enabled']) && !empty($settings['google_review_url']) && $avg >= $threshold;
 
     $reward_on   = function_exists('qrm_reward_is_active') && qrm_reward_is_active($settings);
-    $show_reward = $eligible && $reward_on;
+    $show_reward = $reward_on && qrm_reward_hak_var($settings, $avg);
 
     $out['show_google']  = $eligible && !$reward_on;
     $out['google_url']   = $eligible ? esc_url_raw($settings['google_review_url']) : '';
@@ -1211,7 +1211,10 @@ function qrm_cf_bridge_review(array $fields, array $data, $submission_id = 0) {
     $ayar   = qrm_pro_get_settings();
     $status = (!empty($ayar['auto_approve_rating']) && $ort >= (float) $ayar['auto_approve_rating']) ? 1 : 0;
     $masa   = isset($data['_qrm_masa_slug']) ? (string) $data['_qrm_masa_slug'] : '';
-    if ($masa !== '' && preg_match('/^masa-(\d+)$/', $masa, $m)) {
+    $etiket = qrm_pro_oturum_masa_etiketi();
+    if ($etiket !== '') {
+        $masa = $etiket;
+    } elseif ($masa !== '' && preg_match('/^masa-(\d+)$/', $masa, $m)) {
         $masa = $m[1];
     }
 

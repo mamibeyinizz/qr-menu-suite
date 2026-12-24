@@ -112,7 +112,7 @@ if ( ! function_exists( 'qmo_taze_anahtar_ajax' ) ) {
 			// Masa listesi numaralandırma koruması: sayfa girişiyle aynı sayaç.
 			$izin = true;
 			if ( function_exists( 'qmo_ip_hash' ) && function_exists( 'qmo_sayac_arttir' ) ) {
-				$izin = qmo_sayac_arttir( 'qmo_masa_deneme_' . qmo_ip_hash(), MINUTE_IN_SECONDS ) <= 20;
+				$izin = qmo_sayac_arttir( 'qmo_masa_deneme_' . qmo_ip_hash(), MINUTE_IN_SECONDS ) <= qmo_masa_deneme_limiti();
 			}
 
 			if ( $izin && qmo_masa_gecerli_mi( $masa ) && ( ! $mevcut || $mevcut['masa'] !== $masa ) ) {

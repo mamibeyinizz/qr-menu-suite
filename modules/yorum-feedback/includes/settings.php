@@ -228,6 +228,12 @@ function qrm_pro_default_settings() {
         // Kriter düşüş uyarısı eşiği (puan) — v4.2.4.
         'qrm_trend_drop_threshold' => 0.5,
 
+        // Düşük puan uyarısı: müşteri masadayken yöneticiye e-posta.
+        // Mevcut kurulumda habersiz e-posta başlamasın diye kapalı; yeni kurulumda açık.
+        'qrm_low_alert_enabled'   => 0,
+        'qrm_low_alert_threshold' => 3,
+        'qrm_low_alert_email'     => '',
+
         // KVKK / pazarlama izni (v4.2.7) — metin boşsa checkbox render edilmez.
         'qrm_consent_text' => '',
         'qrm_consent_page_url' => '',
@@ -271,6 +277,9 @@ function qrm_pro_default_settings() {
         'qrm_reward_auto_trigger_seconds' => 20,      // hiç tıklanmazsa otomatik e-posta adımı (15-30)
         'qrm_reward_valid_days' => 30,                // kod geçerlilik süresi (gün); 0 = süresiz
         // Davranış tabanlı dönüşüm ölçümü (v4.3.1)
+        // 1 = kod, Google'a gidene verilir. 0 = kod, formu dolduran herkese verilir
+        // (Google'ın teşvikli yorum yasağına uygun; yeni kurulumların varsayılanı).
+        'qrm_reward_google_required' => 1,
         'qrm_reward_require_return' => 1,             // 0 = eski süre tabanlı davranış
         'qrm_reward_min_away_seconds' => 20,            // sekmeden ayrılma süresi eşiği (5-120)
         'qrm_reward_confirm_text' => 'Google\'da değerlendirmeyi tamamladınız mı?',

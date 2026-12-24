@@ -48,7 +48,7 @@ function qrm_pro_shortcode() {
         ?>
         <div class="qrm-stats-panel">
             <div class="qrm-global-score">
-                <div class="big-num"><?php echo number_format((float)$global_avg, 1); ?></div>
+                <div class="big-num"><?php echo esc_html(number_format_i18n((float) $global_avg, 1)); ?></div>
                 <div class="stars">
                     <?php
                         $int_star = round($global_avg);
@@ -69,7 +69,7 @@ function qrm_pro_shortcode() {
                             echo '<div class="qrm-crit-bar-row">
                                     <div class="qrm-crit-bar-label">'.esc_html($c_name).'</div>
                                     <div class="qrm-crit-bar-track"><div class="qrm-crit-bar-fill" style="width:'.esc_attr($pct).'%;"></div></div>
-                                    <div class="qrm-crit-bar-val">'.number_format((float)$c_avg, 1).'</div>
+                                    <div class="qrm-crit-bar-val">'.esc_html(number_format_i18n((float) $c_avg, 1)).'</div>
                                   </div>';
                         }
                     }
@@ -87,7 +87,7 @@ function qrm_pro_shortcode() {
             </div>
         <?php endif; ?>
 
-        <?php echo qrm_pro_render_reviews_list_controls($settings, $list_query); ?>
+        <?php if ($total_reviews > 0) { echo qrm_pro_render_reviews_list_controls($settings, $list_query); } ?>
 
         <div class="qrm-reviews-grid" id="qrm-reviews-container">
             <?php echo $list_built['html']; ?>

@@ -152,6 +152,8 @@ function qrm_pro_handle_review_submission($settings) {
     // Cooldown penceresi yalnızca gerçekten kayıt oluştuktan sonra başlatılır.
     qrm_pro_cooldown_mark(['phone' => $phone_norm], $settings);
 
+    qrm_pro_dusuk_puan_uyar($settings, $review_id, $calc_avg, $ratings, $comment, $masa_ctx['table_no']);
+
     // Analitik: yorum metni / ad / telefon yazılmaz — yalnızca olay.
     if (function_exists('qmo_analitik_yaz')) {
         qmo_analitik_yaz(['event_type' => 'review_submit']);
@@ -163,7 +165,7 @@ function qrm_pro_handle_review_submission($settings) {
     // v4.1.0: Ödül modülü açıksa eşiği geçen müşteriye satır içi CTA yerine popup gösterilir.
     // Modül kapalıysa show_google eski davranışıyla birebir aynı kalır.
     $reward_on   = qrm_reward_is_active($settings);
-    $show_reward = $eligible && $reward_on;
+    $show_reward = qrm_reward_hak_var($settings, $calc_avg);
     $show_google = $eligible && !$reward_on;
 
     // v4.2.2: Ödül popup'ı açılacaksa, kod talebini yetkilendiren tek

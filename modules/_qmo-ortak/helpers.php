@@ -1057,6 +1057,21 @@ if ( ! function_exists( 'qmo_ip_hash' ) ) {
 }
 
 /**
+ * IP başına dakikalık masa QR denemesi tavanı.
+ *
+ * Restoranda bütün müşteriler aynı Wi-Fi'den (tek IP) gelir ve her okutma iki
+ * sayım yapar (sayfa + anahtar tazeleme). Eski 20 sınırı, bir dakikada 10'dan
+ * fazla müşteri QR okutunca salonu kilit ekranında bırakıyordu.
+ *
+ * @return int
+ */
+if ( ! function_exists( 'qmo_masa_deneme_limiti' ) ) {
+	function qmo_masa_deneme_limiti() {
+		return max( 20, (int) apply_filters( 'qmo_masa_deneme_limiti', 200 ) );
+	}
+}
+
+/**
  * Kısa bir işi dosya kilidiyle (flock) serileştirir.
  *
  * get_transient()/set_transient() ikilisi atomik DEĞİLDİR: iki eşzamanlı

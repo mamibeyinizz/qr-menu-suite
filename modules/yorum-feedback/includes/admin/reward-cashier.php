@@ -93,7 +93,8 @@ function qrm_reward_admin_cashier_view() {
                     }
                     var lines = '<strong>' + esc(res.code) + '</strong> — ' + esc(res.status_label) +
                         '<br><?php echo esc_js(__('İndirim:', 'qrms')); ?> ' + esc(res.discount_label || '—') +
-                        (res.expires_at ? '<br><?php echo esc_js(__('Son kullanma:', 'qrms')); ?> ' + esc(res.expires_at) : '');
+                        (res.used_at ? '<br><?php echo esc_js(__('Kullanım:', 'qrms')); ?> ' + esc(res.used_at) :
+                            (res.expires_at ? '<br><?php echo esc_js(__('Son kullanma:', 'qrms')); ?> ' + esc(res.expires_at) : ''));
                     if (res.can_mark_used) {
                         lines += '<div class="qrm-reward-kasa-mark"><button type="button" class="button button-primary button-large" id="qrm-rw-kasa-mark"><?php echo esc_js(__('Kullanıldı olarak işaretle', 'qrms')); ?></button></div>';
                     }

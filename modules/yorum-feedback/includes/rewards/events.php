@@ -79,7 +79,10 @@ function qrm_reward_log_event($review_id, $event) {
 }
 
 /**
- * Huni raporu: her adımda benzersiz review_id sayısı ve önceki adıma göre yüzde.
+ * Huni raporu: her adımda benzersiz review_id sayısı ve popup gösterimine oranı.
+ *
+ * Oran gösterime göredir: Google'a gitme ve dönme adımları atlanabildiği için
+ * "önceki adıma göre" hesap, kodu alan müşteriyi %0 gösteriyordu.
  *
  * @param int $days Son kaç gün (varsayılan 30).
  * @return array<int, array{key:string,label:string,count:int,pct:float|null}>
@@ -89,7 +92,8 @@ function qrm_reward_get_funnel_stats($days = 30) {
 
     $days  = max(1, min(365, (int) $days));
     $table = qrm_reward_events_table();
-    $since = gmdate('Y-m-d H:i:s', time() - ($days * DAY_IN_SECONDS));
+    // created_at site saatiyle yazılır (current_time); sınır da aynı saatle hesaplanır.
+    $since = wp_date('Y-m-d H:i:s', time() - ($days * DAY_IN_SECONDS));
 
     $steps = [
         ['key' => 'popup_shown',    'label' => 'Gösterim'],
@@ -100,35 +104,30 @@ function qrm_reward_get_funnel_stats($days = 30) {
         ['key' => 'code_used',      'label' => 'Kod kullanıldı'],
     ];
 
-    $counts = [];
-    foreach ($steps as $step) {
-        $counts[$step['key']] = (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(DISTINCT review_id) FROM {$table}
-             WHERE event = %s AND created_at >= %s",
-            $step['key'],
-            $since
-        ));
+    if (!qrm_reward_google_sart()) {
+        $steps = array_values(array_filter($steps, static function ($s) {
+            return !in_array($s['key'], ['google_clicked', 'returned'], true);
+        }));
     }
 
-    $out = [];
-    $prev = null;
+    $counts = [];
+    foreach ((array) $wpdb->get_results($wpdb->prepare(
+        "SELECT event, COUNT(DISTINCT review_id) AS adet FROM {$table} WHERE created_at >= %s GROUP BY event",
+        $since
+    )) as $satir) {
+        $counts[$satir->event] = (int) $satir->adet;
+    }
+
+    $out    = [];
+    $taban  = isset($counts['popup_shown']) ? $counts['popup_shown'] : 0;
     foreach ($steps as $step) {
-        $count = $counts[$step['key']];
-        $pct   = null;
-        if ($prev !== null && $prev > 0) {
-            $pct = round(($count / $prev) * 100, 1);
-        } elseif ($prev === null) {
-            $pct = $count > 0 ? 100.0 : 0.0;
-        } else {
-            $pct = 0.0;
-        }
+        $count = isset($counts[$step['key']]) ? $counts[$step['key']] : 0;
         $out[] = [
             'key'   => $step['key'],
             'label' => $step['label'],
             'count' => $count,
-            'pct'   => $pct,
+            'pct'   => $taban > 0 ? min(100.0, round(($count / $taban) * 100, 1)) : null,
         ];
-        $prev = $count;
     }
 
     return $out;

@@ -22,8 +22,23 @@ function qrm_reward_popup_colors($settings) {
 
     $c['border'] = qrm_pro_hex_to_rgba($c['text'], 0.14);
     $c['soft']   = qrm_pro_hex_to_rgba($c['text'], 0.06);
+    $c['btn_text'] = qrm_pro_okunur_metin_rengi($c['btn'], $c['btn_text']);
     $c['radius'] = max(0, min(40, intval($settings['qrm_reward_popup_border_radius'])));
     return $c;
+}
+
+/**
+ * Popup metni. Ödül Google'a bağlı değilken, Google'dan söz eden varsayılan
+ * başlık/açıklama yerine nötr teşekkür metni gösterilir; yöneticinin kendi
+ * yazdığı metne dokunulmaz.
+ */
+function qrm_reward_popup_metni($settings, $anahtar) {
+    $varsayilan = qrm_pro_default_settings();
+    if (!qrm_reward_google_sart($settings) && (string) $settings[$anahtar] === (string) $varsayilan[$anahtar]) {
+        if ($anahtar === 'qrm_reward_popup_title') return qrm_ceviri_review(__('Teşekkür ederiz!', 'qrms'));
+        if ($anahtar === 'qrm_reward_popup_text')  return qrm_ceviri_review(__('Görüşünüz bizim için değerli. Bir sonraki siparişinizde kullanacağınız indirim kodunuz hazır.', 'qrms'));
+    }
+    return qrm_ceviri_option('qrm_settings.' . $anahtar, $settings[$anahtar]);
 }
 
 /** Google butonu için bekleme süresi (sn). */
@@ -79,7 +94,7 @@ function qrm_reward_render_popup_style_block($settings) {
         .qrm-rw-modal *, .qrm-rw-modal *:before, .qrm-rw-modal *:after { box-sizing: border-box; }
         .qrm-rw-modal [hidden] { display: none; }
 
-        .qrm-rw-close { position: absolute; top: 10px; right: 12px; background: none; border: none; color: <?php echo $c['text']; ?>; opacity: .45; font-size: 24px; line-height: 1; cursor: pointer; padding: 4px 8px; }
+        .qrm-rw-close { position: absolute; top: 10px; right: 12px; background: none; border: none; color: <?php echo $c['text']; ?>; opacity: .7; font-size: 24px; line-height: 1; cursor: pointer; padding: 4px 8px; }
         .qrm-rw-close:hover { opacity: .9; }
 
         .qrm-rw-badge { width: 54px; height: 54px; border-radius: 50%; background: <?php echo $c['soft']; ?>; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 14px; }
@@ -88,6 +103,12 @@ function qrm_reward_render_popup_style_block($settings) {
         .qrm-rw-note { font-size: 12px; opacity: .6; margin: 14px 0 0; line-height: 1.5; }
 
         .qrm-rw-btn { position: relative; overflow: hidden; width: 100%; border: none; background: <?php echo $c['btn']; ?>; color: <?php echo $c['btn_text']; ?>; font-family: inherit; font-size: 15px; font-weight: 600; padding: 15px 18px; border-radius: <?php echo max(6, min(18, $c['radius'])); ?>px; cursor: pointer; transition: opacity .2s ease, transform .15s ease; }
+        /* Tema düğme/odak renkleri popup'a sızmasın. */
+        .qrm-rw-modal button.qrm-rw-btn, .qrm-rw-modal button.qrm-rw-btn:hover, .qrm-rw-modal button.qrm-rw-btn:focus { background-color: <?php echo $c['btn']; ?>; color: <?php echo $c['btn_text']; ?>; border: none; }
+        .qrm-rw-modal button.qrm-rw-btn-secondary, .qrm-rw-modal button.qrm-rw-btn-secondary:hover, .qrm-rw-modal button.qrm-rw-btn-secondary:focus { background-color: <?php echo $c['soft']; ?>; color: <?php echo $c['text']; ?>; border: 1px solid <?php echo $c['border']; ?>; }
+        .qrm-rw-modal button:is(.qrm-rw-close, .qrm-rw-skip), .qrm-rw-modal button:is(.qrm-rw-close, .qrm-rw-skip):is(:hover, :focus) { background: none; border: none; color: <?php echo $c['text']; ?>; }
+        .qrm-rw-modal button.qrm-rw-close { min-width: 44px; min-height: 44px; top: 4px; right: 4px; }
+        .qrm-rw-modal input.qrm-rw-input { padding: 14px 16px; border: 1px solid <?php echo $c['border']; ?>; border-radius: 10px; font-size: 16px; }
         .qrm-rw-btn:hover:not(:disabled) { transform: translateY(-1px); }
         .qrm-rw-btn:disabled { cursor: default; opacity: .95; }
         .qrm-rw-btn-label { position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -96,7 +117,7 @@ function qrm_reward_render_popup_style_block($settings) {
         .qrm-rw-spin { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); border-top-color: <?php echo $c['btn_text']; ?>; display: inline-block; animation: qrmRwSpin .7s linear infinite; }
         @keyframes qrmRwSpin { to { transform: rotate(360deg); } }
 
-        .qrm-rw-skip { display: block; margin: 14px auto 0; background: none; border: none; color: <?php echo $c['text']; ?>; opacity: .5; font-size: 13px; text-decoration: underline; cursor: pointer; font-family: inherit; }
+        .qrm-rw-skip { display: block; margin: 14px auto 0; background: none; border: none; color: <?php echo $c['text']; ?>; opacity: .75; font-size: 14px; min-height: 44px; text-decoration: none; cursor: pointer; font-family: inherit; }
         .qrm-rw-skip:hover { opacity: .85; }
 
         .qrm-rw-form { display: block; }
@@ -209,8 +230,8 @@ function qrm_reward_print_popup_footer() {
  * @return string
  */
 function qrm_reward_render_step_panel($settings) {
-    $title     = qrm_ceviri_option('qrm_settings.qrm_reward_popup_title', $settings['qrm_reward_popup_title']);
-    $text      = qrm_ceviri_option('qrm_settings.qrm_reward_popup_text', $settings['qrm_reward_popup_text']);
+    $title     = qrm_reward_popup_metni($settings, 'qrm_reward_popup_title');
+    $text      = qrm_reward_popup_metni($settings, 'qrm_reward_popup_text');
     $btn       = qrm_ceviri_option('qrm_settings.qrm_reward_popup_button_text', $settings['qrm_reward_popup_button_text']);
     $url       = isset($settings['google_review_url']) ? $settings['google_review_url'] : '';
     $threshold = isset($settings['google_review_threshold']) ? (float) $settings['google_review_threshold'] : 0;
@@ -223,7 +244,7 @@ function qrm_reward_render_step_panel($settings) {
             <div class="qrm-rw-badge">🎁</div>
             <h3 class="qrm-rw-title"><?php echo esc_html($title); ?></h3>
             <p class="qrm-rw-text"><?php echo esc_html($text); ?></p>
-            <?php if ($url !== '') : ?>
+            <?php if ($url !== '' && qrm_reward_google_sart($settings)) : ?>
                 <a class="qrm-rw-btn" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener noreferrer">
                     <span class="qrm-rw-btn-label"><?php echo esc_html($btn); ?></span>
                 </a>
@@ -262,8 +283,8 @@ function qrm_reward_render_popup($settings, $auto_open = false) {
             <!-- STATE_INITIAL -->
             <div data-rw-step="initial">
                 <div class="qrm-rw-badge">🎁</div>
-                <h3 class="qrm-rw-title" id="qrmRwTitle"><?php echo esc_html(qrm_ceviri_option('qrm_settings.qrm_reward_popup_title', $settings['qrm_reward_popup_title'])); ?></h3>
-                <p class="qrm-rw-text"><?php echo esc_html(qrm_ceviri_option('qrm_settings.qrm_reward_popup_text', $settings['qrm_reward_popup_text'])); ?></p>
+                <h3 class="qrm-rw-title" id="qrmRwTitle"><?php echo esc_html(qrm_reward_popup_metni($settings, 'qrm_reward_popup_title')); ?></h3>
+                <p class="qrm-rw-text"><?php echo esc_html(qrm_reward_popup_metni($settings, 'qrm_reward_popup_text')); ?></p>
                 <button type="button" class="qrm-rw-btn" id="qrmRwGoBtn">
                     <span class="qrm-rw-fill" id="qrmRwFill"></span>
                     <span class="qrm-rw-btn-label" id="qrmRwGoLabel"><?php echo esc_html(qrm_ceviri_option('qrm_settings.qrm_reward_popup_button_text', $settings['qrm_reward_popup_button_text'])); ?></span>
@@ -309,6 +330,9 @@ function qrm_reward_render_popup($settings, $auto_open = false) {
                 <button type="button" class="qrm-rw-btn" id="qrmRwCopyBtn">
                     <span class="qrm-rw-btn-label"><?php echo esc_html(qrm_ceviri_option('qrm_settings.qrm_reward_popup_copy_text', $settings['qrm_reward_popup_copy_text'])); ?></span>
                 </button>
+                <?php if (!qrm_reward_google_sart($settings) && !empty($settings['google_review_enabled']) && !empty($settings['google_review_url'])) : ?>
+                    <a class="qrm-rw-skip" href="<?php echo esc_url($settings['google_review_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html(qrm_ceviri_review(__('Dilerseniz Google\'da da paylaşabilirsiniz', 'qrms'))); ?></a>
+                <?php endif; ?>
                 <p class="qrm-rw-note" id="qrmRwMailNote" hidden><?php echo esc_html(qrm_ceviri_review(__('Kod ayrıca e-posta adresinize gönderildi.', 'qrms'))); ?></p>
             </div>
 
@@ -349,6 +373,7 @@ function qrm_reward_render_popup($settings, $auto_open = false) {
             errorText:     <?php echo wp_json_encode(qrm_ceviri_option('qrm_settings.qrm_reward_popup_error_text', $settings['qrm_reward_popup_error_text'])); ?>,
             invalidEmail:  <?php echo wp_json_encode(qrm_ceviri_review(__('Lütfen geçerli bir e-posta adresi girin.', 'qrms'))); ?>,
             currentLang:   <?php echo wp_json_encode(qrm_pro_current_lang()); ?>,
+            googleSart:    <?php echo qrm_reward_google_sart($settings) ? 'true' : 'false'; ?>,
             autoOpen:      <?php echo $auto_open ? 'true' : 'false'; ?>,
             autoClaim:     <?php echo wp_json_encode($auto_claim); ?>
         };
@@ -583,6 +608,11 @@ function qrm_reward_render_popup($settings, $auto_open = false) {
             goBtn.removeAttribute('data-rw-ready');
             root.hidden = false;
             stateInitial();
+            if (!cfg.googleSart) {
+                // Ödül Google'a bağlı değil: ilk düğme doğrudan koda götürür.
+                goLabel.textContent = cfg.claimText;
+                goBtn.setAttribute('data-rw-ready', '1');
+            }
         }
 
         function close() {

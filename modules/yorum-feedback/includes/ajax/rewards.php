@@ -6,11 +6,11 @@ if (!defined('ABSPATH')) exit;
 /**
  * Ödül modülü için hafifletilmiş akış koruması.
  * Yorum formundaki qrm_pro_spam_guard() captcha/zaman tuzağı bekler; popup
- * adımında bunlar bulunmadığı için burada IP bazlı bir hız sınırı uygulanır.
+ * adımında bunlar bulunmadığı için burada ziyaretçi bazlı bir hız sınırı uygulanır.
  * Sorun yoksa true, varsa hata mesajı (string) döner.
  */
-function qrm_reward_rate_limit($max = 8, $window = 600) {
-    $key = 'qrm_rw_rl_' . md5(qrm_pro_client_ip());
+function qrm_reward_rate_limit($max = 8, $window = 600, $anahtar = '') {
+    $key = 'qrm_rw_rl_' . ($anahtar !== '' ? $anahtar : qrm_pro_ziyaretci_anahtari());
     $cnt = (int) get_transient($key);
     if ($cnt >= $max) {
         return qrm_ceviri_review(__('Çok fazla deneme yapıldı, lütfen birkaç dakika sonra tekrar deneyin.', 'qrms'));
@@ -174,9 +174,9 @@ function qrm_reward_ajax_admin_lookup() {
 
     // 5) Girdi doğrulama + hız sınırı. GÜVENLİK: bu uç müşteri e-postasını
     // döndürüyor ve hiçbir hız sınırı yoktu; yetkili bir hesap kodu
-    // brute-force ederek e-posta toplayabilirdi. Aynı IP sınırlayıcı
-    // (qrm_reward_rate_limit) diğer ödül uçlarında zaten kullanılıyor.
-    $limit = qrm_reward_rate_limit(20, 300);
+    // brute-force ederek e-posta toplayabilirdi. Sayaç kasiyer hesabına
+    // bağlıdır; müşterilerin talepleriyle aynı hakkı paylaşmaz.
+    $limit = qrm_reward_rate_limit(120, 300, 'kasa_' . get_current_user_id());
     if (true !== $limit) {
         wp_send_json(['success' => false, 'message' => $limit]);
     }
@@ -235,7 +235,7 @@ function qrm_reward_ajax_cashier_mark_used() {
     // 4) Restoran/şube sahipliği: N/A (bkz. yukarıdaki fonksiyon).
 
     // 5) Girdi doğrulama + hız sınırı.
-    $limit = qrm_reward_rate_limit(20, 300);
+    $limit = qrm_reward_rate_limit(120, 300, 'kasa_' . get_current_user_id());
     if (true !== $limit) {
         wp_send_json(['success' => false, 'message' => $limit]);
     }

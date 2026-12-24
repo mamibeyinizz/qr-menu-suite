@@ -672,7 +672,14 @@ function qrm_pro_render_review_form($settings, $active_fields, $message, $show_g
     $form_title = ($form_source === 'contact')
         ? qrm_ceviri_option('qrm_settings.contact_form_title', $settings['contact_form_title'])
         : qrm_ceviri_option('qrm_settings.form_title', $settings['form_title']);
-    $cap = qrm_pro_make_captcha();
+    // Masa QR'dan biliniyorsa müşteriye tekrar sorulmaz.
+    if (qrm_pro_oturum_masa_etiketi() !== '') {
+        $active_fields = array_values(array_filter((array) $active_fields, static function ($f) {
+            return $f->field_key !== 'table_no';
+        }));
+    }
+    $captcha_var = qrm_pro_captcha_gerekli($form_source);
+    $cap = $captcha_var ? qrm_pro_make_captcha() : null;
     $ts  = qrm_pro_make_ts_token();
     $media_on = ($form_source === 'review') && qrm_pro_media_is_enabled($settings);
     $media_limits = $media_on ? qrm_pro_media_limits($settings) : null;
@@ -748,7 +755,7 @@ function qrm_pro_render_review_form($settings, $active_fields, $message, $show_g
                         <?php if (!empty($step['consent'])) {
                             echo qrm_pro_render_consent_checkbox($settings);
                         } ?>
-                        <?php if (!empty($step['captcha'])): ?>
+                        <?php if ($captcha_var && !empty($step['captcha'])): ?>
                             <div class="qrm-captcha">
                                 <label for="qrm_captcha"><?php echo esc_html(qrm_ceviri_review(__('Güvenlik sorusu:', 'qrms'))); ?> <?php echo (int)$cap['a'] . ' + ' . (int)$cap['b']; ?> = ?</label>
                                 <input type="text" id="qrm_captcha" name="qrm_captcha" inputmode="numeric" autocomplete="off"
@@ -783,12 +790,14 @@ function qrm_pro_render_review_form($settings, $active_fields, $message, $show_g
 
                     <?php echo qrm_pro_render_consent_checkbox($settings); ?>
 
+                    <?php if ($captcha_var): ?>
                     <div class="qrm-captcha">
                         <label for="qrm_captcha"><?php echo esc_html(qrm_ceviri_review(__('Güvenlik sorusu:', 'qrms'))); ?> <?php echo (int)$cap['a'] . ' + ' . (int)$cap['b']; ?> = ?</label>
                         <input type="text" id="qrm_captcha" name="qrm_captcha" inputmode="numeric" autocomplete="off"
                                oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
                         <input type="hidden" name="qrm_captcha_hash" value="<?php echo esc_attr($cap['hash']); ?>">
                     </div>
+                    <?php endif; ?>
 
                     <button type="submit" name="qrm_review_submit" class="qrm-btn"><span class="qrm-btn-label"><?php echo esc_html(qrm_ceviri_review(__('Gönder', 'qrms'))); ?></span></button>
                 <?php endif; ?>

@@ -7,12 +7,44 @@ if (!defined('ABSPATH')) exit;
  * Modül fiilen çalışabilir durumda mı?
  * Ayar açık olsa bile Google yönlendirmesi kapalıysa ya da link boşsa
  * popup gösterilmez; bu durumda eski satır içi CTA davranışı korunur.
+ * Ödül Google'a bağlı değilse link aranmaz.
  */
 function qrm_reward_is_active($settings = null) {
     if ($settings === null) $settings = qrm_pro_get_settings();
-    return !empty($settings['qrm_reward_enabled'])
-        && !empty($settings['google_review_enabled'])
+    if (empty($settings['qrm_reward_enabled'])) return false;
+    if (!qrm_reward_google_sart($settings)) return true;
+
+    return !empty($settings['google_review_enabled'])
         && !empty($settings['google_review_url']);
+}
+
+/**
+ * Ödül, Google'a gitme koşuluna bağlı mı?
+ *
+ * Google, indirim karşılığı bırakılan yorumları yasaklar ve siler. Koşul
+ * kapalıyken kod, puanı ne olursa olsun formu dolduran müşteriye verilir;
+ * Google bağlantısı kodun altında isteğe bağlı durur.
+ *
+ * @param array|null $settings Ayarlar.
+ * @return bool
+ */
+function qrm_reward_google_sart($settings = null) {
+    if ($settings === null) $settings = qrm_pro_get_settings();
+    return !isset($settings['qrm_reward_google_required']) || !empty($settings['qrm_reward_google_required']);
+}
+
+/**
+ * Bu puanla gelen değerlendirme ödül alır mı? (Gösterim ve kod talebi aynı kuralı kullanır.)
+ *
+ * @param array $settings Ayarlar.
+ * @param float $avg      Ortalama puan.
+ * @return bool
+ */
+function qrm_reward_hak_var($settings, $avg) {
+    if (!qrm_reward_is_active($settings)) return false;
+    if (!qrm_reward_google_sart($settings)) return $avg > 0;
+
+    return $avg >= (float) $settings['google_review_threshold'];
 }
 
 // --- KURULUM YARDIMCILARI (v4.2.0) ---
@@ -111,6 +143,12 @@ function qrm_reward_setup_status($settings = null) {
         ],
     ];
 
+    if (!qrm_reward_google_sart($settings)) {
+        $steps = array_values(array_filter($steps, static function ($s) {
+            return !in_array($s['key'], ['url', 'redirect'], true);
+        }));
+    }
+
     $all_ok = true;
     $missing = [];
     foreach ($steps as $s) {
@@ -168,7 +206,7 @@ function qrm_reward_simulate_submission($settings = null, $avg = 5) {
         'threshold'    => $threshold,
         'eligible'     => $eligible,
         'reward_on'    => $reward_on,
-        'show_reward'  => $eligible && $reward_on,
+        'show_reward'  => qrm_reward_hak_var($settings, $avg),
         'show_google'  => $eligible && !$reward_on,
         'template'     => $template ? qrm_reward_template_label($template) : '',
         'google_url'   => (string) $settings['google_review_url'],
@@ -587,7 +625,7 @@ function qrm_reward_verify_claim($review_id, $token, $settings = null) {
     // Eşik, popup'ın gösterilme koşuluyla AYNI olmalı; aksi halde sunucu
     // istemcinin gösterdiğinden farklı bir kural uygulardı.
     $threshold = (float) $settings['google_review_threshold'];
-    if ((float) $review->rating < $threshold) {
+    if (qrm_reward_google_sart($settings) ? (float) $review->rating < $threshold : (float) $review->rating <= 0) {
         return new WP_Error('qrm_reward_claim', qrm_ceviri_review(__('Bu değerlendirme ödül koşulunu karşılamıyor.', 'qrms')));
     }
 
@@ -700,7 +738,12 @@ function qrm_reward_set_status($id, $status) {
         $data['used_at'] = current_time('mysql');
         $format[] = '%s';
     }
-    $ok = (false !== $wpdb->update($table, $data, ['id' => intval($id)], $format, ['%d']));
+    if ($status === 'used') {
+        // Aynı kod iki kasada aynı anda okutulursa yalnız ilki geçer.
+        $ok = 1 === (int) $wpdb->update($table, $data, ['id' => intval($id), 'status' => 'active'], $format, ['%d', '%s']);
+    } else {
+        $ok = (false !== $wpdb->update($table, $data, ['id' => intval($id)], $format, ['%d']));
+    }
 
     if ($ok && $status === 'used') {
         if (function_exists('qrm_reward_log_code_used_event')) {

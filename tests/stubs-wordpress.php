@@ -688,6 +688,10 @@ function sanitize_text_field( $value ) {
 	return trim( strip_tags( (string) $value ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags
 }
 
+function wp_specialchars_decode( $value, $quote_style = ENT_NOQUOTES ) {
+	return htmlspecialchars_decode( (string) $value, $quote_style );
+}
+
 /**
  * Tüm HTML etiketlerini temizler (basitleştirilmiş yaklaşım).
  *

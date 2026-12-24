@@ -1287,9 +1287,9 @@
 }
 
 .qrm-reviews-screen .qrm-chip.is-active {
-	background: #f0f6fb;
-	border-color: var(--qrm-primary);
-	color: #14527f;
+	background: #f3ead0;
+	border-color: #c9a84c;
+	color: #1d2b22;
 	font-weight: 600;
 }
 

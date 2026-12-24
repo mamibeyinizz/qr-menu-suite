@@ -813,7 +813,7 @@ function qmo_chatbot_sinir_kontrol( $sess ) {
 	// tamamen bağımsız, IP başına saatlik bir tavan da uygulanır: Gemini
 	// faturasını döngüye giren bir istemciye karşı asıl koruyan sınır budur.
 	// Restoran Wi-Fi'ı tek IP arkasında olabileceği için cömert tutulur.
-	$ip_saatlik = (int) apply_filters( 'qmo_chatbot_ip_saatlik_limit', 120 );
+	$ip_saatlik = (int) apply_filters( 'qmo_chatbot_ip_saatlik_limit', 400 );
 	if ( $ip_saatlik > 0 && function_exists( 'qmo_ip_hash' ) ) {
 		$k = 'qmo_cb_iph_' . qmo_ip_hash();
 		$n = qmo_sayac_arttir( $k, HOUR_IN_SECONDS );

@@ -279,7 +279,12 @@ function qrm_pro_render_reviews_empty_state($filtered = false) {
         return ob_get_clean();
     }
 
-    return '<div class="qrm-empty-state">' . esc_html(qrm_ceviri_review(__('Henüz yayınlanmış bir değerlendirme yok. İlk yorumu siz bırakın!', 'qrms'))) . '</div>';
+    // "Siz bırakın" çağrısı yalnız formu gerçekten görebilen ziyaretçiye yapılır.
+    $metin = qrm_pro_form_erisim_izni()
+        ? __('Henüz yayınlanmış bir değerlendirme yok. İlk yorumu siz bırakın!', 'qrms')
+        : __('Henüz yayınlanmış bir değerlendirme yok. Yorum bırakmak için masanızdaki QR kodu okutun.', 'qrms');
+
+    return '<div class="qrm-empty-state">' . esc_html(qrm_ceviri_review($metin)) . '</div>';
 }
 
 /**
@@ -406,7 +411,7 @@ function qrm_pro_render_review_card($review) {
                     <span class="qrm-reviewer-name"><?php echo $display_name; ?></span>
                     <span class="qrm-review-stars">
                         <?php echo str_repeat('★', $int_r) . str_repeat('☆', 5 - $int_r); ?>
-                        <span style="font-size:12px; opacity:0.6;">(<?php echo number_format($review->rating, 1); ?>)</span>
+                        <span style="font-size:12px; opacity:0.6;">(<?php echo esc_html(number_format_i18n((float) $review->rating, 1)); ?>)</span>
                     </span>
                 </div>
             </div>
@@ -566,7 +571,7 @@ function qrm_pro_render_public_reviews_block($settings = null) {
         <h3 class="qrm-public-reviews__title"><?php echo esc_html($baslik); ?></h3>
         <?php if (!empty($istatistik['approved'])): ?>
             <p class="qrm-public-reviews__summary">
-                <strong><?php echo esc_html(number_format((float) $istatistik['avg'], 1)); ?></strong> ★
+                <strong><?php echo esc_html(number_format_i18n((float) $istatistik['avg'], 1)); ?></strong> ★
                 · <?php echo esc_html(sprintf(qrm_ceviri_review(__('%d Değerlendirme', 'qrms')), (int) $istatistik['approved'])); ?>
             </p>
         <?php endif; ?>
@@ -577,5 +582,18 @@ function qrm_pro_render_public_reviews_block($settings = null) {
 }
 
 add_shortcode('qr_menu_public_reviews', function () {
-    return qrm_pro_render_public_reviews_block();
+    $blok = qrm_pro_render_public_reviews_block();
+    if ($blok !== '' || !current_user_can('manage_options')) {
+        return $blok;
+    }
+
+    // Ziyaretçiye boş döner; yönetici ise bloğun neden boş olduğunu görür.
+    $ayar  = qrm_pro_get_settings();
+    $neden = empty($ayar['public_reviews_show'])
+        ? __('Yorumlar şu an gizli. Göstermek için Puanlama & Ayarlar ekranında "Yorumlar sayfada görünsün mü?" kutusunu işaretleyin.', 'qrms')
+        : __('Gösterilecek onaylı yorum yok. Tüm Yorumlar ekranından yorum onayladığınızda burada görünür.', 'qrms');
+
+    return '<p style="max-width:640px;margin:24px auto;padding:14px 18px;border-radius:10px;background:#fef9e7;color:#5c4a12;font-size:15px;">'
+        . '<strong>' . esc_html__('Yalnız siz görüyorsunuz:', 'qrms') . '</strong> ' . esc_html($neden)
+        . ' <a style="color:inherit;font-weight:700;" href="' . esc_url(admin_url('admin.php?page=' . (empty($ayar['public_reviews_show']) ? 'qrms-yf-ayarlar' : 'qrms-yf-yorumlar'))) . '">' . esc_html__('Aç →', 'qrms') . '</a></p>';
 });

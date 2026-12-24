@@ -103,6 +103,7 @@ function qrm_reward_admin_save_all() {
 
     // 2) Ödül modülü + popup ayarları
     $settings['qrm_reward_enabled'] = isset($_POST['qrm_reward_enabled']) ? 1 : 0;
+    $settings['qrm_reward_google_required'] = isset($_POST['qrm_reward_google_required']) ? 1 : 0;
 
     $text_fields = [
         'qrm_reward_popup_title', 'qrm_reward_popup_button_text', 'qrm_reward_popup_claim_text',
@@ -264,7 +265,7 @@ function qrm_reward_admin_setup_banner($settings) {
                 <tr>
                     <th>Adım</th>
                     <th style="width:100px; text-align:right;">Sayı</th>
-                    <th style="width:120px; text-align:right;">Önceki adıma göre</th>
+                    <th style="width:120px; text-align:right;">Gösterime göre</th>
                 </tr>
             </thead>
             <tbody>
@@ -277,7 +278,7 @@ function qrm_reward_admin_setup_banner($settings) {
                         if ($step['pct'] === null) {
                             echo '—';
                         } else {
-                            echo esc_html(number_format_i18n($step['pct'], 1)) . '%';
+                            echo '%' . esc_html(rtrim(rtrim(number_format_i18n($step['pct'], 1), '0'), ',.') ?: '0');
                         }
                         ?>
                     </td>
@@ -285,7 +286,7 @@ function qrm_reward_admin_setup_banner($settings) {
             <?php endforeach; ?>
             </tbody>
         </table>
-        <p class="description" style="margin-bottom:0;">Ölçüm kendi olay tablosundan gelir; Google linkine UTM eklenmez. <code>qrm_reward_require_return</code> kapalıyken dönüş adımı düşük görünebilir.</p>
+        <p class="description" style="margin-bottom:0;">Her satır, popup'ı gören müşterilerin yüzde kaçının o adıma ulaştığını gösterir.</p>
     </div>
     <?php endif; ?>
     <?php
@@ -294,6 +295,7 @@ function qrm_reward_admin_setup_banner($settings) {
 // --- AYARLAR GÖRÜNÜMÜ: tek form, JS sekmeleri ---
 
 function qrm_reward_admin_settings_view($settings, $sub = 'kurulum') {
+    $varsayilan = qrm_pro_default_settings();
     $kurulum_tamam = function_exists('qrm_reward_setup_status') ? !empty(qrm_reward_setup_status($settings)['all_ok']) : false;
     $templates = qrm_reward_get_templates();
     $default_template = qrm_reward_get_default_template();
@@ -377,6 +379,8 @@ function qrm_reward_admin_settings_view($settings, $sub = 'kurulum') {
                             <tr>
                                 <th><label>Ödül Popup Modülü</label></th>
                                 <td><label><input type="checkbox" name="qrm_reward_enabled" id="qrm-rw-field-qrm_reward_enabled" value="1" <?php checked($settings['qrm_reward_enabled'], 1); ?>> Ödül sistemini etkinleştir (indirim kodu popup'ı)</label>
+                                    <br><label style="display:inline-block; margin-top:10px;"><input type="checkbox" name="qrm_reward_google_required" value="1" <?php checked(qrm_reward_google_sart($settings), true); ?>> Kodu yalnız Google'a giden müşteriye ver</label>
+                                    <p class="description"><strong>Önerilen: kapalı.</strong> Google, indirim karşılığı bırakılan yorumları yasaklar; tespit ettiğinde siler ve işletme profilini kısıtlayabilir. Kapalıyken kod, puanı ne olursa olsun formu dolduran herkese verilir; Google bağlantısı kodun altında isteğe bağlı görünür.</p>
                                     <p class="description">Açıkken eşiği geçen müşteriye popup gösterilir; kapalıyken eski satır içi Google CTA'sı çalışır.</p></td>
                             </tr>
                             <tr>
@@ -682,20 +686,40 @@ function qrm_reward_admin_settings_view($settings, $sub = 'kurulum') {
 
         // --- Canlı önizleme ---
         function val(name) { return form.find('[name="' + name + '"]').val() || ''; }
+        // PHP'deki qrm_pro_okunur_metin_rengi() ile aynı kural: 4.5:1 altındaysa siyah/beyazdan okunanı seç.
+        function parlaklik(hex) {
+            var h = String(hex).replace('#', ''); if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+            var t = [0, 2, 4].map(function(i){ var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+            return .2126 * t[0] + .7152 * t[1] + .0722 * t[2];
+        }
+        function oran(a, b) { var x = parlaklik(a), y = parlaklik(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+        function okunur(zemin, metin) {
+            if (oran(zemin, metin) >= 4.5) return metin;
+            return oran(zemin, '#ffffff') >= oran(zemin, '#000000') ? '#ffffff' : '#000000';
+        }
+        function googleSart() { return form.find('[name="qrm_reward_google_required"]').is(':checked'); }
+        function metin(ad) {
+            var v = val(ad), notr = <?php echo wp_json_encode([
+            'qrm_reward_popup_title' => [$varsayilan['qrm_reward_popup_title'], 'Teşekkür ederiz!'],
+            'qrm_reward_popup_text'  => [$varsayilan['qrm_reward_popup_text'], 'Görüşünüz bizim için değerli. Bir sonraki siparişinizde kullanacağınız indirim kodunuz hazır.'],
+        ]); ?>;
+            return (!googleSart() && notr[ad] && v === notr[ad][0]) ? notr[ad][1] : v;
+        }
         function paint() {
             var theme = $('#qrm-rw-theme').val() || 'light';
             var bg = val('qrm_reward_popup_bg_color'), fg = val('qrm_reward_popup_text_color'),
                 btnBg = val('qrm_reward_popup_btn_color'), btnFg = val('qrm_reward_popup_btn_text_color');
             if (theme === 'light') { bg = '#ffffff'; fg = '#1e293b'; btnBg = '#10b981'; btnFg = '#ffffff'; }
             if (theme === 'dark')  { bg = '#111827'; fg = '#f9fafb'; btnBg = '#10b981'; btnFg = '#ffffff'; }
+            btnFg = okunur(btnBg, btnFg);
             var radius = parseInt(val('qrm_reward_popup_border_radius'), 10);
             if (isNaN(radius)) radius = 18;
 
             $('.qrm-rw-preview-modal').css({ background: bg, color: fg, borderRadius: radius + 'px' });
             $('.qrm-rw-preview-btn').css({ background: btnBg, color: btnFg, borderRadius: Math.max(6, Math.min(18, radius)) + 'px' });
-            $('.qrm-rw-preview-title').text(val('qrm_reward_popup_title'));
-            $('.qrm-rw-preview-text').text(val('qrm_reward_popup_text'));
-            $('.qrm-rw-preview-btn').text(val('qrm_reward_popup_button_text'));
+            $('.qrm-rw-preview-title').text(metin('qrm_reward_popup_title'));
+            $('.qrm-rw-preview-text').text(metin('qrm_reward_popup_text'));
+            $('.qrm-rw-preview-btn').text(val(googleSart() ? 'qrm_reward_popup_button_text' : 'qrm_reward_popup_claim_text'));
             $('.qrm-rw-preview-skip').text(val('qrm_reward_popup_skip_text'));
         }
         form.on('input change keyup', 'input, textarea, select', paint);
@@ -753,8 +777,8 @@ function qrm_reward_admin_preview_box($default_template) {
                     <div style="width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 12px;">🎁</div>
                     <div class="qrm-rw-preview-title" style="font-size:17px;font-weight:700;margin-bottom:8px;"></div>
                     <div class="qrm-rw-preview-text" style="font-size:13px;line-height:1.5;opacity:.82;margin-bottom:18px;"></div>
-                    <div class="qrm-rw-preview-btn" style="background:#10b981;color:#fff;font-size:14px;font-weight:600;padding:13px 16px;border-radius:10px;"></div>
-                    <div class="qrm-rw-preview-skip" style="font-size:12px;opacity:.5;text-decoration:underline;margin-top:12px;"></div>
+                    <div class="qrm-rw-preview-btn" style="background:#10b981;color:#000;font-size:14px;font-weight:600;padding:13px 16px;border-radius:10px;"></div>
+                    <div class="qrm-rw-preview-skip" style="font-size:13px;opacity:.75;margin-top:12px;"></div>
                 </div>
             </div>
             <p class="description" style="margin-top:12px; margin-bottom:0;">

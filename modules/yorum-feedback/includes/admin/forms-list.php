@@ -250,6 +250,19 @@ function qrm_cf_shortcode_box($form) {
 /** "Formlarım" sekmesinin içeriği. */
 function qrm_cf_admin_forms_list_pane() {
     $forms = qrm_cf_get_forms();
+    if (empty($forms)) {
+        ?>
+        <div class="qrm-cf-empty" style="margin-top:20px;">
+            <h2><?php esc_html_e('Henüz özel formunuz yok', 'qrms'); ?></h2>
+            <p><?php esc_html_e('Rezervasyon, şikayet ya da anket için kendi formunuzu oluşturun. Müşterinin puan verdiği yorum formu zaten hazır; onu ayrıca kurmanız gerekmez.', 'qrms'); ?></p>
+            <p style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                <a class="qrm-cf-btn-primary" href="<?php echo esc_url(qrm_cf_admin_url(['view' => 'edit'])); ?>"><?php esc_html_e('İlk formu oluştur', 'qrms'); ?></a>
+                <a class="button" href="<?php echo esc_url(qrm_cf_admin_url(['view' => 'edit', 'system' => 'review'])); ?>"><?php esc_html_e('Yorum formunu düzenle', 'qrms'); ?></a>
+            </p>
+        </div>
+        <?php
+        return;
+    }
     ?>
             <div class="qrm-cf-grid-cards">
                 <?php foreach ($forms as $form):

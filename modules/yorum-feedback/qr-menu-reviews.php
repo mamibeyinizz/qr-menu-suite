@@ -210,6 +210,7 @@ Author: QR MENÜ
      includes/frontend/form-render.php    -> stil bloğu, tema yardımcıları, form render
      includes/frontend/form-script.php    -> ön yüz JS çıktısı
      includes/frontend/shortcode-reviews.php / shortcode-contact.php -> shortcode'lar
+     includes/dusuk-puan-uyarisi.php  -> düşük puanda yöneticiye anında e-posta
      includes/ajax/submit-review.php  -> yorum gönderimi (ortak işleyici + AJAX)
  - YENİ MODÜL: Google Review Ödül / İndirim Kodu Sistemi
      * Eşik üstü puan veren müşteriye, tamamen admin panelden özelleştirilebilen
@@ -297,6 +298,7 @@ require_once QRM_PRO_PATH . 'includes/forms/render.php';
 require_once QRM_PRO_PATH . 'includes/frontend/shortcode-form.php';
 
 // AJAX
+require_once QRM_PRO_PATH . 'includes/dusuk-puan-uyarisi.php';
 require_once QRM_PRO_PATH . 'includes/ajax/submit-review.php';
 require_once QRM_PRO_PATH . 'includes/ajax/load-reviews.php';
 require_once QRM_PRO_PATH . 'includes/ajax/bill-review-panel.php';

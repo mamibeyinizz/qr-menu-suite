@@ -82,6 +82,12 @@ function qrm_pro_resolve_masa_for_submission($table_no_form = '') {
     $slug     = qrm_pro_request_masa_slug();
     $table_id = null;
 
+    // Masa QR'dan biliniyorsa müşterinin yazdığı numara değil o geçerlidir.
+    $bilinen = qrm_pro_oturum_masa_etiketi();
+    if ($bilinen !== '') {
+        $table_no = $bilinen;
+    }
+
     if ($slug !== '') {
         $resolved = qrm_pro_masa_id_from_slug($slug);
         if ($resolved !== null && $resolved > 0) {
@@ -125,6 +131,38 @@ function qrm_pro_form_erisim_izni() {
 function qrm_pro_form_erisim_mesaji() {
     $metin = __('Bu form yalnızca masanızdaki QR kod okutularak kullanılabilir.', 'qrms');
     return function_exists('qrm_ceviri_review') ? qrm_ceviri_review($metin) : $metin;
+}
+
+/**
+ * Geçerli masa oturumunun okunur masa etiketi ("masa-3" → "3", "bahce-2" → "Bahçe 2").
+ *
+ * @return string Oturum yoksa boş.
+ */
+function qrm_pro_oturum_masa_etiketi() {
+    $oturum = function_exists('qmo_oturum') ? qmo_oturum() : false;
+    if (!is_array($oturum) || empty($oturum['masa'])) {
+        return '';
+    }
+    $slug = sanitize_title((string) $oturum['masa']);
+    if (preg_match('/^masa-(\d+)$/', $slug, $m)) {
+        return $m[1];
+    }
+    $masa = class_exists('QMO_Masalar') && method_exists('QMO_Masalar', 'bul') ? QMO_Masalar::bul($slug) : null;
+
+    return $masa && !empty($masa->table_name) ? (string) $masa->table_name : $slug;
+}
+
+/**
+ * Yönetim listelerinde masa metni: yalnız rakamsa başına "Masa" eklenir.
+ *
+ * @param string $table_no Kayıtlı masa değeri.
+ * @return string
+ */
+function qrm_pro_masa_metni($table_no) {
+    $table_no = trim((string) $table_no);
+
+    /* translators: %s: masa numarası. */
+    return ctype_digit($table_no) ? sprintf(__('Masa %s', 'qrms'), $table_no) : $table_no;
 }
 
 /**

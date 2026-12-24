@@ -279,13 +279,13 @@ if ( ! defined( 'QRSERVIS_KILIT_YUKLENDI' ) ) {
 			// GÜVENLİK: geçerli/geçersiz slug için farklı yanıt (kilit ekranı vs
 			// normal sayfa) bir numaralandırma orakülüdür — saniyeler içinde
 			// binlerce slug denenip gerçek masa listesi çıkarılabilir. Gerçek
-			// bir müşteri QR'ı kamerayla tek seferde okutur; bu eşiğe asla
-			// yaklaşmaz. IP başına dakikada 20 denemeden fazlası kilitlenir —
+			// bir müşteri QR'ı kamerayla tek seferde okutur. Tavan, tek IP'den
+			// çıkan dolu bir salona göredir (qmo_masa_deneme_limiti()) —
 			// deneme geçerli bir slug olsa bile, çünkü amaç saldırganın
 			// "bu denemeden sonra ne oldu" farkını görmesini engellemektir.
 			if ( function_exists( 'qmo_ip_hash' ) && function_exists( 'qmo_sayac_arttir' ) ) {
 				$deneme = qmo_sayac_arttir( 'qmo_masa_deneme_' . qmo_ip_hash(), MINUTE_IN_SECONDS );
-				if ( $deneme > 20 ) {
+				if ( $deneme > qmo_masa_deneme_limiti() ) {
 					qmo_kilit_ekrani( __( 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.', 'qrms' ) );
 				}
 			}
