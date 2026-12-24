@@ -10,6 +10,44 @@ defined( 'ABSPATH' ) || exit;
 trait QRMGM_Assets_Trait {
 
 	/**
+	 * Kayıtlı başlık/açıklama rengi sitenin o anki temasında okunmuyorsa karşıtını verir.
+	 *
+	 * Tek renk hem koyu hem açık temada kullanılıyordu: koyu site için seçilen beyaz
+	 * başlık, müşteri açık temaya geçince beyaz üstüne beyaz kalıyordu.
+	 *
+	 * @param array $s Ayarlar.
+	 * @return string CSS.
+	 */
+	private function okunur_renk_css( array $s ) {
+		$tema = [ 'light' => '', 'dark' => '' ];
+		foreach ( [ 'title_color' => '--qrmgm-title-color', 'desc_color' => '--qrmgm-desc-color' ] as $k => $var ) {
+			$h = ltrim( (string) ( $s[ $k ] ?? '' ), '#' );
+			if ( 3 === strlen( $h ) ) {
+				$h = $h[0] . $h[0] . $h[1] . $h[1] . $h[2] . $h[2];
+			}
+			if ( ! preg_match( '/^[0-9a-f]{6}$/i', $h ) ) {
+				continue;
+			}
+			$parlak = ( 299 * hexdec( substr( $h, 0, 2 ) ) + 587 * hexdec( substr( $h, 2, 2 ) ) + 114 * hexdec( substr( $h, 4, 2 ) ) ) / 1000;
+			if ( $parlak > 140 ) {
+				$tema['light'] .= $var . ':#1d1c19;';
+			}
+			if ( $parlak < 120 ) {
+				$tema['dark'] .= $var . ':#f5f0e8;';
+			}
+		}
+
+		$css = '';
+		foreach ( $tema as $ad => $kural ) {
+			if ( '' !== $kural ) {
+				$css .= 'html[data-qrms-eff="' . $ad . '"] .qrmgm-gallery{' . $kural . '}';
+			}
+		}
+
+		return $css;
+	}
+
+	/**
 	 * Kategori navigasyonu (filtre) CSS'i — ön yüz ve admin önizlemesi TEK
 	 * kaynaktan beslenir, aralarında renk/ölçü farkı oluşmaz.
 	 *
@@ -555,6 +593,7 @@ JS;
 			$nav_vars .= "\t{$var}:{$val};\n";
 		}
 		$nav_css = $this->nav_css();
+		$okunur  = $this->okunur_renk_css( $s );
 
 		return <<<CSS
 .qrmgm-gallery{
@@ -591,14 +630,15 @@ JS;
 {$nav_vars}	font-family:var(--qrmgm-font),sans-serif;
 }
 {$nav_css}
+{$okunur}
 .qrmgm-section{scroll-margin-top:72px}
 .qrmgm-section + .qrmgm-section{margin-top:56px}
 .qrmgm-section.qrmgm-hidden-filter{display:none}
 .qrmgm-section-head{margin:0 0 20px}
-.qrmgm-section-title{font-family:var(--qrmgm-title-font);font-size:var(--qrmgm-title-size);color:var(--qrmgm-title-color);font-weight:var(--qrmgm-title-weight);text-align:var(--qrmgm-title-align);text-transform:var(--qrmgm-title-transform);margin:0}
+.qrmgm-section-title{font-family:var(--qrmgm-title-font),system-ui,sans-serif;font-size:var(--qrmgm-title-size);color:var(--qrmgm-title-color);font-weight:var(--qrmgm-title-weight);text-align:var(--qrmgm-title-align);text-transform:var(--qrmgm-title-transform);margin:0}
 .qrmgm-section-title .dashicons{vertical-align:middle;margin-right:8px}
 .qrmgm-section-divider{display:block;width:var(--qrmgm-divider-width);height:var(--qrmgm-divider-thickness);border-radius:var(--qrmgm-divider-radius);background:var(--qrmgm-divider-color);margin:12px 0;margin-inline:var(--qrmgm-divider-margin)}
-.qrmgm-section-desc{font-family:var(--qrmgm-desc-font);font-size:var(--qrmgm-desc-size);color:var(--qrmgm-desc-color);font-weight:var(--qrmgm-desc-weight);text-align:var(--qrmgm-desc-align);max-width:var(--qrmgm-desc-maxw);line-height:1.6;margin:0}
+.qrmgm-section-desc{font-family:var(--qrmgm-desc-font),system-ui,sans-serif;font-size:var(--qrmgm-desc-size);color:var(--qrmgm-desc-color);font-weight:var(--qrmgm-desc-weight);text-align:var(--qrmgm-desc-align);max-width:var(--qrmgm-desc-maxw);line-height:1.6;margin:0}
 .qrmgm-grid{display:grid;gap:var(--qrmgm-gap);grid-template-columns:repeat(var(--qrmgm-cols-desktop, 3),1fr)}
 @media(max-width:1024px){.qrmgm-grid{grid-template-columns:repeat(var(--qrmgm-cols-tablet, 2),1fr)}}
 @media(max-width:640px){
