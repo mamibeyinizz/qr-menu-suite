@@ -547,7 +547,7 @@ function qrm_pro_render_style_block($settings) {
         .qrm-google-cta p { font-size:14px; opacity:.8; margin: 0 0 22px; line-height:1.5; }
         .qrm-google-btn { background:#fff; color:#3c4043; border:1px solid <?php echo $border_color; ?>; box-shadow:0 2px 10px rgba(0,0,0,.06); text-decoration:none; }
         .qrm-google-btn:hover { box-shadow:0 8px 20px rgba(0,0,0,.12); }
-        .qrm-google-skip { background:none; border:none; color: inherit; opacity:.55; font-size:13px; margin-top:16px; cursor:pointer; text-decoration:underline; padding:6px; }
+        .qrm-google-skip { background:none; border:none; color: inherit; opacity:.55; font-size:13px; margin-top:16px; cursor:pointer; padding:6px; }
         .qrm-google-skip:hover { opacity:.9; }
 
         /* Yorumlar Listesi */

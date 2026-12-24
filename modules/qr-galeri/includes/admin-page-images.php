@@ -35,7 +35,7 @@ $sections_page = 'qrmgm-sections';
 		<p class="qrmgm-dropzone-title">Fotoğraflarınızı ekleyin</p>
 		<p class="qrmgm-dropzone-desc">Birden fazla fotoğrafı sürükleyip bırakın veya cihazınızdan seçin.</p>
 		<button type="button" class="button button-primary" id="qrmgm-browse-btn">Bilgisayardan Seç</button>
-		<input type="file" id="qrmgm-file-input" accept="image/jpeg,image/jpg,image/png,image/webp" multiple style="display:none;" />
+		<input type="file" id="qrmgm-file-input" aria-label="Fotoğraf seç" accept="image/jpeg,image/jpg,image/png,image/webp" multiple style="display:none;" />
 		<div id="qrmgm-upload-progress" role="status" aria-live="polite"></div>
 	</div>
 

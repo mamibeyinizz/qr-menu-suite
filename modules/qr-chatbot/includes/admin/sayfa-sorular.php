@@ -135,7 +135,7 @@ function qmo_chatbot_ikon_secici( $i, $secili ) {
 		<span class="qmo-cb-icon-picker-label"><?php esc_html_e( 'Kart ikonu', 'qrms' ); ?></span>
 		<?php foreach ( $galeri as $anahtar => $ikon ) : ?>
 			<label class="qmo-cb-icon-opt" title="<?php echo esc_attr( $ikon['label'] ); ?>">
-				<input type="radio" name="qmo_chatbot_quick_replies[<?php echo esc_attr( (string) $i ); ?>][icon]" value="<?php echo esc_attr( $anahtar ); ?>" <?php checked( $anahtar, $secili ); ?>>
+				<input type="radio" name="qmo_chatbot_quick_replies[<?php echo esc_attr( (string) $i ); ?>][icon]" value="<?php echo esc_attr( $anahtar ); ?>" aria-label="<?php echo esc_attr( $ikon['label'] ); ?>" <?php checked( $anahtar, $secili ); ?>>
 				<span class="qmo-cb-icon-opt-ui"><?php echo qmo_chatbot_soru_ikon_svg( $anahtar ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sabit galeri. ?></span>
 			</label>
 		<?php endforeach; ?>

@@ -183,7 +183,7 @@ if ( ! function_exists( 'qmo_masalar_sayfasi' ) ) {
 								<form method="post" class="qmo-edit-form" hidden>
 									<?php wp_nonce_field( 'qmo_masa_duzenle_' . (int) $t->id ); ?>
 									<input type="hidden" name="masa_id" value="<?php echo (int) $t->id; ?>">
-									<input type="text" name="table_name" value="<?php echo esc_attr( $t->table_name ); ?>" class="qmo-edit-input" required>
+									<input type="text" name="table_name" value="<?php echo esc_attr( $t->table_name ); ?>" class="qmo-edit-input" aria-label="Masa adı" required>
 									<button type="submit" name="qmo_masa_duzenle" value="1" class="button button-small button-primary">Kaydet</button>
 									<button type="button" class="button button-small qmo-edit-cancel">İptal</button>
 								</form>

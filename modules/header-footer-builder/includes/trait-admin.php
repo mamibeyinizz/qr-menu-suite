@@ -2252,6 +2252,7 @@ trait QRMS_HFB_Admin {
 					name="<?php echo esc_attr( $prefix ); ?>social_media_url_<?php echo esc_attr( $key ); ?>"
 					class="qrms-input hfb-preview-trigger"
 					placeholder="https://"
+					aria-label="<?php echo esc_attr( $meta['label'] . ' bağlantısı' ); ?>"
 					value="<?php echo esc_attr( $url_val ); ?>"
 				/>
 			</div>

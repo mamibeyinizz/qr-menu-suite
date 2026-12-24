@@ -480,3 +480,75 @@
 		kur();
 	}
 })();
+
+/* Etiketsiz alanlar: ekran okuyucu için adı görünen satır/sütun başlığından al. Görünümü değiştirmez. */
+(function () {
+	var SECICI = 'input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=image]), select, textarea';
+
+	function metin(el) {
+		return el ? (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+	}
+
+	function adliMi(el) {
+		return !!(el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.title ||
+			Array.prototype.some.call(el.labels || [], function (l) { return metin(l); }));
+	}
+
+	function satirBasligi(el) {
+		var hucre = el.closest('td');
+		var satir = hucre && hucre.parentElement;
+		var baslik = satir && satir.querySelector('th');
+		var tablo = hucre && hucre.closest('table');
+
+		if (!metin(baslik) && tablo && tablo.tHead && tablo.tHead.rows[0]) {
+			baslik = tablo.tHead.rows[0].cells[hucre.cellIndex];
+		}
+		return metin(baslik);
+	}
+
+	function yakinBaslik(el) {
+		var kutu = el, adim = 0, onceki;
+		while (kutu && adim < 4 && 'qrms-shell-content' !== kutu.id) {
+			onceki = kutu.previousElementSibling;
+			while (onceki) {
+				if (onceki.matches('label, legend, h2, h3, h4, strong, summary') && metin(onceki)) {
+					return metin(onceki);
+				}
+				onceki = onceki.previousElementSibling;
+			}
+			kutu = kutu.parentElement;
+			adim++;
+		}
+		return '';
+	}
+
+	function adlandir(el) {
+		if (adliMi(el)) {
+			return;
+		}
+		var ad = satirBasligi(el) || (el.getAttribute('placeholder') || '').trim() || yakinBaslik(el);
+		if (ad) {
+			el.setAttribute('aria-label', ad);
+		}
+	}
+
+	function kur() {
+		var kok = document.getElementById('qrms-shell-content');
+		if (!kok) {
+			return;
+		}
+		Array.prototype.forEach.call(kok.querySelectorAll(SECICI), adlandir);
+		// Sonradan eklenen satırlar.
+		kok.addEventListener('focusin', function (e) {
+			if (e.target.matches && e.target.matches(SECICI)) {
+				adlandir(e.target);
+			}
+		});
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', kur);
+	} else {
+		kur();
+	}
+})();
