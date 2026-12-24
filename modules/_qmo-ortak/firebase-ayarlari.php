@@ -354,6 +354,11 @@ if ( ! function_exists( 'qmo_baglan_isle' ) ) {
 			qmo_baglan_mesaj( 'success', 'Site uygulamaya bağlandı. Şimdi "Bağlantıyı test et" ile doğrulayın.' );
 		}
 
+		// Yeni şubede menü ve masalar yok: sipariş akışı açıksa hemen gönderilir.
+		if ( ! is_wp_error( $r ) && class_exists( 'RMA_Siparis_Akisi' ) && RMA_Siparis_Akisi::aktif() ) {
+			RMA_Siparis_Akisi::menu_senkron_calistir( 1 );
+		}
+
 		wp_safe_redirect( qmo_baglan_geri_url() );
 		exit;
 	}

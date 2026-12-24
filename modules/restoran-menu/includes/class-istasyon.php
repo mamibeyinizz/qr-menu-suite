@@ -5,7 +5,10 @@
  * Sipariş kalemi hangi istasyona düşecek? Karar sırası:
  *   1) Ürün override'ı (`_rma_istasyon`: mutfak | bar | yok)
  *   2) Ürünün kategorilerinden ilk dolu `rma_istasyon` term meta'sı
- *   3) Hiçbiri yoksa 'yok' — kalem istasyona gitmez, garson görür ve uyarılır.
+ *   3) Hiçbiri yoksa 'yok' (belirtilmemiş).
+ *
+ * Uygulama yalnız mutfak/bar bilir; istasyonsuz ürün gönderilmezse o ürünü içeren sipariş
+ * tümüyle reddedilir. Bu yüzden uygulamaya giden değer uygulama_istasyonu()'dur: 'yok' → mutfak.
  *
  * Karar mantığı saftır (`coz`) ve WordPress'e bağımlı değildir; test edilebilir.
  *
@@ -97,6 +100,66 @@ class RMA_Istasyon {
 		return self::coz( get_post_meta( $item_id, self::META, true ), $kategoriler );
 	}
 
+	/**
+	 * Uygulamaya (syncMenu) gönderilen istasyon: seçilmemiş ya da "garson taşır" ürün mutfağa düşer.
+	 *
+	 * @param int $item_id Ürün ID.
+	 * @return string mutfak | bar
+	 */
+	public static function uygulama_istasyonu( $item_id ) {
+		return 'bar' === self::urun_istasyonu( $item_id ) ? 'bar' : 'mutfak';
+	}
+
+	/**
+	 * Kategorilerin istasyonunu toplu yazar (Sipariş Akışı kartı). Bilinmeyen kategori/değer atlanır.
+	 *
+	 * @param array $secimler term_id => mutfak | bar | yok | ''.
+	 * @return int Değişen kategori sayısı.
+	 */
+	public static function kategorileri_yaz( array $secimler ) {
+		$n = 0;
+		foreach ( $secimler as $term_id => $deger ) {
+			$term_id = absint( $term_id );
+			$deger   = self::temizle( $deger );
+			if ( $term_id < 1 || ! term_exists( $term_id, 'rma_category' ) || self::temizle( get_term_meta( $term_id, self::TERIM_META, true ) ) === $deger ) {
+				continue;
+			}
+			if ( '' === $deger ) {
+				delete_term_meta( $term_id, self::TERIM_META );
+			} else {
+				update_term_meta( $term_id, self::TERIM_META, $deger );
+			}
+			$n++;
+		}
+
+		return $n;
+	}
+
+	/**
+	 * Kategori → istasyon tablosu (Sipariş Akışı formunun içinde basılır).
+	 *
+	 * @return void
+	 */
+	public static function kategori_tablosu() {
+		$terimler = get_terms( array( 'taxonomy' => 'rma_category', 'hide_empty' => false ) );
+		if ( ! is_array( $terimler ) || ! $terimler ) {
+			return;
+		}
+		echo '<h3>' . esc_html__( 'Siparişler hangi ekrana düşsün?', 'qrms' ) . '</h3>';
+		echo '<p class="description">' . esc_html__( 'Seçim yapmazsanız kategori mutfağa düşer. Tek bir ürünü farklı ekrana göndermek için ürünün "Hazırlık istasyonu" kutusunu kullanın.', 'qrms' ) . '</p>';
+		echo '<table class="form-table" role="presentation"><tbody>';
+		foreach ( $terimler as $t ) {
+			$secili = 'bar' === self::temizle( get_term_meta( $t->term_id, self::TERIM_META, true ) ) ? 'bar' : 'mutfak';
+			$id     = 'qmo-ist-' . (int) $t->term_id;
+			echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $t->name ) . '</label></th><td><select name="qmo_istasyon[' . (int) $t->term_id . ']" id="' . esc_attr( $id ) . '">';
+			foreach ( array( 'mutfak' => __( 'Mutfak', 'qrms' ), 'bar' => __( 'Bar', 'qrms' ) ) as $d => $ad ) {
+				echo '<option value="' . esc_attr( $d ) . '"' . selected( $secili, $d, false ) . '>' . esc_html( $ad ) . '</option>';
+			}
+			echo '</select></td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+
 	/* =============================================================
 	   YÖNETİM ALANLARI
 	============================================================= */
@@ -152,7 +215,7 @@ class RMA_Istasyon {
 		wp_nonce_field( self::NONCE, self::NONCE );
 		echo '<div class="form-field"><label for="rma_cat_istasyon">' . esc_html__( 'Hazırlık istasyonu', 'qrms' ) . '</label>';
 		self::secim( '', __( 'Belirtilmemiş', 'qrms' ), 'rma_cat_istasyon' );
-		echo '<p>' . esc_html__( 'Bu kategorideki ürünler mutfak ya da bar ekranına düşer (Mutfak/Bar özelliği şubede açıksa).', 'qrms' ) . '</p></div>';
+		echo '<p>' . esc_html__( 'Bu kategorideki ürünler mutfak ya da bar ekranına düşer (Mutfak/Bar özelliği şubede açıksa). Belirtilmeyen ve "garson taşır" ürünler mutfak fişinde görünür.', 'qrms' ) . '</p></div>';
 	}
 
 	/**
@@ -167,7 +230,7 @@ class RMA_Istasyon {
 		wp_nonce_field( self::NONCE, self::NONCE );
 		echo '<tr class="form-field"><th><label for="rma_cat_istasyon">' . esc_html__( 'Hazırlık istasyonu', 'qrms' ) . '</label></th><td>';
 		self::secim( $secili, __( 'Belirtilmemiş', 'qrms' ), 'rma_cat_istasyon' );
-		echo '<p class="description">' . esc_html__( 'Bu kategorideki ürünler mutfak ya da bar ekranına düşer. Ürün bazında değiştirilebilir.', 'qrms' ) . '</p></td></tr>';
+		echo '<p class="description">' . esc_html__( 'Bu kategorideki ürünler mutfak ya da bar ekranına düşer. Belirtilmeyen ve "garson taşır" ürünler mutfak fişinde görünür. Ürün bazında değiştirilebilir.', 'qrms' ) . '</p></td></tr>';
 	}
 
 	/**

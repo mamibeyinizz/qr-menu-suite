@@ -702,7 +702,7 @@ qrms_test(
 			qrms_assert_contains( 'QMO_Baglanti::sa_gerekli_notu(', file_get_contents( QRMS_PLUGIN_DIR . $f ), 'not: ' . $f );
 		}
 		qrms_assert_contains( 'servis hesabı gerektirir', file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-masa-oturum-guvenligi/firebase-ayarlari-sayfasi.php' ), 'REST uçları satırı' );
-		qrms_assert_contains( 'akış açıkken QR siparişi servis hesabı istemez', file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-siparis-akisi.php' ), 'sipariş akışı ekranında belirtildi (1.3.1)' );
+		qrms_assert_contains( 'Servis hesabı dosyası gerekmez', file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/class-siparis-akisi.php' ), 'sipariş akışı ekranında belirtildi (1.3.1)' );
 	}
 );
 

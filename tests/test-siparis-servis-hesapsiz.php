@@ -672,7 +672,7 @@ qrms_test(
 		RMA_Siparis_Akisi::render_bolum();
 		$h = ob_get_clean();
 		qrms_assert_true( false === strpos( $h, 'servis hesabı gerektirir' ), 'akış açıkken not yok' );
-		qrms_assert_contains( "'Siparişler uygulamada'", $h, 'uygulama ayarı anlatılıyor' );
+		qrms_assert_contains( 'Siparişler uygulamada', $h, 'uygulama ayarı anlatılıyor' );
 
 		$adm = file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/trait-admin-pages.php' );
 		qrms_assert_contains( "sepet müşteriye gösterilmiyor", $adm, 'sepet kartı notu' );

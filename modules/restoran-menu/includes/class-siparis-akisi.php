@@ -572,9 +572,9 @@ class RMA_Siparis_Akisi {
 
 		$ek = '';
 		if ( 422 === $r['kod'] && is_array( $r['govde'] ) && ! empty( $r['govde']['itemIdler'] ) ) {
-			$ek = ' Menüde karşılığı olmayan / istasyonu ya da fiyatı bozuk ürün kimlikleri: '
+			$ek = ' Uygulamadaki menüde karşılığı olmayan / fiyatı bozuk ürün kimlikleri: '
 				. implode( ', ', array_map( 'sanitize_text_field', array_map( 'strval', (array) $r['govde']['itemIdler'] ) ) )
-				. '. Menü senkronunu ve ürünlerin kategori istasyonunu kontrol edin.';
+				. '. Menü yeniden eşitleniyor; uyarı sürerse ürünlerin fiyatını kontrol edin.';
 		}
 		$neden = 'tekrar' === $sinif
 			? 'tüm denemeler tükendi (HTTP ' . $r['kod'] . ')'
@@ -862,11 +862,16 @@ class RMA_Siparis_Akisi {
 			return $sonuc;
 		}
 
+		// Masa ya da ürün uygulamada yok: menü+masa listesi kendiliğinden yeniden gönderilir.
+		if ( in_array( $sonuc['kod'], array( 404, 422 ), true ) ) {
+			self::menu_degisti();
+		}
+
 		$ek = '';
 		if ( 422 === $sonuc['kod'] && ! empty( $govde['itemIdler'] ) ) {
-			$ek = ' Menüde karşılığı olmayan / istasyonu ya da fiyatı bozuk ürün kimlikleri: '
+			$ek = ' Uygulamadaki menüde karşılığı olmayan / fiyatı bozuk ürün kimlikleri: '
 				. implode( ', ', array_map( 'sanitize_text_field', array_map( 'strval', (array) $govde['itemIdler'] ) ) )
-				. '. Menü senkronunu ve ürünlerin kategori istasyonunu kontrol edin.';
+				. '. Menü yeniden eşitleniyor; uyarı sürerse ürünlerin fiyatını kontrol edin.';
 		}
 		$neden = 0 === $sonuc['kod']
 			? ( in_array( 'kurtarma', self::$atlanan, true ) || in_array( 'siparis', self::$atlanan, true )
@@ -1105,7 +1110,7 @@ class RMA_Siparis_Akisi {
 			$id    = (int) $y->ID;
 			$ad    = trim( html_entity_decode( wp_strip_all_tags( (string) $y->post_title ), ENT_QUOTES, 'UTF-8' ) );
 			$kurus = self::fiyat_kurus( $id );
-			$ist   = class_exists( 'RMA_Istasyon' ) ? RMA_Istasyon::urun_istasyonu( $id ) : 'yok';
+			$ist   = class_exists( 'RMA_Istasyon' ) ? RMA_Istasyon::uygulama_istasyonu( $id ) : 'mutfak';
 
 			if ( '' === $ad ) {
 				$atlanan[ $id ] = 'adsız';
@@ -1115,11 +1120,6 @@ class RMA_Siparis_Akisi {
 				$atlanan[ $id ] = 'fiyat sayı değil';
 				continue;
 			}
-			if ( ! in_array( $ist, array( 'mutfak', 'bar' ), true ) ) {
-				$atlanan[ $id ] = 'istasyon yok';
-				continue;
-			}
-
 			$porsiyonlar = self::porsiyon_satirlari( $id, self::taban_tl( $id ) );
 			if ( is_string( $porsiyonlar ) ) {
 				$atlanan[ $id ] = $porsiyonlar;
@@ -1213,7 +1213,7 @@ class RMA_Siparis_Akisi {
 		}
 		if ( empty( $m['items'] ) ) {
 			// Geçici bir DB hatası tüm menüyü pasifleştirmesin.
-			self::uyari_ekle( 'menu-hata', 'Menü senkronu atlandı: gönderilecek (istasyonlu, fiyatlı) ürün yok.' );
+			self::uyari_ekle( 'menu-hata', 'Menü senkronu atlandı: gönderilecek (fiyatlı) ürün yok.' );
 			return;
 		}
 
@@ -1272,7 +1272,7 @@ class RMA_Siparis_Akisi {
 			$mesaj[] = 'WP\'de elenip hiç gönderilmeyen ürünler: ' . implode( ', ', $yerel ) . ( count( $m['atlanan'] ) > 20 ? ' …' : '' );
 		}
 		if ( $mesaj ) {
-			self::uyari_ekle( 'menu-atlanan', 'Menü senkronunda satılamayan ürünler var: ' . implode( '; ', $mesaj ) . '. Kategoriye mutfak/bar istasyonu atayın; fiyat sayı, porsiyon fiyatı ≥ 0 olsun; aynı ekstra adı iki listede farklı fiyatla olmasın.' );
+			self::uyari_ekle( 'menu-atlanan', 'Menü senkronunda satılamayan ürünler var: ' . implode( '; ', $mesaj ) . '. Fiyat sayı, porsiyon fiyatı ≥ 0 olsun; aynı ekstra adı iki listede farklı fiyatla olmasın.' );
 		} else {
 			self::uyari_kaldir( 'menu-atlanan' );
 		}
@@ -1667,8 +1667,15 @@ class RMA_Siparis_Akisi {
 			}
 		}
 
-		if ( $aktif && ! $once ) {
-			wp_schedule_single_event( time() + 15, self::HOOK_MENU, array( 1 ) );
+		$degisen = 0;
+		if ( isset( $_POST['qmo_istasyon'] ) && is_array( $_POST['qmo_istasyon'] ) && class_exists( 'RMA_Istasyon' ) ) {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- kategorileri_yaz() izin listesiyle temizler.
+			$degisen = RMA_Istasyon::kategorileri_yaz( wp_unslash( $_POST['qmo_istasyon'] ) );
+		}
+
+		// Menü ve masalar uygulamaya hemen gider: beklenirse arada verilen sipariş "masa bulunamadı" ile düşer.
+		if ( $aktif && ( ! $once || $degisen ) ) {
+			self::menu_senkron_calistir( 1 );
 		}
 		if ( ! $aktif ) {
 			wp_clear_scheduled_hook( self::HOOK_MENU_GUNLUK );
@@ -1685,9 +1692,10 @@ class RMA_Siparis_Akisi {
 	public static function elle_esitle() {
 		self::yetki_kontrol( 'qmo_siparis_akisi_esitle' );
 		if ( self::aktif() ) {
-			wp_schedule_single_event( time() + 5, self::HOOK_MENU, array( 1 ) );
+			self::menu_senkron_calistir( 1 );
 		}
-		self::geri_don( 'esitleme' );
+		$u = (array) get_option( self::OPT_UYARI, array() );
+		self::geri_don( isset( $u['menu-hata'] ) || isset( $u['menu-anahtar'] ) || wp_next_scheduled( self::HOOK_MENU, array( 2 ) ) ? 'esitleme-hata' : 'esitleme' );
 	}
 
 	/**
@@ -1747,10 +1755,13 @@ class RMA_Siparis_Akisi {
 		$durum = isset( $_GET['sa_msg'] ) ? sanitize_key( wp_unslash( $_GET['sa_msg'] ) ) : '';
 		$etiket = array(
 			'kaydedildi'  => 'Ayarlar kaydedildi.',
-			'esitleme'    => 'Menü senkronu birkaç saniye içinde zamanlandı (WP-Cron çalışmalıdır).',
+			'esitleme'    => 'Menü ve masalar uygulamaya gönderildi.',
 			'temizlendi'  => 'Uyarılar temizlendi.',
 			'masa'        => 'Masa kontrolü hazır (aşağıda).',
 		);
+		if ( 'esitleme-hata' === $durum ) {
+			echo '<div class="notice notice-error is-dismissible"><p>Menü uygulamaya gönderilemedi. Birkaç dakika sonra yeniden denenir; ayrıntı yukarıdaki uyarıda.</p></div>';
+		}
 		if ( isset( $etiket[ $durum ] ) ) {
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $etiket[ $durum ] ) . '</p></div>';
 		}
@@ -1761,8 +1772,8 @@ class RMA_Siparis_Akisi {
 		?>
 		<div class="rma-card" id="rma-siparis-akisi">
 			<h2 class="rma-card-title">QR Servis Sipariş Akışı</h2>
-			<p class="rma-card-desc">QR siparişlerini Mutfak/Bar/Garson uygulamasına bağlar ve menüyü uygulamayla eşitler. Kapalıyken eklenti bugünkü gibi çalışır, uygulamaya hiçbir istek gitmez. Varsayılan: kapalı. <strong>Anahtarlar "Uygulamaya bağla" (Firebase &amp; Şube Ayarları) ile otomatik gelir; elle girmek için aşağıdaki Gelişmiş bölümünü kullanın.</strong></p>
-			<p class="description">Menü senkronu ve tükendi bilgisi yalnız menü anahtarıyla çalışır. <strong>Uygulamaya bağlı sitede (site anahtarı) akış açıkken QR siparişi servis hesabı istemez:</strong> <code>createQrOrder</code> siparişi ve sipariş çağrısını aynı anda yazar. Bunun için uygulamada şubenin <strong>Sipariş akışı 'Siparişler uygulamada'</strong> olmalıdır; değilse sipariş alınmaz, masaya garson çağrısı gider ve burada uyarı çıkar. Akış kapalıyken ('wp' modu) sipariş <code>calls/siparis</code> olarak servis hesabıyla yazılır.</p>
+			<p class="rma-card-desc">Müşterinin QR siparişi garsonun uygulamasına düşer; garson onaylayınca mutfak ve bar ekranına fiş açılır. Uygulamada "tükendi" işaretlenen ürün menüde de tükendi görünür.</p>
+			<p class="description">Çalışması için: 1) site "Uygulamaya bağla" (Firebase &amp; Şube Ayarları) ile bağlanmış olmalı, 2) uygulamada şubenin sipariş akışı <strong>"Siparişler uygulamada"</strong> seçilmeli, 3) aşağıdaki anahtar açık olmalı. Servis hesabı dosyası gerekmez. Biri eksikse sipariş alınmaz, masaya garson çağrısı gider ve burada uyarı çıkar.</p>
 			<?php
 			if ( class_exists( 'QMO_Baglanti' ) && QMO_Baglanti::sa_ozellikleri_kapali() && ! $aktif ) {
 				echo QMO_Baglanti::sa_gerekli_notu( 'QR sipariş (\'wp\' modu)' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- içerde kaçışlı.
@@ -1781,6 +1792,12 @@ class RMA_Siparis_Akisi {
 					</span>
 					<span>Sipariş akışını etkinleştir</span>
 				</label>
+
+				<?php
+				if ( class_exists( 'RMA_Istasyon' ) ) {
+					RMA_Istasyon::kategori_tablosu();
+				}
+				?>
 
 				<details class="qmo-gelismis">
 				<summary><strong>Gelişmiş (elle kurulum)</strong> — siteKey'ler</summary>
@@ -1818,7 +1835,7 @@ class RMA_Siparis_Akisi {
 				<?php wp_nonce_field( 'qmo_siparis_akisi_esitle' ); ?>
 				<input type="hidden" name="action" value="qmo_siparis_akisi_esitle">
 				<p class="rma-actions"><?php submit_button( 'Menüyü şimdi eşitle', 'secondary', 'submit', false ); ?></p>
-				<p class="description">Her ürün/kategori kaydında ve günde bir kez tam menü gönderilir. Uygulamanın satmaması için her ürünün kategorisine (ya da ürüne) Mutfak veya Bar istasyonu atanmış olmalı.</p>
+				<p class="description">Her ürün/kategori/masa kaydında ve günde bir kez menünün ve masaların tamamı gönderilir. Uygulamada eksik ürün ya da masa görürseniz bu düğmeyi kullanın.</p>
 			</form>
 			<?php endif; ?>
 

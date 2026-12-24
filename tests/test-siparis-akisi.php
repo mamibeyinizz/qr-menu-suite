@@ -254,7 +254,7 @@ qrms_test(
 );
 
 qrms_test(
-	'Menü: istasyonlu+fiyatlı ürün gider; istasyonsuz/fiyatsız atlanır; kuruş int',
+	'Menü: fiyatlı ürün gider; istasyonsuz ve "garson taşır" ürün mutfağa düşer; fiyatsız atlanır; kuruş int',
 	function () {
 		qrms_sa_ortam();
 		$mk = function ( $id, $baslik, $fiyat, $durum = 'publish' ) {
@@ -269,6 +269,8 @@ qrms_test(
 		$mk( 102, 'Kola', '35.5', 'draft' );
 		$mk( 103, 'İstasyonsuz', '10' );
 		$mk( 104, 'Fiyatsız', 'ücretsiz' );
+		$mk( 105, 'Garson taşır', '5' );
+		$GLOBALS['qrms_test']['post_meta'][105]['_rma_istasyon'] = 'yok';
 
 		$GLOBALS['qrms_test']['post_terms'][101]['rma_category'] = array( (object) array( 'term_id' => 1, 'name' => 'Ana Yemekler' ) );
 		$GLOBALS['qrms_test']['post_terms'][102]['rma_category'] = array( (object) array( 'term_id' => 2, 'name' => 'İçecekler' ) );
@@ -277,10 +279,11 @@ qrms_test(
 		$GLOBALS['qrms_test']['term_meta'][2]['rma_istasyon'] = 'bar';
 
 		$m = RMA_Siparis_Akisi::menu_kalemleri();
-		qrms_assert_same( array( 103 => 'istasyon yok', 104 => 'fiyat sayı değil' ), $m['atlanan'], 'istasyonsuz ve fiyatsız atlanır' );
+		qrms_assert_same( array( 104 => 'fiyat sayı değil' ), $m['atlanan'], 'yalnız fiyatsız atlanır' );
+		qrms_assert_same( array( 'mutfak', 'bar', 'mutfak', 'mutfak' ), array_column( $m['items'], 'istasyon' ), 'istasyonsuz / garson taşır → mutfak (sipariş 422 ile düşmesin)' );
 		qrms_assert_false( $m['items'][0]['wpTukendi'], 'wpTukendi alanı var, varsayılan false' );
 		qrms_assert_false( isset( $m['items'][0]['porsiyonlar'] ) || isset( $m['items'][0]['ekstralar'] ) || isset( $m['items'][0]['ekstraMaks'] ), 'porsiyon/ekstra yoksa alan yok' );
-		qrms_assert_same( 2, count( $m['items'] ), '2 ürün' );
+		qrms_assert_same( 4, count( $m['items'] ), '4 ürün' );
 		qrms_assert_same( 25000, $m['items'][0]['fiyatKurus'], '250 TL = 25000 kuruş (int)' );
 		qrms_assert_same( 'mutfak', $m['items'][0]['istasyon'], 'kategori istasyonu' );
 		qrms_assert_same( 'Ana Yemekler', $m['items'][0]['kategori'], 'kategori adı' );
