@@ -635,6 +635,26 @@ trait QRMS_HFB_Frontend {
 					<?php foreach ( $rows as $row_id => $row ) : ?>
 						<?php
 						$cols = isset( $row['cols'] ) && is_array( $row['cols'] ) ? $row['cols'] : array();
+
+						// Bloğu olup hiçbir şey basmayan sütun ızgarada boş yer tutmasın.
+						// Bilerek boş bırakılan (bloksuz) sütun aralık olarak kalır.
+						$sutun_html = array();
+						foreach ( $cols as $col_id => $col ) {
+							$blocks = isset( $col['blocks'] ) && is_array( $col['blocks'] ) ? $col['blocks'] : array();
+							$govde  = '';
+							foreach ( $blocks as $block_id => $block ) {
+								$govde .= $this->render_footer_block( $block, $opts, $row_id . '-' . $block_id );
+							}
+							if ( $blocks && '' === $govde && ! $this->hfb_onizleme_mi() ) {
+								unset( $cols[ $col_id ] );
+								continue;
+							}
+							$sutun_html[ $col_id ] = $govde;
+						}
+
+						if ( ! array_filter( $sutun_html ) && ! $this->hfb_onizleme_mi() ) {
+							continue;
+						}
 						if ( empty( $cols ) ) {
 							continue;
 						}
@@ -644,14 +664,9 @@ trait QRMS_HFB_Frontend {
 								<?php
 								$align  = isset( $col['align'] ) ? (string) $col['align'] : 'left';
 								$align  = in_array( $align, array( 'left', 'center', 'right' ), true ) ? $align : 'left';
-								$blocks = isset( $col['blocks'] ) && is_array( $col['blocks'] ) ? $col['blocks'] : array();
 								?>
 								<div class="hfb-footer__col" style="text-align:<?php echo esc_attr( $align ); ?>">
-									<?php
-									foreach ( $blocks as $block_id => $block ) {
-										echo $this->render_footer_block( $block, $opts, $row_id . '-' . $block_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-									}
-									?>
+									<?php echo $sutun_html[ $col_id ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bloklar içeride kaçırılır. ?>
 								</div>
 							<?php endforeach; ?>
 						</div>
@@ -799,7 +814,9 @@ trait QRMS_HFB_Frontend {
 		$title   = '' !== $title ? $this->hfb_cevir_ui( $title ) : '';
 		$nav     = $this->scope_nav_ids( $this->render_nav_menu( $menu_id, 'hfb-footer__menu' ), 'hfb-fm-' . sanitize_key( $uid ) . '-' );
 
-		if ( ! $nav && '' === $title ) {
+		// Menü seçilmemişse canlıda yalnız başlık basmak boş sütun gösterir;
+		// yönetim önizlemesinde ve Elementor düzenleyicisinde yer tutucu kalır.
+		if ( ! $nav && ( '' === $title || ! $this->hfb_onizleme_mi() ) ) {
 			return '';
 		}
 
@@ -898,7 +915,7 @@ trait QRMS_HFB_Frontend {
 			'hfb_footer.contact_title'
 		);
 
-		if ( ! $contact && ! $social && '' === $title ) {
+		if ( ! $contact && ! $social && ( '' === $title || ! $this->hfb_onizleme_mi() ) ) {
 			return '';
 		}
 
@@ -1027,7 +1044,7 @@ trait QRMS_HFB_Frontend {
 			return '';
 		}
 
-		$preview = is_admin() || $this->elementor_is_edit_mode();
+		$preview = $this->hfb_onizleme_mi();
 		$session = function_exists( 'qmo_oturum' ) ? qmo_oturum() : false;
 		$live    = $session && function_exists( 'qmo_asset_enqueue' );
 
@@ -1458,7 +1475,8 @@ trait QRMS_HFB_Frontend {
 				false,
 				array(
 					'class'   => 'hfb-brand__img',
-					'loading' => 'lazy',
+					// Header logosu ilk ekrandadır: tembel yükleme LCP'yi geciktirir.
+					'loading' => 'header' === $context ? 'eager' : 'lazy',
 				)
 			);
 
@@ -1657,6 +1675,15 @@ trait QRMS_HFB_Frontend {
 	}
 
 	/**
+	 * Yönetim önizlemesi ya da Elementor düzenleyicisi mi?
+	 *
+	 * @return bool
+	 */
+	private function hfb_onizleme_mi() {
+		return is_admin() || $this->elementor_is_edit_mode();
+	}
+
+	/**
 	 * Telif satırında yılı çalışma anında yerleştir (hash yılı hariç tutar).
 	 *
 	 * @param string $metin Kayıtlı veya çevrilmiş telif metni.
@@ -1668,9 +1695,8 @@ trait QRMS_HFB_Frontend {
 			return '';
 		}
 
-		$yil = gmdate( 'Y' );
-
-		return (string) preg_replace( '/\b(19|20)\d{2}\b/', $yil, $metin, 1 );
+		// "© 2019–2026" aralığında yalnızca SON yıl güncellenir; ilk yıl kuruluş yılıdır.
+		return (string) preg_replace( '/\b(?:19|20)\d{2}\b(?!.*\b(?:19|20)\d{2}\b)/su', wp_date( 'Y' ), $metin, 1 );
 	}
 
 	/**

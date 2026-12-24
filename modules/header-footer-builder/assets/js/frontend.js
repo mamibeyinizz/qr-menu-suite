@@ -108,6 +108,19 @@
       link.setAttribute('aria-expanded', 'false');
       link.setAttribute('aria-haspopup', 'true');
 
+      // Üst öğeye dokunmak yalnızca listeyi açar; kendi sayfası varsa listenin
+      // başına bağlantısı eklenir, yoksa o sayfaya mobilde hiç ulaşılamaz.
+      var adres = link.getAttribute('href') || '';
+      if (adres && adres.charAt(0) !== '#' && adres.indexOf('javascript:') !== 0) {
+        var oge = document.createElement('li');
+        var kopya = document.createElement('a');
+        oge.className = 'menu-item hfb-ust-baglanti';
+        kopya.href = adres;
+        kopya.textContent = link.textContent.trim();
+        oge.appendChild(kopya);
+        submenu.insertBefore(oge, submenu.firstChild);
+      }
+
       link.addEventListener('click', function (e) {
         e.preventDefault();
 
@@ -116,7 +129,8 @@
         Array.prototype.forEach.call(
           panel.querySelectorAll('.menu-item-has-children.is-open'),
           function (openItem) {
-            if (openItem !== parent) {
+            // Üst öğeler açık kalır: iç içe menüde alt dalı açmak dalı kapatmasın.
+            if (!openItem.contains(parent)) {
               openItem.classList.remove('is-open');
               var openLink = openItem.querySelector('a');
               if (openLink) {
@@ -315,6 +329,7 @@
           duyuruKapat.addEventListener('click', function () {
             try { localStorage.setItem(duyuruAnahtar, '1'); } catch (err) {}
             duyuru.parentNode.removeChild(duyuru);
+            stickyDuzenle();
           });
         }
       }
@@ -334,26 +349,24 @@
     // .hfb-header-wrap ise header kadar kısadır: sticky hiçbir sayfada yapışmaz.
     // Bu yüzden sticky açıkken header sabit (fixed) konuma alınır; wrap, header
     // yüksekliğinde yer tutucu olarak kalır (içerik kaymaz).
+    // Duyuru çubuğu varken header, çubuk ekrandan çıkana kadar akışta kalır; hemen
+    // sabitlenirse (top:0) çubuğun üstüne biner ve duyuru hiç görünmez.
     function stickyDuzenle() {
       if (!header.classList.contains('hfb-header--sticky') || editor) {
         return;
       }
-      var sabit = header.classList.contains('hfb-header--fixed');
-      if (sabit) {
-        wrap.style.minHeight = header.getBoundingClientRect().height + 'px';
-        return;
-      }
-      wrap.style.minHeight = header.getBoundingClientRect().height + 'px';
-      header.classList.add('hfb-header--fixed');
+      var serit = wrap.querySelector('[data-hfb-announce]');
+      var seritY = serit ? serit.getBoundingClientRect().height : 0;
+      var bar = seritY ? document.getElementById('wpadminbar') : null;
+      var ust = bar && getComputedStyle(bar).position === 'fixed' ? bar.offsetHeight : 0;
+
+      wrap.style.minHeight = (header.getBoundingClientRect().height + seritY) + 'px';
+      header.classList.toggle('hfb-header--fixed', !seritY || wrap.getBoundingClientRect().top + seritY <= ust);
     }
 
     stickyDuzenle();
     window.addEventListener('load', stickyDuzenle);
-    window.addEventListener('resize', function () {
-      if (header.classList.contains('hfb-header--fixed')) {
-        wrap.style.minHeight = header.getBoundingClientRect().height + 'px';
-      }
-    });
+    window.addEventListener('resize', stickyDuzenle);
 
     if (header.classList.contains('hfb-header--sticky') && !editor) {
       var sonY = window.scrollY || 0;
@@ -364,6 +377,11 @@
           header.classList.add('is-scrolled');
         } else {
           header.classList.remove('is-scrolled');
+        }
+
+        // Yalnız duyuru varken: eşik geçilince sabitle, en üste dönünce bırak.
+        if (duyuru && duyuru.parentNode) {
+          stickyDuzenle();
         }
 
         // Aşağı kaydırırken gizle, yukarı kaydırınca göster; menü açıkken veya

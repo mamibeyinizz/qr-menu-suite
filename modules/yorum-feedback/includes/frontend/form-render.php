@@ -328,6 +328,8 @@ function qrm_pro_input_css($v, $scope = '') {
 
         // --- Buton ---
         ['.qrm-btn', "background: $btn; color: $btn_tx; border: none; padding: 16px 32px; border-radius: $r; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; text-transform: uppercase; letter-spacing: 0.5px; transition: transform .15s ease, box-shadow .15s ease, opacity .2s ease; display:flex; align-items:center; justify-content:center; gap:10px;"],
+        // Tema `button:hover/:focus{background:#c36}` yazar; seçilen buton rengi korunur.
+        ['.qrm-btn:hover, .qrm-btn:focus', "background: $btn; color: $btn_tx;"],
         ['.qrm-btn:hover', "transform: translateY(-2px); box-shadow: 0 8px 20px {$btn}44;"],
         ['.qrm-btn:disabled', 'opacity: .75; cursor: not-allowed; transform:none;'],
         ['.qrm-spinner', 'width:18px; height:18px; border-radius:50%; border:2.5px solid rgba(255,255,255,.4); border-top-color:#fff; animation: qrmSpin .7s linear infinite; display:inline-block;'],
@@ -569,6 +571,7 @@ function qrm_pro_render_style_block($settings) {
         .qrm-media-lightbox[hidden] { display: none !important; }
         .qrm-media-lightbox-img { max-width: min(96vw, 1200px); max-height: 90vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
         .qrm-media-lightbox-close { position: absolute; top: 16px; right: 20px; border: none; background: transparent; color: #fff; font-size: 36px; line-height: 1; cursor: pointer; padding: 4px 10px; }
+        button.qrm-media-lightbox-close:hover, button.qrm-media-lightbox-close:focus { background: rgba(255,255,255,.12); color: #fff; }
 
         .qrm-media-upload input[type="file"] { width: 100%; font-size: 14px; }
         .qrm-media-hint { margin: 6px 0 0; font-size: 12px; opacity: .75; }

@@ -403,7 +403,11 @@
 
 /* Hamburger -------------------------------------------------------------- */
 
-.hfb-header__toggle {
+/* Tema izolasyonu: Hello Elementor `[type=button]{border:1px solid #c36;color:#c36;
+   display:inline-block}` ve `button:hover{background:#c36}` yazar. Bileşenlerin kapat/aç
+   düğmeleri bu yüzden pembe çerçeveli çıkıyor, hamburger masaüstünde de görünüyordu.
+   Sarmalayıcı + etiket + sınıf özgüllüğü (0,2,1) ikisini de geçer. */
+.hfb-header-wrap button.hfb-header__toggle {
   align-items: center;
   background: none;
   border: 0;
@@ -522,7 +526,7 @@ body.hfb-scroll-locked {
   flex: 1 1 auto;
 }
 
-.hfb-mobile-panel__close {
+.hfb-header-wrap button.hfb-mobile-panel__close {
   align-items: center;
   background: none;
   border: 0;
@@ -1552,7 +1556,7 @@ body:has(.hfb-footer__call-wrap .hfb-footer__call--warn):not(.wp-admin) {
     display: none;
   }
 
-  .hfb-header__toggle {
+  .hfb-header-wrap button.hfb-header__toggle {
     display: inline-flex;
   }
 
@@ -1677,7 +1681,7 @@ body:has(.hfb-footer__call-wrap .hfb-footer__call--warn):not(.wp-admin) {
       display: none;
     }
 
-    .hfb-header__toggle {
+    .hfb-header-wrap button.hfb-header__toggle {
       display: inline-flex;
     }
 
@@ -1847,7 +1851,7 @@ a.hfb-announce__text {
   text-underline-offset: 3px;
 }
 
-.hfb-announce__close {
+.hfb-header-wrap button.hfb-announce__close {
   align-items: center;
   background: transparent;
   border: 0;
@@ -1865,8 +1869,8 @@ a.hfb-announce__text {
   width: 44px;
 }
 
-.hfb-announce__close:hover,
-.hfb-announce__close:focus-visible {
+.hfb-header-wrap button.hfb-announce__close:hover,
+.hfb-header-wrap button.hfb-announce__close:focus-visible {
   background: rgba(0, 0, 0, 0.12);
 }
 

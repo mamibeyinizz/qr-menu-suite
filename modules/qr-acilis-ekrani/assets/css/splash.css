@@ -862,7 +862,8 @@ html.splash-loading #custom-splash-overlay { display: block !important; visibili
     word-break: break-word;
 }
 
-.splash-modal-close {
+/* Özgüllük temanın [type=button] ve button:hover kurallarını geçsin (pembe çerçeve). */
+.splash-modal button.splash-modal-close {
     position: absolute;
     top: 4px;
     right: 6px;

@@ -21,10 +21,11 @@
   margin-left: 0.85rem;
 }
 
-.hfb-header-wrap .hfb-tema-switch {
+.hfb-header-wrap button.hfb-tema-switch {
   align-items: center;
   background: transparent;
   border: 0;
+  color: inherit;
   cursor: pointer;
   display: inline-flex;
   justify-content: center;

@@ -187,7 +187,10 @@
     color: var(--rma-accent);
     box-shadow: var(--rma-gold-glow);
 }
-.rma-filter-trigger.has-selection {
+/* Tema (Hello Elementor) hover/focus zemini #c36; kendi zeminimiz korunur. */
+button.rma-filter-trigger:hover,
+button.rma-filter-trigger:focus { background-color: var(--rma-field-bg); }
+button.rma-filter-trigger.has-selection {
     border-color: var(--rma-accent);
     color: var(--rma-accent);
     background: color-mix(in srgb, var(--rma-accent) 10%, var(--rma-card));
@@ -1093,7 +1096,8 @@
     .rma-modal-img-wrap::before { animation: none !important; transition: none !important; }
     .rma-modal-img { transition: none !important; }}
 .rma-modal-close { position:absolute; top:8px; right:8px; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.08); border:1px solid var(--rma-border); display:flex; align-items:center; justify-content:center; color:var(--rma-desc); cursor:pointer; z-index:2; font-size:15px; line-height:1; transition:background .2s, color .2s; }
-.rma-modal-close:hover { background:var(--rma-accent); color:#0a0a0a; border-color:var(--rma-accent); }
+button.rma-modal-close:focus { background:rgba(255,255,255,0.08); color:var(--rma-desc); border-color:var(--rma-border); }
+button.rma-modal-close:hover { background:var(--rma-accent); color:#0a0a0a; border-color:var(--rma-accent); }
 .rma-modal-img { width:100%; height:230px; object-fit:cover; display:block; border-radius:22px 22px 0 0; position:relative; z-index:1; transition:opacity .26s ease; }
 @media (min-width:640px) { .rma-modal-img { border-radius:20px 20px 0 0; height:260px; } }
 .rma-modal-img.rma-img-placeholder {
@@ -1325,15 +1329,15 @@ form.rma-search-wrap { margin: 0; }
 .rma-search-input::-webkit-search-cancel-button,
 .rma-search-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .rma-search-wrap .rma-search-input { padding-inline-end: 48px !important; }
-.rma-search-clear {
+.rma-search-wrap button.rma-search-clear {
     position: absolute; inset-inline-end: 2px; top: 50%; transform: translateY(-50%);
     width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
     padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--rma-desc); cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 }
-.rma-search-clear[hidden] { display: none; }
+.rma-search-wrap button.rma-search-clear[hidden] { display: none; }
 .rma-search-clear svg { width: 18px; height: 18px; }
-.rma-search-clear:hover, .rma-search-clear:focus-visible { color: var(--rma-text); }
+.rma-search-wrap button.rma-search-clear:hover, .rma-search-wrap button.rma-search-clear:focus-visible { color: var(--rma-text); }
 .rma-search-clear:focus-visible { outline: 2px solid var(--rma-accent); outline-offset: -4px; }
 .rma-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 

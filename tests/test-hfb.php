@@ -1788,6 +1788,7 @@ qrms_test(
 	'AJAX önizleme footer başlıklarını döndürür',
 	function () {
 		$hfb = qrms_hfb();
+		$GLOBALS['qrms_test']['is_admin'] = true; // admin-ajax.php'de is_admin() her zaman true'dur.
 
 		$_POST = array(
 			'nonce' => 'test',
@@ -1897,6 +1898,7 @@ qrms_test(
 		$opts = $hfb->get_footer_options();
 
 		$opts['contact_title'] = 'İletişim';
+		$opts['phone']         = '0850 000 00 00';
 		$opts['layout']        = array(
 			'rows' => array(
 				'row_1' => array(
@@ -1922,6 +1924,38 @@ qrms_test(
 			rma_ceviri_modul( 'ui_string', 'Lütfen QR kodunu okutarak masanızdan erişin' ),
 			'tablo yokken Türkçe'
 		);
+	}
+);
+
+qrms_test(
+	'canlıda içeriği olmayan footer sütunu basılmaz, önizlemede yer tutucu kalır',
+	function () {
+		$hfb  = qrms_hfb();
+		$opts = array_merge(
+			$hfb->get_footer_options(),
+			array( 'contact_title' => 'İletişim', 'phone' => '', 'email' => '', 'address' => '', 'copyright' => '© 2019–2020 Test' )
+		);
+		$opts['layout'] = array(
+			'rows' => array(
+				'row_1' => array(
+					'cols' => array(
+						'col_1' => array( 'align' => 'left', 'blocks' => array( 'b1' => array( 'type' => 'menu', 'menu_id' => 0, 'title' => 'Hızlı Menü' ) ) ),
+						'col_2' => array( 'align' => 'left', 'blocks' => array( 'b2' => array( 'type' => 'copyright' ) ) ),
+					),
+				),
+			),
+		);
+
+		$canli = $hfb->render_footer( $opts );
+		qrms_assert_false( strpos( $canli, 'Hızlı Menü' ), 'boş menü başlığı basılmaz' );
+		qrms_assert_contains( '--hfb-footer-row-cols:1', $canli, 'boş sütun ızgarada yer tutmaz' );
+		qrms_assert_contains( '© 2019–' . wp_date( 'Y' ) . ' Test', $canli, 'yıl aralığında yalnızca son yıl güncellenir' );
+
+		$GLOBALS['qrms_test']['is_admin'] = true;
+		$onizleme = $hfb->render_footer( $opts );
+		$GLOBALS['qrms_test']['is_admin'] = false;
+		qrms_assert_contains( 'Hızlı Menü', $onizleme, 'önizlemede başlık durur' );
+		qrms_assert_contains( '--hfb-footer-row-cols:2', $onizleme, 'önizlemede sütun durur' );
 	}
 );
 
