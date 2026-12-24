@@ -126,7 +126,9 @@ if unzip -Z1 "$ZIP_PATH" | grep -qv "^$SLUG/"; then
     echo "Error: zip contains entries outside '$SLUG/'." >&2
     exit 1
 fi
-ZIP_VERSION="$({ unzip -p "$ZIP_PATH" "$SLUG/$MAIN_FILE" 2>/dev/null || true; } | head -c 8192 | grep -m1 -oP '^[ \t/*#@]*Version:\s*\K[^\s*]+')"
+# Başlık önce değişkene alınır: head/grep -m1 borusu erken kapanınca pipefail 141 ile sessizce çıkarıyordu.
+BASLIK="$(unzip -p "$ZIP_PATH" "$SLUG/$MAIN_FILE" 2>/dev/null | head -c 8192 || true)"
+ZIP_VERSION="$(grep -m1 -oP '^[ \t/*#@]*Version:\s*\K[^\s*]+' <<< "$BASLIK" || true)"
 if [[ "$ZIP_VERSION" != "$VERSION" ]]; then
     echo "Error: Version header inside zip ('$ZIP_VERSION') != '$VERSION'." >&2
     exit 1
