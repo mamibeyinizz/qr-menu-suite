@@ -8,6 +8,9 @@
 .qrms-ps-wrap .qrms-ps-bolum > .qrms-field + .qrms-field,
 .qrms-ps-wrap .qrms-ps-bolum > .qrms-field + .qrms-ps-anahtar-satir { margin-top: var(--qa-gap-h3, 10px); }
 
+/* Bütün alanlar aynı genişlikte. */
+.qrms-ps-wrap .qrms-ps-bolum :is(input[type="text"], input[type="tel"], input[type="number"], textarea) { width: 100%; max-width: 640px; }
+
 /* Aç/kapa anahtarı — Acil Durum'daki qad-sw deseni; 44 px dokunma alanı. */
 .qrms-ps-anahtar-satir { display: flex; align-items: center; gap: var(--qa-gap-h3, 10px); }
 .qrms-ps-sw {

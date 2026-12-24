@@ -109,7 +109,7 @@ function qrms_ps_admin_sayfasi() {
 					<span class="qrms-label" id="qrms-ps-sw-etiket"><?php esc_html_e( 'Paket Sipariş açık', 'qrms' ); ?></span>
 				</div>
 				<p class="description qrms-ps-neden" id="qrms-ps-sw-neden" aria-live="polite"><?php echo '' === $numara ? esc_html__( 'Açmak için önce geçerli bir WhatsApp numarası girip kaydedin.', 'qrms' ) : ''; ?></p>
-				<p class="description"><?php esc_html_e( 'Açıkken masada olmayan ziyaretçiler yüzen WhatsApp düğmesini görmez. Masadaki müşteriler görmeye devam eder.', 'qrms' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Açıkken masada olmayan ziyaretçiler yüzen WhatsApp düğmesini görmez. Masadaki müşteriler paket siparişi görmez; onlar masadan sipariş verir.', 'qrms' ); ?></p>
 			</section>
 
 			<section class="qrms-card qrms-ps-bolum" aria-labelledby="qrms-ps-h-kosul">

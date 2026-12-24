@@ -93,6 +93,7 @@
 .qrms-ps-satir-ust, .qrms-ps-satir-alt { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .qrms-ps-satir-alt { margin-top: 8px; }
 .qrms-ps-satir-ad { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.qrms-ps-satir-tutar { flex: 0 0 auto; white-space: nowrap; }
 .qrms-ps-satir-tutar, .qrms-ps-toplam { font-variant-numeric: tabular-nums; font-family: var(--rma-font-price, inherit); }
 .qrms-ps-toplam { margin: 16px 0 8px; font-size: 18px; font-weight: 700; }
 .qrms-ps-bilgi { margin: 8px 0; font-size: 14px; line-height: 1.5; color: var(--qps-ikinci); }
@@ -116,5 +117,24 @@
 .qrms-ps-genel { margin-top: 12px; }
 .qrms-ps-eylem { display: flex; gap: 12px; margin-top: 16px; }
 .qrms-ps-eylem .qrms-ps-btn { flex: 1 1 0; }
+
+/* Tema [type="button"] / input kuralları (renk, hover zemini, kenarlık) sızmasın. */
+:is(.qrms-ps-root, .qrms-ps-modal) button:is(.qrms-ps-btn-ana, .qrms-ps-cubuk),
+:is(.qrms-ps-root, .qrms-ps-modal) button:is(.qrms-ps-btn-ana, .qrms-ps-cubuk):is(:hover, :focus) {
+	background: var(--qps-vurgu); color: var(--qps-vurgu-metin); border-color: transparent;
+}
+:is(.qrms-ps-root, .qrms-ps-modal) button:is(.qrms-ps-btn-ikinci, .qrms-ps-ikon),
+:is(.qrms-ps-root, .qrms-ps-modal) button:is(.qrms-ps-btn-ikinci, .qrms-ps-ikon):is(:hover, :focus) {
+	background: transparent; color: var(--qps-metin); border-color: var(--qps-cizgi);
+}
+@media (hover: hover) {
+	:is(.qrms-ps-root, .qrms-ps-modal) button:not(:disabled):hover { filter: brightness(1.08); }
+}
+:is(.qrms-ps-root, .qrms-ps-modal) .qrms-ps-input:is(input, textarea) {
+	border: 1px solid var(--qps-cizgi); border-radius: 10px;
+}
+:is(.qrms-ps-root, .qrms-ps-modal) .qrms-ps-input[aria-invalid="true"] { border-color: var(--qps-hata); }
+/* Çubuk açıkken ürün penceresinin son alanı altında kalmasın. */
+.qrms-ps-modal { padding-bottom: 72px; }
 
 @media (prefers-reduced-motion: reduce) { .qrms-ps-root * { transition: none !important; } }

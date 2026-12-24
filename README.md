@@ -87,6 +87,11 @@ Test: `php tests/guncelleme-test.php` (sahte HTTP).
 
 ## Sürüm notları
 
+- **1.5.0** — Yeni modül **Paket Sipariş** (masada olmayan müşteri, porsiyon/ekstra dahil, WhatsApp'tan sipariş; lisansta
+  `qr-paket-siparis` gerekir). Yorum: Google koşulsuz ödül ayarı, düşük puan e-posta uyarısı, ortak Wi-Fi'de masa bazlı
+  sınırlar, çalışan CSV dışa aktarma. Analiz: panel açılışlarının ve iptal edilen siparişlerin sayımı düzeltildi. Menü
+  Performansı: ciro sipariş anındaki fiyattan; birim fiyatı eksik reçete matrise girmez (reçeteler bir kez arka planda
+  yeniden hesaplanır). Sepet: kalıcı sipariş onayı ve "Siparişlerim". Header & Footer: duyuru çubuğu, tema rengi sızıntıları.
 - **1.4.0** — Faz C2b: WP güncelleme ekranından tek tıkla güncelleme (imzalı update-check, SHA-256/boyut doğrulamalı
   indirme, 12 sa önbellek / 1 sa geri çekilme, lisanssız teklif yok). `build/build-zip.sh` sürüm/kök denetimi + `.sha256`.
 

@@ -516,7 +516,7 @@
 .qmo-sip-t { margin-top: 6px; padding-top: 8px; border-top: 1px dashed color-mix(in srgb, var(--qmo-mut) 40%, transparent); font-weight: 700; }
 
 /* Manrope bu sayfada yüklü değilse düğme/girişler Arial'a düşüyordu: menünün yazı tipini izle. */
-#qmo-sepet-root,
+#qmo-sepet-root { font-family: "Manrope", var(--rma-font-body, system-ui), sans-serif; }
 .qmo-md .qmo-add,
 .qmo-md .qmo-not,
 #qmo-sepet-root .qmo-not,
