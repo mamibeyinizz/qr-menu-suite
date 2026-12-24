@@ -4170,3 +4170,29 @@ qrms_test(
 		qrms_assert_same( '', RMA_Filtre::arama_olumsuz_kok( 'kebap' ), 'ek yok' );
 	}
 );
+
+qrms_test(
+	'ön yüz: Google Fonts ilk çizimi bekletmez, diğer stiller değişmez',
+	function () {
+		require_once QRMS_PLUGIN_DIR . 'modules/_qmo-ortak/ortak.php';
+		$g = "<link rel='stylesheet' id='x-css' href='https://fonts.googleapis.com/css2?family=Inter' media='all' />\n";
+		$y = qmo_yazi_tipi_ertele( $g, 'x', 'https://fonts.googleapis.com/css2?family=Inter', 'all' );
+		qrms_assert_contains( 'media="print" onload="this.onload=null;this.media=\'all\'"', $y, 'ertelendi' );
+		qrms_assert_contains( '<noscript><link', $y, 'betiksiz yedek' );
+		$d = "<link rel='stylesheet' id='y-css' href='https://site.test/a.css' media='all' />";
+		qrms_assert_same( $d, qmo_yazi_tipi_ertele( $d, 'y', 'https://site.test/a.css', 'all' ), 'yerel stil aynı' );
+	}
+);
+
+qrms_test(
+	'menü: ilk liste sayfa HTML\'iyle gelir, betik onu silmeden devralır',
+	function () {
+		$fe = file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/trait-frontend.php' );
+		$aj = file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/includes/trait-ajax.php' );
+		$js = file_get_contents( QRMS_PLUGIN_DIR . 'modules/restoran-menu/assets/js/rma-frontend.js' );
+		qrms_assert_contains( '$this->ilk_menu_payload()', $fe, 'kısa kod ilk menüyü basar' );
+		qrms_assert_contains( 'data-ozet=', $fe, 'özet işareti' );
+		qrms_assert_contains( "'ayni' => true", $aj, 'değişmeyen menü ikinci kez indirilmez' );
+		qrms_assert_contains( 'if (hazir && (!res || !res.success || !res.data || res.data.ayni)) return;', $js, 'istek düşse de menü kalır' );
+	}
+);

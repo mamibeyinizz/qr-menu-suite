@@ -865,6 +865,8 @@ function loadAll(ilkYukleme) {
     // Titreme yok: liste zaten doluysa eski sonuçlar yerinde kalır (soluklaşır) ve
     // yanıt gelince TEK seferde değiştirilir. Boş ekran yalnız ilk yüklemede görünür.
     var yenile = !!content.firstElementChild && !ilkYukleme;
+    // Sayfa HTML'iyle gelen menü: silinmez, devralınır; istek yalnız güncelliğini sorar.
+    var hazir = ilkYukleme ? (content.getAttribute('data-ozet') || '') : '';
     var params = {
         filters     : state.activeFilters,
         sort_by     : state.sortBy,
@@ -884,7 +886,9 @@ function loadAll(ilkYukleme) {
         return;
     }
 
-    if (yenile) {
+    if (hazir) {
+        menuyuDevral();
+    } else if (yenile) {
         content.classList.add('rma-content--yenileniyor');
         content.setAttribute('aria-busy', 'true');
     } else {
@@ -925,10 +929,14 @@ function loadAll(ilkYukleme) {
         lang        : rmaLang(),
         masa        : rmaMasa(),
         sid         : rmaSid,
-        ilk_yukleme : ilkYukleme ? '1' : ''
+        ilk_yukleme : ilkYukleme ? '1' : '',
+        ozet        : hazir
     }, function (res, status) {
         if (seq !== loadSeq) return;
         bitir();
+
+        // Menü zaten ekranda: aynıysa ya da istek başarısızsa olduğu gibi kalır.
+        if (hazir && (!res || !res.success || !res.data || res.data.ayni)) return;
 
         if (res && res.success && res.data) {
             try { sessionStorage.removeItem('rmaReloadGuard'); } catch (e) {}
@@ -968,6 +976,19 @@ function loadAll(ilkYukleme) {
             showEmpty(rmaText('loadError', 'Yükleme hatası oluştu. Lütfen sayfayı yenileyin.'));
         }
     });
+}
+
+/** Sunucudan hazır gelen listeyi (içerik + kategori düğmeleri) betiğe bağlar. */
+function menuyuDevral() {
+    var ilk = nav.querySelector('.rma-nav-btn');
+    loader.style.display = 'none';
+    state.activeSection = ilk ? ilk.getAttribute('data-slug') : '';
+    updateNavHeightVar();
+    recalcNavOffset();
+    measureSections();
+    onScroll();
+    restoreSearchValue();
+    watchContentSize();
 }
 
 function showEmpty(text) {

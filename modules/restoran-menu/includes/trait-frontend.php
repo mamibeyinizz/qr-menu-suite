@@ -491,6 +491,12 @@ JSCODE;
         $a           = shortcode_atts( [ 'show_search' => 'yes' ], $atts );
         $show_search = $a['show_search'] !== 'no';
 
+        // İlk menü sayfayla birlikte gelir; betik onu devralır ve arka planda tazeler.
+        $ilk      = $this->ilk_menu_payload();
+        $ilk_var  = ! empty( $ilk['bulunan'] ) && ! empty( $ilk['html'] );
+        // İlk ekrandaki kart görselleri geciktirilmez (LCP).
+        $ilk_html = $ilk_var ? preg_replace( '/ loading="lazy"/', ' loading="eager"', $ilk['html'], 3 ) : '';
+
         ob_start(); ?>
 <div class="rma-wrap">
 
@@ -535,7 +541,11 @@ JSCODE;
      */
     ?>
     <div class="rma-nav-wrapper">
-        <nav class="rma-nav" id="rma-nav" aria-label="<?php echo esc_attr( $this->t( 'Menü kategorileri' ) ); ?>"></nav>
+        <nav class="rma-nav" id="rma-nav" aria-label="<?php echo esc_attr( $this->t( 'Menü kategorileri' ) ); ?>"><?php
+            if ( $ilk_var ) {
+                echo $this->ilk_menu_nav( $ilk ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- içeride kaçırılır.
+            }
+        ?></nav>
     </div>
 
     <?php
@@ -546,7 +556,9 @@ JSCODE;
      * yalnızca semantiği düzeltir; hiçbir CSS/JS bu role'e bağlı değildir.
      */
     ?>
-    <div class="rma-content" id="rma-content"></div>
+    <div class="rma-content" id="rma-content"<?php echo $ilk_var ? ' data-ozet="' . esc_attr( $this->menu_ozeti( $ilk ) ) . '"' : ''; ?>><?php
+        echo $ilk_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- AJAX yanıtıyla aynı, kart şablonunda kaçırılmış HTML.
+    ?></div>
     <div class="rma-loader" id="rma-loader" aria-live="polite" aria-label="<?php echo esc_attr( $this->t( 'Yükleniyor' ) ); ?>"><?php echo esc_html( $this->t( 'Menü yükleniyor' ) ); ?></div>
 
 </div>
@@ -687,6 +699,36 @@ JSCODE;
          * @param string $cikti Menü HTML'i.
          */
         return (string) apply_filters( 'rma_menu_cikti', $cikti );
+    }
+
+    /**
+     * Kategori düğmeleri — rma-frontend.js:rebuildNav() ile aynı işaretleme.
+     *
+     * @param array $ilk İlk menü yanıtı.
+     * @return string
+     */
+    private function ilk_menu_nav( array $ilk ) {
+        $dugmeler = [];
+        if ( ! empty( $ilk['has_suggestions'] ) ) {
+            $dugmeler[] = [ '__suggestions__', $this->t( 'Öneriler' ), ' rma-suggestions-btn' ];
+        }
+        foreach ( (array) ( $ilk['categories'] ?? [] ) as $kat ) {
+            $dugmeler[] = [ $kat['slug'], $kat['name'], '' ];
+        }
+
+        $html = '';
+        foreach ( $dugmeler as $i => $d ) {
+            $html .= sprintf(
+                '<button type="button" class="rma-nav-btn%s%s"%s data-slug="%s">%s</button>',
+                $d[2],
+                0 === $i ? ' active' : '',
+                0 === $i ? ' aria-current="true"' : '',
+                esc_attr( $d[0] ),
+                esc_html( $d[1] )
+            );
+        }
+
+        return $html;
     }
 
     private function render_card( $id ) {

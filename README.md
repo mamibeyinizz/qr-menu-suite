@@ -87,6 +87,8 @@ Test: `php tests/guncelleme-test.php` (sahte HTTP).
 
 ## Sürüm notları
 
+- **1.5.1** — Menü listesi artık sayfa HTML'iyle birlikte gelir (betik ya da ikinci istek kopsa da menü görünür; değişmediyse
+  tekrar indirilmez). Google Fonts ilk çizimi bekletmez. WhatsApp düğmesi ürün penceresinin üstüne binmez.
 - **1.5.0** — Yeni modül **Paket Sipariş** (masada olmayan müşteri, porsiyon/ekstra dahil, WhatsApp'tan sipariş; lisansta
   `qr-paket-siparis` gerekir). Yorum: Google koşulsuz ödül ayarı, düşük puan e-posta uyarısı, ortak Wi-Fi'de masa bazlı
   sınırlar, çalışan CSV dışa aktarma. Analiz: panel açılışlarının ve iptal edilen siparişlerin sayımı düzeltildi. Menü
