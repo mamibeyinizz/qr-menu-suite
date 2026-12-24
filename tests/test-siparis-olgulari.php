@@ -553,7 +553,8 @@ qrms_test(
 		$an    = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-analiz/class-qrms-analitik.php' );
 		$js    = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-analiz/assets/js/analitik-sepet.js' );
 		qrms_assert_contains( "event_type IN ('cart_add','cart_remove','order_sent','order_failed','order_blocked')", $an, 'sepet grupları aynı' );
-		qrms_assert_contains( 'SUM(qty * price) AS ciro', $an, 'eski ciro sorgusu duruyor' );
+		qrms_assert_contains( 'qty * COALESCE(unit_price, price)', $an, 'ciro sipariş anındaki fiyatla' );
+		qrms_assert_contains( 'CASE WHEN c.iptal_id IS NULL', $an, 'iptal edilen sipariş ciroya girmez' );
 		qrms_assert_contains( 'Yaklaşık kimlik', $sepet, 'approximate oturum notu' );
 		qrms_assert_contains( 'QRMS_Siparis_Olgulari::ozet', $sepet, 'kesin fact qrms_analitik_sepet_verisi içinde' );
 		qrms_assert_contains( "'siparis_olgulari'", $sepet, 'response anahtarı' );

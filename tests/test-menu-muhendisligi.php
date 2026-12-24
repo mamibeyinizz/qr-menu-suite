@@ -182,6 +182,33 @@ qrms_test(
 );
 
 qrms_test(
+	'ciro sipariş anındaki fiyatla, kârlılık kutusu menü fiyatıyla hesaplanır',
+	function () {
+		$satir         = qrms_mm_satir( 1, 'Kampanyalı', 100, 40, 20 );
+		$satir['ciro'] = 1600.0; // 20 adet, sipariş anında 80 ₺
+		$sonuc         = QRMS_MM_Hesap::hesapla( array( $satir ) );
+
+		qrms_assert_same( 1600.0, $sonuc['ozet']['toplam_ciro'], 'gerçek ciro' );
+		qrms_assert_same( 800.0, $sonuc['ozet']['toplam_katki'], 'gerçek ciro − maliyet × adet' );
+		qrms_assert_same( 50.0, $sonuc['ozet']['ort_marj'], 'marj gerçek cirodan' );
+		qrms_assert_same( 60.0, qrms_mm_bul( $sonuc, 'Kampanyalı' )['katki'], 'birim katkı menü fiyatından' );
+	}
+);
+
+qrms_test(
+	'rapor iptal edilen siparişi saymaz; tahmin modunda para göstermez; eksenler doğru yönde',
+	function () {
+		$rapor = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-menu-muhendisligi/includes/class-qrms-mm-rapor.php' );
+		$sayfa = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-menu-muhendisligi/includes/admin/rapor-sayfasi.php' );
+
+		qrms_assert_contains( 'c.iptal_id IS NULL', $rapor, 'iptal hariç' );
+		qrms_assert_contains( "'siparis' !== $kaynak", $sayfa, 'tahmin modunda para kutusu yok' );
+		// Üst satır çok satanlar, sol sütun kârlılar.
+		qrms_assert_true( strpos( $sayfa, 'Popülerlik →' ) < strpos( $sayfa, '← Kârlılık' ), 'dikey eksen popülerlik' );
+	}
+);
+
+qrms_test(
 	'hiç geçerli ürün yokken özet sıfırlanır, sıfıra bölünmez',
 	function () {
 		$sonuc = QRMS_MM_Hesap::hesapla( array( qrms_mm_satir( 1, 'Eksik', null, null, 0 ) ) );

@@ -162,7 +162,9 @@
 }
 
 /* Alt menü (masaüstü) */
-.hfb-header-wrap .hfb-header__menu .sub-menu {
+/* Yalnız masaüstü gezinmesi: mobil paneldeki menü de .hfb-header__menu taşır; oraya
+   sızarsa alt liste açılır kutu olup alttaki öğeleri örter ve :hover yüzünden kapanmaz. */
+.hfb-header-wrap .hfb-header__nav .sub-menu {
   background: var(--hfb-ink);
   border: 1px solid var(--hfb-border);
   border-radius: 8px;
@@ -177,12 +179,12 @@
   z-index: 20;
 }
 
-.hfb-header-wrap .hfb-header__menu li:hover > .sub-menu,
-.hfb-header-wrap .hfb-header__menu li:focus-within > .sub-menu {
+.hfb-header-wrap .hfb-header__nav li:hover > .sub-menu,
+.hfb-header-wrap .hfb-header__nav li:focus-within > .sub-menu {
   display: block;
 }
 
-.hfb-header-wrap .hfb-header__menu .sub-menu a {
+.hfb-header-wrap .hfb-header__nav .sub-menu a {
   display: block;
   padding: 0.5rem 1rem;
   white-space: nowrap;
@@ -786,6 +788,7 @@ body.hfb-scroll-locked {
 .hfb-mobile-panel__nav .sub-menu {
   border: 0;
   display: none;
+  list-style: none;
   margin: 0;
   padding: 0 0 0.5rem;
   position: static;

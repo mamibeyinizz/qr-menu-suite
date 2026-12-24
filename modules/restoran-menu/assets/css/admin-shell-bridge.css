@@ -156,6 +156,7 @@ body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-col
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-kmp-durum),
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-kmp-form-wrap) {
 	--rma-a-accent: var(--qrms-rm-gold);
+	--rma-a-accent-ink: #7f6419;
 	--rma-a-accent-soft: rgba(201, 168, 76, 0.14);
 	--rma-a-accent-dim: rgba(201, 168, 76, 0.38);
 	--rma-a-accent-hi: var(--qrms-rm-gold-light);
@@ -679,6 +680,7 @@ body.qrms-premium-shell-active .qrms-shell__content:has(.wrap.rma-admin .rma-sec
 
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-secenek-sayfa) {
 	--rma-a-accent: var(--qrms-rm-gold);
+	--rma-a-accent-ink: #7f6419;
 	--rma-a-accent-soft: rgba(201, 168, 76, 0.14);
 	--rma-a-accent-dim: rgba(201, 168, 76, 0.38);
 	--rma-a-accent-hi: var(--qrms-rm-gold-light);
@@ -932,6 +934,7 @@ body.qrms-premium-shell-active .qrms-shell__content:has(.wrap.rma-admin .rma-anc
 
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-anchor-nav) {
 	--rma-a-accent: var(--qrms-rm-gold);
+	--rma-a-accent-ink: #7f6419;
 	--rma-a-accent-soft: rgba(201, 168, 76, 0.14);
 	--rma-a-accent-dim: rgba(201, 168, 76, 0.38);
 	--rma-a-accent-hi: var(--qrms-rm-gold-light);
@@ -1290,6 +1293,7 @@ body.qrms-premium-shell-active .qrms-shell__content:has(.wrap.rma-admin .rma-uy-
 
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-uy-screen) {
 	--rma-a-accent: var(--qrms-rm-gold);
+	--rma-a-accent-ink: #7f6419;
 	--rma-a-accent-soft: rgba(201, 168, 76, 0.14);
 	--rma-a-accent-dim: rgba(201, 168, 76, 0.38);
 	--rma-a-accent-hi: var(--qrms-rm-gold-light);
@@ -1658,6 +1662,7 @@ body.qrms-premium-shell-active .qrms-shell__content:has(#rma-oneriler) .qrms-mod
 
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(#rma-oneriler) {
 	--rma-a-accent: var(--qrms-rm-gold);
+	--rma-a-accent-ink: #7f6419;
 	--rma-a-accent-soft: rgba(201, 168, 76, 0.14);
 	--rma-a-accent-dim: rgba(201, 168, 76, 0.38);
 	--rma-a-accent-hi: var(--qrms-rm-gold-light);
@@ -2118,6 +2123,7 @@ body.qrms-premium-shell-active .qrms-shell__content:has(.rma-kb-wizard) .qrms-mo
 
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-kb-wizard) {
 	--rma-a-accent: var(--qrms-rm-gold);
+	--rma-a-accent-ink: #7f6419;
 	--rma-a-accent-soft: rgba(201, 168, 76, 0.14);
 	--rma-a-accent-dim: rgba(201, 168, 76, 0.38);
 	--rma-a-accent-hi: var(--qrms-rm-gold-light);
@@ -2287,7 +2293,7 @@ body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-kb-
 }
 
 body.qrms-premium-shell-active .qrms-shell__content .wrap.rma-admin:has(.rma-kb-wizard) .rma-kb-nav-git {
-	color: var(--qrms-rm-gold);
+	color: var(--rma-a-accent-ink);
 	font-weight: 600;
 }
 

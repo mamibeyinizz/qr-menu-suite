@@ -81,6 +81,11 @@ function qrms_mm_hub_ozet() {
 
 	$rapor = QRMS_MM_Rapor::rapor( QRMS_MM_Rapor::parametreler( array() ) );
 
+	// Yeterli sipariş yokken adetler görüntülenmeden tahmindir; para gösterilmez.
+	if ( 'siparis' !== $rapor['kaynak'] ) {
+		return $ozet;
+	}
+
 	$ozet[] = array(
 		'label'  => __( 'Dönem katkı payı', 'qrms' ),
 		'value'  => qrms_mm_para( $rapor['ozet']['toplam_katki'] ),

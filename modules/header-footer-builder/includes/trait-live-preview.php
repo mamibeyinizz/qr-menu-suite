@@ -118,6 +118,14 @@ trait QRMS_HFB_Live_Preview {
 	public function enqueue_preview_styles() {
 		$this->enqueue_frontend_styles();
 
+		// Açık/koyu anahtarı kendi stil dosyasındadır; olmadan beyaz bir kutu görünür.
+		wp_enqueue_style(
+			'hfb-tema',
+			QRMS_PLUGIN_URL . 'modules/header-footer-builder/assets/css/tema.css',
+			array( 'hfb-frontend' ),
+			QRMS_Helpers::asset_version( 'modules/header-footer-builder/assets/css/tema.css' )
+		);
+
 		// Çeviri modülü etkinse dil seçicinin kendi stili de gerekir; yoksa
 		// bayrak zaten render edilmez.
 		if ( defined( 'RMA_CEVIRI_URL' ) && $this->lang_switcher_available() ) {

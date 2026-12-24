@@ -123,6 +123,7 @@ class QRMS_MM_Rapor {
 				'fiyat'         => $urun['fiyat'],
 				'maliyet'       => $urun['maliyet'],
 				'satis'         => $say['satis'],
+				'ciro'          => self::gercek_ciro( $say, $urun['fiyat'] ),
 				'sepet'         => $say['sepet'],
 				'tik'           => $say['tik'],
 			);
@@ -188,7 +189,24 @@ class QRMS_MM_Rapor {
 	}
 
 	/**
-	 * Aralıktaki olay sayıları — TEK toplu sorgu.
+	 * Ürünün dönem cirosu: sipariş anındaki fiyat (kampanya, porsiyon, ekstra
+	 * dahil). Birim fiyatı kayıtlı olmayan eski satırlarda menü fiyatı kullanılır.
+	 *
+	 * @param array      $say   olaylar() satırı.
+	 * @param float|null $fiyat Menü fiyatı.
+	 * @return float|null Fiyatlı satır yoksa null (hesap menü fiyatına düşer).
+	 */
+	private static function gercek_ciro( array $say, $fiyat ) {
+		if ( empty( $say['fiyatli'] ) ) {
+			return null;
+		}
+
+		return (float) $say['tutar'] + max( 0, $say['satis'] - $say['fiyatli'] ) * (float) $fiyat;
+	}
+
+	/**
+	 * Aralıktaki olay sayıları — TEK toplu sorgu. İptal edilen siparişler
+	 * satışa yazılmaz.
 	 *
 	 * @param int $gun Kaç günlük aralık.
 	 * @return array<int,array{satis:int,sepet:int,tik:int}>
@@ -208,12 +226,20 @@ class QRMS_MM_Rapor {
 			$wpdb->prepare(
 				"SELECT item_id,
 				        SUM(CASE WHEN event_type = 'order_sent'    THEN qty ELSE 0 END) AS satis,
+				        SUM(CASE WHEN event_type = 'order_sent' AND unit_price IS NOT NULL THEN qty ELSE 0 END) AS fiyatli,
+				        SUM(CASE WHEN event_type = 'order_sent' AND unit_price IS NOT NULL THEN qty * unit_price ELSE 0 END) AS tutar,
 				        SUM(CASE WHEN event_type = 'cart_add'      THEN 1   ELSE 0 END) AS sepet,
 				        SUM(CASE WHEN event_type = 'product_click' THEN 1   ELSE 0 END) AS tik
 				   FROM {$tablo}
+				   LEFT JOIN (
+				         SELECT DISTINCT order_id AS iptal_id
+				           FROM {$tablo}
+				          WHERE event_type = 'order_cancelled' AND order_id <> ''
+				        ) c ON c.iptal_id = order_id
 				  WHERE created_at >= %s
 				    AND item_id > 0
 				    AND event_type IN ('order_sent', 'cart_add', 'product_click')
+				    AND c.iptal_id IS NULL
 				  GROUP BY item_id",
 				$baslangic
 			),
@@ -225,9 +251,11 @@ class QRMS_MM_Rapor {
 
 		foreach ( (array) $satirlar as $satir ) {
 			$cikti[ (int) $satir['item_id'] ] = array(
-				'satis' => (int) $satir['satis'],
-				'sepet' => (int) $satir['sepet'],
-				'tik'   => (int) $satir['tik'],
+				'satis'   => (int) $satir['satis'],
+				'fiyatli' => isset( $satir['fiyatli'] ) ? (int) $satir['fiyatli'] : 0,
+				'tutar'   => isset( $satir['tutar'] ) ? (float) $satir['tutar'] : 0.0,
+				'sepet'   => (int) $satir['sepet'],
+				'tik'     => (int) $satir['tik'],
 			);
 		}
 

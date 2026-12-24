@@ -50,6 +50,9 @@ function qrms_mm_csv_indir() {
 	$rapor = QRMS_MM_Rapor::rapor( $args );
 	$adlar = QRMS_MM_Hesap::kutular();
 
+	// Tahmin modunda para sütunları boş kalır (adet görüntülenmedir).
+	$siparis = 'siparis' === $rapor['kaynak'];
+
 	$dosya = sprintf( 'menu-muhendisligi-%dgun-%s.csv', $args['gun'], gmdate( 'Y-m-d' ) );
 
 	nocache_headers();
@@ -68,7 +71,7 @@ function qrms_mm_csv_indir() {
 		__( 'Maliyet', 'qrms' ),
 		__( 'Katkı payı', 'qrms' ),
 		__( 'Marj %', 'qrms' ),
-		__( 'Adet', 'qrms' ),
+		$siparis ? __( 'Adet', 'qrms' ) : __( 'Etkileşim', 'qrms' ),
 		__( 'Menü payı %', 'qrms' ),
 		__( 'Ciro', 'qrms' ),
 		__( 'Toplam katkı', 'qrms' ),
@@ -90,8 +93,8 @@ function qrms_mm_csv_indir() {
 				qrms_mm_csv_sayi( $urun['marj'] ),
 				$urun['adet'],
 				qrms_mm_csv_sayi( $urun['menu_payi'] ),
-				qrms_mm_csv_sayi( $urun['ciro'] ),
-				qrms_mm_csv_sayi( $urun['toplam_katki'] ),
+				$siparis ? qrms_mm_csv_sayi( $urun['ciro'] ) : '',
+				$siparis ? qrms_mm_csv_sayi( $urun['toplam_katki'] ) : '',
 				$adlar[ $urun['kutu'] ],
 				$urun['aksiyon'],
 			),

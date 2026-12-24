@@ -2872,6 +2872,10 @@ class QRMS_Analitik {
 		/*
 		 * Beş olay tipi idx_td'nin ilk sütununda eşitliktir; IN + BETWEEN
 		 * aralık taramasına izin verir. Yeni bir indeks gerekmedi.
+		 *
+		 * Ciro, sipariş anındaki birim fiyattır (kampanya, porsiyon, ekstra
+		 * dahil); bu sütun gelmeden yazılmış satırlarda taban fiyata düşer.
+		 * İptal edilen siparişin tutarı ciroya girmez.
 		 */
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$ham = $wpdb->get_results(
@@ -2882,11 +2886,16 @@ class QRMS_Analitik {
 				SUBSTRING(MAX(CONCAT(created_at, item_name)), 20) AS item_name,
 				SUBSTRING(MAX(CONCAT(created_at, category_name)), 20) AS category_name,
 				COUNT(*) AS adet,
-				SUM(qty) AS gercek_adet,
-				SUM(qty * price) AS ciro,
+				SUM(CASE WHEN c.iptal_id IS NULL THEN qty ELSE 0 END) AS gercek_adet,
+				SUM(CASE WHEN c.iptal_id IS NULL THEN qty * COALESCE(unit_price, price) ELSE 0 END) AS ciro,
 				MIN(created_at) AS ilk,
 				MAX(created_at) AS son
 			 FROM {$tablo}
+			 LEFT JOIN (
+				SELECT DISTINCT order_id AS iptal_id
+				  FROM {$tablo}
+				 WHERE event_type = 'order_cancelled' AND order_id <> ''
+			 ) c ON event_type = 'order_sent' AND c.iptal_id = order_id
 			 WHERE event_type IN ('cart_add','cart_remove','order_sent','order_failed','order_blocked')
 			   AND {$kosul}{$masa_ek}
 			 GROUP BY ip_hash, masa_no, {$pencere}, event_type, item_id",

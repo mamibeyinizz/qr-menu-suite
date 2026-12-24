@@ -196,6 +196,10 @@ class QRMS_MM_Hesap {
 				'katki'         => (float) $fiyat - (float) $maliyet,
 				'adet'          => max( 0, $adet ),
 				'satis'         => (int) $satir['satis'],
+				// Sipariş anındaki fiyatla ciro biliniyorsa o, yoksa menü fiyatı × adet.
+				'ciro'          => 'siparis' === $kaynak && isset( $satir['ciro'] )
+					? (float) $satir['ciro']
+					: (float) $fiyat * max( 0, $adet ),
 			);
 		}
 
@@ -212,11 +216,13 @@ class QRMS_MM_Hesap {
 		$adet_toplam  = 0;
 		$katki_toplam = 0.0;
 		$ciro_toplam  = 0.0;
+		$gercek_katki = 0.0;
 
 		foreach ( $gecerli as $u ) {
 			$adet_toplam  += $u['adet'];
 			$katki_toplam += $u['katki'] * $u['adet'];
-			$ciro_toplam  += $u['fiyat'] * $u['adet'];
+			$ciro_toplam  += $u['ciro'];
+			$gercek_katki += $u['ciro'] - $u['maliyet'] * $u['adet'];
 		}
 
 		$n = count( $gecerli );
@@ -277,8 +283,8 @@ class QRMS_MM_Hesap {
 				'adet'          => $u['adet'],
 				'satis'         => $u['satis'],
 				'menu_payi'     => $pay * 100,
-				'ciro'          => $u['fiyat'] * $u['adet'],
-				'toplam_katki'  => $u['katki'] * $u['adet'],
+				'ciro'          => $u['ciro'],
+				'toplam_katki'  => $u['ciro'] - $u['maliyet'] * $u['adet'],
 				'kutu'          => $kutu,
 				'aksiyon'       => self::aksiyon( $kutu ),
 				'kayip'         => $urun_kayip,
@@ -306,8 +312,8 @@ class QRMS_MM_Hesap {
 				'urun_sayisi'      => $n,
 				'toplam_adet'      => $adet_toplam,
 				'toplam_ciro'      => $ciro_toplam,
-				'toplam_katki'     => $katki_toplam,
-				'ort_marj'         => $ciro_toplam > 0 ? ( $katki_toplam / $ciro_toplam ) * 100 : 0.0,
+				'toplam_katki'     => $gercek_katki,
+				'ort_marj'         => $ciro_toplam > 0 ? ( $gercek_katki / $ciro_toplam ) * 100 : 0.0,
 				'esik_pay'         => $esik_pay * 100,
 				'esik_katki'       => $esik_katki,
 				'kutular'          => $sayac,

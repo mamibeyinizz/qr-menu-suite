@@ -27,6 +27,8 @@
     --rma-a-accent-soft: rgba(201, 168, 76, .14);
     --rma-a-accent-dim:  rgba(201, 168, 76, .32);
     --rma-a-accent-hi:   #e0c369;
+    /* Altın METİN rengi. Açık kabukta koyu altın olur (admin-shell-bridge.css). */
+    --rma-a-accent-ink:  var(--rma-a-accent);
     --rma-a-page:        #0a0a0a;
     --rma-a-surface:     #131313;
     --rma-a-surface-2:   #1a1a1a;
@@ -73,7 +75,7 @@
 }
 
 .rma-admin h1::before {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     content: '◆';
     font-size: 16px;
     margin-right: 10px;
@@ -98,17 +100,17 @@
 }
 
 .rma-admin a:not(.button) {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-admin a:not(.button):hover {
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-admin code {
     background: var(--rma-a-raised);
     border-radius: 3px;
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     font-size: 12px;
     padding: 2px 6px;
 }
@@ -127,7 +129,7 @@
 
 .rma-admin .rma-back-link:hover,
 .rma-admin .rma-back-link:focus {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
 }
 
 /* ---------------------------------------------------------------
@@ -156,7 +158,7 @@
 .rma-admin .rma-anchor-nav a:hover,
 .rma-admin .rma-anchor-nav a:focus {
     border-color: var(--rma-a-accent);
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
 }
 
 /* ---------------------------------------------------------------
@@ -204,7 +206,7 @@
 
 .rma-section-title {
     border-bottom: 1px solid var(--rma-a-accent-dim);
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: .09em;
@@ -373,6 +375,14 @@
     border-color: var(--rma-a-border);
 }
 
+/* Seçili durum: yukarıdaki zemin, WordPress'in dolu kutusunu ezip beyaz işareti
+   krem üstünde bırakıyordu; seçili ile boş ayırt edilemiyordu. */
+.rma-admin input[type="checkbox"]:checked,
+.rma-admin input[type="radio"]:checked {
+    background: var(--qrms-rm-forest, var(--rma-a-accent));
+    border-color: var(--qrms-rm-forest, var(--rma-a-accent));
+}
+
 .rma-range-row {
     align-items: center;
     display: flex;
@@ -382,7 +392,7 @@
 .rma-range-val {
     background: var(--rma-a-accent-soft);
     border-radius: 4px;
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     font-size: 12px;
     font-weight: 700;
     min-width: 58px;
@@ -493,7 +503,7 @@
 .rma-admin .rma-align-btn:has(.rma-align-input:checked) {
     background: var(--rma-a-accent-soft);
     border-color: var(--rma-a-accent);
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-admin .rma-align-btn:focus-within {
@@ -539,13 +549,13 @@
 .rma-admin .button-secondary:hover {
     background: var(--rma-a-surface-2);
     border-color: var(--rma-a-accent);
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-admin .button:focus {
     border-color: var(--rma-a-accent);
     box-shadow: 0 0 0 1px var(--rma-a-accent);
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     outline: none;
 }
 
@@ -600,7 +610,7 @@
 }
 
 .rma-admin .wp-picker-container .wp-color-result:hover .wp-color-result-text {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
 }
 
 /* Hex alanı class'ı `rma-color-picker` (wpColorPicker sarmaladıktan sonra
@@ -681,7 +691,7 @@
 }
 
 .rma-choice.is-selected .rma-choice-name {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-choice-sub {
@@ -818,7 +828,7 @@
 .rma-cp-shuffle {
     background: none;
     border: 0;
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     cursor: pointer;
     flex: 0 0 auto;
     font-size: 12px;
@@ -1001,7 +1011,7 @@
 }
 
 .rma-details > summary {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     cursor: pointer;
     font-size: 13px;
     font-weight: 600;
@@ -1026,7 +1036,7 @@
 }
 
 .rma-details > summary:hover {
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-details-table {
@@ -1045,7 +1055,7 @@
 }
 
 .rma-details-table th {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     font-size: 11px;
     letter-spacing: .06em;
     text-transform: uppercase;
@@ -1152,7 +1162,7 @@
 }
 
 .rma-admin .rma-theme-card.is-selected .rma-theme-name {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-theme-sub {
@@ -1314,7 +1324,7 @@
 }
 
 .rma-sortable-item .dashicons {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     margin-right: 14px;
     opacity: .7;
 }
@@ -1381,7 +1391,7 @@
 .rma-manual-thumb-empty {
     align-items: center;
     background: var(--rma-a-accent-soft);
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     display: flex;
     flex-shrink: 0;
     justify-content: center;
@@ -1402,7 +1412,7 @@
 }
 
 .rma-manual-item-price {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     display: block;
     font-size: 12px;
 }
@@ -1980,7 +1990,7 @@
 }
 
 .qmo-banner-preview-durum.is-bekliyor {
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
     font-weight: 600;
 }
 
@@ -2207,7 +2217,7 @@
 .rma-vitrin-step-btn.is-done .rma-vitrin-step-num {
     background: var(--rma-a-accent-soft);
     border-color: var(--rma-a-accent-dim);
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-vitrin-step-btn.is-done .rma-vitrin-step-num::before {
@@ -2286,7 +2296,7 @@
     background: var(--rma-a-accent-soft);
     border: 1px solid var(--rma-a-accent-dim);
     border-radius: 999px;
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
     display: inline-block;
     font-size: 11px;
     font-weight: 700;
@@ -2425,7 +2435,7 @@
 }
 
 .rma-admin .rma-kmp-birim {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     font-size: 18px;
     font-weight: 700;
 }
@@ -2592,7 +2602,7 @@
 .rma-admin .rma-kmp-nav-back:focus {
     background: var(--rma-a-surface-2);
     border-color: var(--rma-a-accent-dim);
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-admin .rma-kmp-form-wrap .rma-card.rma-kmp-adim {
@@ -2764,7 +2774,7 @@
     border-bottom-right-radius: 6px;
     border-left: 0;
     border-top-right-radius: 6px;
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
     display: inline-flex;
     flex-shrink: 0;
     font-size: 14px;
@@ -2848,7 +2858,7 @@
 }
 
 .rma-admin .rma-kmp-etki-sayi {
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
     font-size: 22px;
     font-weight: 700;
     line-height: 1;
@@ -2874,13 +2884,13 @@
 }
 
 .rma-admin .rma-kmp-fiyat-ok {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     font-size: 12px;
     font-weight: 700;
 }
 
 .rma-admin .rma-kmp-fiyat-yeni {
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-admin .rma-kmp-uyari-kutu {
@@ -3111,7 +3121,7 @@ a.rma-vitrin-step-btn:focus {
 }
 
 .rma-kb-nav-card .dashicons {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     font-size: 26px;
     height: 26px;
     width: 26px;
@@ -3129,7 +3139,7 @@ a.rma-vitrin-step-btn:focus {
 }
 
 .rma-kb-nav-git {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     font-size: 13px;
     font-weight: 600;
     margin-top: 4px;
@@ -3465,7 +3475,7 @@ a.rma-vitrin-step-btn:focus {
 
 .rma-kb-rozet.is-yayinda {
     border-color: var(--rma-a-accent-dim);
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-kb-rozet.is-uyari {
@@ -3517,7 +3527,7 @@ a.rma-vitrin-step-btn:focus {
 
 /* Sıra/satır kaydetme geri bildirimi — role="status" ile basılır. */
 .rma-kb-durum {
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
     font-size: 13px;
     font-weight: 600;
     margin: 0 0 12px;
@@ -3534,7 +3544,7 @@ a.rma-vitrin-step-btn:focus {
 }
 
 .rma-kb-durum.is-bekliyor {
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-kb-durum.is-basari {
@@ -3652,7 +3662,7 @@ a.rma-vitrin-step-btn:focus {
 }
 
 .rma-uy-affected-term {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     font-size: 13px;
     font-weight: 700;
     letter-spacing: .05em;
@@ -3685,7 +3695,7 @@ a.rma-vitrin-step-btn:focus {
 }
 
 .rma-uy-confirm-line strong {
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
 }
 
 .rma-uy-screen .button.button-primary {
@@ -3779,7 +3789,7 @@ a.rma-vitrin-step-btn:focus {
 
 .rma-uy-combo-clear:hover,
 .rma-uy-combo-clear:focus-visible {
-    color: var(--rma-a-accent);
+    color: var(--rma-a-accent-ink);
     outline: none;
 }
 
@@ -3874,7 +3884,7 @@ a.rma-vitrin-step-btn:focus {
 }
 
 .rma-uy-combo-option[aria-selected="true"] {
-    color: var(--rma-a-accent-hi);
+    color: var(--rma-a-accent-ink);
     font-weight: 600;
 }
 

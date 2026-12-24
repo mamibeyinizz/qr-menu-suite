@@ -310,7 +310,7 @@ qrms_test(
 		qrms_analitik_sepet_verisi( $aralik, '' );
 
 		qrms_assert_same( $sorgu_sayisi, count( $wpdb->queries ), 'ikinci çağrı ek sorgu açmaz' );
-		qrms_assert_same( 1, $wpdb->kac_kez( 'order_cancelled' ), 'tek kesin ozet sorgusu' );
+		qrms_assert_same( 1, $wpdb->kac_kez( 'AS iptal_order_id' ), 'tek kesin ozet sorgusu' );
 	}
 );
 

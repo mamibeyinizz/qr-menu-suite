@@ -58,7 +58,7 @@ function qrms_mm_rapor_sayfasi() {
 
 		<?php qrms_mm_ozet_kutulari( $ozet, $rapor['kaynak'] ); ?>
 		<?php qrms_mm_matris( $rapor['urunler'], $ozet ); ?>
-		<?php qrms_mm_tablo( $rapor['urunler'] ); ?>
+		<?php qrms_mm_tablo( $rapor['urunler'], $rapor['kaynak'] ); ?>
 		<?php qrms_mm_eksik_listesi( $rapor['eksik'] ); ?>
 	</div>
 	<?php
@@ -174,6 +174,11 @@ function qrms_mm_ozet_kutulari( array $ozet, $kaynak ) {
 			'accent' => '#c0392b',
 		),
 	);
+
+	// Tahmin modunda "adet" görüntülenmedir: fiyatla çarpımı para değildir.
+	if ( 'siparis' !== $kaynak ) {
+		$kutular = array( $kutular[0], $kutular[3] );
+	}
 	?>
 	<div class="qrms-mm-ozet">
 		<?php foreach ( $kutular as $kutu ) : ?>
@@ -217,7 +222,7 @@ function qrms_mm_matris( array $urunler, array $ozet ) {
 	?>
 	<div class="qrms-mm-matris-sarmal">
 		<div class="qrms-mm-eksen qrms-mm-eksen-y" aria-hidden="true">
-			<?php esc_html_e( 'Kârlılık →', 'qrms' ); ?>
+			<?php esc_html_e( 'Popülerlik →', 'qrms' ); ?>
 		</div>
 
 		<div class="qrms-mm-matris">
@@ -256,7 +261,7 @@ function qrms_mm_matris( array $urunler, array $ozet ) {
 		</div>
 
 		<div class="qrms-mm-eksen qrms-mm-eksen-x" aria-hidden="true">
-			<?php esc_html_e( 'Popülerlik →', 'qrms' ); ?>
+			<?php esc_html_e( '← Kârlılık', 'qrms' ); ?>
 		</div>
 	</div>
 	<?php
@@ -265,16 +270,17 @@ function qrms_mm_matris( array $urunler, array $ozet ) {
 /**
  * Tam tablo (JS ile sıralanabilir).
  *
- * @param array $urunler Ürünler.
+ * @param array  $urunler Ürünler.
+ * @param string $kaynak  siparis|vekil.
  * @return void
  */
-function qrms_mm_tablo( array $urunler ) {
+function qrms_mm_tablo( array $urunler, $kaynak = 'siparis' ) {
 	$adlar = QRMS_MM_Hesap::kutular();
 
 	$sutunlar = array(
 		'ad'           => array( 'etiket' => __( 'Ürün', 'qrms' ), 'tip' => 'metin' ),
 		'kategori'     => array( 'etiket' => __( 'Kategori', 'qrms' ), 'tip' => 'metin' ),
-		'adet'         => array( 'etiket' => __( 'Adet', 'qrms' ), 'tip' => 'sayi' ),
+		'adet'         => array( 'etiket' => 'siparis' === $kaynak ? __( 'Adet', 'qrms' ) : __( 'Etkileşim', 'qrms' ), 'tip' => 'sayi' ),
 		'fiyat'        => array( 'etiket' => __( 'Fiyat', 'qrms' ), 'tip' => 'sayi' ),
 		'maliyet'      => array( 'etiket' => __( 'Maliyet', 'qrms' ), 'tip' => 'sayi' ),
 		'katki'        => array( 'etiket' => __( 'Katkı payı', 'qrms' ), 'tip' => 'sayi' ),
@@ -307,12 +313,12 @@ function qrms_mm_tablo( array $urunler ) {
 							<span class="qrms-mm-aksiyon-metin"><?php echo esc_html( $urun['aksiyon'] ); ?></span>
 						</td>
 						<td data-etiket="<?php esc_attr_e( 'Kategori', 'qrms' ); ?>" data-deger="<?php echo esc_attr( $urun['category_name'] ); ?>"><?php echo esc_html( $urun['category_name'] ); ?></td>
-						<td data-etiket="<?php esc_attr_e( 'Adet', 'qrms' ); ?>" data-deger="<?php echo esc_attr( $urun['adet'] ); ?>"><?php echo esc_html( number_format_i18n( $urun['adet'] ) ); ?></td>
+						<td data-etiket="<?php echo esc_attr( $sutunlar['adet']['etiket'] ); ?>" data-deger="<?php echo esc_attr( $urun['adet'] ); ?>"><?php echo esc_html( number_format_i18n( $urun['adet'] ) ); ?></td>
 						<td data-etiket="<?php esc_attr_e( 'Fiyat', 'qrms' ); ?>" data-deger="<?php echo esc_attr( $urun['fiyat'] ); ?>"><?php echo esc_html( qrms_mm_para( $urun['fiyat'] ) ); ?></td>
 						<td data-etiket="<?php esc_attr_e( 'Maliyet', 'qrms' ); ?>" data-deger="<?php echo esc_attr( $urun['maliyet'] ); ?>"><?php echo esc_html( qrms_mm_para( $urun['maliyet'] ) ); ?></td>
 						<td data-etiket="<?php esc_attr_e( 'Katkı payı', 'qrms' ); ?>" data-deger="<?php echo esc_attr( $urun['katki'] ); ?>"><?php echo esc_html( qrms_mm_para( $urun['katki'] ) ); ?></td>
 						<td data-etiket="<?php esc_attr_e( 'Marj', 'qrms' ); ?>" data-deger="<?php echo esc_attr( $urun['marj'] ); ?>"><?php echo esc_html( qrms_mm_yuzde( $urun['marj'] ) ); ?></td>
-						<td data-etiket="<?php esc_attr_e( 'Toplam katkı', 'qrms' ); ?>" data-deger="<?php echo esc_attr( $urun['toplam_katki'] ); ?>"><?php echo esc_html( qrms_mm_para( $urun['toplam_katki'] ) ); ?></td>
+						<td data-etiket="<?php esc_attr_e( 'Toplam katkı', 'qrms' ); ?>" data-deger="<?php echo esc_attr( $urun['toplam_katki'] ); ?>"><?php echo esc_html( 'siparis' === $kaynak ? qrms_mm_para( $urun['toplam_katki'] ) : '—' ); ?></td>
 						<td data-etiket="<?php esc_attr_e( 'Kutu', 'qrms' ); ?>" data-deger="<?php echo esc_attr( $urun['kutu'] ); ?>">
 							<span class="qrms-mm-rozet" style="background:<?php echo esc_attr( QRMS_MM_Hesap::kutu_rengi( $urun['kutu'] ) ); ?>">
 								<?php echo esc_html( $adlar[ $urun['kutu'] ] ); ?>

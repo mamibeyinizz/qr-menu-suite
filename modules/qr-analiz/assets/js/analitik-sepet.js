@@ -106,7 +106,7 @@
 				ikon: 'dashicons-warning',
 				etiket: metin( 'cardFailed', 'Başarısız sipariş' ),
 				deger: ORTAK.kisa( ozet.failed ),
-				alt: metin( 'orderFailed', 'order_failed' )
+				alt: metin( 'orderFailed', 'Bağlantı ya da sunucu hatası' )
 			}
 		];
 		var para = [
@@ -124,7 +124,7 @@
 				ikon: 'dashicons-money-alt',
 				etiket: metin( 'cardRevenue', 'Ciro' ),
 				deger: ORTAK.para( ozet.ciro ),
-				alt: metin( 'revenueNote', 'Gönderilen siparişler, taban fiyat üzerinden' )
+				alt: metin( 'revenueNote', 'Gönderilen siparişler; iptal edilenler hariç' )
 			},
 			{
 				ikon: 'dashicons-chart-line',

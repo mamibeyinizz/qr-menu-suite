@@ -173,10 +173,12 @@
 .qrms-mm-kutu-sayi {
 	margin-left: auto;
 	padding: 2px 10px;
-	background: var( --qrms-mm-renk, #646970 );
+	background: #fff;
+	border: 1.5px solid var( --qrms-mm-renk, #646970 );
 	border-radius: 999px;
-	color: #fff;
-	font-size: 12px;
+	color: #16231d;
+	font-size: 14px;
+	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -508,7 +510,7 @@
  * TABLO ↔ KART GEÇİŞİ kapsayıcı genişliğine göre yapılır (ekran genişliğine değil):
  * kenar menü yüzünden 1100 px'lik bir ekranda içerik alanı ~800 px kalır ve
  * dokuz sütunlu tablo sığmayıp son sütunu kesiyor, ürün sütununu da daraltıp
- * öneri metnini kelime kelime alt alta diziyordu. İçerik alanı 1040 px'in
+ * öneri metnini kelime kelime alt alta diziyordu. İçerik alanı 900 px'in
  * altına inince tablo kart listesine döner.
  */
 .qrms-mm-tablo-kap {
@@ -516,7 +518,7 @@
 	container-name: mmtablo;
 }
 
-@container mmtablo (max-width: 1040px) {
+@container mmtablo (max-width: 900px) {
 
 	/*
 	 * Tablolar kart listesine dönüşür. Yatay kaydırma bilerek KULLANILMAZ:
@@ -587,17 +589,17 @@
 
 }
 
-/* Geniş tablo (içerik ≥ 1041 px): ürün sütunu daralmasın, sayılar ve para birimi
+/* Geniş tablo (içerik ≥ 901 px): ürün sütunu daralmasın, sayılar ve para birimi
    bölünmesin. Kart görünümünde (dar içerik) bu kurallar hiç uygulanmaz. */
-@container mmtablo (min-width: 1041px) {
+@container mmtablo (min-width: 901px) {
 	.qrms-mm-tablo-kap table.widefat {
-		min-width: 980px;
+		min-width: 880px;
 	}
 	.qrms-mm-tablo-kap td {
 		vertical-align: top;
 	}
 	.qrms-mm-tablo-kap td:first-child {
-		min-width: 230px;
+		min-width: 170px;
 	}
 	.qrms-mm-tablo-kap td:not(:first-child),
 	.qrms-mm-tablo-kap th {

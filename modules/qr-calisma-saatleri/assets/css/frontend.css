@@ -199,10 +199,11 @@
 	color: var(--qrms-cs-day, var(--qrms-cs-ink));
 	display: inline-flex;
 	flex: 0 1 auto;
-	flex-wrap: nowrap;
+	/* Dar sütunda "Bugün" etiketi saatin üstüne binmesin, adın altına insin. */
+	flex-wrap: wrap;
 	font-size: 15px;
 	font-weight: 500;
-	gap: 10px;
+	gap: 4px 10px;
 	min-width: 0;
 }
 
@@ -225,6 +226,8 @@
 	background: var(--qrms-cs-today-bg, #191712);
 	border-bottom-color: transparent;
 	border-radius: 12px;
+	padding-bottom: 8px;
+	padding-top: 8px;
 }
 
 /* Bugünün üstündeki ayraç da zemine karışmasın. */

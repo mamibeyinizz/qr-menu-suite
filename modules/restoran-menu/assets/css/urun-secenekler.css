@@ -139,7 +139,7 @@
 
 .rma-secenek-sekme.is-active {
     background: var(--rma-a-accent-soft, rgba(201, 168, 76, .14));
-    color: var(--rma-a-accent, #c9a84c);
+    color: var(--rma-a-accent-ink, #c9a84c);
 }
 
 /* Erişilebilir klavye odağı korunur; WordPress'in varsayılan mavi
@@ -252,7 +252,7 @@
 .rma-sira-asagi:hover {
     background: var(--rma-a-surface, #131313);
     border-color: var(--rma-a-accent, #c9a84c);
-    color: var(--rma-a-accent, #c9a84c);
+    color: var(--rma-a-accent-ink, #c9a84c);
 }
 
 .rma-sira-tutamac:focus-visible,

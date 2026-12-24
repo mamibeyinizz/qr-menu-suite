@@ -619,7 +619,7 @@ if ( ! function_exists( 'qrms_analitik_sayfa_sepet' ) ) {
 					</h2>
 				</div>
 				<p class="qrms-an-panel-note">
-					<?php esc_html_e( 'Gönderilen siparişlerdeki taban fiyat üzerinden ciro. Kampanya indirimi ve porsiyon farkı hesaba katılmaz; yaklaşık bir sıralamadır.', 'qrms' ); ?>
+					<?php esc_html_e( 'Sipariş anındaki fiyatla ciro: kampanya, porsiyon ve ekstra dahildir, iptal edilen siparişler hariçtir.', 'qrms' ); ?>
 				</p>
 				<div id="qrms-an-sepet-ciro">
 					<div class="qrms-an-loading"><?php esc_html_e( 'Yükleniyor', 'qrms' ); ?></div>

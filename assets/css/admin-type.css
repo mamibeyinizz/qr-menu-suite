@@ -40,6 +40,10 @@ body.qrms-premium-shell-active {
 	--qa-ink-soft: #4b5a52;
 	--qa-gold-ink: #7f6419;
 	--qa-link: #173226;
+	/* WordPress 7'nin onay kutusu, odak halkası ve ikincil düğmeleri bu değişkeni okur. */
+	--wp-admin-theme-color: #0d2b22;
+	--wp-admin-theme-color-darker-10: #173226;
+	--wp-admin-theme-color-darker-20: #1e3d2f;
 	font-family: var(--qa-font);
 }
 @media (max-width: 782px) {
@@ -62,7 +66,7 @@ body.qrms-premium-shell-active .qrms-shell__title {
 body.qrms-premium-shell-active #qrms-shell-content .qrms-baslik-tekrar { display: none !important; }
 
 /* 2 — Metrik sayı */
-body.qrms-premium-shell-active #qrms-shell-content :is(.qrms-hub-stat-value, .qrms-stat-value, .qrms-an-card-value, .qrm-score-value, .qrms-mm-kutu-sayi, .qrms-detail-value) {
+body.qrms-premium-shell-active #qrms-shell-content :is(.qrms-hub-stat-value, .qrms-stat-value, .qrms-an-card-value, .qrm-score-value, .qrms-detail-value) {
 	font-size: var(--qa-fs-metrik); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--qa-ink);
 }
 
@@ -86,7 +90,7 @@ body.qrms-premium-shell-active #qrms-shell-content :is(p, li:not(.subsubsub li),
 body.qrms-premium-shell-active #qrms-shell-content :is(.description, [class*="-desc"], [class*="-hint"], [class*="muted"], [class*="aciklama"], small, td, .qrms-overview-group-count, .qrms-overview-state):not([class*="onizleme"] *):not([class*="preview"] *) {
 	font-size: var(--qa-fs-yardim); line-height: 1.45;
 }
-body.qrms-premium-shell-active #qrms-shell-content :is(.description, [class*="-desc"], [class*="-hint"], [class*="muted"], [class*="aciklama"], small) {
+body.qrms-premium-shell-active #qrms-shell-content :is(.description, [class*="-desc"], [class*="-hint"], [class*="muted"], [class*="aciklama"], small):not([class*="color-preview"] *) {
 	font-weight: 400; color: var(--qa-ink-soft);
 }
 
@@ -107,10 +111,10 @@ body.qrms-premium-shell-active #qrms-shell :is(a, a:hover, a:focus, a:active, a:
 	text-decoration: none;
 }
 /* Renk yalnız düz metin bağlantılarına: düğme gibi boyanmış bağlantıların (Ürün Ekle, sekmeler) yazı rengine dokunulmaz. */
-body.qrms-premium-shell-active #qrms-shell-content :is(p, li:not(.subsubsub li):not([class*="tab"]), td, .description, label, .notice) > a:not(.button):not([class*="btn"]):not([class*="card"]):not([class*="action"]) {
+body.qrms-premium-shell-active #qrms-shell-content :is(p, li:not(.subsubsub li):not([class*="tab"]), td, .description, label, .notice) > a:not(.button):not([class*="btn"]):not([class*="card"]):not([class*="action"]):not([class*="-wrap"][data-hfb] *) {
 	font-weight: 600; color: var(--qa-link);
 }
-body.qrms-premium-shell-active #qrms-shell-content :is(p, li:not(.subsubsub li):not([class*="tab"]), td, .description, label, .notice) > a:not(.button):not([class*="btn"]):not([class*="card"]):not([class*="action"]):hover { color: var(--qa-gold-ink); }
+body.qrms-premium-shell-active #qrms-shell-content :is(p, li:not(.subsubsub li):not([class*="tab"]), td, .description, label, .notice) > a:not(.button):not([class*="btn"]):not([class*="card"]):not([class*="action"]):not([class*="-wrap"][data-hfb] *):hover { color: var(--qa-gold-ink); }
 
 /* 8 — Buton (en az 44px dokunma hedefi) */
 body.qrms-premium-shell-active #qrms-shell-content :is(.button, button:not([class*="dashicons"]):not(.notice-dismiss):not([aria-hidden="true"]), input[type="submit"], input[type="button"], [class*="-btn"]:is(a, button)):not([class*="onizleme"] *):not([class*="preview"] *):not(.wp-color-result):not(.qrms-oz__kapat) {
@@ -233,8 +237,8 @@ body.qrms-premium-shell-active #qrms-shell-content :is(.button-primary, input[ty
 	background: var(--qrms-shell-forest, #0d2b22); border-color: var(--qrms-shell-forest, #0d2b22); color: #fff; box-shadow: none; text-shadow: none;
 }
 body.qrms-premium-shell-active #qrms-shell-content :is(.button-primary, input[type="submit"].button-primary):hover { background: #173226; border-color: #173226; color: #fff; }
-body.qrms-premium-shell-active #qrms-shell-content .button:not(.button-primary):not(.wp-color-result):not(input[type="submit"]):not(#search-submit):not([class*="onizleme"] *) { color: var(--qa-link); border-color: #b9c2bc; }
-body.qrms-premium-shell-active #qrms-shell-content .button:not(.button-primary):not(.wp-color-result):not(input[type="submit"]):not(#search-submit):hover { color: var(--qa-gold-ink); border-color: var(--qa-gold-ink); }
+body.qrms-premium-shell-active #qrms-shell-content .button:not(.button-primary):not(.wp-color-result):not(input[type="submit"]):not(#search-submit):not([class*="onizleme"] *):not(:is(.is-active, [aria-pressed="true"], .rma-vitrin-list-head > *)) { color: var(--qa-link); border-color: #b9c2bc; }
+body.qrms-premium-shell-active #qrms-shell-content .button:not(.button-primary):not(.wp-color-result):not(input[type="submit"]):not(#search-submit):not(:is(.is-active, [aria-pressed="true"], .rma-vitrin-list-head > *)):hover { color: var(--qa-gold-ink); border-color: var(--qa-gold-ink); }
 body.qrms-premium-shell-active #qrms-shell-content :is(.button, input, select, textarea, a):focus-visible { outline: 2px solid var(--qa-gold-ink); outline-offset: 2px; box-shadow: none; }
 
 /* Ürün Ekle: kutu başlıkları sola, altın bağlantı okunur renkte. */
@@ -321,3 +325,27 @@ body.qrms-premium-shell-active #qrms-shell-content .row-actions button.button-li
 }
 body.qrms-premium-shell-active #qrms-shell-content .row-actions button.button-link:hover,
 body.qrms-premium-shell-active #qrms-shell-content .row-actions button.button-link:focus { color: var(--qa-gold-ink); }
+
+/* Marka rengi: modüllerde kalan WordPress mavileri (kaydet düğmesi, hub simgesi, adım, bağlantı). */
+body.qrms-premium-shell-active #qrms-shell-content :is(.qrms-button-primary, .qrm-cf-btn-primary) {
+	background: #0d2b22; border-color: #0d2b22; color: #fff;
+}
+body.qrms-premium-shell-active #qrms-shell-content :is(.qrms-button-primary, .qrm-cf-btn-primary):is(:hover, :focus) { background: #173226; border-color: #173226; color: #fff; }
+body.qrms-premium-shell-active #qrms-shell-content :is(.qrms-hub-icon.dashicons, .qrae-link-external, .qmo-cb-question-edit, .qrms-cv-durum summary, details > summary:not([class])) { color: var(--qa-gold-ink); }
+body.qrms-premium-shell-active #qrms-shell-content .qrc-steps-num { background: #0d2b22; color: #fff; }
+body.qrms-premium-shell-active #qrms-shell-content .qrc-steps-link { border-color: #b9c2bc; }
+body.qrms-premium-shell-active #qrms-shell-content .notice-info { border-left-color: var(--qa-gold-ink); }
+
+/* Hub bölüm başlığındaki süs işareti (◆) başlığa yapışık okunuyordu. */
+.qrms-hub-group-title > .qrms-hub-group-divider { display: none; }
+
+/* WordPress sekmeleri (.nav-tab) modül sekmeleriyle aynı hap görünümünde. */
+body.qrms-premium-shell-active #qrms-shell-content .nav-tab-wrapper {
+	display: flex; flex-wrap: wrap; gap: 8px; padding: 0; border: 0;
+}
+body.qrms-premium-shell-active #qrms-shell-content .nav-tab {
+	float: none; margin: 0; padding: 0 16px; min-height: 44px; border: 1px solid #dcdcde; border-radius: 999px;
+	background: #fff; color: var(--qa-ink-soft); font-size: var(--qa-fs-buton); font-weight: 600; white-space: nowrap;
+}
+body.qrms-premium-shell-active #qrms-shell-content .nav-tab:hover { border-color: #c9a84c; color: var(--qa-ink); }
+body.qrms-premium-shell-active #qrms-shell-content .nav-tab-active { background: #f0e8d0; border-color: #c9a84c; color: var(--qa-ink); }
