@@ -138,27 +138,39 @@
 		tr: { sepet: 'Sepet', sepetiniz: 'Sepetiniz', toplam: 'Toplam', gonder: 'Siparişi Gönder', bos: 'Sepetiniz boş',
 			notPh: 'Ürün notu (isteğe bağlı)…', eklendi: 'Sepete eklendi', gonderildi: 'Siparişiniz mutfağa iletildi ✓',
 			hata: 'Gönderilemedi, tekrar deneyin', tl: 'Ödeme TL üzerinden alınır.',
-			ac: 'Sepeti aç', sil: 'Sil', kapat: 'Kapat', ekstra: 'Ekstra', yanina: 'Yanına ekleyin', ekleBtn: 'Ekle', urun: 'ürün' },
+			ac: 'Sepeti aç', sil: 'Sil', kapat: 'Kapat', ekstra: 'Ekstra', yanina: 'Yanına ekleyin', ekleBtn: 'Ekle', urun: 'ürün',
+			alindi: 'Siparişiniz alındı', alindiAlt: 'Garson onayladığında mutfakta hazırlanmaya başlar.',
+			menuye: 'Menüye dön', siparislerim: 'Siparişlerim' },
 		en: { sepet: 'Cart', sepetiniz: 'Your Cart', toplam: 'Total', gonder: 'Send Order', bos: 'Your cart is empty',
 			notPh: 'Note for this item (optional)…', eklendi: 'Added to cart', gonderildi: 'Your order was sent ✓',
 			hata: 'Failed, please try again', tl: 'Payment is charged in Turkish Lira (TL).',
-			ac: 'Open cart', sil: 'Delete', kapat: 'Close', ekstra: 'Extras', yanina: 'Goes well with', ekleBtn: 'Add', urun: 'items' },
+			ac: 'Open cart', sil: 'Delete', kapat: 'Close', ekstra: 'Extras', yanina: 'Goes well with', ekleBtn: 'Add', urun: 'items',
+			alindi: 'Order received', alindiAlt: 'The kitchen starts as soon as your waiter confirms it.',
+			menuye: 'Back to menu', siparislerim: 'My orders' },
 		ar: { sepet: 'السلة', sepetiniz: 'سلتك', toplam: 'المجموع', gonder: 'إرسال الطلب', bos: 'سلتك فارغة',
 			notPh: 'ملاحظة على هذا الطبق (اختياري)…', eklendi: 'أُضيف إلى السلة', gonderildi: 'تم إرسال طلبك ✓',
 			hata: 'فشل الإرسال، حاول مجدداً', tl: 'يتم الدفع بالليرة التركية.',
-			ac: 'افتح السلة', sil: 'حذف', kapat: 'إغلاق', ekstra: 'إضافات', yanina: 'يناسبه أيضاً', ekleBtn: 'أضف', urun: 'منتج' },
+			ac: 'افتح السلة', sil: 'حذف', kapat: 'إغلاق', ekstra: 'إضافات', yanina: 'يناسبه أيضاً', ekleBtn: 'أضف', urun: 'منتج',
+			alindi: 'تم استلام طلبك', alindiAlt: 'يبدأ المطبخ بالتحضير فور تأكيد النادل.',
+			menuye: 'العودة إلى القائمة', siparislerim: 'طلباتي' },
 		de: { sepet: 'Warenkorb', sepetiniz: 'Ihr Warenkorb', toplam: 'Summe', gonder: 'Bestellung senden', bos: 'Warenkorb ist leer',
 			notPh: 'Hinweis zu diesem Gericht (optional)…', eklendi: 'Hinzugefügt', gonderildi: 'Bestellung gesendet ✓',
 			hata: 'Fehlgeschlagen, erneut versuchen', tl: 'Die Zahlung erfolgt in TL.',
-			ac: 'Warenkorb öffnen', sil: 'Löschen', kapat: 'Schließen', ekstra: 'Extras', yanina: 'Passt dazu', ekleBtn: 'Hinzufügen', urun: 'Artikel' },
+			ac: 'Warenkorb öffnen', sil: 'Löschen', kapat: 'Schließen', ekstra: 'Extras', yanina: 'Passt dazu', ekleBtn: 'Hinzufügen', urun: 'Artikel',
+			alindi: 'Bestellung eingegangen', alindiAlt: 'Die Küche beginnt, sobald der Kellner bestätigt.',
+			menuye: 'Zurück zur Speisekarte', siparislerim: 'Meine Bestellungen' },
 		fr: { sepet: 'Panier', sepetiniz: 'Votre panier', toplam: 'Total', gonder: 'Envoyer', bos: 'Panier vide',
 			notPh: 'Note pour ce plat (optionnel)…', eklendi: 'Ajouté au panier', gonderildi: 'Commande envoyée ✓',
 			hata: 'Échec, réessayez', tl: 'Le paiement se fait en TL.',
-			ac: 'Ouvrir le panier', sil: 'Supprimer', kapat: 'Fermer', ekstra: 'Suppléments', yanina: 'À ajouter', ekleBtn: 'Ajouter', urun: 'articles' },
+			ac: 'Ouvrir le panier', sil: 'Supprimer', kapat: 'Fermer', ekstra: 'Suppléments', yanina: 'À ajouter', ekleBtn: 'Ajouter', urun: 'articles',
+			alindi: 'Commande reçue', alindiAlt: 'La cuisine commence dès que le serveur la confirme.',
+			menuye: 'Retour au menu', siparislerim: 'Mes commandes' },
 		ru: { sepet: 'Корзина', sepetiniz: 'Ваша корзина', toplam: 'Итого', gonder: 'Отправить заказ', bos: 'Корзина пуста',
 			notPh: 'Пометка к блюду (необязательно)…', eklendi: 'Добавлено', gonderildi: 'Заказ отправлен ✓',
 			hata: 'Ошибка, попробуйте снова', tl: 'Оплата производится в TL.',
-			ac: 'Открыть корзину', sil: 'Удалить', kapat: 'Закрыть', ekstra: 'Дополнения', yanina: 'Хорошо дополнит', ekleBtn: 'Добавить', urun: 'поз.' }
+			ac: 'Открыть корзину', sil: 'Удалить', kapat: 'Закрыть', ekstra: 'Дополнения', yanina: 'Хорошо дополнит', ekleBtn: 'Добавить', urun: 'поз.',
+			alindi: 'Заказ принят', alindiAlt: 'Кухня начнёт готовить, как только официант подтвердит.',
+			menuye: 'Вернуться в меню', siparislerim: 'Мои заказы' }
 	};
 
 	// 1) qmoSepet.i18n (tablo, tüm diller — cache-güvenli)
@@ -209,6 +221,38 @@
 	function yaz( s ) {
 		kaydet( s );
 		ciz();
+	}
+
+	/* ---- gönderilmiş siparişler ----
+	   Yalnız bu sekmede ve bu masada tutulur; 6 saatten eskisi düşer.
+	   Amaç: müşteri siparişinin gittiğini sonradan da görebilsin, aynı
+	   siparişi ikinci kez göndermesin. */
+
+	var GECMIS_KEY = KEY + ':gecmis';
+	var GECMIS_OMUR = 6 * 60 * 60 * 1000;
+	var gorunum = 'sepet'; // sepet | onay | gecmis
+
+	function gecmisOku() {
+		try {
+			var v = JSON.parse( sessionStorage.getItem( GECMIS_KEY ) || '[]' );
+			var sinir = Date.now() - GECMIS_OMUR;
+			return Array.isArray( v ) ? v.filter( function ( x ) { return x && x.z > sinir && Array.isArray( x.u ); } ) : [];
+		} catch ( e ) {
+			return [];
+		}
+	}
+
+	function gecmiseYaz( s ) {
+		var g = gecmisOku();
+		g.unshift( {
+			z: Date.now(),
+			u: s.map( function ( x ) {
+				return { ad: x.porsiyon ? x.ad + ' (' + x.porsiyon + ')' : x.ad, adet: x.adet, t: x.adet * x.fiyat };
+			} )
+		} );
+		try {
+			sessionStorage.setItem( GECMIS_KEY, JSON.stringify( g.slice( 0, 12 ) ) );
+		} catch ( e ) {}
 	}
 
 	/* ---- fiyat çözümleme ----
@@ -358,6 +402,7 @@
 	function ac() {
 		// Sepet başka betikten de yazılabilir (chatbot "Sepete Ekle");
 		// çekmece her açılışta güncel durumdan çizilir.
+		gorunum = oku().length ? 'sepet' : ( gecmisOku().length ? 'gecmis' : 'sepet' );
 		ciz();
 		kaydirmaKilitle();
 		ov.classList.add( 'qmo-on' );
@@ -799,14 +844,16 @@
 	var sonAdet = -1; // -1: ilk çizimde (sayfa yükü) animasyon yok
 
 	function barCiz( n, t ) {
-		badge.textContent = n;
-		barTot.textContent = fiyatGoster( t );
+		var gecmis = n > 0 ? 0 : gecmisOku().length;
+		badge.textContent = n > 0 ? n : gecmis;
+		barTot.textContent = n > 0 ? fiyatGoster( t ) : T( 'siparislerim' );
+		bar.setAttribute( 'aria-label', n > 0 ? T( 'ac' ) : T( 'siparislerim' ) );
 		var sub = document.getElementById( 'qmo-dr-sub' );
 		if ( sub ) {
 			sub.textContent = n + ' ' + T( 'urun' );
 		}
-		bar.classList.toggle( 'qmo-on', n > 0 );
-		if ( n > 0 ) {
+		bar.classList.toggle( 'qmo-on', n > 0 || gecmis > 0 );
+		if ( n > 0 || gecmis > 0 ) {
 			barGizle( false );
 			if ( n > sonAdet && sonAdet >= 0 ) {
 				bar.classList.remove( 'qmo-buyu' );
@@ -849,12 +896,63 @@
 			t += x.adet * x.fiyat;
 		} );
 		barCiz( n, t );
-		if ( 0 === n ) {
+		if ( 0 === n && 'sepet' === gorunum ) {
 			kapat();
 		}
 	}
 
 	window.addEventListener( 'qmo:sepet-degisti', barYenile );
+
+	/* Sipariş onayı ("onay": yalnız az önce giden) ve "Siparişlerim" ("gecmis": tümü). */
+	function siparislerCiz() {
+		var g = gecmisOku();
+		if ( 'onay' === gorunum ) {
+			g = g.slice( 0, 1 );
+		}
+		document.getElementById( 'qmo-dr-title' ).textContent = T( 'onay' === gorunum ? 'alindi' : 'siparislerim' );
+		var alt = document.getElementById( 'qmo-dr-sub' );
+		if ( alt ) {
+			alt.textContent = T( 'alindiAlt' );
+		}
+
+		list.textContent = '';
+		g.forEach( function ( sip ) {
+			var kutu = document.createElement( 'div' );
+			kutu.className = 'qmo-sip';
+			var saat = new Date( sip.z );
+			var bas  = document.createElement( 'div' );
+			bas.className = 'qmo-sip-b';
+			bas.textContent = ( '0' + saat.getHours() ).slice( -2 ) + ':' + ( '0' + saat.getMinutes() ).slice( -2 );
+			kutu.appendChild( bas );
+
+			var toplam = 0;
+			sip.u.forEach( function ( x ) {
+				toplam += x.t;
+				kutu.appendChild( sipSatir( x.adet + ' × ' + x.ad, fiyatGoster( x.t ), 'qmo-sip-s' ) );
+			} );
+			kutu.appendChild( sipSatir( T( 'toplam' ), fiyatGoster( toplam ), 'qmo-sip-s qmo-sip-t' ) );
+			list.appendChild( kutu );
+		} );
+
+		var don = document.createElement( 'button' );
+		don.type = 'button';
+		don.className = 'qmo-send';
+		don.textContent = T( 'menuye' );
+		don.addEventListener( 'click', kapat );
+		list.appendChild( don );
+	}
+
+	function sipSatir( sol, sag, sinif ) {
+		var d = document.createElement( 'div' );
+		d.className = sinif;
+		var a = document.createElement( 'span' );
+		var b = document.createElement( 'span' );
+		a.textContent = sol;
+		b.textContent = sag;
+		d.appendChild( a );
+		d.appendChild( b );
+		return d;
+	}
 
 	function ciz() {
 		var s = oku();
@@ -871,9 +969,6 @@
 		document.getElementById( 'qmo-t-top' ).textContent = T( 'toplam' );
 		document.getElementById( 'qmo-tl-not' ).textContent = T( 'tl' );
 		send.textContent = T( 'gonder' );
-		if ( bar ) {
-			bar.setAttribute( 'aria-label', T( 'ac' ) );
-		}
 		var cekmece = document.getElementById( 'qmo-dr' );
 		if ( cekmece ) {
 			cekmece.setAttribute( 'aria-label', T( 'sepet' ) );
@@ -883,8 +978,13 @@
 			kapatBtn.setAttribute( 'aria-label', T( 'kapat' ) );
 		}
 
-		if ( 0 === n ) {
+		if ( 0 === n && 'sepet' === gorunum ) {
 			kapat();
+		}
+		dr.classList.toggle( 'qmo-dr--onay', 'sepet' !== gorunum );
+		if ( 'sepet' !== gorunum ) {
+			siparislerCiz();
+			return;
 		}
 
 		tot.textContent = fiyatGoster( t );
@@ -1081,8 +1181,11 @@
 			send.disabled = false;
 			if ( res && res.success ) {
 				siparisIdempotencyKey = '';
+				// 2 sn'lik balon yerine kalıcı onay: müşteri siparişin gittiğini
+				// kaçırıp ikinci kez göndermesin.
+				gecmiseYaz( s );
+				gorunum = 'onay';
 				yaz( [] );
-				kapat();
 				toast( T( 'gonderildi' ) );
 				return;
 			}
@@ -1096,6 +1199,17 @@
 	/* ---- bağla ---- */
 
 	bar.addEventListener( 'click', ac );
+	bar.addEventListener( 'keydown', function ( e ) {
+		if ( 'Enter' === e.key || ' ' === e.key ) {
+			e.preventDefault();
+			ac();
+		}
+	} );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' === e.key && dr.classList.contains( 'qmo-on' ) ) {
+			kapat();
+		}
+	} );
 	ov.addEventListener( 'click', kapat );
 	document.getElementById( 'qmo-x' ).addEventListener( 'click', kapat );
 	send.addEventListener( 'click', gonder );

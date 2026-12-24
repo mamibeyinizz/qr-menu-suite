@@ -204,6 +204,7 @@ html body .qrm-cf-scope .qrm-input-group input[type="text"],
 html body .qrm-cf-scope .qrm-input-group input[type="email"],
 html body .qrm-cf-scope .qrm-input-group input[type="tel"],
 html body .qrm-cf-scope .qrm-input-group input[type="number"],
+html body .qrm-cf-scope .qrm-input-group input[type="date"],
 html body .qrm-cf-scope .qrm-input-group textarea,
 html body .qrm-cf-scope .qrm-input-group select {
 	min-height: 52px; border-radius: 14px; padding: 14px 16px; font-size: 16px;

@@ -586,8 +586,8 @@ function qrm_cf_admin_builder_styles() {
         /* Palet */
         .qrm-fb-palette-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:9px; }
         .qrm-fb-type-card { display:flex; flex-direction:column; align-items:center; text-align:center; gap:3px; padding:12px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; cursor:pointer; transition:all .16s ease; }
-        .qrm-fb-type-card:hover { background:#fff; border-color:#2271b1; transform:translateY(-2px); box-shadow:0 5px 14px rgba(34,113,177,.15); }
-        .qrm-fb-type-card .dashicons { color:#2271b1; font-size:20px; width:20px; height:20px; }
+        .qrm-fb-type-card:hover { background:#fff; border-color:#17402f; transform:translateY(-2px); box-shadow:0 5px 14px rgba(23,64,47,.15); }
+        .qrm-fb-type-card .dashicons { color:#17402f; font-size:20px; width:20px; height:20px; }
         .qrm-fb-type-name { font-size:12.5px; font-weight:600; color:#1e293b; line-height:1.25; }
         .qrm-fb-type-hint { font-size:10.5px; color:#94a3b8; line-height:1.3; }
 
@@ -605,7 +605,7 @@ function qrm_cf_admin_builder_styles() {
         .qrm-fb-item.is-half { flex:1 1 calc(50% - 6px); }
         .qrm-fb-item:hover { border-color:#cbd5e1; background:rgba(148,163,184,.06); }
         .qrm-fb-item.dragging { opacity:.4; }
-        .qrm-fb-item.drop-target { border-top:2px solid #2271b1; }
+        .qrm-fb-item.drop-target { border-top:2px solid #17402f; }
         .qrm-fb-item-bar { display:flex; align-items:center; gap:6px; margin-bottom:4px; opacity:0; transition:opacity .15s ease; }
         .qrm-fb-item:hover .qrm-fb-item-bar, .qrm-fb-item.editing .qrm-fb-item-bar { opacity:1; }
         .qrm-fb-drag { cursor:grab; color:#94a3b8; }
@@ -637,19 +637,19 @@ function qrm_cf_admin_builder_styles() {
 
         /* Adım kartları: her adım başlığı düzenlenebilir bir kart başlığıdır. */
         .qrm-fb-step-group { width:100%; margin-bottom:16px; padding:12px; border:1px solid #e2e8f0; border-radius:12px; background:rgba(248,250,252,.6); transition:border-color .15s ease, box-shadow .15s ease; }
-        .qrm-fb-step-group.is-target { border-color:#2271b1; box-shadow:0 0 0 1px #2271b1; }
+        .qrm-fb-step-group.is-target { border-color:#17402f; box-shadow:0 0 0 1px #17402f; }
         .qrm-fb-step-group.is-empty { border-style:dashed; }
-        .qrm-fb-step-group.is-drop { border-color:#2271b1; background:rgba(34,113,177,.05); }
+        .qrm-fb-step-group.is-drop { border-color:#17402f; background:rgba(23,64,47,.05); }
         .qrm-fb-step-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 10px; padding-bottom:10px; border-bottom:1px solid #e2e8f0; }
         .qrm-fb-step-num { flex:0 0 auto; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#475569; background:#e2e8f0; border-radius:999px; padding:4px 10px; font-variant-numeric:tabular-nums; }
         .qrm-fb-wrap input.qrm-fb-step-name { flex:1 1 160px; min-width:0; min-height:36px; font-size:14px; font-weight:700; color:#1e293b; border:1px solid transparent; background:transparent; border-radius:7px; padding:4px 8px; box-shadow:none; }
         .qrm-fb-wrap input.qrm-fb-step-name:hover { border-color:#cbd5e1; background:#fff; }
-        .qrm-fb-wrap input.qrm-fb-step-name:focus { border-color:#2271b1; background:#fff; box-shadow:0 0 0 1px #2271b1; outline:none; }
+        .qrm-fb-wrap input.qrm-fb-step-name:focus { border-color:#17402f; background:#fff; box-shadow:0 0 0 1px #17402f; outline:none; }
         .qrm-fb-step-add .dashicons, .qrm-fb-add-step-row .dashicons { font-size:16px; width:16px; height:16px; vertical-align:text-bottom; }
-        .qrm-fb-step-add[aria-pressed="true"] { border-color:#2271b1; color:#2271b1; background:#f0f6fc; }
+        .qrm-fb-step-add[aria-pressed="true"] { border-color:#17402f; color:#17402f; background:#f0f6fc; }
         .qrm-fb-add-step-row { margin:4px 0 14px; text-align:center; }
         .qrm-fb-add-step-row .button { min-height:40px; padding:0 16px; }
-        .qrm-fb-palette.is-hint { box-shadow:0 0 0 2px #2271b1, 0 1px 3px rgba(0,0,0,.06); }
+        .qrm-fb-palette.is-hint { box-shadow:0 0 0 2px #17402f, 0 1px 3px rgba(0,0,0,.06); }
         .qrm-fb-step-empty { font-size:13px; color:#4b5a52; padding:10px 4px; }
         .qrm-fb-widget-preview { background:#fffbeb; border:1px dashed #f59e0b; border-radius:10px; padding:12px 14px; font-size:13px; color:#92400e; }
         .qrm-fb-type-card[data-disabled="1"] { opacity:.4; pointer-events:none; }

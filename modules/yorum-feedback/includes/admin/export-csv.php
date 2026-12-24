@@ -98,9 +98,9 @@ function qrm_export_csv_begin($filename, array $headers) {
         return false;
     }
 
-    // Excel Türkçe karakter için BOM.
+    // BOM: Türkçe karakter. Ayraç ';': Türkçe Excel virgüllü dosyayı tek sütunda açar (diğer modüllerle aynı).
     fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
-    fputcsv($out, array_map('qrm_export_csv_cell', $headers), ',');
+    fputcsv($out, array_map('qrm_export_csv_cell', $headers), ';');
     fflush($out);
 
     return $out;
@@ -114,7 +114,7 @@ function qrm_export_csv_begin($filename, array $headers) {
  * @return void
  */
 function qrm_export_csv_write_row($out, array $row) {
-    fputcsv($out, array_map('qrm_export_csv_cell', $row), ',');
+    fputcsv($out, array_map('qrm_export_csv_cell', $row), ';');
     fflush($out);
 }
 
@@ -125,7 +125,7 @@ function qrm_export_csv_write_row($out, array $row) {
  * @return string
  */
 function qrm_export_csv_filename($prefix) {
-    return sanitize_file_name($prefix . '-' . gmdate('Y-m-d-Hi') . '.csv');
+    return sanitize_file_name($prefix . '-' . wp_date('Y-m-d-Hi') . '.csv');
 }
 
 /**
@@ -136,23 +136,30 @@ function qrm_export_csv_filename($prefix) {
  * @return string HTML
  */
 function qrm_export_csv_button($type, array $fields = []) {
-    ob_start();
-    ?>
-    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="qrm-export-csv-form">
-        <?php wp_nonce_field('qrm_export_csv'); ?>
-        <input type="hidden" name="action" value="qrm_export_csv">
-        <input type="hidden" name="export_type" value="<?php echo esc_attr($type); ?>">
-        <?php foreach ($fields as $key => $val):
-            if ($val === '' || $val === null) {
-                continue;
-            }
+    static $sira = 0;
+    $form_id = 'qrm-export-csv-' . (++$sira);
+
+    // Form sayfa altına basılır, düğme `form` özniteliğiyle ona bağlanır:
+    // düğme filtre formunun içinde durduğunda iç içe form olurdu ve tarayıcı
+    // içteki formu attığı için dışa aktarma hiç çalışmazdı.
+    add_action('admin_footer', static function () use ($form_id, $type, $fields) {
         ?>
-            <input type="hidden" name="<?php echo esc_attr((string) $key); ?>" value="<?php echo esc_attr((string) $val); ?>">
-        <?php endforeach; ?>
-        <button type="submit" class="button"><?php esc_html_e('Dışa Aktar (CSV)', 'qrms'); ?></button>
-    </form>
-    <?php
-    return ob_get_clean();
+        <form method="post" id="<?php echo esc_attr($form_id); ?>" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" hidden>
+            <?php wp_nonce_field('qrm_export_csv', '_wpnonce', true); ?>
+            <input type="hidden" name="action" value="qrm_export_csv">
+            <input type="hidden" name="export_type" value="<?php echo esc_attr($type); ?>">
+            <?php foreach ($fields as $key => $val):
+                if ($val === '' || $val === null) {
+                    continue;
+                }
+            ?>
+                <input type="hidden" name="<?php echo esc_attr((string) $key); ?>" value="<?php echo esc_attr((string) $val); ?>">
+            <?php endforeach; ?>
+        </form>
+        <?php
+    });
+
+    return '<button type="submit" form="' . esc_attr($form_id) . '" class="button">' . esc_html__('Dışa Aktar (CSV)', 'qrms') . '</button>';
 }
 
 /**
@@ -334,7 +341,7 @@ function qrm_export_csv_reviews(array $post) {
                 (string) $r->customer_phone,
                 $table_label,
                 (string) $r->table_no,
-                number_format((float) $r->rating, 1, '.', ''),
+                number_format((float) $r->rating, 1, ',', ''),
             ];
 
             for ($i = 1; $i <= 5; $i++) {

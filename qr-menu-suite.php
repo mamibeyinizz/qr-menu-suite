@@ -51,6 +51,10 @@ function qrms_bootstrap() {
 	QRMS_License_Client::init();
 	QRMS_Module_Loader::init();
 	QRMS_Wizard::init();
+
+	// wpautop'tan sonra, do_shortcode'dan (11) önce.
+	add_filter( 'the_content', array( 'QRMS_Shortcodes', 'paragraf_ac' ), 10 );
+
 	QRMS_Admin::init();
 	QRMS_Hizli_Ayarlar::init();
 	QRMS_Brand_Identity::init();

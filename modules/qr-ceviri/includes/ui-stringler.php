@@ -455,6 +455,10 @@ if ( ! function_exists( 'rma_ceviri_modul_kaynak_metinleri' ) ) {
 				'Sepeti aç',
 				'Sil',
 				'Kapat',
+				'Siparişiniz alındı',
+				'Garson onayladığında mutfakta hazırlanmaya başlar.',
+				'Menüye dön',
+				'Siparişlerim',
 			),
 			'review'  => array(
 				'Bizi Değerlendirin',
@@ -556,6 +560,7 @@ if ( ! function_exists( 'rma_ceviri_modul_kaynak_metinleri' ) ) {
 				// Varsayılan adım etiketleri (form-steps.php).
 				'Puanlama',
 				'Yorumunuz',
+				'Mesajınız',
 				'Bilgileriniz',
 				'%d. Adım',
 				'%1$d. adım: %2$s',

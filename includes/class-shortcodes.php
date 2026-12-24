@@ -31,6 +31,26 @@ class QRMS_Shortcodes {
 	private static $kayit = array();
 
 	/**
+	 * Aynı satıra yazılmış birden çok kısa kodun etrafındaki `<p>`'yi kaldırır.
+	 *
+	 * WordPress yalnızca TEK kısa kod içeren paragrafı açar; `[hfb_header][restaurant_menu]`
+	 * gibi yan yana yazımda kısa kodlar `<p>` içinde kalır, tarayıcı boş paragraf
+	 * bırakır ve üst menünün üstünde beyaz bir şerit oluşur.
+	 *
+	 * @param string $icerik wpautop sonrası, kısa kodlar işlenmeden önceki içerik.
+	 * @return string
+	 */
+	public static function paragraf_ac( $icerik ) {
+		if ( false === strpos( $icerik, '<p>[' ) ) {
+			return $icerik;
+		}
+
+		$kod = '\\[(?:hfb_|qmo_|qr_|restaurant_menu)[^\\]]*\\]';
+
+		return preg_replace( '~<p>\\s*(' . $kod . '(?:\\s*(?:<br\\s*/?>)?\\s*' . $kod . ')+)\\s*</p>~', '$1', $icerik );
+	}
+
+	/**
 	 * Bir modülün kısa kodlarını kaydeder.
 	 *
 	 * Her tanım:

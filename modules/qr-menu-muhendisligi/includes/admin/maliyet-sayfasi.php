@@ -149,6 +149,7 @@ function qrms_mm_maliyet_satiri( array $urun, array $malzemeler ) {
 	$katki    = ( null !== $fiyat && null !== $maliyet ) ? $fiyat - $maliyet : null;
 	$marj     = ( null !== $katki && $fiyat > 0 ) ? ( $katki / $fiyat ) * 100 : null;
 	$receteli = 'recete' === $kaynak;
+	$eksik    = $receteli ? QRMS_MM_Maliyet::fiyatsiz_uyari( $recete ) : '';
 	?>
 	<tr class="qrms-mm-satir" data-urun="<?php echo esc_attr( $id ); ?>">
 		<td data-etiket="<?php esc_attr_e( 'Ürün', 'qrms' ); ?>">
@@ -171,6 +172,7 @@ function qrms_mm_maliyet_satiri( array $urun, array $malzemeler ) {
 				<?php echo $receteli ? 'readonly' : ''; ?>
 				aria-label="<?php esc_attr_e( 'Maliyet', 'qrms' ); ?>">
 			<span class="qrms-mm-durum" aria-live="polite"></span>
+			<span class="qrms-mm-uyari qrms-mm-fiyatsiz"<?php echo '' === $eksik ? ' hidden' : ''; ?>><?php echo esc_html( $eksik ); ?></span>
 		</td>
 		<td data-etiket="<?php esc_attr_e( 'Katkı payı', 'qrms' ); ?>" class="qrms-mm-katki">
 			<?php echo esc_html( null === $katki ? '—' : qrms_mm_para( $katki ) ); ?>

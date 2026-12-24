@@ -267,7 +267,7 @@ class QRMS_MM_Maliyet {
 			$term_id = isset( $satir['term_id'] ) ? (int) $satir['term_id'] : 0;
 
 			if ( ! isset( $fiyatlar[ $term_id ] ) ) {
-				continue; // Fiyatı girilmemiş malzeme sıfır sayılır.
+				continue; // Fiyatı girilmemiş malzeme sıfır sayılır; ekranda fiyatsiz_malzemeler() uyarır.
 			}
 
 			$birim = $fiyatlar[ $term_id ]['birim'];
@@ -283,6 +283,45 @@ class QRMS_MM_Maliyet {
 		}
 
 		return round( $toplam, 2 );
+	}
+
+	/**
+	 * Reçetede olup birim fiyatı girilmemiş malzemelerin adları.
+	 *
+	 * Bu malzemeler maliyete sıfır girer; marj olduğundan yüksek görünür.
+	 *
+	 * @param array $recete Reçete satırları.
+	 * @return string[]
+	 */
+	public static function fiyatsiz_malzemeler( array $recete ) {
+		$fiyatlar = self::malzeme_fiyatlari();
+		$adlar    = array();
+
+		foreach ( $recete as $satir ) {
+			$term_id = isset( $satir['term_id'] ) ? (int) $satir['term_id'] : 0;
+
+			if ( ! $term_id || ( isset( $fiyatlar[ $term_id ]['fiyat'] ) && (float) $fiyatlar[ $term_id ]['fiyat'] > 0 ) ) {
+				continue;
+			}
+
+			$term    = get_term( $term_id );
+			$adlar[] = ( $term && ! is_wp_error( $term ) ) ? $term->name : '#' . $term_id;
+		}
+
+		return $adlar;
+	}
+
+	/**
+	 * Fiyatı eksik malzeme uyarısı ('' = eksik yok).
+	 *
+	 * @param array $recete Reçete satırları.
+	 * @return string
+	 */
+	public static function fiyatsiz_uyari( array $recete ) {
+		$adlar = self::fiyatsiz_malzemeler( $recete );
+
+		/* translators: %s: virgülle ayrılmış malzeme adları */
+		return $adlar ? sprintf( __( 'Eksik hesap — birim fiyatı yok: %s', 'qrms' ), implode( ', ', $adlar ) ) : '';
 	}
 
 	/* -----------------------------------------------------------------

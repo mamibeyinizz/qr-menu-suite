@@ -199,6 +199,12 @@
 						alan.value = cevap.maliyet;
 						alan.readOnly = !! cevap.receteli;
 
+						var fiyatsiz = satir.querySelector( '.qrms-mm-fiyatsiz' );
+						if ( fiyatsiz ) {
+							fiyatsiz.textContent = cevap.fiyatsiz || '';
+							fiyatsiz.hidden = ! cevap.fiyatsiz;
+						}
+
 						durumGoster( durum, C.kaydedildi, true );
 					},
 					function ( mesaj ) {

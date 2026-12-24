@@ -312,7 +312,7 @@ function qrm_cf_admin_submissions_styles() {
         .qrm-sub-filters { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
         .qrm-sub-filter { min-height:32px; box-sizing:border-box; display:inline-flex; align-items:center; padding:5px 12px; border-radius:20px; text-decoration:none; font-size:13px; color:#50575e; transition:background .15s ease; }
         .qrm-sub-filter:hover { background:#f1f5f9; color:#1d2327; }
-        .qrm-sub-filter.active { background:#2271b1; color:#fff; }
+        .qrm-sub-filter.active { background:#17402f; color:#fff; }
 
         .qrm-sub-rating-summary { display:flex; flex-wrap:wrap; align-items:center; gap:14px; background:#fffbeb; border:1px solid #fde68a;
             border-radius:8px; padding:12px 16px; margin-bottom:16px; }
@@ -331,7 +331,7 @@ function qrm_cf_admin_submissions_styles() {
 
         .qrm-sub-table td { vertical-align:top; line-height:1.5; }
         .qrm-sub-row-new td { background:#f8fbff; }
-        .qrm-sub-row-new td:first-child { box-shadow:inset 3px 0 0 #2271b1; }
+        .qrm-sub-row-new td:first-child { box-shadow:inset 3px 0 0 #17402f; }
         .qrm-sub-ip { display:block; font-size:12px; color:#646970; margin-top:2px; }
         .qrm-sub-empty { color:#c3c4c7; }
         .qrm-sub-actions { display:flex; gap:5px; flex-wrap:wrap; }
@@ -364,7 +364,7 @@ function qrm_cf_admin_submissions_styles() {
             .qrm-sub-table td::before { content:attr(data-label); display:block; font-size:12px; font-weight:600; color:#646970; text-transform:uppercase; margin-bottom:2px; }
             .qrm-sub-table td[data-label=""]::before { display:none; }
             .qrm-sub-row-new td { background:transparent; }
-            .qrm-sub-row-new { box-shadow:inset 3px 0 0 #2271b1; }
+            .qrm-sub-row-new { box-shadow:inset 3px 0 0 #17402f; }
             .qrm-sub-row-new td:first-child { box-shadow:none; }
             .qrm-sub-actions .button { flex:1 1 auto; }
         }
@@ -383,7 +383,7 @@ function qrm_cf_admin_submissions_styles() {
             .qrm-sub-table td::before { content:attr(data-label); display:block; font-size:12px; font-weight:600; color:#646970; text-transform:uppercase; margin-bottom:2px; }
             .qrm-sub-table td[data-label=""]::before { display:none; }
             .qrm-sub-row-new td { background:transparent; }
-            .qrm-sub-row-new { box-shadow:inset 3px 0 0 #2271b1; }
+            .qrm-sub-row-new { box-shadow:inset 3px 0 0 #17402f; }
             .qrm-sub-row-new td:first-child { box-shadow:none; }
             .qrm-sub-actions .button { flex:1 1 auto; }
         }

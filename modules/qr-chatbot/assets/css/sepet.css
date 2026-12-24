@@ -266,6 +266,14 @@
 	min-width: 0;
 }
 
+.qmo-it-img + .qmo-it-ad {
+	flex-basis: calc(100% - 60px);
+}
+
+.qmo-it-top .qmo-it-fy {
+	margin-left: auto;
+}
+
 .qmo-it-img {
 	width: 46px;
 	height: 46px;
@@ -279,7 +287,8 @@
 	color: var(--qmo-txt);
 	font-weight: 700;
 	font-size: 14px;
-	flex: 1 1 8rem;
+	/* Ad kendi satırında: adet + tutar + sil hep tek satırda kalır. */
+	flex: 1 1 100%;
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
@@ -496,3 +505,33 @@
 .qmo-ups-b:focus-visible { outline: 2px solid var(--qmo-gold2); outline-offset: 2px; }
 @keyframes qmo-ups-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .qmo-ups-c { animation: none; } .qmo-ups-b { transition: none; } }
+
+/* Sipariş onayı ve "Siparişlerim" görünümü: alt toplam bloğu yerine sipariş kartları. */
+.qmo-dr--onay .qmo-ft { display: none; }
+.qmo-dr--onay .qmo-dr-sub { white-space: normal; }
+.qmo-sip { background: var(--qmo-card); border: 1px solid color-mix(in srgb, var(--qmo-mut) 25%, transparent); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+.qmo-sip-b { color: var(--qmo-mut); font-size: 13px; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.qmo-sip-s { display: flex; justify-content: space-between; gap: 12px; color: var(--qmo-txt); font-size: 15px; line-height: 1.5; padding: 3px 0; }
+.qmo-sip-s span:last-child { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.qmo-sip-t { margin-top: 6px; padding-top: 8px; border-top: 1px dashed color-mix(in srgb, var(--qmo-mut) 40%, transparent); font-weight: 700; }
+
+/* Manrope bu sayfada yüklü değilse düğme/girişler Arial'a düşüyordu: menünün yazı tipini izle. */
+#qmo-sepet-root,
+.qmo-md .qmo-add,
+.qmo-md .qmo-not,
+#qmo-sepet-root .qmo-not,
+#qmo-sepet-root .qmo-toast,
+#qmo-sepet-root .qmo-send,
+#qmo-sepet-root h3 { font-family: inherit !important; }
+
+/* Tema [type="button"]:hover/:focus zemini sepet düğmelerine sızmasın. */
+#qmo-sepet-root .qmo-x:hover,
+#qmo-sepet-root .qmo-x:focus,
+#qmo-sepet-root .qmo-del:hover,
+#qmo-sepet-root .qmo-del:focus { background: none; }
+#qmo-sepet-root .qmo-st button:hover,
+#qmo-sepet-root .qmo-st button:focus,
+.qmo-md .qmo-st button:hover,
+.qmo-md .qmo-st button:focus { background: rgba(201, 168, 76, 0.22); color: var(--qmo-gold2, #e8c766); }
+.qmo-md .qmo-add:not(.qmo-added):hover,
+.qmo-md .qmo-add:not(.qmo-added):focus { background: linear-gradient(180deg, rgba(48, 41, 24, 0.9), rgba(26, 22, 14, 0.95)); color: #e8d9a8; }

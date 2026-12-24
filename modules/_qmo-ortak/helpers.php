@@ -91,6 +91,10 @@ if ( ! function_exists( 'qmo_ceviri_cart_anahtarlari' ) ) {
 			'ac'         => 'Sepeti aç',
 			'sil'        => 'Sil',
 			'kapat'      => 'Kapat',
+			'alindi'     => 'Siparişiniz alındı',
+			'alindiAlt'  => 'Garson onayladığında mutfakta hazırlanmaya başlar.',
+			'menuye'     => 'Menüye dön',
+			'siparislerim' => 'Siparişlerim',
 		);
 	}
 }

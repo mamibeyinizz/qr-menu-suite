@@ -89,7 +89,9 @@ qrms_test(
 		qrms_assert_contains( 'fiyatMetni', $js, 'kampanyalı fiyatta eski+yeni birleşmez' );
 		qrms_assert_contains( "'.rma-card, .qmo-slider-product'", $js, 'slider kartı da modal yakalar' );
 		qrms_assert_contains( 'v && oku().length > 0', $js, 'QA-F1-03: dolu sepet modalda çubuğu gizlemez' );
-		qrms_assert_contains( 'if ( n > 0 )', $js, 'çizim sonrası çubuk tekrar görünür' );
+		qrms_assert_contains( "gorunum = 'onay'", $js, 'sipariş sonrası kalıcı onay görünümü' );
+		qrms_assert_contains( "KEY + ':gecmis'", $js, 'gönderilen siparişler masaya bağlı saklanır' );
+		qrms_assert_contains( 'if ( n > 0 || gecmis > 0 )', $js, 'çizim sonrası çubuk tekrar görünür' );
 		$css = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-chatbot/assets/css/sepet.css' );
 		qrms_assert_contains( 'z-index: 2147482700', $css, '#297 sepet çubuğu z-index korunur' );
 		qrms_assert_contains( 'z-index: 2147482702', $css, '#297 çekmece z-index korunur' );
@@ -139,7 +141,7 @@ qrms_test(
 		qrms_assert_contains( 'function fiyatGoster', $js, 'çeviri kalıbı' );
 		qrms_assert_contains( 'rma_ceviri_fiyat_ayraclar()', $js, 'PHP ayraç tablosuyla aynı' );
 		qrms_assert_contains( 'fiyatGoster( x.fiyat * x.adet )', $js, 'satır fiyatı' );
-		qrms_assert_contains( 'barTot.textContent = fiyatGoster( t )', $js, 'çubuk toplamı' );
+		qrms_assert_contains( 'barTot.textContent = n > 0 ? fiyatGoster( t )', $js, 'çubuk toplamı' );
 		qrms_assert_contains( 'tot.textContent = fiyatGoster( t )', $js, 'çekmece toplamı' );
 		qrms_assert_contains( "metin.slice( -3 ) === sifir", $js, 'tam sayıda ,00 gizlenir' );
 		qrms_assert_contains( 'parseFloat( t )', $js, 'fiyat parseFloat' );
@@ -914,6 +916,10 @@ qrms_test(
 			'Sepeti aç',
 			'Sil',
 			'Kapat',
+			'Siparişiniz alındı',
+			'Garson onayladığında mutfakta hazırlanmaya başlar.',
+			'Menüye dön',
+			'Siparişlerim',
 		);
 
 		foreach ( $beklenen as $metin ) {

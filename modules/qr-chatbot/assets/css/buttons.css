@@ -7,10 +7,12 @@
 	flex-wrap: wrap;
 	gap: 10px;
 	align-items: center;
-	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-family: inherit;
 }
 
-.qmo-cagri-btn {
+/* Seçiciler bilerek kapsayıcılı: temanın [type="button"] / Elementor kit kuralları
+   rengi, kenarlığı ve hover zeminini eziyordu. */
+.qmo-cagri-bar button.qmo-cagri-btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -20,6 +22,8 @@
 	border: 0;
 	border-radius: 999px;
 	cursor: pointer;
+	font-family: inherit;
+	white-space: nowrap;
 	font-weight: 600;
 	font-size: 15px;
 	color: #fff;
@@ -27,26 +31,34 @@
 	transition: background-color 0.2s ease, opacity 0.2s ease;
 }
 
-.qmo-cagri-btn:disabled,
-.qmo-cagri-btn.is-disabled {
+.qmo-cagri-bar button.qmo-cagri-btn:disabled,
+.qmo-cagri-bar button.qmo-cagri-btn.is-disabled {
 	opacity: 0.65;
 	cursor: wait;
 }
 
-.qmo-cagri-btn.is-success {
+.qmo-cagri-bar button.qmo-cagri-btn--garson,
+.qmo-cagri-bar button.qmo-cagri-btn--garson:hover,
+.qmo-cagri-bar button.qmo-cagri-btn--garson:focus {
+	background: #0f3d2e;
+	color: #fff;
+}
+
+.qmo-cagri-bar button.qmo-cagri-btn--hesap,
+.qmo-cagri-bar button.qmo-cagri-btn--hesap:hover,
+.qmo-cagri-bar button.qmo-cagri-btn--hesap:focus {
+	background: #7f6419;
+	color: #fff;
+}
+
+.qmo-cagri-bar button.qmo-cagri-btn.is-success:hover,
+.qmo-cagri-bar button.qmo-cagri-btn.is-success:focus,
+.qmo-cagri-bar button.qmo-cagri-btn.is-success {
 	background: #111;
 	color: #c9a84c;
 	box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.55);
 	cursor: default;
 	opacity: 1;
-}
-
-.qmo-cagri-btn--garson {
-	background: #0f3d2e;
-}
-
-.qmo-cagri-btn--hesap {
-	background: #8a2be2;
 }
 
 @media (prefers-reduced-motion: reduce) {

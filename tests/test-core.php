@@ -3649,6 +3649,25 @@ qrms_test(
 );
 
 qrms_test(
+	'yan yana kısa kodların paragrafı açılır, düz metin olduğu gibi kalır',
+	function () {
+		qrms_assert_same(
+			'[hfb_header][restaurant_menu]',
+			QRMS_Shortcodes::paragraf_ac( '<p>[hfb_header][restaurant_menu]</p>' ),
+			'bitişik'
+		);
+		qrms_assert_same(
+			"[hfb_header]<br />\n[qr_menu_form key=\"r\"] [hfb_footer]",
+			QRMS_Shortcodes::paragraf_ac( "<p>[hfb_header]<br />\n[qr_menu_form key=\"r\"] [hfb_footer]</p>" ),
+			'satır sonlu ve parametreli'
+		);
+		foreach ( array( '<p>[gallery] metin [hfb_footer]</p>', '<p>[hfb_header] merhaba</p>', '<p>metin</p>' ) as $ham ) {
+			qrms_assert_same( $ham, QRMS_Shortcodes::paragraf_ac( $ham ), $ham );
+		}
+	}
+);
+
+qrms_test(
 	'eksik tanım ve bozuk parametre atılır',
 	function () {
 		qrms_assert_same( null, QRMS_Shortcodes::normalize( array( 'title' => 'Ad yok' ) ), 'tag yok' );

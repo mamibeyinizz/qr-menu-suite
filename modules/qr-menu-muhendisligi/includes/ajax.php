@@ -109,6 +109,7 @@ function qrms_mm_ajax_recete() {
 
 	$yanit             = qrms_mm_ajax_yanit( $id );
 	$yanit['receteli'] = ( 'recete' === QRMS_MM_Maliyet::kaynak( $id ) );
+	$yanit['fiyatsiz'] = $yanit['receteli'] ? QRMS_MM_Maliyet::fiyatsiz_uyari( QRMS_MM_Maliyet::recete( $id ) ) : '';
 
 	wp_send_json_success( $yanit );
 }

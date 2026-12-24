@@ -648,3 +648,10 @@
 }
 
 @media (pointer: coarse) { .qrms-mm .qrms-field input[type="range"] { height: 44px; } }
+
+.qrms-mm-fiyatsiz:not([hidden]) {
+	display: block;
+	margin-top: 4px;
+	max-width: 220px;
+	white-space: normal;
+}

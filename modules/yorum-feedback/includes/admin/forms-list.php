@@ -120,8 +120,8 @@ function qrm_cf_admin_styles() {
         .qrm-cf-head h1 { margin:0; padding:0; }
         .qrm-cf-sub { color:#646970; font-size:13px; margin:4px 0 0; }
 
-        .qrm-cf-btn-primary { display:inline-flex; align-items:center; gap:7px; background:#2271b1; color:#fff; border:none; border-radius:6px; padding:10px 18px; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; box-shadow:0 1px 3px rgba(0,0,0,.14); transition:background .18s ease, transform .18s ease, box-shadow .18s ease; }
-        .qrm-cf-btn-primary:hover { background:#135e96; color:#fff; transform:translateY(-1px); box-shadow:0 4px 12px rgba(34,113,177,.28); }
+        .qrm-cf-btn-primary { display:inline-flex; align-items:center; gap:7px; background:#17402f; color:#fff; border:none; border-radius:6px; padding:10px 18px; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; box-shadow:0 1px 3px rgba(0,0,0,.14); transition:background .18s ease, transform .18s ease, box-shadow .18s ease; }
+        .qrm-cf-btn-primary:hover { background:#135e96; color:#fff; transform:translateY(-1px); box-shadow:0 4px 12px rgba(23,64,47,.28); }
 
         /* Kart grid */
         .qrm-cf-grid-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:20px; }

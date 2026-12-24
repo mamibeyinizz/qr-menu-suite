@@ -678,6 +678,17 @@ function qrm_pro_render_review_form($settings, $active_fields, $message, $show_g
             return $f->field_key !== 'table_no';
         }));
     }
+    // İletişim formu yorum formuyla aynı alanları kullanır; varsayılan etiket
+    // orada "Yorumunuz" kalırsa müşteri yanlış forma geldiğini sanıyor.
+    if ($form_source === 'contact') {
+        $active_fields = array_map(static function ($f) {
+            if ($f->field_type === 'textarea' && trim((string) $f->field_label) === 'Yorumunuz') {
+                $f = clone $f;
+                $f->field_label = 'Mesajınız';
+            }
+            return $f;
+        }, (array) $active_fields);
+    }
     $captcha_var = qrm_pro_captcha_gerekli($form_source);
     $cap = $captcha_var ? qrm_pro_make_captcha() : null;
     $ts  = qrm_pro_make_ts_token();
@@ -689,6 +700,13 @@ function qrm_pro_render_review_form($settings, $active_fields, $message, $show_g
         'form_source' => $form_source,
     ]);
     $steps        = $step_data['steps'];
+    if ($form_source === 'contact') {
+        foreach ($steps as $i => $adim) {
+            if (isset($adim['label']) && $adim['label'] === qrm_ceviri_review('Yorumunuz')) {
+                $steps[$i]['label'] = qrm_ceviri_review('Mesajınız');
+            }
+        }
+    }
     $use_stepper  = $step_data['use_stepper'];
     $steps_json   = wp_json_encode(qrm_pro_steps_js_config($steps), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 

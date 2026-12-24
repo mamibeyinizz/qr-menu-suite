@@ -187,12 +187,12 @@
 
 .qrm-wf-note-toggle.has-note,
 .qrm-wf-note-toggle.is-open {
-	border-color: #2271b1;
-	color: #2271b1;
+	border-color: #17402f;
+	color: #17402f;
 }
 
 .qrm-wf-note-dot {
-	background: #2271b1;
+	background: #17402f;
 	border-radius: 50%;
 	display: inline-block;
 	height: 6px;
@@ -921,7 +921,7 @@
 }
 
 .qrm-hour-bar {
-	background: linear-gradient(90deg, #2271b1, #3582c4);
+	background: linear-gradient(90deg, #17402f, #c9a84c);
 	border-radius: 4px;
 	height: 100%;
 	min-width: 2px;
@@ -1045,8 +1045,8 @@
 }
 
 .qrm-admin-media-thumb:hover {
-	border-color: #2271b1;
-	box-shadow: 0 0 0 1px #2271b1;
+	border-color: #17402f;
+	box-shadow: 0 0 0 1px #17402f;
 }
 
 /* Hızlı kurulum — hedef alan vurgusu (Ödül Sistemi) */
@@ -1093,7 +1093,7 @@
 	--qrm-text: #1d2327;
 	--qrm-text-soft: #50575e;
 	--qrm-text-faint: #787c82;
-	--qrm-primary: #2271b1;
+	--qrm-primary: #17402f;
 	--qrm-success: #0f7b46;
 	--qrm-success-bg: #e7f5ed;
 	--qrm-warning: #8a5a00;
@@ -1924,3 +1924,7 @@
 }
 .qrm-pro-wrap details.qrm-set-adv[open] > summary { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .qrm-pro-wrap details.qrm-set-adv > summary::before { transition: none; } }
+
+/* Dar sütunda başlık harf harf bölünmesin; tablo gerekirse yatay kayar. */
+.qrm-report-table.fixed { table-layout: auto; }
+.qrm-report-table th { overflow-wrap: normal; white-space: nowrap; }
