@@ -122,6 +122,7 @@ class QRMS_MM_Rapor {
 				'category_name' => $urun['category_name'],
 				'fiyat'         => $urun['fiyat'],
 				'maliyet'       => $urun['maliyet'],
+				'recete_eksik'  => $urun['recete_eksik'],
 				'satis'         => $say['satis'],
 				'ciro'          => self::gercek_ciro( $say, $urun['fiyat'] ),
 				'sepet'         => $say['sepet'],
@@ -180,6 +181,7 @@ class QRMS_MM_Rapor {
 				'category_name' => $kat,
 				'fiyat'         => QRMS_MM_Maliyet::fiyat( $post->ID ),
 				'maliyet'       => QRMS_MM_Maliyet::maliyet( $post->ID ),
+				'recete_eksik'  => QRMS_MM_Maliyet::recete_eksik( $post->ID ),
 			);
 		}
 
@@ -207,6 +209,11 @@ class QRMS_MM_Rapor {
 	/**
 	 * Aralıktaki olay sayıları — TEK toplu sorgu. İptal edilen siparişler
 	 * satışa yazılmaz.
+	 *
+	 * İptal tanımı class-db.php (recommendation_attribution_hesapla) ile
+	 * aynıdır: aynı order_id için `order_cancelled` olayı varsa o siparişin
+	 * `order_sent` satırları satışa yazılmaz. İptal olayı sipariş bazlıdır
+	 * (satır bazlı kısmi iptal yazılmıyor).
 	 *
 	 * @param int $gun Kaç günlük aralık.
 	 * @return array<int,array{satis:int,sepet:int,tik:int}>
