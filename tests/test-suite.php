@@ -47,6 +47,7 @@ require_once __DIR__ . '/test-yorum-admin.php';
 require_once __DIR__ . '/test-acilis.php';
 require_once __DIR__ . '/test-ceviri.php';
 require_once __DIR__ . '/test-calisma-saatleri.php';
+require_once __DIR__ . '/test-paket-siparis.php';
 require_once __DIR__ . '/test-restoran-menu.php';
 require_once __DIR__ . '/test-elementor-widget.php';
 require_once __DIR__ . '/test-quick-edit-copy.php';

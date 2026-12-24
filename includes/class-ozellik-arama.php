@@ -47,6 +47,7 @@ class QRMS_Ozellik_Arama {
 			'qr-calisma-saatleri'      => 'çalışma saatleri saat açık kapalı tatil mesai',
 			'header-footer-builder'    => 'header footer üst alt bilgi logo menü hamburger',
 			'qr-masa-oturum-guvenligi' => 'güvenlik oturum süre limit firebase şube',
+			'qr-paket-siparis'         => 'paket sipariş siparis eve teslim teslimat whatsapp kurye adres',
 		);
 	}
 

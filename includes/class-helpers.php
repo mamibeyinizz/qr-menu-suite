@@ -34,6 +34,7 @@ class QRMS_Helpers {
 		'header-footer-builder',
 		'qr-servis-paneli',
 		'qr-menu-muhendisligi',
+		'qr-paket-siparis',
 	);
 
 	/**
@@ -63,6 +64,7 @@ class QRMS_Helpers {
 			'header-footer-builder'  => __( 'Header & Footer', 'qrms' ),
 			'qr-servis-paneli'         => __( 'Servis Paneli', 'qrms' ),
 			'qr-menu-muhendisligi'     => __( 'Menü Performansı', 'qrms' ),
+			'qr-paket-siparis'         => __( 'Paket Sipariş', 'qrms' ),
 		);
 	}
 
@@ -130,6 +132,10 @@ class QRMS_Helpers {
 			'qr-menu-muhendisligi'     => array(
 				'icon' => 'dashicons-chart-pie',
 				'desc' => __( 'En çok görüntülenen, tercih edilen ve gelir sağlayan ürünleri karşılaştırın.', 'qrms' ),
+			),
+			'qr-paket-siparis'         => array(
+				'icon' => 'dashicons-cart',
+				'desc' => __( 'Masada olmayan müşterilerin WhatsApp üzerinden paket sipariş vermesini yönetin.', 'qrms' ),
 			),
 		);
 	}

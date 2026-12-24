@@ -556,6 +556,7 @@ class QRMS_Admin {
 					'qr-galeri',
 					'qr-acilis-ekrani',
 					'qr-calisma-saatleri',
+					'qr-paket-siparis',
 				),
 			),
 			array(
@@ -980,6 +981,7 @@ class QRMS_Admin {
 			'header-footer-builder'    => __( 'Header & Footer\'a Dön', 'qrms' ),
 			'qr-servis-paneli'         => __( 'Servis Paneli\'ne Dön', 'qrms' ),
 			'qr-menu-muhendisligi'     => __( 'Menü Performansı\'na Dön', 'qrms' ),
+			'qr-paket-siparis'         => __( 'Paket Sipariş\'e Dön', 'qrms' ),
 		);
 
 		if ( isset( $module_labels[ $module_slug ] ) ) {
