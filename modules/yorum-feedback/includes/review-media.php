@@ -9,6 +9,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+require_once dirname( __DIR__, 3 ) . '/includes/betik.php';
+
 /** Medya kütüphanesi etiketi. */
 const QRM_REVIEW_MEDIA_TAG = 'QR Yorum Görseli';
 
@@ -584,7 +586,11 @@ function qrm_pro_render_review_media_lightbox() {
         <button type="button" class="qrm-media-lightbox-close" aria-label="<?php esc_attr_e('Kapat', 'qrms'); ?>">&times;</button>
         <img src="" alt="" class="qrm-media-lightbox-img">
     </div>
-    <script>
+    <?php
+    $html = ob_get_clean();
+
+    ob_start();
+    ?>
     (function() {
         var lb = document.getElementById('qrm-media-lightbox');
         if (!lb) return;
@@ -615,8 +621,7 @@ function qrm_pro_render_review_media_lightbox() {
             if (e.key === 'Escape' && !lb.hidden) closeLightbox();
         });
     })();
-    </script>
     <?php
 
-    return ob_get_clean();
+    return $html . qrms_betik_bas(ob_get_clean(), 'qrm-medya-kutusu');
 }

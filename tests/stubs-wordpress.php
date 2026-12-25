@@ -2173,6 +2173,7 @@ function wp_script_add_data( $handle, $key, $value ) {
  * @return bool
  */
 function wp_add_inline_script( $handle, $data, $position = 'after' ) {
+	$GLOBALS['qrms_test']['inline_scripts'][ $handle ][] = $data;
 	return true;
 }
 
@@ -2922,7 +2923,7 @@ function wp_count_terms( $args = array() ) {
  * @return int
  */
 function did_action( $tag ) {
-	return 0;
+	return isset( $GLOBALS['qrms_test']['did_action'][ $tag ] ) ? (int) $GLOBALS['qrms_test']['did_action'][ $tag ] : 0;
 }
 
 /**
