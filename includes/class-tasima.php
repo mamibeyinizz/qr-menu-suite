@@ -90,6 +90,12 @@ class QRMS_Tasima {
 	/** Yazı kimliği listesi taşıyan ayar alanları. */
 	const YAZI_ALAN = array( 'manual_ids' );
 
+	/** Başka bir ürünün kimliğini taşıyan meta anahtarları (yazı tipi => desen): öne çıkan slayt ve kombin. */
+	const URUN_META = array(
+		'qmo_slide'     => '/^_qmo_slide_urun_[1-4]$/',
+		'rma_menu_item' => '/^_qmo_kombin_urun_[12]$/',
+	);
+
 	/** Yazı durumları. */
 	const DURUMLAR = array( 'publish', 'draft', 'private', 'pending', 'future' );
 
@@ -117,7 +123,7 @@ class QRMS_Tasima {
 	public static function secenek_izinli( $ad ) {
 		$ad = (string) $ad;
 
-		$izin = '/^(hfb_|qmo_banner_slider_settings$|qmo_chatbot_|qmo_sepet_aktif$|gemini_|qrm_settings$|qrm_reward_templates$|qrmenu_|qrmgm_settings$|qrms_calisma_saatleri|qrms_marka_kimligi$|qrms_login_ayarlar$|qrms_iu_imlec$|qrms_mm_malzeme_fiyat$|rma_color_settings$|rma_nav_design_settings$|rma_typo_settings$|rma_ceviri_(ek_metinler|url_yonlendir|urun_tipleri|tampon_acik|toplama_acik)$|rma_ozel_rozetler$|rma_suggestions_settings$|splash_screen_options$|blogname$|blogdescription$)/';
+		$izin = '/^(hfb_|qmo_banner_slider_settings$|qmo_chatbot_|qmo_sepet_aktif$|gemini_|qrm_settings$|qrm_reward_templates$|qrmenu_|qrmgm_settings$|qrms_calisma_saatleri|qrms_iletisim_options$|qrms_marka_kimligi$|qrms_paket_siparis$|qrms_login_ayarlar$|qrms_iu_imlec$|qrms_mm_malzeme_fiyat$|rma_color_settings$|rma_nav_design_settings$|rma_typo_settings$|rma_ceviri_(ek_metinler|url_yonlendir|urun_tipleri|tampon_acik|toplama_acik)$|rma_ozel_rozetler$|rma_suggestions_settings$|splash_screen_options$|blogname$|blogdescription$)/';
 		if ( ! preg_match( $izin, $ad ) ) {
 			return false;
 		}
@@ -436,6 +442,36 @@ class QRMS_Tasima {
 		}
 
 		return $deger;
+	}
+
+	/**
+	 * Yazı metasındaki ürün kimliklerini yeni siteye göre çevirir.
+	 *
+	 * Pakette bulunmayan alan sonuçta da yer almaz; hedefteki değeri korunur.
+	 *
+	 * @param array    $meta  Paketteki yazı metası (anahtar => değer listesi).
+	 * @param string   $desen Ürün kimliği taşıyan anahtarların deseni (URUN_META).
+	 * @param callable $bul   function(int $eski): int — yeni kimlik, yoksa 0.
+	 * @return array{alanlar:array<string,int>,eslesmeyen:int[]} alanlar: 0 = alanı boşalt.
+	 */
+	public static function urun_baglari( array $meta, $desen, $bul ) {
+		$sonuc = array( 'alanlar' => array(), 'eslesmeyen' => array() );
+
+		foreach ( $meta as $k => $degerler ) {
+			if ( ! preg_match( $desen, (string) $k ) ) {
+				continue;
+			}
+			$deger = is_array( $degerler ) ? reset( $degerler ) : $degerler;
+			$eski  = is_scalar( $deger ) ? (int) $deger : 0;
+			$yeni  = $eski > 0 ? (int) $bul( $eski ) : 0;
+
+			$sonuc['alanlar'][ $k ] = $yeni;
+			if ( $eski > 0 && ! $yeni ) {
+				$sonuc['eslesmeyen'][] = $eski;
+			}
+		}
+
+		return $sonuc;
 	}
 
 	/* ------------------------------------------------------------------
@@ -1338,6 +1374,9 @@ class QRMS_Tasima {
 				if ( ! self::meta_izinli( $k ) ) {
 					continue;
 				}
+				if ( isset( self::URUN_META[ $tip ] ) && preg_match( self::URUN_META[ $tip ], $k ) ) {
+					continue; // Ürün daha sonra gelebilir; bütün kimlikler belli olunca faz_son() yazar.
+				}
 				delete_post_meta( $yeni, $k );
 				foreach ( (array) $degerler as $v ) {
 					if ( in_array( $k, self::EK_META, true ) ) {
@@ -1473,6 +1512,198 @@ class QRMS_Tasima {
 	}
 
 	/**
+	 * Paketteki iletişim bilgisini ayar ekranının temizleme kurallarından geçirir.
+	 *
+	 * @param mixed $deger Paketteki değer.
+	 * @return array<string,mixed>|null Bozuk değerde null.
+	 */
+	private static function iletisim_temizle( $deger ) {
+		if ( ! is_array( $deger ) ) {
+			return null;
+		}
+		if ( ! class_exists( 'QRMS_Iletisim_Sayfasi' ) ) {
+			// Header & Footer modülü kapalı olabilir; dosya yalnız sınıfı tanımlar, kanca bağlamaz.
+			require_once QRMS_PLUGIN_DIR . 'modules/header-footer-builder/includes/class-iletisim-sayfasi.php';
+		}
+
+		// Kayıtta olmayan alan kaynak sitede varsayılanla görünür; burada da öyle olsun.
+		$varsayilan = QRMS_Iletisim_Sayfasi::defaults();
+		$girdi      = array();
+		foreach ( array_merge( $varsayilan, array_intersect_key( $deger, $varsayilan ) ) as $k => $v ) {
+			$girdi[ 'qrms_il_' . $k ] = is_scalar( $v ) ? $v : '';
+		}
+
+		return QRMS_Iletisim_Sayfasi::sanitize( $girdi, $varsayilan );
+	}
+
+	/**
+	 * Başka siteden yazılan ayardaki telefon/WhatsApp numaralarını rapor satırlarına çevirir.
+	 *
+	 * Numaralar silinmez; yalnız nereden düzeltileceği söylenir.
+	 *
+	 * @param string $ad    Ayar adı.
+	 * @param mixed  $deger Yazılan değer.
+	 * @return string[]
+	 */
+	private static function numara_uyarilari( $ad, $deger ) {
+		if ( ! is_array( $deger ) ) {
+			return array();
+		}
+
+		$sosyal  = isset( $deger['social_media']['whatsapp'] ) ? $deger['social_media']['whatsapp'] : '';
+		$alanlar = array();
+		switch ( $ad ) {
+			case 'qrms_iletisim_options':
+				$ekran     = __( 'Header & Footer → İletişim Sayfası', 'qrms' );
+				$alanlar[] = array( __( 'Telefon', 'qrms' ), isset( $deger['phone'] ) ? $deger['phone'] : '', $ekran );
+				$alanlar[] = array( __( 'WhatsApp', 'qrms' ), isset( $deger['whatsapp'] ) ? $deger['whatsapp'] : '', $ekran );
+				break;
+			case 'hfb_header_options':
+				$ekran     = __( 'Header & Footer → Header', 'qrms' );
+				$alanlar[] = array( __( 'Arama düğmesi telefonu', 'qrms' ), isset( $deger['cta_phone'] ) ? $deger['cta_phone'] : '', $ekran );
+				$alanlar[] = array( __( 'Sosyal medya WhatsApp', 'qrms' ), $sosyal, $ekran );
+				break;
+			case 'hfb_footer_options':
+				$ekran     = __( 'Header & Footer → Footer', 'qrms' );
+				$alanlar[] = array( __( 'Telefon', 'qrms' ), isset( $deger['phone'] ) ? $deger['phone'] : '', $ekran );
+				$alanlar[] = array( __( 'Sosyal medya WhatsApp', 'qrms' ), $sosyal, $ekran );
+				break;
+			case 'splash_screen_options':
+				$linkler = isset( $deger['button_links'] ) && is_array( $deger['button_links'] ) ? $deger['button_links'] : array();
+				foreach ( $linkler as $buton => $link ) {
+					if ( is_string( $link ) && preg_match( '#^(tel:|whatsapp:|https?://(wa\.me|api\.whatsapp\.com)/)#i', $link ) ) {
+						/* translators: %d: button number */
+						$alanlar[] = array( sprintf( __( 'Buton %d bağlantısı', 'qrms' ), (int) str_replace( 'btn', '', $buton ) ), $link, __( 'Açılış Ekranı → Butonlar & Bağlantılar', 'qrms' ) );
+					}
+				}
+				$alanlar[] = array( __( 'Sosyal medya WhatsApp', 'qrms' ), $sosyal, __( 'Açılış Ekranı → Sosyal Medya Bağlantısı', 'qrms' ) );
+				break;
+		}
+
+		$satirlar = array();
+		foreach ( $alanlar as $alan ) {
+			list( $etiket, $numara, $ekran ) = $alan;
+			if ( is_scalar( $numara ) && '' !== trim( (string) $numara ) ) {
+				/* translators: 1: field, 2: number, 3: admin screen */
+				$satirlar[] = sprintf( __( 'Başka sitenin numarası yazıldı. %1$s: %2$s. Düzeltin: %3$s.', 'qrms' ), $etiket, $numara, $ekran );
+			}
+		}
+
+		return $satirlar;
+	}
+
+	/**
+	 * Paketteki Paket Sipariş ayarını modülün temizleme kuralından geçirir.
+	 *
+	 * Paket başka bir siteden geliyorsa modül kapalı aktarılır ve paketteki numara
+	 * alınmaz (siparişler başka işletmeye gitmesin); bu sitede kayıtlı numara korunur.
+	 * Aynı siteye geri yüklemede numara boşsa bu sitenin numarası ve durumu korunur.
+	 *
+	 * @param mixed $deger     Paketteki değer.
+	 * @param bool  $ayni_site Paket bu siteden mi alındı?
+	 * @return array<string,mixed>|null Bozuk değerde null.
+	 */
+	private static function paket_siparis_temizle( $deger, $ayni_site ) {
+		if ( ! is_array( $deger ) ) {
+			return null;
+		}
+		// Modül kapalı olabilir; dosya yalnız fonksiyon tanımlar, kanca kaydetmez.
+		require_once QRMS_PLUGIN_DIR . 'modules/qr-paket-siparis/includes/ayarlar.php';
+
+		$onceki = qrms_paket_siparis_ayarlar();
+		$girdi  = array_merge( qrms_paket_siparis_varsayilan(), $deger );
+		$temiz  = qrms_paket_siparis_sanitize( $girdi, $onceki );
+
+		if ( ! $ayni_site ) {
+			$temiz['wa_numara'] = $onceki['wa_numara'];
+			$temiz['enabled']   = false;
+		} elseif ( '' === $temiz['wa_numara'] && '' !== $onceki['wa_numara'] ) {
+			$temiz['wa_numara'] = $onceki['wa_numara'];
+			$temiz['enabled']   = ! empty( $onceki['enabled'] );
+		}
+
+		return $temiz;
+	}
+
+	/**
+	 * Paket Sipariş ayarı için rapor satırı.
+	 *
+	 * @param string $numara      Aktarımdan sonra kayıtlı numara.
+	 * @param bool   $ayni_site   Paket bu siteden mi alındı?
+	 * @param string $kaynak_home Paketin alındığı site.
+	 * @return string
+	 */
+	private static function paket_siparis_raporu( $numara, $ayni_site, $kaynak_home ) {
+		if ( $ayni_site ) {
+			return '' === $numara
+				? __( 'Paket Sipariş ayarları aktarıldı. WhatsApp numarası boş: Paket Sipariş ekranından girip kontrol edin.', 'qrms' )
+				/* translators: %s: WhatsApp number */
+				: sprintf( __( 'Paket Sipariş ayarları aktarıldı. WhatsApp numarasını kontrol edin: siparişler %s numarasına gider.', 'qrms' ), $numara );
+		}
+
+		/* translators: %s: source site address */
+		$neden = sprintf( __( 'Paket başka bir siteden (%s) alındığı için Paket Sipariş kapalı aktarıldı ve paketteki WhatsApp numarası alınmadı.', 'qrms' ), $kaynak_home );
+
+		return $neden . ' ' . ( '' === $numara
+			? __( 'Paket Sipariş ekranından kendi numaranızı girip açın.', 'qrms' )
+			/* translators: %s: WhatsApp number */
+			: sprintf( __( 'Bu sitede kayıtlı numara korundu: %s. Kontrol edip açın.', 'qrms' ), $numara ) );
+	}
+
+	/**
+	 * Slaytın veya kombinin ürünlerini bu sitedeki kimlikleriyle yazar; eşleşmeyeni çıkarıp raporlar.
+	 *
+	 * @param int   $yeni_id Bu sitedeki yazı kimliği.
+	 * @param array $y       Paketteki yazı kaydı.
+	 * @param array $d       Durum (referans).
+	 * @return void
+	 */
+	private static function urun_baglarini_yaz( $yeni_id, array $y, array &$d ) {
+		$home = $d['paket']['kaynak']['home'];
+		$yazi = $d['harita']['yazi'];
+		$ayni = untrailingslashit( home_url() ) === untrailingslashit( $home );
+
+		$sonuc = self::urun_baglari(
+			isset( $y['meta'] ) ? (array) $y['meta'] : array(),
+			self::URUN_META[ $y['tip'] ],
+			function ( $eski ) use ( $home, $yazi, $ayni ) {
+				if ( isset( $yazi[ $eski ] ) ) {
+					$id = (int) $yazi[ $eski ];
+				} else {
+					// Menü bu pakette yok: daha önce aktarılmış ürün ya da aynı siteye geri yükleme.
+					$id = self::yazi_bul( 'rma_menu_item', $eski, $home );
+					if ( ! $id && $ayni ) {
+						$id = $eski;
+					}
+				}
+
+				return $id && 'rma_menu_item' === get_post_type( $id ) ? $id : 0;
+			}
+		);
+
+		foreach ( $sonuc['alanlar'] as $k => $id ) {
+			if ( $id ) {
+				update_post_meta( $yeni_id, $k, $id );
+			} else {
+				delete_post_meta( $yeni_id, $k );
+			}
+		}
+
+		if ( $sonuc['eslesmeyen'] ) {
+			$d['uyarilar'][] = sprintf(
+				'qmo_slide' === $y['tip']
+					/* translators: 1: slide title, 2: product count, 3: source product IDs */
+					? __( '"%1$s" slaydından %2$d ürün çıkarıldı: bu sitede karşılığı yok (kaynak sitedeki ürün no: %3$s).', 'qrms' )
+					/* translators: 1: combo title, 2: product count, 3: source product IDs */
+					: __( '"%1$s" kombininden %2$d ürün çıkarıldı: bu sitede karşılığı yok (kaynak sitedeki ürün no: %3$s).', 'qrms' ),
+				(string) $y['baslik'],
+				count( $sonuc['eslesmeyen'] ),
+				implode( ', ', $sonuc['eslesmeyen'] )
+			);
+		}
+	}
+
+	/**
 	 * Üst kayıt/menü bağlarını düzeltir, ayarları yazar, önbellekleri temizler.
 	 *
 	 * @param array $d Durum (referans).
@@ -1499,6 +1730,10 @@ class QRMS_Tasima {
 				clean_post_cache( $yeni );
 			}
 
+			if ( isset( self::URUN_META[ $y['tip'] ] ) ) {
+				self::urun_baglarini_yaz( $yeni, $y, $d );
+			}
+
 			if ( 'nav_menu_item' === $y['tip'] ) {
 				$m   = isset( $y['meta'] ) ? $y['meta'] : array();
 				$ust = isset( $m['_menu_item_menu_item_parent'][0] ) ? (int) $m['_menu_item_menu_item_parent'][0] : 0;
@@ -1520,6 +1755,7 @@ class QRMS_Tasima {
 		$cevir   = function ( $s ) use ( $kaynak, $hedef, $medya ) {
 			return QRMS_Tasima::url_cevir( $s, $kaynak['home'], $hedef, $medya );
 		};
+		$ayni_site = untrailingslashit( $kaynak['home'] ) === $hedef;
 		foreach ( (array) $d['paket']['secenekler'] as $ad => $deger ) {
 			if ( ! self::secenek_izinli( $ad ) ) {
 				continue; // Paket elle değiştirilmiş olsa bile izin listesi dışı yazılmaz.
@@ -1527,8 +1763,27 @@ class QRMS_Tasima {
 			$deger = self::gizli_ayikla( $deger );
 			$deger = self::kimlik_cevir( $deger, $harita );
 			$deger = self::dizgileri_dolas( $deger, $cevir );
+			if ( 'qrms_iletisim_options' === $ad ) {
+				$deger = self::iletisim_temizle( $deger );
+				if ( null === $deger ) {
+					continue; // Bozuk değer mevcut iletişim bilgisini silmesin.
+				}
+			}
+			if ( 'qrms_paket_siparis' === $ad ) {
+				$deger = self::paket_siparis_temizle( $deger, $ayni_site );
+				if ( null === $deger ) {
+					continue; // Bozuk değer mevcut ayarı silmesin.
+				}
+				$d['uyarilar'][] = self::paket_siparis_raporu( $deger['wa_numara'], $ayni_site, $kaynak['home'] );
+			}
 			update_option( $ad, $deger );
 			$yazilan++;
+			if ( ! $ayni_site ) {
+				$d['uyarilar'] = array_merge( $d['uyarilar'], self::numara_uyarilari( $ad, $deger ) );
+			}
+		}
+		if ( ! $ayni_site && $d['paket']['secenekler'] ) {
+			$d['uyarilar'][] = __( 'Chatbot’un WhatsApp düğmesi ayarları pakette taşınmaz, elle girilmeli: QR Chatbot → Görünürlük → WhatsApp Sohbeti.', 'qrms' );
 		}
 		$d['sayac']['secenek'] = $yazilan;
 

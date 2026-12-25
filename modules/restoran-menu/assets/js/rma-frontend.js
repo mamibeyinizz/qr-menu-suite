@@ -206,6 +206,33 @@ function updateNavHeightVar() {
 }
 
 /*
+ * Yapışkan site header'ı: çubuk onun o an görünen alt kenarında durur. Ölçüler
+ * yalnız yerleşim değişince alınır; kaydırmada sadece header'ın sınıfları okunur.
+ */
+var ust = { header: null, h: 0, bar: 0, barSabit: 0 };
+
+function olcUst() {
+    var bar = document.getElementById('wpadminbar');
+    ust.header   = qs('.hfb-header.hfb-header--sticky');
+    ust.h        = ust.header ? ust.header.offsetHeight : 0;
+    ust.bar      = bar ? bar.offsetHeight : 0;
+    ust.barSabit = bar && getComputedStyle(bar).position === 'fixed' ? ust.bar : 0;
+}
+
+/** Ekranın üstünde şu an kapalı olan yükseklik. */
+function ustKenar() {
+    var h = ust.header;
+    if (!h || !h.classList.contains('hfb-header--fixed')) return ust.barSabit;
+    // Gizli header kendi boyu kadar yukarı kayar; altında yönetici çubuğu payı kalır.
+    return ust.bar + (h.classList.contains('is-hidden') ? 0 : ust.h);
+}
+
+/** Atlama ve vurgu hesabı için ayrılan pay: header görünür sayılır. */
+function ustPay() {
+    return ust.header ? ust.bar + ust.h : ust.barSabit;
+}
+
+/*
  * Bulanık arka plan KAYAN nav'ın üstünde değil, kardeş bir katmanda durur.
  * iOS WebKit, yatay kaydırılan bir öğenin kendi üzerindeki backdrop-filter'ı
  * çocuklarına da uygular: kategori butonları silinir, geriye yalnızca aktif
@@ -216,12 +243,15 @@ function syncNavBlur() {
     if (!navBlur || !nav) return;
     navBlur.classList.toggle('is-sticky', nav.classList.contains('is-sticky'));
     navBlur.style.transform = nav.style.transform;
+    navBlur.style.setProperty('top', nav.style.top, 'important');
 }
 
 function recalcNavOffset() {
+    olcUst();
     if (!STICKY_ON || !nav) return;
     nav.classList.remove('is-sticky');
     nav.style.transform = '';
+    nav.style.removeProperty('top');
     syncNavBlur();
     if (navWrapper) navWrapper.style.paddingTop = '0px';
     navOffsetTop = navWrapper ? docTop(navWrapper) : 0;
@@ -260,8 +290,9 @@ function onScroll() {
         // Nav yalnızca menü içeriği görünürken sabit kalmalı; menü bitince
         // (çalışma saatleri, yorumlar vb. Elementor bölümleri) serbest bırakılır.
         var wrapBottomVp = wrap.getBoundingClientRect().bottom;
-        var pastTop      = top >= navOffsetTop;
-        var overlap      = navH - wrapBottomVp; // menü bitişine yaklaştıkça artar (0 → navH)
+        var ustY         = ustKenar();
+        var pastTop      = top >= navOffsetTop - ustY;
+        var overlap      = navH + ustY - wrapBottomVp; // menü bitişine yaklaştıkça artar (0 → navH)
 
         if (pastTop && overlap < navH) {
             if (!nav.classList.contains('is-sticky')) {
@@ -269,12 +300,15 @@ function onScroll() {
                 if (navWrapper) navWrapper.style.paddingTop = navH + 'px';
                 updateNavHeightVar();
             }
+            // Satır içi !important: betik öncesi basılan top:0 kuralını geçer.
+            nav.style.setProperty('top', ustY + 'px', 'important');
             // Menü biterken nav'ı yukarı süzerek çıkar (ani kaybolma / jank yok).
             nav.style.transform = overlap > 0 ? 'translateY(' + (-overlap) + 'px)' : '';
         } else if (nav.classList.contains('is-sticky')) {
             nav.classList.remove('is-sticky');
             if (navWrapper) navWrapper.style.paddingTop = '0px';
             nav.style.transform = '';
+            nav.style.removeProperty('top');
             updateNavHeightVar();
         }
     }
@@ -285,7 +319,7 @@ function onScroll() {
 function syncNavOnScroll(top, navH) {
     if (!sectionTops.length) return;
 
-    var offset  = navH + 28;
+    var offset  = navH + 28 + ustPay();
     var current = '';
     for (var i = 0; i < sectionTops.length; i++) {
         if (top + offset >= sectionTops[i].top) current = sectionTops[i].slug;
@@ -363,7 +397,7 @@ function scrollToSection(slug) {
     var navH = navHeight();
     var pad  = ( navWrapper && parseFloat(navWrapper.style.paddingTop) ) || 0;
     var base = docTop(section) - pad;
-    var gap  = sectionScrollMargin(section);
+    var gap  = sectionScrollMargin(section) + ustPay();
 
     // 1) Nav hedefte SABİT kalacaksa: telafi padding'i yürürlükte olacağı
     //    için bölüm navH kadar aşağıda olur.
@@ -372,7 +406,7 @@ function scrollToSection(slug) {
     // 2) Hesaplanan konum nav'ın sabitlenme eşiğinin üstündeyse nav akışta
     //    kalır; telafi padding'i olmaz. (Bu dalda target her zaman eşiğin
     //    altında çıkar, dolayısıyla iki dal birbiriyle çelişmez.)
-    if (!STICKY_ON || target < navOffsetTop) target = base - gap;
+    if (!STICKY_ON || target < navOffsetTop - ustPay()) target = base - gap;
 
     target = Math.max(0, target);
     state.scrollLocked = true;
@@ -1635,6 +1669,27 @@ function init() {
         scheduleMeasure();
         onScroll();
     }, { passive: true });
+
+    // Header gizlenip göründüğünde (sınıf) çubuk yeni alt kenara geçer; boyu
+    // değiştiğinde ya da duyuru çubuğu kalktığında ölçüler yenilenir.
+    var header = qs('.hfb-header');
+    if (header && window.MutationObserver) {
+        var sonSinif = header.className;
+        new MutationObserver(function () {
+            if (header.className === sonSinif) return;
+            sonSinif = header.className;
+            onScroll();
+        }).observe(header, { attributes: true, attributeFilter: ['class'] });
+    }
+    if (header && window.ResizeObserver) {
+        var gozcu = new ResizeObserver(function () {
+            recalcNavOffset();
+            scheduleMeasure();
+            onScroll();
+        });
+        gozcu.observe(header);
+        if (header.parentNode) gozcu.observe(header.parentNode);
+    }
 
     // Yazı tipleri yerleşince bölüm konumları kayabilir.
     if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {

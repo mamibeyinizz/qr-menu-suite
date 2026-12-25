@@ -130,10 +130,12 @@
 @media (hover: hover) {
 	:is(.qrms-ps-root, .qrms-ps-modal) button:not(:disabled):hover { filter: brightness(1.08); }
 }
-:is(.qrms-ps-root, .qrms-ps-modal) .qrms-ps-input:is(input, textarea) {
+/* Sınıf iki kez: temanın odak ve koyu tema kurallarından (input[type="text"]:focus) baskın olsun. */
+:is(.qrms-ps-root, .qrms-ps-modal) .qrms-ps-input.qrms-ps-input:is(input, textarea) {
 	border: 1px solid var(--qps-cizgi); border-radius: 10px;
+	background: var(--rma-field-bg, transparent); color: var(--qps-metin);
 }
-:is(.qrms-ps-root, .qrms-ps-modal) .qrms-ps-input[aria-invalid="true"] { border-color: var(--qps-hata); }
+:is(.qrms-ps-root, .qrms-ps-modal) .qrms-ps-input.qrms-ps-input[aria-invalid="true"] { border-color: var(--qps-hata); }
 /* Çubuk açıkken ürün penceresinin son alanı altında kalmasın. */
 .qrms-ps-modal { padding-bottom: 72px; }
 
