@@ -558,7 +558,7 @@ if ( ! function_exists( 'qmo_siparis_isle' ) ) {
 			: '';
 
 		if ( '' !== $idem_key ) {
-			return qmo_kilitli_calistir( 'qmo_idem_lock_' . md5( $idem_key ), $calistir );
+			return qmo_kilitli_calistir( 'qmo_idem_lock_' . md5( $idem_key ), $calistir, 'idem' );
 		}
 
 		return $calistir();
