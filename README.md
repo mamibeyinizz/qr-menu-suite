@@ -87,6 +87,8 @@ Test: `php tests/guncelleme-test.php` (sahte HTTP).
 
 ## Sürüm notları
 
+- **1.5.3** — Sipariş gönderilirken sunucunun kendi kilidinde takılıp kalması giderildi (yaklaşık 32 siparişten birinde,
+  kalıcı nesne önbelleği olmayan sunucularda).
 - **1.5.2** — QR Servis sipariş akışı: kategoriye istasyon seçilmese de menü ve masalar uygulamaya gider (istasyonsuz ürün
   mutfağa düşer); kategori istasyonları tek tabloda; akış açılınca ve eşleştirmeden sonra menü hemen eşitlenir, sunucu masayı
   tanımazsa kendiliğinden yeniden eşitlenir. Galeri başlıkları açık/koyu temada okunur. Panelde etiketsiz alanların adı ekran
