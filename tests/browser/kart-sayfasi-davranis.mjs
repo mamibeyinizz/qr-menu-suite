@@ -111,8 +111,8 @@ async function kontrol1(b) {
 	await ac();
 	const baslikA = `${ISARET} dosya-A ${Date.now()}`;
 	await p.setInputFiles('#rma_csv_file', await csvHazirla(baslikA));
-	const kirA = await kirlilik();
-	kontrol('dosya seçmek kendi formunu kirli işaretler', kirA[1] === '1', `qaDirty=${kirA[1]}`);
+	const kirA = await p.evaluate(() => document.getElementById('rma_csv_file').form.dataset.qaDirty);
+	kontrol('dosya seçmek kendi formunu kirli işaretler', kirA === '1', `qaDirty=${kirA}`);
 	diyaloglar.length = 0;
 	await Promise.all([p.waitForURL(/rma_csv_sonuc/, { timeout: 30000 }), p.click(GONDER)]);
 	kontrol('kendi kirli dosya formu gönderimi uyarı açmaz', diyaloglar.length === 0, diyaloglar.join(','));
