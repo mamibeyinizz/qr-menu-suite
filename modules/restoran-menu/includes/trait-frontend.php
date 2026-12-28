@@ -495,7 +495,7 @@ JSCODE;
         $ilk      = $this->ilk_menu_payload();
         $ilk_var  = ! empty( $ilk['bulunan'] ) && ! empty( $ilk['html'] );
         // İlk ekrandaki kart görselleri geciktirilmez (LCP).
-        $ilk_html = $ilk_var ? preg_replace( '/ loading="lazy"/', ' loading="eager" fetchpriority="high"', $ilk['html'], 3 ) : '';
+        $ilk_html = $ilk_var ? preg_replace( '/ loading="lazy"/', ' loading="eager"', $ilk['html'], 3 ) : '';
 
         ob_start(); ?>
 <div class="rma-wrap">
