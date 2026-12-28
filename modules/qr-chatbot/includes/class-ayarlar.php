@@ -91,7 +91,15 @@ function qmo_chatbot_yeni_varsayilanlar() {
  * @return mixed
  */
 function qmo_chatbot_ayar( $anahtar ) {
+	static $on_okundu = false;
 	$d = qmo_chatbot_yeni_varsayilanlar();
+	if ( ! $on_okundu ) {
+		$on_okundu = true;
+		// Kaydedilmemiş her ayar ayrı sorguydu; hepsi tek sorguda okunur (WP 6.4+).
+		if ( function_exists( 'wp_prime_option_caches' ) ) {
+			wp_prime_option_caches( array_keys( $d ) );
+		}
+	}
 	if ( ! isset( $d[ $anahtar ] ) ) {
 		return get_option( $anahtar, '' );
 	}
