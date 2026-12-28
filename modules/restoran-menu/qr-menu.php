@@ -190,6 +190,8 @@ class Restaurant_Menu_Automation {
         add_action( 'wp_ajax_nopriv_rma_load_items',         [ $this, 'ajax_load_items' ] );
         add_action( 'wp_ajax_rma_get_product_details',       [ $this, 'ajax_get_product_details' ] );
         add_action( 'wp_ajax_nopriv_rma_get_product_details',[ $this, 'ajax_get_product_details' ] );
+        add_action( 'wp_ajax_rma_get_product_details_batch',        [ $this, 'ajax_get_product_details_batch' ] );
+        add_action( 'wp_ajax_nopriv_rma_get_product_details_batch', [ $this, 'ajax_get_product_details_batch' ] );
         add_action( 'wp_ajax_rma_save_suggestions',          [ $this, 'ajax_save_suggestions' ] );
 
         /* -----------------------------------------------------------------

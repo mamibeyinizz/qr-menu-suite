@@ -1234,6 +1234,50 @@ function rmaFetch(id, prefetch, cb) {
 }
 
 /**
+ * Ekrandaki kartların detayını tarayıcı boştayken TEK istekle alır.
+ * Veri tasarrufu açıkken çalışmaz; görsel indirilmez.
+ */
+function rmaTopluOnYukle() {
+    var ag = navigator.connection;
+    if ((ag && ag.saveData) || !content) return;
+
+    var ids = [], kartlar = qsa('.rma-card', content);
+    for (var i = 0; i < kartlar.length && ids.length < 8; i++) {
+        var r = kartlar[i].getBoundingClientRect();
+        if (r.top > window.innerHeight) break;
+        var id = String(kartlar[i].getAttribute('data-id'));
+        if (r.bottom > 0 && !rmaCache[id] && !rmaBekleyen[id]) ids.push(id);
+    }
+    if (!ids.length) return;
+
+    var bekleyen = ids.map(function (id) { return (rmaBekleyen[id] = []); });
+    postForm({ action: 'rma_get_product_details_batch', ids: ids.join(','), security: NONCE, lang: rmaLang(), masa: rmaMasa(), sid: rmaSid }, function (res) {
+        var veri = (res && res.success && res.data) || {};
+        ids.forEach(function (id, n) {
+            var html = veri[id] || null;
+            delete rmaBekleyen[id];
+            if (html !== null) rmaCache[id] = html;
+            bekleyen[n].forEach(function (b) {
+                if (html === null) { rmaFetch(id, b.prefetch, b.cb); return; }
+                b.cb(html);
+            });
+        });
+    });
+}
+
+function rmaTopluKur() {
+    var zaman = 0;
+    function bos() {
+        if (window.requestIdleCallback) window.requestIdleCallback(rmaTopluOnYukle, { timeout: 2000 });
+        else rmaTopluOnYukle();
+    }
+    function planla() { clearTimeout(zaman); zaman = setTimeout(bos, 600); }
+    if (document.readyState === 'complete') planla();
+    else window.addEventListener('load', planla);
+    window.addEventListener('scroll', planla, { passive: true });
+}
+
+/**
  * Detay HTML'indeki ana ürün görselini arka planda indirtir (yalnızca
  * tarayıcı önbelleğini ısıtmak için; DOM'a hiçbir şey eklenmez).
  * srcset/sizes de kopyalanır, böylece ısıtılan dosya modalın gerçekten
@@ -1796,6 +1840,7 @@ function init() {
     }
 
     loadAll(true);
+    rmaTopluKur();
 }
 
 if (document.readyState === 'loading') {

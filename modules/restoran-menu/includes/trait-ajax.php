@@ -812,16 +812,53 @@ trait RMA_Ajax_Trait {
         $id = intval( $_POST['id'] ?? 0 );
         if ( ! $id ) { wp_send_json_error(); die(); }
 
-        // Güvenlik: yalnızca yayınlanmış menü ürünleri sunulur.
-        // Aksi halde herhangi bir post ID'siyle taslak/özel içerik sızdırılabilir.
-        $post = get_post( $id );
-        if ( ! $post || $post->post_type !== 'rma_menu_item' || $post->post_status !== 'publish' ) {
+        $html = $this->urun_detay_html( $id );
+        if ( null === $html ) {
             wp_send_json_error();
             die();
         }
-        if ( ! $this->urun_menude_gorunur( $id ) ) {
-            wp_send_json_error();
-            die();
+
+        $this->flush_stray_output();
+        wp_send_json_success( $html );
+        die();
+    }
+
+    /**
+     * Ekrandaki kartların detayını tek istekte verir (boşta ön yükleme).
+     * Ayrı bir action olduğu için ürün görüntülenmesi SAYILMAZ.
+     */
+    public function ajax_get_product_details_batch() {
+        @ini_set( 'display_errors', '0' );
+        check_ajax_referer( 'rma_ajax_nonce', 'security', false );
+        $this->rma_ip_rate_limit( 'item_toplu', 'rma_product_batch_ip_rate_limit', 60 );
+
+        $ids = explode( ',', sanitize_text_field( wp_unslash( $_POST['ids'] ?? '' ) ) );
+        $ids = array_slice( array_unique( array_filter( array_map( 'absint', $ids ) ) ), 0, 8 );
+
+        $sonuc = [];
+        foreach ( $ids as $id ) {
+            $html = $this->urun_detay_html( $id );
+            if ( null !== $html ) {
+                $sonuc[ $id ] = $html;
+            }
+        }
+
+        $this->flush_stray_output();
+        wp_send_json_success( $sonuc );
+    }
+
+    /**
+     * Yayında ve menüde görünen ürünün detay HTML'i (önbellekli).
+     *
+     * @param int $id Ürün kimliği.
+     * @return string|null Sunulmayacak ürün için null.
+     */
+    private function urun_detay_html( $id ) {
+        // Güvenlik: yalnızca yayınlanmış menü ürünleri sunulur.
+        // Aksi halde herhangi bir post ID'siyle taslak/özel içerik sızdırılabilir.
+        $post = get_post( $id );
+        if ( ! $post || $post->post_type !== 'rma_menu_item' || $post->post_status !== 'publish' || ! $this->urun_menude_gorunur( $id ) ) {
+            return null;
         }
 
         $cache_key = $this->cache_key( 'item', [ 'id' => $id ] );
@@ -839,9 +876,7 @@ trait RMA_Ajax_Trait {
             $this->cache_set( $cache_key, $html, $ttl );
         }
 
-        $this->flush_stray_output();
-        wp_send_json_success( $html );
-        die();
+        return $html;
     }
 
     /**
