@@ -1017,7 +1017,7 @@ class QRMS_Analitik {
 
 		// Aşağıdaki sütun/indeks denetimleri SHOW/information_schema sorgularıdır;
 		// ziyaretçi isteklerinde günde bir yapılır. Yönetim ekranında her istekte.
-		if ( self::DB_SURUM === $stored && ! is_admin() && self::DB_SURUM === get_transient( 'qrms_analitik_sema_ok' ) ) {
+		if ( self::DB_SURUM === $stored && ( ! is_admin() || wp_doing_ajax() ) && self::DB_SURUM === get_transient( 'qrms_analitik_sema_ok' ) ) {
 			return;
 		}
 
