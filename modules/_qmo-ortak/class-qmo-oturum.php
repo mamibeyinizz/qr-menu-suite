@@ -260,7 +260,7 @@ if ( ! defined( 'QR_MASA_OTURUM_INIT' ) ) {
 		$mevcut = QMO_Oturum::dogrula( isset( $_COOKIE[ QMO_Oturum::COOKIE ] ) ? wp_unslash( $_COOKIE[ QMO_Oturum::COOKIE ] ) : '' );
 
 		// 1) QR okutulmuş: ?masa=... geldiyse o masa için oturum aç.
-		if ( ! empty( $_GET['masa'] ) ) {
+		if ( ! empty( $_GET['masa'] ) && is_string( $_GET['masa'] ) ) {
 			$masa = sanitize_title( wp_unslash( $_GET['masa'] ) );
 
 			// Masa gerçekten kayıtlı mı? Kayıtlı değilse oturum AÇILMAZ —

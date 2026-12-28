@@ -21,7 +21,7 @@ qrms_test(
 		$init = file_get_contents( QRMS_PLUGIN_DIR . 'modules/_qmo-ortak/class-qmo-oturum.php' );
 		$kilit = file_get_contents( QRMS_PLUGIN_DIR . 'modules/qr-masa-oturum-guvenligi/masa-dogrulama.php' );
 
-		qrms_assert_contains( "if ( ! empty( \$_GET['masa'] ) )", $init, '?masa= okunur' );
+		qrms_assert_contains( "if ( ! empty( \$_GET['masa'] ) && is_string( \$_GET['masa'] ) )", $init, '?masa= okunur, dizi reddedilir' );
 		qrms_assert_contains( 'qmo_masa_gecerli_mi( $masa )', $init, 'kayıtlı masa şart' );
 		qrms_assert_contains( "\$mevcut['masa'] !== \$masa", $init, 'masa değişince yeni token' );
 		qrms_assert_contains( 'httponly\' => true', $init, 'çerez httponly' );

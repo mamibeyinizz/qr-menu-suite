@@ -223,7 +223,7 @@ class QRMS_Siparis_Iptal_Uzlastirma {
 		};
 
 		if ( function_exists( 'qmo_kilitli_calistir' ) ) {
-			return (bool) qmo_kilitli_calistir( 'order_cancelled|' . $order_id, $yaz );
+			return (bool) qmo_kilitli_calistir( 'order_cancelled|' . $order_id, $yaz, 'iptal' );
 		}
 
 		return (bool) call_user_func( $yaz );

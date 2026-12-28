@@ -274,7 +274,7 @@ if ( ! defined( 'QRSERVIS_KILIT_YUKLENDI' ) ) {
 		}
 
 		// 1) Adreste masa parametresi varsa slug gerçekten kayıtlı olmalı.
-		$gelen_masa = isset( $_GET['masa'] ) ? sanitize_title( wp_unslash( $_GET['masa'] ) ) : '';
+		$gelen_masa = isset( $_GET['masa'] ) && is_string( $_GET['masa'] ) ? sanitize_title( wp_unslash( $_GET['masa'] ) ) : '';
 		if ( '' !== $gelen_masa ) {
 			// GÜVENLİK: geçerli/geçersiz slug için farklı yanıt (kilit ekranı vs
 			// normal sayfa) bir numaralandırma orakülüdür — saniyeler içinde

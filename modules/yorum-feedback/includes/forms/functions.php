@@ -336,7 +336,7 @@ function qrm_cf_get_fields($form_id) {
 
 /** Alan satırındaki JSON seçenek listesini diziye çevirir. */
 function qrm_cf_field_options($field) {
-    $raw = is_object($field) ? $field->options : $field;
+    $raw = is_object($field) ? ($field->options ?? '') : $field;
     $decoded = is_string($raw) ? json_decode($raw, true) : $raw;
     if (!is_array($decoded)) return [];
     $out = [];

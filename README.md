@@ -87,10 +87,14 @@ Test: `php tests/guncelleme-test.php` (sahte HTTP).
 
 ## Sürüm notları
 
+- **1.5.4** — Blok temada sepet ve garson/hesap butonları çalışır; Hızlı Ayarlar'da değişmeyen ayar PHP uyarısı vermez.
+  Bozuk `?masa[]=` adresi ve dizi gönderilen istekler kritik hata vermez; sepet önerilerinde `&amp;` görünmez.
 - **1.5.3** — Yapışkan kategori çubuğu header'ın altında kalmaz. Blok temada özel form ve çalışma saatleri betikleri çalışır.
   Taşımada slayt ve kombin ürün bağları yeni kimliklere çevrilir; iletişim bilgisi ve Paket Sipariş ayarları pakete girer.
   Başka siteden gelen pakette Paket Sipariş kapalı aktarılır, numarası alınmaz; rapor yazılan numaraları listeler.
   Paket Sipariş form yazıları koyu zeminde okunur.
+  Sipariş gönderilirken sunucunun kendi kilidinde takılıp kalması giderildi (yaklaşık 32 siparişten birinde,
+  kalıcı nesne önbelleği olmayan sunucularda).
 - **1.5.2** — QR Servis sipariş akışı: kategoriye istasyon seçilmese de menü ve masalar uygulamaya gider (istasyonsuz ürün
   mutfağa düşer); kategori istasyonları tek tabloda; akış açılınca ve eşleştirmeden sonra menü hemen eşitlenir, sunucu masayı
   tanımazsa kendiliğinden yeniden eşitlenir. Galeri başlıkları açık/koyu temada okunur. Panelde etiketsiz alanların adı ekran

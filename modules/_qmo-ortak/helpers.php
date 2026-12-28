@@ -1094,15 +1094,22 @@ if ( ! function_exists( 'qmo_masa_deneme_limiti' ) ) {
  * havuz vb.) kilitsiz devam edilir — istek asla bloklanmaz, yalnızca eski
  * (yarış durumu mümkün) davranışa düşülür.
  *
+ * İÇ İÇE KİLİT: flock() aynı süreçte aynı dosyaya ikinci kez alınırsa süreç kendi
+ * kendini sonsuza dek bekler. İçinde sayaç (ya da başka kilit) alabilen her DIŞ
+ * kilit kendi $alan değerini vermek zorundadır: 'rl' yalnız sayaçlarındır ve sayaç
+ * kilidinin içinde başka kilit alınmaz. Böylece sıra hep dış → sayaç olur; süreçler
+ * arasında çapraz kilitlenme de oluşmaz.
+ *
  * @param string   $anahtar Kilit şeridini seçmek için kullanılan anahtar.
  * @param callable $islem   Kilit altında çalışacak iş.
+ * @param string   $alan    Kilit dosyası ailesi: 'rl' (sayaç), 'idem', 'iptal'.
  * @return mixed $islem() çağrısının dönüşü.
  */
 if ( ! function_exists( 'qmo_kilitli_calistir' ) ) {
-	function qmo_kilitli_calistir( $anahtar, $islem ) {
+	function qmo_kilitli_calistir( $anahtar, $islem, $alan = 'rl' ) {
 		$dizin = rtrim( function_exists( 'get_temp_dir' ) ? get_temp_dir() : sys_get_temp_dir(), '/\\' );
 		$serit = hexdec( substr( md5( (string) $anahtar ), 0, 4 ) ) % 32;
-		$dosya = $dizin . '/qmo-rl-' . $serit . '.lock';
+		$dosya = $dizin . '/qmo-' . $alan . '-' . $serit . '.lock';
 
 		$fp = @fopen( $dosya, 'c' );
 		if ( ! $fp ) {
