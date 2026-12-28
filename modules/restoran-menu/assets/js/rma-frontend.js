@@ -1262,7 +1262,35 @@ function rmaTopluOnYukle() {
                 b.cb(html);
             });
         });
+        rmaYukseklikTahmini(rmaCache[ids[0]]);
     });
+}
+
+/**
+ * İlk dokunuştan önce detayın yüksekliğini öğrenir: kapalı pencereye görünmez
+ * basılır, sepet gibi eklerin bağlanması beklenir, ölçülüp silinir.
+ */
+function rmaYukseklikTahmini(html) {
+    var inner = modal ? qs('.rma-modal-inner', modal) : null;
+    if (!html || !inner || rmaSonYukseklik || modal.classList.contains('open')) return;
+
+    var sablon = document.createElement('template');
+    sablon.innerHTML = html;
+    // Görsel kutusunun yüksekliği CSS'te sabit; dosya indirilmesin.
+    qsa('img', sablon.content).forEach(function (img) { img.removeAttribute('src'); img.removeAttribute('srcset'); });
+
+    modal.style.visibility = 'hidden';
+    modal.style.display = 'flex';
+    inner.innerHTML = '';
+    inner.appendChild(sablon.content);
+    setTimeout(function () {
+        if (!modal.classList.contains('open')) {
+            if (!rmaSonYukseklik) rmaSonYukseklik = inner.offsetHeight;
+            inner.innerHTML = '';
+        }
+        modal.style.visibility = '';
+        modal.style.display = '';
+    }, 0);
 }
 
 function rmaTopluKur() {
@@ -1454,7 +1482,6 @@ function rmaShow(idx) {
         if (inner) inner.innerHTML = html;
         if (modalBox) modalBox.scrollTop = 0;
         rmaIdx = idx;
-        if (inner && inner.offsetHeight) rmaSonYukseklik = inner.offsetHeight;
         rmaPrepImage(idx);
         rmaPrefetch(idx);
         rmaAnalitikDetay(id, onbellekten);
@@ -1841,6 +1868,16 @@ function init() {
 
     loadAll(true);
     rmaTopluKur();
+
+    // Sonraki önizlemenin yeri, ekler (sepet düğmesi) dahil son detay yüksekliğidir.
+    var icerik = modal ? qs('.rma-modal-inner', modal) : null;
+    if (icerik && 'ResizeObserver' in window) {
+        new ResizeObserver(function () {
+            if (modal.classList.contains('open') && qs('.rma-modal-body[data-id]', icerik) && icerik.offsetHeight) {
+                rmaSonYukseklik = icerik.offsetHeight;
+            }
+        }).observe(icerik);
+    }
 }
 
 if (document.readyState === 'loading') {
