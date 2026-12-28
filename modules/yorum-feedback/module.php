@@ -125,6 +125,7 @@ function qrms_module_yorum_feedback_init() {
 	}
 
 	add_action( 'wp_enqueue_scripts', 'qrms_module_yorum_feedback_frontend_form_assets' );
+	add_filter( 'pre_do_shortcode_tag', 'qrms_module_yorum_feedback_kisa_kod_stili', 10, 2 );
 }
 
 /**
@@ -202,12 +203,46 @@ function qrms_module_yorum_feedback_menu_label( $label, $slug ) {
  * @return void
  */
 function qrms_module_yorum_feedback_frontend_form_assets() {
-	wp_enqueue_style(
+	// Stil yalnız form/yorum kısa kodu olan sayfada yüklenir: içerikte bulunursa head'de,
+	// başka yerden (bileşen, şablon) çalışırsa kısa kod anında kuyruğa girer.
+	wp_register_style(
 		'qrm-frontend-form',
 		QRMS_PLUGIN_URL . 'modules/yorum-feedback/assets/css/frontend-form.css',
 		array(),
 		QRMS_Helpers::asset_version( 'modules/yorum-feedback/assets/css/frontend-form.css' )
 	);
+
+	$post = is_singular() ? get_post() : null;
+	if ( ! $post ) {
+		return;
+	}
+	foreach ( qrms_module_yorum_feedback_stil_kisa_kodlari() as $etiket ) {
+		if ( has_shortcode( (string) $post->post_content, $etiket ) ) {
+			wp_enqueue_style( 'qrm-frontend-form' );
+			return;
+		}
+	}
+}
+
+/**
+ * Ön yüz form stiline ihtiyaç duyan kısa kodlar.
+ *
+ * @return string[]
+ */
+function qrms_module_yorum_feedback_stil_kisa_kodlari() {
+	return array( 'qr_menu_form', 'qr_menu_reviews', 'qr_menu_public_reviews', 'qr_menu_contact' );
+}
+
+/**
+ * @param mixed  $sonuc Kısa devre değeri (değiştirilmez).
+ * @param string $etiket Kısa kod etiketi.
+ * @return mixed
+ */
+function qrms_module_yorum_feedback_kisa_kod_stili( $sonuc, $etiket ) {
+	if ( in_array( $etiket, qrms_module_yorum_feedback_stil_kisa_kodlari(), true ) ) {
+		wp_enqueue_style( 'qrm-frontend-form' );
+	}
+	return $sonuc;
 }
 
 /**

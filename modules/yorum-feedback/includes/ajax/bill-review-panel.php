@@ -192,6 +192,10 @@ function qrm_bill_panel_ajax() {
         wp_send_json_error(['kod' => 'form_yok']);
     }
 
+    // Panel, form kısa kodu olmayan menü sayfasında açılır: form stili yanıtla gelir.
+    $css  = 'modules/yorum-feedback/assets/css/frontend-form.css';
+    $html = '<link rel="stylesheet" href="' . esc_url(add_query_arg('ver', QRMS_Helpers::asset_version($css), QRMS_PLUGIN_URL . $css)) . '">' . $html;
+
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- mevcut render fonksiyonları kendi çıktısını kaçışlar.
     wp_send_json_success(['html' => $html]);
 }
