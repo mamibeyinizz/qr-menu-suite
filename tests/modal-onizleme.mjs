@@ -53,6 +53,27 @@ await p.click( '.rma-card[data-id="3"]' );
 await p.waitForTimeout( 1800 );
 ok( 'Sunucu 3' === await baslik(), 'geç gelen eski yanıt yeni ürünün üstüne yazmaz' );
 
+// Toplu ön yükleme yanıtı hiç gelmezse dokunulan kart yine dolar.
+const q = await tarayici.newPage();
+await q.route( 'http://modal.test/**', async ( r ) => {
+	const veri = r.request().postData() || '';
+	if ( ! r.request().url().endsWith( '/ajax' ) ) {
+		return r.fulfill( { contentType: 'text/html; charset=utf-8', body: sayfa } );
+	}
+	if ( veri.includes( 'rma_get_product_details_batch' ) ) {
+		return; // yanıtsız
+	}
+	if ( ! veri.includes( 'rma_get_product_details' ) ) {
+		return r.fulfill( { contentType: 'application/json', body: '{"success":true,"data":{"ayni":true}}' } );
+	}
+	return r.fulfill( { contentType: 'application/json', body: JSON.stringify( { success: true, data: '<div class="rma-modal-body"><h2 class="rma-modal-title">Tekli</h2></div>' } ) } );
+} );
+await q.goto( 'http://modal.test/' );
+await q.waitForTimeout( 1200 );
+await q.click( '.rma-card[data-id="2"]' );
+await q.waitForTimeout( 2500 );
+ok( 'Tekli' === await q.textContent( '.rma-modal-title' ), 'toplu yanıt kaybolursa kart kendi isteğiyle dolar' );
+
 await tarayici.close();
 console.log( hata ? `\n${ hata } doğrulama başarısız` : '\nTüm doğrulamalar geçti' );
 process.exit( hata ? 1 : 0 );
