@@ -1252,9 +1252,9 @@ function rmaTopluOnYukle() {
 
     var bekleyen = ids.map(function (id) { return (rmaBekleyen[id] = []); });
     postForm({ action: 'rma_get_product_details_batch', ids: ids.join(','), security: NONCE, lang: rmaLang(), masa: rmaMasa(), sid: rmaSid }, function (res) {
-        var veri = (res && res.success && res.data) || {};
+        var veri = (res && res.success && res.data && typeof res.data === 'object') ? res.data : {};
         ids.forEach(function (id, n) {
-            var html = veri[id] || null;
+            var html = typeof veri[id] === 'string' && veri[id] ? veri[id] : null;
             delete rmaBekleyen[id];
             if (html !== null) rmaCache[id] = html;
             bekleyen[n].forEach(function (b) {
