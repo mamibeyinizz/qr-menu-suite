@@ -1059,7 +1059,7 @@ button.rma-filter-trigger.has-selection {
     overflow-y: auto;
     overscroll-behavior-y: contain;
     position: relative;
-    animation: rmaSlideUp .42s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: rmaSlideUp .22s cubic-bezier(0.22, 1, 0.36, 1);
     box-sizing: border-box;
     scrollbar-width: thin;
     scrollbar-color: var(--rma-border) transparent;
@@ -1070,7 +1070,7 @@ button.rma-filter-trigger.has-selection {
 .rma-modal-box::-webkit-scrollbar { width:4px; }
 .rma-modal-box::-webkit-scrollbar-thumb { background:var(--rma-border); border-radius:2px; }
 @media (min-width:640px) { .rma-modal-overlay { align-items:center; } .rma-modal-box { border-radius:20px; max-height:88vh; border:1px solid var(--rma-border); } }
-@keyframes rmaSlideUp { from { transform:translateY(28px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+@keyframes rmaSlideUp { from { transform:translateY(28px); } to { transform:translateY(0); } }
 .rma-modal-handle { position:absolute; top:10px; left:50%; transform:translateX(-50%); width:32px; height:3px; background:rgba(255,255,255,0.55); border-radius:2px; z-index:2; }
 @media (min-width:640px) { .rma-modal-handle { display:none; } }
 .rma-modal-inner { transform: translateZ(0); }
