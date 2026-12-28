@@ -47,6 +47,7 @@ console.log( '\nMenü modalı — anında önizleme (Chromium)' );
 await p.click( '.rma-card[data-id="1"]' );
 ok( 'Ürün 1' === await baslik(), 'ad yanıt beklemeden görünür' );
 ok( null === await p.$( '.rma-modal-body' ), 'önizlemede sepet eklerinin bağlandığı sınıf yok' );
+ok( null !== await p.$( '.rma-modal-box.rma-tam-boy' ), 'yükseklik bilinmiyorken kutu baştan tam boy açılır' );
 await p.click( '.rma-modal-close' );
 await p.waitForTimeout( 500 );
 await p.click( '.rma-card[data-id="3"]' );

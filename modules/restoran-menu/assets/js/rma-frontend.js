@@ -1424,6 +1424,7 @@ function rmaOnizleme(idx) {
     var kutu = document.createElement('div');
     kutu.className = 'rma-modal-onizleme';
     if (rmaSonYukseklik) kutu.style.minHeight = rmaSonYukseklik + 'px';
+    else modalBox.classList.add('rma-tam-boy');
 
     var gorsel = ekle(kutu, 'div', 'rma-modal-img-wrap');
     var thumb  = qs('img.rma-card-img', card);
@@ -1580,6 +1581,7 @@ function openModal(el) {
         modalBox.style.opacity    = '';
     }
     modal.classList.remove('rma-closing');
+    if (modalBox) modalBox.classList.remove('rma-tam-boy');
 
     rmaShow(rmaIdx);
     modal.classList.add('open');

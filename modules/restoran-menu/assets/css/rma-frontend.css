@@ -1071,6 +1071,9 @@ button.rma-filter-trigger.has-selection {
 .rma-modal-box::-webkit-scrollbar-thumb { background:var(--rma-border); border-radius:2px; }
 @media (min-width:640px) { .rma-modal-overlay { align-items:center; } .rma-modal-box { border-radius:20px; max-height:88vh; border:1px solid var(--rma-border); } }
 @keyframes rmaSlideUp { from { transform:translateY(28px); } to { transform:translateY(0); } }
+/* Detay yüksekliği henüz bilinmeyen ilk açılış: kutu baştan en yüksek boyunda, detay gelince kıpırdamaz. */
+.rma-modal-box.rma-tam-boy { height: 92vh; }
+@media (min-width:640px) { .rma-modal-box.rma-tam-boy { height: 88vh; } }
 .rma-modal-handle { position:absolute; top:10px; left:50%; transform:translateX(-50%); width:32px; height:3px; background:rgba(255,255,255,0.55); border-radius:2px; z-index:2; }
 @media (min-width:640px) { .rma-modal-handle { display:none; } }
 .rma-modal-inner { transform: translateZ(0); }
