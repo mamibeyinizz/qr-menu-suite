@@ -42,40 +42,6 @@ add_action( 'wp_enqueue_scripts', 'qmo_chatbot_buton_varliklarini_kaydet', 5 );
 add_action( 'wp_enqueue_scripts', 'qmo_chatbot_otomatik_varliklarini_yukle', 10 );
 add_action( 'wp_footer', 'qmo_chatbot_footer_bas', 5 );
 add_action( 'wp_footer', 'qmo_wa_footer_bas', 6 );
-add_filter( 'script_loader_tag', 'qmo_chatbot_betigi_ertele', 10, 3 );
-
-/**
- * chatbot.js sayfa açılışını bekletmez: yüklemeden sonra boşta, daha önce düğmeye
- * basılırsa hemen iner ve basış yeniden oynatılır. Düğme sunucudan basıldığı için
- * görünür kalır.
- *
- * @param string $etiket Betik etiketi (satır içi ön veriler dahil).
- * @param string $handle Tanıtıcı.
- * @param string $src    Adres.
- * @return string
- */
-if ( ! function_exists( 'qmo_chatbot_betigi_ertele' ) ) {
-	function qmo_chatbot_betigi_ertele( $etiket, $handle, $src ) {
-		if ( 'qmo-chatbot' !== $handle || is_admin() ) {
-			return $etiket;
-		}
-
-		$yukleyici = '<script>(function(w,d){var y=0,dugme=null,k=d.querySelector(".gemini-shortcode-container");if(!k){return;}'
-			. 'function yukle(){if(y){return;}y=1;var s=d.createElement("script");s.src=' . wp_json_encode( $src ) . ';s.onload=function(){if(dugme){dugme.click();}};d.body.appendChild(s);}'
-			. 'd.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".gemini-chat-toggle-btn");if(b&&!k.dataset.qmoInit){e.preventDefault();e.stopPropagation();dugme=b;yukle();}},true);'
-			. 'function bos(){if(w.requestIdleCallback){w.requestIdleCallback(yukle,{timeout:2000});}else{setTimeout(yukle,800);}}'
-			. 'if("complete"===d.readyState){bos();}else{w.addEventListener("load",bos);}})(window,document);</script>';
-
-		return (string) preg_replace_callback(
-			'#<script\b[^>]*\bsrc=[^>]*></script>#',
-			function () use ( $yukleyici ) {
-				return $yukleyici;
-			},
-			$etiket,
-			1
-		);
-	}
-}
 
 if ( is_admin() ) {
 	require_once QMO_CHATBOT_DIR . 'includes/admin/admin-sayfa.php';
