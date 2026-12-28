@@ -1268,7 +1268,7 @@ function rmaTopluOnYukle() {
 
 /**
  * İlk dokunuştan önce detayın yüksekliğini öğrenir: kapalı pencereye görünmez
- * basılır, sepet gibi eklerin bağlanması beklenir, ölçülüp silinir.
+ * basılır, sepet gibi ekler olayla bağlanır, ölçülüp silinir.
  */
 function rmaYukseklikTahmini(html) {
     var inner = modal ? qs('.rma-modal-inner', modal) : null;
@@ -1283,14 +1283,11 @@ function rmaYukseklikTahmini(html) {
     modal.style.display = 'flex';
     inner.innerHTML = '';
     inner.appendChild(sablon.content);
-    setTimeout(function () {
-        if (!modal.classList.contains('open')) {
-            if (!rmaSonYukseklik) rmaSonYukseklik = inner.offsetHeight;
-            inner.innerHTML = '';
-        }
-        modal.style.visibility = '';
-        modal.style.display = '';
-    }, 0);
+    document.dispatchEvent(new CustomEvent('rma:detay-basildi'));
+    rmaSonYukseklik = inner.offsetHeight;
+    inner.innerHTML = '';
+    modal.style.visibility = '';
+    modal.style.display = '';
 }
 
 function rmaTopluKur() {
@@ -1479,7 +1476,10 @@ function rmaShow(idx) {
             }
             return;
         }
-        if (inner) inner.innerHTML = html;
+        if (inner) {
+            inner.innerHTML = html;
+            document.dispatchEvent(new CustomEvent('rma:detay-basildi'));
+        }
         if (modalBox) modalBox.scrollTop = 0;
         rmaIdx = idx;
         rmaPrepImage(idx);
