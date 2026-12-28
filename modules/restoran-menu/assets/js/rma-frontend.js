@@ -767,6 +767,15 @@ document.addEventListener('click', function (e) {
     if ((el = e.target.closest('.rma-card'))) { openModal(el); return; }
 });
 
+// Detay isteği parmak değdiği anda başlar; tıklama aynı isteğe bağlanır. Ön yükleme
+// sayılır (görüntülenme artmaz); büyük görsel kaydırma dokunuşlarında indirilmez.
+document.addEventListener('pointerdown', function (e) {
+    if (e.button || !e.target || typeof e.target.closest !== 'function') return;
+    var card = e.target.closest('.rma-card');
+    var id = card && card.getAttribute('data-id');
+    if (id) rmaFetch(id, 'dokunma', function () {});
+}, { passive: true });
+
 // Filtre kartının checkbox'ı klavyeyle (Tab + Space) de değiştirilebilir;
 // o yolda tıklama dinleyicisi çalışmaz ve .selected sınıfı geride kalırdı.
 document.addEventListener('change', function (e) {
@@ -1198,22 +1207,29 @@ function rmaReleaseScrollRestoration() {
  */
 function rmaFetch(id, prefetch, cb) {
     if (rmaCache[id]) { cb(rmaCache[id]); return; }
+    // Aynı ürün için istek yoldaysa ikincisi açılmaz.
+    if (rmaBekleyen[id]) { rmaBekleyen[id].push({ cb: cb, prefetch: prefetch }); return; }
+    var sira = rmaBekleyen[id] = [{ cb: cb, prefetch: prefetch }];
 
     var payload = { action: 'rma_get_product_details', id: id, security: NONCE, lang: rmaLang(), masa: rmaMasa(), sid: rmaSid };
     if (prefetch) payload.prefetch = '1';
 
     postForm(payload, function (res) {
-        if (res && res.success) {
-            rmaCache[id] = res.data;
+        var html = res && res.success ? res.data : null;
+        delete rmaBekleyen[id];
+        if (html !== null) {
+            rmaCache[id] = html;
             // Ön yüklemede yalnızca HTML'i saklamak yetmiyordu: kullanıcı
             // komşu karta geçtiğinde metin anında geliyor ama görsel o an
             // ilk kez indirilmeye başlıyordu. Görseli de şimdiden tarayıcı
             // önbelleğine düşür.
-            if (prefetch) rmaWarmImage(res.data);
-            cb(res.data);
-        } else {
-            cb(null);
+            if (prefetch === true) rmaWarmImage(html);
         }
+        sira.forEach(function (b) {
+            // Ön yükleme başarısızsa gerçek açılış kendi isteğini yapar.
+            if (html === null && prefetch && !b.prefetch) { rmaFetch(id, false, b.cb); return; }
+            b.cb(html);
+        });
     });
 }
 
@@ -1302,6 +1318,7 @@ function rmaPrefetch(idx) {
     });
 }
 
+var rmaBekleyen = {};   // yoldaki detay istekleri
 var rmaIstek = 0;   // yalnız son istenen ürünün yanıtı basılır
 var rmaSonYukseklik = 0;   // son detayın yüksekliği: sonraki önizleme aynı yeri ayırır
 
@@ -1372,9 +1389,9 @@ function rmaOnizleme(idx) {
 function rmaShow(idx) {
     var id = rmaIds[idx];
     if (id == null) return;
-    var onbellekten = !!rmaCache[id];
+    var onbellekten = !!rmaCache[id] || !!rmaBekleyen[id];
     var sira = ++rmaIstek;
-    if (!onbellekten) rmaOnizleme(idx);
+    if (!rmaCache[id]) rmaOnizleme(idx);
     rmaFetch(id, false, function (html) {
         if (sira !== rmaIstek) return;
         var inner = qs('.rma-modal-inner', modal);
@@ -1423,7 +1440,7 @@ function rmaSwipe(step) {
     rmaBusy = true;
     rmaIstek++;   // bekleyen ilk açılış yanıtı yeni kartın üstüne yazmasın
     var id = rmaIds[ni];
-    var onbellekten = !!rmaCache[id];
+    var onbellekten = !!rmaCache[id] || !!rmaBekleyen[id];
 
     // 1) mevcut kartı kayma yönünde savur + solup git
     modalBox.style.transition = 'transform .20s ' + RMA_EASE_OUT + ', opacity .20s ease-out';
