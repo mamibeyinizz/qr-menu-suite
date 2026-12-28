@@ -19,6 +19,7 @@ echo "\nQR Menu Suite — mantık testleri\n\n";
 // sabit geri alınamaz. Sabit yalnızca QRMS_Login'i etkiler, başka hiçbir dosya
 // bu sınıfa dokunmadığı için erken tanımlanması güvenlidir.
 require_once __DIR__ . '/test-login.php';
+require_once __DIR__ . '/test-kisakod-betik.php';
 require_once __DIR__ . '/test-brand-identity.php';
 require_once __DIR__ . '/test-hata-sayfalari.php';
 require_once __DIR__ . '/test-menu-muhendisligi.php';
@@ -29,6 +30,7 @@ require_once __DIR__ . '/test-coklu-musteri-hijyen.php';
 require_once __DIR__ . '/test-core.php';
 require_once __DIR__ . '/test-guncelleme.php';
 require_once __DIR__ . '/test-textdomain-lifecycle.php';
+require_once __DIR__ . '/test-tasima-paket-numara.php';
 require_once __DIR__ . '/test-chatbot.php';
 require_once __DIR__ . '/test-phase-65b.php';
 require_once __DIR__ . '/test-recommendation-attribution.php';

@@ -19,10 +19,10 @@ function esit( $beklenen, $gelen, $ad ) {
 }
 
 // 1) Ayar izin listesi.
-foreach ( array( 'hfb_header_options', 'rma_color_settings', 'rma_nav_design_settings', 'rma_typo_settings', 'splash_screen_options', 'qrms_marka_kimligi', 'qrms_login_ayarlar', 'qrmenu_active_langs', 'qmo_chatbot_banned_words', 'gemini_system_prompt', 'blogname' ) as $ad ) {
+foreach ( array( 'hfb_header_options', 'rma_color_settings', 'rma_nav_design_settings', 'rma_typo_settings', 'splash_screen_options', 'qrms_iletisim_options', 'qrms_paket_siparis', 'qrms_marka_kimligi', 'qrms_login_ayarlar', 'qrmenu_active_langs', 'qmo_chatbot_banned_words', 'gemini_system_prompt', 'blogname' ) as $ad ) {
 	esit( true, QRMS_Tasima::secenek_izinli( $ad ), "izinli: $ad" );
 }
-foreach ( array( 'qrms_api_key', 'qrms_server_url', 'qrms_active_modules', 'qrms_revoke_since', 'qrms_acil_durum', 'qrms_acil_durum_pin_hash', 'gemini_api_key', 'qmo_firebase_sa', 'gemini_menu_json_data', 'qrm_db_version', 'qr_masa_hmac_key', 'rma_cache_version', 'siteurl', 'home', 'admin_email', 'active_plugins', 'users_can_register', 'default_role', 'qmo_branch_id', 'qmo_ana_site' ) as $ad ) {
+foreach ( array( 'qrms_iletisim_options_x', 'qrms_paket_siparis_x', 'qrms_api_key', 'qrms_server_url', 'qrms_active_modules', 'qrms_revoke_since', 'qrms_acil_durum', 'qrms_acil_durum_pin_hash', 'gemini_api_key', 'qmo_firebase_sa', 'gemini_menu_json_data', 'qrm_db_version', 'qr_masa_hmac_key', 'rma_cache_version', 'siteurl', 'home', 'admin_email', 'active_plugins', 'users_can_register', 'default_role', 'qmo_branch_id', 'qmo_ana_site' ) as $ad ) {
 	esit( false, QRMS_Tasima::secenek_izinli( $ad ), "yasak: $ad" );
 }
 
@@ -174,6 +174,26 @@ foreach ( array(
 ) as $i => $bozuk ) {
 	esit( false, QRMS_Tasima::ceviri_satiri_gecerli( $bozuk ), "geçersiz satır #$i" );
 }
+
+// 10b) Öne çıkan slaytın ve kombinin ürünleri.
+$desen = QRMS_Tasima::URUN_META['qmo_slide'];
+$bul = function ( $id ) {
+	return 7 === $id ? 70 : 0;
+};
+$meta = array( '_qmo_slide_urun_1' => array( '7' ), '_qmo_slide_urun_2' => array( '8' ), '_qmo_slide_urun_3' => array( '' ), '_qmo_slide_urun_5' => array( '7' ), 'rma_price' => array( '7' ) );
+esit( array( 'alanlar' => array( '_qmo_slide_urun_1' => 70, '_qmo_slide_urun_2' => 0, '_qmo_slide_urun_3' => 0 ), 'eslesmeyen' => array( 8 ) ), QRMS_Tasima::urun_baglari( $meta, $desen, $bul ), 'slayt ürünleri eşlenir, eşleşmeyen ayrılır' );
+esit( array( 'alanlar' => array(), 'eslesmeyen' => array() ), QRMS_Tasima::urun_baglari( array( 'rma_price' => array( '7' ) ), $desen, $bul ), 'alan yoksa dokunulmaz' );
+esit( array( 'alanlar' => array( '_qmo_slide_urun_1' => 0 ), 'eslesmeyen' => array() ), QRMS_Tasima::urun_baglari( array( '_qmo_slide_urun_1' => array( array( 'x' ) ) ), $desen, $bul ), 'bozuk değer hata vermez' );
+$kombin = array( '_qmo_is_kombin' => array( '1' ), '_qmo_kombin_urun_1' => array( '7' ), '_qmo_kombin_urun_2' => array( '8' ), '_qmo_kombin_fiyat' => array( '7' ) );
+esit( array( 'alanlar' => array( '_qmo_kombin_urun_1' => 70, '_qmo_kombin_urun_2' => 0 ), 'eslesmeyen' => array( 8 ) ), QRMS_Tasima::urun_baglari( $kombin, QRMS_Tasima::URUN_META['rma_menu_item'], $bul ), 'kombin ürünleri eşlenir; fiyat ve bayrak dokunulmaz' );
+
+// 10c) Paket Sipariş ayarı: modülün kuralından geçer, numarasız paket hedefi silmez.
+$temizle = new ReflectionMethod( 'QRMS_Tasima', 'paket_siparis_temizle' );
+$temizle->setAccessible( true );
+if ( ! defined( 'QRMS_PLUGIN_DIR' ) ) {
+	define( 'QRMS_PLUGIN_DIR', dirname( __DIR__ ) . '/' );
+}
+esit( null, $temizle->invoke( null, 'metin', false ), 'bozuk Paket Sipariş değeri yazılmaz' );
 
 // 11) Masa satırı.
 foreach ( array( array( 'ad' => 'Masa 1', 'slug' => 'masa-1' ), array( 'ad' => 'VIP Salon', 'slug' => 'vip-salon' ), array( 'ad' => 'Ak\u0131ll\u0131', 'slug' => 'ak%c4%b1ll%c4%b1' ), array( 'ad' => '1', 'slug' => '1' ) ) as $m ) {

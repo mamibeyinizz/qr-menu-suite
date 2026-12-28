@@ -90,7 +90,13 @@ Test: `php tests/guncelleme-test.php` (sahte HTTP).
 - **1.5.5** — QR Analiz: Ürünler tablosunda geniş sütun ürün adınındır; masa gruplarında "Pay" bütün grupların toplamına
   göredir; tekil ziyaretçi masalar arasında toplanmaz ("—"); grup adları okunur biçimde ("Bahçe"), masalar doğal sırada
   (2, 10'dan önce). Sepet olayları 14 yerine 90 gün saklanır (silinmiş eski kayıtlar geri gelmez).
-- **1.5.3** — Sipariş gönderilirken sunucunun kendi kilidinde takılıp kalması giderildi (yaklaşık 32 siparişten birinde,
+- **1.5.4** — Blok temada sepet ve garson/hesap butonları çalışır; Hızlı Ayarlar'da değişmeyen ayar PHP uyarısı vermez.
+  Bozuk `?masa[]=` adresi ve dizi gönderilen istekler kritik hata vermez; sepet önerilerinde `&amp;` görünmez.
+- **1.5.3** — Yapışkan kategori çubuğu header'ın altında kalmaz. Blok temada özel form ve çalışma saatleri betikleri çalışır.
+  Taşımada slayt ve kombin ürün bağları yeni kimliklere çevrilir; iletişim bilgisi ve Paket Sipariş ayarları pakete girer.
+  Başka siteden gelen pakette Paket Sipariş kapalı aktarılır, numarası alınmaz; rapor yazılan numaraları listeler.
+  Paket Sipariş form yazıları koyu zeminde okunur.
+  Sipariş gönderilirken sunucunun kendi kilidinde takılıp kalması giderildi (yaklaşık 32 siparişten birinde,
   kalıcı nesne önbelleği olmayan sunucularda).
 - **1.5.2** — QR Servis sipariş akışı: kategoriye istasyon seçilmese de menü ve masalar uygulamaya gider (istasyonsuz ürün
   mutfağa düşer); kategori istasyonları tek tabloda; akış açılınca ve eşleştirmeden sonra menü hemen eşitlenir, sunucu masayı

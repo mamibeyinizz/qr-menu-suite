@@ -105,7 +105,7 @@ if ( ! function_exists( 'qmo_taze_anahtar_ajax' ) ) {
 	function qmo_taze_anahtar_ajax() {
 		nocache_headers();
 
-		$masa   = isset( $_POST['masa'] ) ? sanitize_title( wp_unslash( $_POST['masa'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce'u yenileyen uç; oturum açma kuralı GET ?masa= ile aynı.
+		$masa   = isset( $_POST['masa'] ) && is_string( $_POST['masa'] ) ? sanitize_title( wp_unslash( $_POST['masa'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce'u yenileyen uç; oturum açma kuralı GET ?masa= ile aynı.
 		$mevcut = qmo_oturum();
 
 		if ( '' !== $masa ) {

@@ -114,7 +114,7 @@ if ( ! function_exists( 'qmo_sepet_upsell_hesapla' ) ) {
 			$gorsel  = has_post_thumbnail( $id ) ? (string) get_the_post_thumbnail_url( $id, 'thumbnail' ) : '';
 			$cikti[] = array(
 				'pid'   => $id,
-				'ad'    => (string) $uygun[ $id ]['urunAdi'],
+				'ad'    => html_entity_decode( (string) $uygun[ $id ]['urunAdi'], ENT_QUOTES, 'UTF-8' ),
 				'fiyat' => $fiyat,
 				'img'   => $gorsel,
 			);

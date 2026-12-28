@@ -26,7 +26,7 @@ if ( ! function_exists( 'qmo_ajax_bot_siparis' ) ) {
 	function qmo_ajax_bot_siparis() {
 		$sess = qmo_oturum_zorla();
 
-		$items_raw = isset( $_POST['items'] ) ? wp_unslash( $_POST['items'] ) : '';
+		$items_raw = isset( $_POST['items'] ) && is_string( $_POST['items'] ) ? wp_unslash( $_POST['items'] ) : '';
 		$items     = json_decode( $items_raw, true );
 		if ( ! is_array( $items ) || empty( $items ) ) {
 			wp_send_json_error( array( 'mesaj' => 'Geçersiz sipariş' ), 400 );

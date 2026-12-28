@@ -529,6 +529,8 @@ class QRMS_Hizli_Ayarlar {
 
 		$simdi = (bool) call_user_func( $e['oku'] );
 
+		$temizlenen = array();
+
 		if ( $simdi !== $acik ) {
 			$ok = call_user_func( $e['yaz'], $acik );
 

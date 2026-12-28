@@ -46,7 +46,7 @@ function qrm_pro_handle_review_submission($settings) {
 
     // TR telefon doğrulama (girildiyse formatı kontrol et, normalize edilerek saklanır)
     $phone_norm = '';
-    if (isset($_POST['customer_phone']) && trim($_POST['customer_phone']) !== '') {
+    if (isset($_POST['customer_phone']) && is_string($_POST['customer_phone']) && trim($_POST['customer_phone']) !== '') {
         $phone_norm = qrm_pro_normalize_tr_phone($_POST['customer_phone']);
         if ($phone_norm === false) {
             return ['success' => false, 'message' => qrm_ceviri_review(__('Geçerli bir Türkiye cep numarası girin. Örn: 0 (5XX) XXX XX XX', 'qrms'))];

@@ -138,3 +138,9 @@ button.rma-nav-btn:active { background-color: transparent; }
 
 .rma-nav-btn.rma-suggestions-btn { color: var(--rma-nav-active); font-weight: 700; }
 .rma-nav-btn.rma-suggestions-btn::before { content:'✦ '; font-size:.68em; opacity:.85; }
+
+/* Yapışkan header gizlenip görünürken çubuk onunla birlikte kayar. */
+.rma-wrap .rma-nav.is-sticky, .rma-wrap .rma-nav-blur.is-sticky { transition: top 0.28s ease; }
+@media (prefers-reduced-motion: reduce) {
+    .rma-wrap .rma-nav.is-sticky, .rma-wrap .rma-nav-blur.is-sticky { transition: none; }
+}

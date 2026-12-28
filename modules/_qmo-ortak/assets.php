@@ -248,6 +248,11 @@ if ( ! function_exists( 'qmo_asset_kanonik_handle' ) ) {
 if ( ! function_exists( 'qmo_asset_enqueue' ) ) {
 	function qmo_asset_enqueue( $handle ) {
 		qmo_varliklari_kaydet();
+		// Blok temada kısa kod wp_enqueue_scripts'ten önce işlenir; sepet ve
+		// buton handle'ları kayıtsız kalırsa script verisi sessizce düşer.
+		if ( function_exists( 'qmo_chatbot_buton_varliklarini_kaydet' ) ) {
+			qmo_chatbot_buton_varliklarini_kaydet();
+		}
 
 		// Aynı dosyanın ikinci bir handle üzerinden tekrar yüklenmesini
 		// engeller: buttons.js iki kez çalışırsa olay dinleyicileri iki kez
