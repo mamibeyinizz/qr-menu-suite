@@ -1302,17 +1302,98 @@ function rmaPrefetch(idx) {
     });
 }
 
+var rmaIstek = 0;   // yalnız son istenen ürünün yanıtı basılır
+var rmaSonYukseklik = 0;   // son detayın yüksekliği: sonraki önizleme aynı yeri ayırır
+
+/*
+ * Detay sunucudan gelene kadar kutu boş kalmasın: görsel, ad, fiyat ve açıklama
+ * zaten ekrandaki karttan alınır. .rma-modal-body KULLANILMAZ; sepet gibi ekler
+ * düğmelerini o sınıfa bağlar ve ürün kimliği henüz yoktur.
+ */
+function rmaOnizleme(idx) {
+    var inner = modal ? qs('.rma-modal-inner', modal) : null;
+    var card  = rmaCards[idx];
+    if (!inner || !card) return;
+
+    function ekle(kap, etiket, sinif, metin) {
+        var el = document.createElement(etiket);
+        el.className = sinif;
+        if (metin) el.textContent = metin;
+        kap.appendChild(el);
+        return el;
+    }
+
+    var kutu = document.createElement('div');
+    kutu.className = 'rma-modal-onizleme';
+    if (rmaSonYukseklik) kutu.style.minHeight = rmaSonYukseklik + 'px';
+
+    var gorsel = ekle(kutu, 'div', 'rma-modal-img-wrap');
+    var thumb  = qs('img.rma-card-img', card);
+    if (thumb) {
+        var img = ekle(gorsel, 'img', 'rma-modal-img');
+        img.alt = '';
+        img.src = thumb.currentSrc || thumb.src;
+    } else {
+        ekle(gorsel, 'div', 'rma-modal-img rma-img-placeholder');
+    }
+
+    var govde  = ekle(kutu, 'div', 'rma-modal-govde');
+    var baslik = qs('.rma-card-title', card);
+    if (baslik) ekle(govde, 'h2', 'rma-modal-title', baslik.textContent.trim());
+
+    // Fiyat grubu kopyalanır: üstü çizili eski fiyat ve kombin görünümü korunur.
+    var grup = qs('.rma-card-price-group', card);
+    if (grup) {
+        var fiyat = ekle(govde, 'p', 'rma-modal-price');
+        qsa(':scope > :not(.rma-card-prep)', grup).forEach(function (n) {
+            var k = n.cloneNode(true);
+            if (k.classList.contains('rma-card-price') && !k.classList.contains('rma-price-new')) {
+                fiyat.appendChild(document.createTextNode(k.textContent));
+            } else {
+                k.classList.remove('rma-card-price');
+                fiyat.appendChild(k);
+            }
+        });
+    }
+
+    var aciklama = qs('.rma-card-desc', card);
+    if (aciklama && aciklama.textContent.trim()) ekle(govde, 'p', 'rma-modal-desc', aciklama.textContent.trim());
+
+    var iskelet = ekle(govde, 'div', 'rma-modal-iskelet');
+    iskelet.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 3; i++) ekle(iskelet, 'span', '');
+
+    inner.innerHTML = '';
+    inner.appendChild(kutu);
+    modalBox.scrollTop = 0;
+}
+
 // İçeriği doğrudan yerleştir (ilk açılış). idx = rmaCards içindeki konum.
 function rmaShow(idx) {
     var id = rmaIds[idx];
     if (id == null) return;
     var onbellekten = !!rmaCache[id];
+    var sira = ++rmaIstek;
+    if (!onbellekten) rmaOnizleme(idx);
     rmaFetch(id, false, function (html) {
-        if (html == null) return;
+        if (sira !== rmaIstek) return;
         var inner = qs('.rma-modal-inner', modal);
+        if (html == null) {
+            var hata = document.createElement('p');
+            hata.className = 'rma-modal-desc';
+            hata.textContent = rmaText('loadError', 'Yükleme hatası oluştu. Lütfen sayfayı yenileyin.');
+            var govde = inner && qs('.rma-modal-govde', inner);
+            if (govde) {
+                var iskelet = qs('.rma-modal-iskelet', govde);
+                if (iskelet) iskelet.remove();
+                govde.appendChild(hata);
+            }
+            return;
+        }
         if (inner) inner.innerHTML = html;
         if (modalBox) modalBox.scrollTop = 0;
         rmaIdx = idx;
+        if (inner && inner.offsetHeight) rmaSonYukseklik = inner.offsetHeight;
         rmaPrepImage(idx);
         rmaPrefetch(idx);
         rmaAnalitikDetay(id, onbellekten);
@@ -1340,6 +1421,7 @@ function rmaSwipe(step) {
     var inX  = step > 0 ?  w * 0.55 : -w * 0.55;  // yeni kartın giriş yönü
 
     rmaBusy = true;
+    rmaIstek++;   // bekleyen ilk açılış yanıtı yeni kartın üstüne yazmasın
     var id = rmaIds[ni];
     var onbellekten = !!rmaCache[id];
 

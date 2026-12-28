@@ -1134,6 +1134,10 @@ button.rma-modal-close:hover { background:var(--rma-accent); color:#0a0a0a; bord
 }
 .rma-modal-img-wrap.rma-img-loading .rma-modal-img { opacity:0; }
 @keyframes rmaShimmer { from { background-position:120% 0; } to { background-position:-120% 0; } }
+/* Anında önizleme: .rma-modal-body ile aynı boşluk, gelmeyen kısım için iskelet. */
+.rma-modal-govde { padding:18px 20px 26px; box-sizing:border-box; min-width:0; }
+.rma-modal-iskelet span { display:block; height:12px; margin-bottom:10px; border-radius:6px; background:var(--rma-border); opacity:.6; }
+.rma-modal-iskelet span:last-child { width:55%; height:44px; border-radius:22px; }
 .rma-modal-body { padding:18px 20px 26px; box-sizing: border-box; min-width: 0; }
 .rma-modal-title { font-family: var(--rma-font-display); font-size: var(--rma-modal-title-size); font-weight: 700; margin:0 0 7px; color:var(--rma-text); letter-spacing:-.02em; line-height:1.2; font-style: normal; overflow-wrap: anywhere; }
 .rma-modal-price { font-family: var(--rma-font-price); font-size:1.28rem; font-weight:700; color:var(--rma-price-color); margin:0 0 14px; display:flex; align-items:center; flex-wrap:wrap; gap:8px; letter-spacing: -.02em; min-width: 0; }
