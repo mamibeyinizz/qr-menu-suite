@@ -1401,7 +1401,27 @@ function rmaPrefetch(idx) {
 
 var rmaBekleyen = {};   // yoldaki detay istekleri
 var rmaIstek = 0;   // yalnız son istenen ürünün yanıtı basılır
-var rmaSonYukseklik = 0;   // son detayın yüksekliği: sonraki önizleme aynı yeri ayırır
+var rmaSonYukseklik = 0;   // son detayın doğal yüksekliği: sonraki önizleme aynı yeri ayırır
+
+// Ayrılan min-height ölçüme karışmaz; kısa üründe öğrenilen değer küçülür.
+function rmaYukseklikOgren() {
+    var inner = modal ? qs('.rma-modal-inner', modal) : null;
+    if (!inner || !qs('.rma-modal-body[data-id]', inner)) return;
+    var ayrilan = inner.style.minHeight;
+    var kaydirma = modalBox.scrollTop;
+    inner.style.minHeight = '';
+    if (inner.offsetHeight) rmaSonYukseklik = inner.offsetHeight;
+    inner.style.minHeight = ayrilan;
+    modalBox.scrollTop = kaydirma;
+}
+
+// Ürün değişirken ve pencere kapanırken: son hâli (geç eklenenlerle) öğren, ayrılan yeri bırak.
+function rmaYukseklikBirak() {
+    var inner = modal ? qs('.rma-modal-inner', modal) : null;
+    if (!inner) return;
+    rmaYukseklikOgren();
+    inner.style.minHeight = '';
+}
 
 /*
  * Detay sunucudan gelene kadar kutu boş kalmasın: görsel, ad, fiyat ve açıklama
@@ -1423,8 +1443,11 @@ function rmaOnizleme(idx) {
 
     var kutu = document.createElement('div');
     kutu.className = 'rma-modal-onizleme';
-    if (rmaSonYukseklik) kutu.style.minHeight = rmaSonYukseklik + 'px';
-    else modalBox.classList.add('rma-tam-boy');
+    // Telefonda ayrılan yer .rma-modal-inner'da durur: detay basılınca kalır, kısa ürün kutuyu
+    // küçültüp başlığı aşağı kaydırmaz. 640 px üstünde yalnız önizleme kutusu (eski davranış).
+    if (!rmaSonYukseklik) modalBox.classList.add('rma-tam-boy');
+    else if (window.matchMedia('(max-width: 639px)').matches) inner.style.minHeight = rmaSonYukseklik + 'px';
+    else kutu.style.minHeight = rmaSonYukseklik + 'px';
 
     var gorsel = ekle(kutu, 'div', 'rma-modal-img-wrap');
     var thumb  = qs('img.rma-card-img', card);
@@ -1473,6 +1496,7 @@ function rmaShow(idx) {
     if (id == null) return;
     var onbellekten = !!rmaCache[id] || !!rmaBekleyen[id];
     var sira = ++rmaIstek;
+    rmaYukseklikBirak();
     if (!rmaCache[id]) rmaOnizleme(idx);
     rmaFetch(id, false, function (html) {
         if (sira !== rmaIstek) return;
@@ -1492,6 +1516,7 @@ function rmaShow(idx) {
         if (inner) {
             inner.innerHTML = html;
             document.dispatchEvent(new CustomEvent('rma:detay-basildi'));
+            rmaYukseklikOgren();
         }
         if (modalBox) modalBox.scrollTop = 0;
         rmaIdx = idx;
@@ -1538,7 +1563,12 @@ function rmaSwipe(step) {
 
         if (html != null) {
             var inner = qs('.rma-modal-inner', modal);
-            if (inner) inner.innerHTML = html;
+            if (inner) {
+                rmaYukseklikBirak();
+                inner.innerHTML = html;
+                document.dispatchEvent(new CustomEvent('rma:detay-basildi'));
+                rmaYukseklikOgren();
+            }
             modalBox.scrollTop = 0;
             rmaPrepImage(ni);
             rmaAnalitikDetay(id, onbellekten);
@@ -1662,6 +1692,7 @@ function rmaDismiss(mode) {
     rmaDismissTimer = setTimeout(function () {
         rmaDismissTimer = null;
 
+        rmaYukseklikBirak();
         modal.classList.remove('open');
         modal.classList.remove('rma-closing');
         if (modalBox) {
@@ -1883,15 +1914,6 @@ function init() {
     loadAll(true);
     rmaTopluKur();
 
-    // Sonraki önizlemenin yeri, ekler (sepet düğmesi) dahil son detay yüksekliğidir.
-    var icerik = modal ? qs('.rma-modal-inner', modal) : null;
-    if (icerik && 'ResizeObserver' in window) {
-        new ResizeObserver(function () {
-            if (modal.classList.contains('open') && qs('.rma-modal-body[data-id]', icerik) && icerik.offsetHeight) {
-                rmaSonYukseklik = icerik.offsetHeight;
-            }
-        }).observe(icerik);
-    }
 }
 
 if (document.readyState === 'loading') {
