@@ -662,6 +662,10 @@ button.rma-filter-trigger.has-selection {
 @media (min-width:1024px) { .rma-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; padding-bottom: 18px; } }
 @media (min-width:1400px) { .rma-grid { grid-template-columns: repeat(4, 1fr); } }
 
+/* 100+ ürün: ekran dışı kart çizilmez; tahmini yükseklik kaydırma çubuğunu ve atlamayı korur. */
+.rma-cv > .rma-card { content-visibility: auto; contain-intrinsic-size: auto 98px; }
+@media (min-width:600px)  { .rma-cv > .rma-card { contain-intrinsic-size: auto 108px; } }
+@media (min-width:1024px) { .rma-cv > .rma-card { contain-intrinsic-size: auto 116px; } }
 .rma-card {
     display: flex;
     align-items: stretch;

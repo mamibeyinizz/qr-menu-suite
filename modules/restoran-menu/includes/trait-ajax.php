@@ -653,6 +653,11 @@ trait RMA_Ajax_Trait {
             ];
         }
 
+        // Büyük menüde ekran dışı kartların yerleşimi ve boyaması ertelenir.
+        if ( count( $all_posts ) > 100 ) {
+            $html = str_replace( '<div class="rma-grid">', '<div class="rma-grid rma-cv">', $html );
+        }
+
         return [
             'html'            => $html,
             'categories'      => $returned_cats,

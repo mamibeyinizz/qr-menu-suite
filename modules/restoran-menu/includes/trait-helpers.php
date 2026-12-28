@@ -279,7 +279,7 @@ trait RMA_Helpers_Trait {
         // Markup revizyonu: içerik değişmese bile üretilen HTML değiştiğinde
         // (örn. modal görselinin srcset/fetchpriority nitelikleri) eski
         // transient'lerin TTL'i dolmadan geçersizleşmesi için elle artırılır.
-        $parts['__m']    = '4';
+        $parts['__m']    = '5';
         // Aktif fiyat kampanyası anahtara girer: kampanya açıldığında,
         // kapandığında ya da kuralı değiştiğinde önbelleğe alınmış menü
         // HTML'i kendiliğinden geçersizleşir (bkz. RMA_Kampanya::imza).
