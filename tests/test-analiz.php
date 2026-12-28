@@ -945,6 +945,44 @@ qrms_test(
 );
 
 qrms_test(
+	'grup_ad görünen addır, anahtar değişmez; eşitlikte doğal sıra',
+	function () {
+		qrms_assert_same( 'Bahçe', qrms_analitik_masa_grup_adi( 'Bahçe 3', 'bahce' ), 'sondaki numara atılır' );
+		qrms_assert_same( 'İç Masa', qrms_analitik_masa_grup_adi( 'İç Masa-12', 'ic-masa' ), 'tireli numara' );
+		qrms_assert_same( 'VIP3', qrms_analitik_masa_grup_adi( 'VIP3', 'vip3' ), 'bitişik numara ayrı gruptur' );
+		qrms_assert_same( '12', qrms_analitik_masa_grup_adi( '12', '12' ), 'salt sayı kalır' );
+		qrms_assert_same( 'bahce', qrms_analitik_masa_grup_adi( '', 'bahce' ), 'adsız masada anahtar' );
+
+		$masalar = array();
+
+		foreach ( array( 10, 2, 1 ) as $no ) {
+			$masalar[] = array(
+				'slug' => 'bahce-' . $no,
+				'ad'   => 'Bahçe ' . $no,
+				'grup' => 'bahce',
+			);
+		}
+
+		$karne = qrms_analitik_masa_karnesi(
+			$masalar,
+			array(
+				'silinen' => array(
+					'mv'  => 1,
+					'pc'  => 0,
+					'uv'  => 1,
+					'son' => '',
+				),
+			)
+		);
+
+		qrms_assert_same( array( 'silinen', 'Bahçe 1', 'Bahçe 2', 'Bahçe 10' ), array_column( $karne['satirlar'], 'label' ), 'Bahçe 2, Bahçe 10\'dan önce' );
+		qrms_assert_same( array( '', 'Bahçe', 'Bahçe', 'Bahçe' ), array_column( $karne['satirlar'], 'grup_ad' ), 'satırda görünen ad' );
+		qrms_assert_same( 'bahce', $karne['gruplar'][0]['grup'], 'anahtar aynı' );
+		qrms_assert_same( 'Bahçe', $karne['gruplar'][0]['grup_ad'], 'grup tablosunda görünen ad' );
+	}
+);
+
+qrms_test(
 	'uzun masa slug\'ı analitikteki kırpılmış anahtarla eşleşir',
 	function () {
 		// masa_no varchar(64); qrm_tables.table_slug varchar(100). Kırpma

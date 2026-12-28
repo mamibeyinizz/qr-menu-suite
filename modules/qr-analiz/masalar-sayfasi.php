@@ -52,6 +52,30 @@ if ( ! function_exists( 'qrms_analitik_masa_anahtari' ) ) {
 	}
 }
 
+if ( ! function_exists( 'qrms_analitik_masa_grup_adi' ) ) {
+
+	/**
+	 * Grubun ekranda görünen adı: masa adının sonundaki numara atılır.
+	 *
+	 * "Bahçe 3" -> "Bahçe". Numara yalnızca ayraçla ayrılmışsa atılır; grup
+	 * anahtarı da öyle türer ("VIP3" ayrı gruptur, "VIP" diye görünmez).
+	 *
+	 * @param string $ad   Masa adı.
+	 * @param string $grup Grup anahtarı (ad boş ya da salt sayıysa yedek).
+	 * @return string
+	 */
+	function qrms_analitik_masa_grup_adi( $ad, $grup ) {
+		$ad   = trim( (string) $ad );
+		$kisa = trim( (string) preg_replace( '/[\s\p{Z}\p{P}\p{S}]+\d+[\s\p{Z}\p{P}]*$/u', '', $ad ) );
+
+		if ( '' !== $kisa ) {
+			return $kisa;
+		}
+
+		return '' !== $ad ? $ad : (string) $grup;
+	}
+}
+
 if ( ! function_exists( 'qrms_analitik_kayitli_masalar' ) ) {
 
 	/**
@@ -119,6 +143,15 @@ if ( ! function_exists( 'qrms_analitik_masa_karnesi' ) ) {
 		$gruplar  = array();
 		$eslesen  = array();
 		$hic      = 0;
+		$adlar    = array();
+
+		// Grup başına TEK görünen ad (ilk masadan; masa yönetimindeki çiplerle
+		// aynı kural): liste, grup tablosu, odak metni ve CSV aynı adı gösterir.
+		foreach ( $masalar as $masa ) {
+			if ( ! isset( $adlar[ $masa['grup'] ] ) ) {
+				$adlar[ $masa['grup'] ] = qrms_analitik_masa_grup_adi( $masa['ad'], $masa['grup'] );
+			}
+		}
 
 		foreach ( $masalar as $masa ) {
 			$anahtar = qrms_analitik_masa_anahtari( $masa['slug'] );
@@ -134,6 +167,7 @@ if ( ! function_exists( 'qrms_analitik_masa_karnesi' ) ) {
 				'masa'    => $masa['slug'],
 				'label'   => '' !== $masa['ad'] ? $masa['ad'] : $masa['slug'],
 				'grup'    => $masa['grup'],
+				'grup_ad' => $adlar[ $masa['grup'] ],
 				'durum'   => 'kayitli',
 				'mv'      => $sayac['mv'],
 				'pc'      => $sayac['pc'],
@@ -143,12 +177,13 @@ if ( ! function_exists( 'qrms_analitik_masa_karnesi' ) ) {
 
 			if ( ! isset( $gruplar[ $masa['grup'] ] ) ) {
 				$gruplar[ $masa['grup'] ] = array(
-					'grup'  => $masa['grup'],
-					'masa'  => 0,
-					'sessiz' => 0,
-					'mv'    => 0,
-					'pc'    => 0,
-					'uv'    => 0,
+					'grup'    => $masa['grup'],
+					'grup_ad' => $adlar[ $masa['grup'] ],
+					'masa'    => 0,
+					'sessiz'  => 0,
+					'mv'      => 0,
+					'pc'      => 0,
+					'uv'      => 0,
 				);
 			}
 
@@ -174,14 +209,15 @@ if ( ! function_exists( 'qrms_analitik_masa_karnesi' ) ) {
 
 			if ( '' === $anahtar ) {
 				$masasiz = array(
-					'masa'  => '',
-					'label' => __( 'Masasız (doğrudan erişim)', 'qrms' ),
-					'grup'  => '',
-					'durum' => 'masasiz',
-					'mv'    => $sayac['mv'],
-					'pc'    => $sayac['pc'],
-					'uv'    => $sayac['uv'],
-					'son'   => $sayac['son'],
+					'masa'    => '',
+					'label'   => __( 'Masasız (doğrudan erişim)', 'qrms' ),
+					'grup'    => '',
+					'grup_ad' => '',
+					'durum'   => 'masasiz',
+					'mv'      => $sayac['mv'],
+					'pc'      => $sayac['pc'],
+					'uv'      => $sayac['uv'],
+					'son'     => $sayac['son'],
 				);
 
 				continue;
@@ -190,14 +226,15 @@ if ( ! function_exists( 'qrms_analitik_masa_karnesi' ) ) {
 			++$kayitsiz;
 
 			$satirlar[] = array(
-				'masa'  => $anahtar,
-				'label' => $anahtar,
-				'grup'  => '',
-				'durum' => 'kayitsiz',
-				'mv'    => $sayac['mv'],
-				'pc'    => $sayac['pc'],
-				'uv'    => $sayac['uv'],
-				'son'   => $sayac['son'],
+				'masa'    => $anahtar,
+				'label'   => $anahtar,
+				'grup'    => '',
+				'grup_ad' => '',
+				'durum'   => 'kayitsiz',
+				'mv'      => $sayac['mv'],
+				'pc'      => $sayac['pc'],
+				'uv'      => $sayac['uv'],
+				'son'     => $sayac['son'],
 			);
 		}
 
@@ -207,7 +244,7 @@ if ( ! function_exists( 'qrms_analitik_masa_karnesi' ) ) {
 			static function ( $a, $b ) {
 				$fark = ( $b['mv'] + $b['pc'] ) - ( $a['mv'] + $a['pc'] );
 
-				return 0 !== $fark ? $fark : strcmp( $a['label'], $b['label'] );
+				return 0 !== $fark ? $fark : strnatcasecmp( $a['label'], $b['label'] );
 			}
 		);
 
@@ -221,7 +258,7 @@ if ( ! function_exists( 'qrms_analitik_masa_karnesi' ) ) {
 			static function ( $a, $b ) {
 				$fark = ( $b['mv'] + $b['pc'] ) - ( $a['mv'] + $a['pc'] );
 
-				return 0 !== $fark ? $fark : strcmp( $a['grup'], $b['grup'] );
+				return 0 !== $fark ? $fark : strnatcasecmp( $a['grup'], $b['grup'] );
 			}
 		);
 

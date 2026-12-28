@@ -87,6 +87,9 @@ Test: `php tests/guncelleme-test.php` (sahte HTTP).
 
 ## Sürüm notları
 
+- **1.5.5** — QR Analiz: Ürünler tablosunda geniş sütun ürün adınındır; masa gruplarında "Pay" bütün grupların toplamına
+  göredir; tekil ziyaretçi masalar arasında toplanmaz ("—"); grup adları okunur biçimde ("Bahçe"), masalar doğal sırada
+  (2, 10'dan önce). Sepet olayları 14 yerine 90 gün saklanır (silinmiş eski kayıtlar geri gelmez).
 - **1.5.3** — Sipariş gönderilirken sunucunun kendi kilidinde takılıp kalması giderildi (yaklaşık 32 siparişten birinde,
   kalıcı nesne önbelleği olmayan sunucularda).
 - **1.5.2** — QR Servis sipariş akışı: kategoriye istasyon seçilmese de menü ve masalar uygulamaya gider (istasyonsuz ürün

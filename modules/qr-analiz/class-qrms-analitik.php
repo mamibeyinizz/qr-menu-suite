@@ -211,17 +211,17 @@ class QRMS_Analitik {
 	 * Tip bazlı saklama istisnaları (gün).
 	 *
 	 * Tanımsız tipler saklama_gun() değerini kullanır — varsayılan davranış
-	 * değişmez. Sepet olayları her tıklamada (debounce'lu da olsa) yazılır;
-	 * 90 gün boyunca tutmak tabloyu şişirir. Sipariş olayları seyrek ve
-	 * değerlidir, bu yüzden daha uzun kalır.
+	 * değişmez. Sepet olayları 90 gün kalır: daha kısası, 30/90 günlük
+	 * raporlarda sepet sayılarını eksik gösterirdi. Sipariş olayları seyrek
+	 * ve değerlidir, bu yüzden daha uzun kalır.
 	 *
 	 * 0 = o tip hiç silinmez.
 	 *
 	 * @var array<string,int>
 	 */
 	const SAKLAMA_GUN_TIP = array(
-		'cart_add'        => 14,
-		'cart_remove'     => 14,
+		'cart_add'        => 90,
+		'cart_remove'     => 90,
 		'splash_view'     => 14,
 		'splash_action'   => 30,
 		'chatbot_message' => 30,
@@ -464,7 +464,7 @@ class QRMS_Analitik {
 		}
 
 		// Tip istisnası kasıtlı olarak varsayılanın alt sınırından (7) kısa
-		// olabilir: sepet olayları 14 günde yeterince eğilim verir.
+		// olabilir; bu yüzden burada alt sınır uygulanmaz.
 		return $gun;
 	}
 
@@ -3951,7 +3951,7 @@ class QRMS_Analitik {
 				array(
 					$satir['label'],
 					$satir['masa'],
-					$satir['grup'],
+					$satir['grup_ad'],
 					$durum,
 					$satir['mv'],
 					$satir['pc'],
@@ -3970,12 +3970,13 @@ class QRMS_Analitik {
 			fputcsv(
 				$cikti,
 				array(
-					$grup['grup'],
+					$grup['grup_ad'],
 					$grup['masa'],
 					$grup['sessiz'],
 					$grup['mv'],
 					$grup['pc'],
-					$grup['uv'],
+					// Tekiller toplanamaz: aynı kişi birden çok masada sayılır.
+					'—',
 				),
 				';'
 			);

@@ -205,12 +205,12 @@ qrms_test(
 );
 
 qrms_test(
-	'tip bazlı saklama sepeti kısaltır, siparişi uzatır, tanımsız varsayılanı kullanır',
+	'tip bazlı saklama sepeti 90 gün tutar, siparişi uzatır, tanımsız varsayılanı kullanır',
 	function () {
 		delete_option( QRMS_Analitik::SAKLAMA_OPT );
 
-		qrms_assert_same( 14, QRMS_Analitik::saklama_gun_tip( 'cart_add' ), 'sepet ekleme kısa' );
-		qrms_assert_same( 14, QRMS_Analitik::saklama_gun_tip( 'cart_remove' ), 'sepet çıkarma kısa' );
+		qrms_assert_same( 90, QRMS_Analitik::saklama_gun_tip( 'cart_add' ), 'sepet ekleme 90 gün' );
+		qrms_assert_same( 90, QRMS_Analitik::saklama_gun_tip( 'cart_remove' ), 'sepet çıkarma 90 gün' );
 		qrms_assert_same( 14, QRMS_Analitik::saklama_gun_tip( 'splash_view' ), 'açılış gösterimi kısa' );
 		qrms_assert_same( 30, QRMS_Analitik::saklama_gun_tip( 'chatbot_message' ), 'chatbot orta' );
 		qrms_assert_same( 30, QRMS_Analitik::saklama_gun_tip( 'splash_action' ), 'açılış eylemi orta' );
@@ -231,7 +231,7 @@ qrms_test(
 		);
 
 		qrms_assert_same( 3, QRMS_Analitik::saklama_gun_tip( 'cart_add' ), 'filtre tip istisnasını ezer' );
-		qrms_assert_same( 14, QRMS_Analitik::saklama_gun_tip( 'cart_remove' ), 'diğer istisna durur' );
+		qrms_assert_same( 90, QRMS_Analitik::saklama_gun_tip( 'cart_remove' ), 'diğer istisna durur' );
 
 		$GLOBALS['qrms_test']['actions']['qrms_analitik_saklama_gun_tip'] = array();
 		delete_option( QRMS_Analitik::SAKLAMA_OPT );

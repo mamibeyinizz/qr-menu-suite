@@ -1278,6 +1278,20 @@
 	.qrms-an-table td:last-child {
 		width: 1%;
 	}
+
+	/* Sıra numarası tek başına ilk sütundaysa geniş sütun ikincisidir (ad). Numara
+	   adla aynı hücredeyse (Sepet, Etkileşim) kural uygulanmaz: only-child. */
+	.qrms-an-table:has(.qrms-an-rank:only-child) th:first-child,
+	.qrms-an-table:has(.qrms-an-rank:only-child) td:first-child {
+		min-width: 0;
+		width: 1%;
+	}
+
+	.qrms-an-table:has(.qrms-an-rank:only-child) th:nth-child(2),
+	.qrms-an-table:has(.qrms-an-rank:only-child) td:nth-child(2) {
+		min-width: 160px;
+		width: 34%;
+	}
 }
 
 /* Sayı, rozet ve tarih hücreleri satır içinde kırılmaz. */

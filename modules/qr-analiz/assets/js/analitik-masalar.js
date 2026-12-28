@@ -114,7 +114,7 @@
 
 			html += '<p class="qrms-an-panel-note">' +
 				ORTAK.esc(
-					metin( 'groupCompare', 'Grubu' ) + ' "' + satir.grup + '": ' +
+					metin( 'groupCompare', 'Grubu' ) + ' "' + satir.grup_ad + '": ' +
 					gruptakiler.length + ' ' + metin( 'tables', 'masa' ) + ' · ' +
 					metin( 'totalMoves', 'toplam hareket' ) + ': ' + ORTAK.sayi( toplam )
 				) +
@@ -148,13 +148,11 @@
 
 		var toplamMv = 0;
 		var toplamPc = 0;
-		var toplamUv = 0;
 		var govde    = '';
 
 		satirlar.forEach( function ( s ) {
 			toplamMv += s.mv;
 			toplamPc += s.pc;
-			toplamUv += s.uv;
 
 			var sessiz = 0 === s.mv + s.pc;
 			var odakta = CFG.masa && s.masa === CFG.masa;
@@ -179,7 +177,7 @@
 
 			govde += '<tr' + ( sinif.length ? ' class="' + sinif.join( ' ' ) + '"' : '' ) + '>' +
 				ORTAK.hucre( basliklar[ 0 ], '<strong>' + ORTAK.esc( s.label ) + '</strong> ' + durumRozeti( s ) ) +
-				ORTAK.hucre( basliklar[ 1 ], '<span class="qrms-an-cat">' + ORTAK.esc( s.grup || '—' ) + '</span>' ) +
+				ORTAK.hucre( basliklar[ 1 ], '<span class="qrms-an-cat">' + ORTAK.esc( s.grup_ad || '—' ) + '</span>' ) +
 				ORTAK.hucre( basliklar[ 2 ], '<span class="' + ( sessiz ? 'qrms-an-val-zero' : 'qrms-an-val-gold' ) + '">' + ORTAK.sayi( s.mv ) + '</span>' ) +
 				ORTAK.hucre( basliklar[ 3 ], '<span class="qrms-an-val-blue">' + ORTAK.sayi( s.pc ) + '</span>' ) +
 				ORTAK.hucre( basliklar[ 4 ], '<span class="qrms-an-val-bold">' + ORTAK.sayi( s.uv ) + '</span>' ) +
@@ -188,12 +186,13 @@
 				'</tr>';
 		} );
 
+		// Tekil ziyaretçi toplanamaz: iki masa okutan kişi iki kez sayılırdı.
 		var altToplam = '<tr class="qrms-an-total">' +
 			ORTAK.hucre( basliklar[ 0 ], '<strong>' + ORTAK.esc( metin( 'total', 'TOPLAM' ) ) + '</strong>' ) +
 			ORTAK.hucre( basliklar[ 1 ], '' ) +
 			ORTAK.hucre( basliklar[ 2 ], '<span class="qrms-an-val-gold">' + ORTAK.sayi( toplamMv ) + '</span>' ) +
 			ORTAK.hucre( basliklar[ 3 ], '<span class="qrms-an-val-blue">' + ORTAK.sayi( toplamPc ) + '</span>' ) +
-			ORTAK.hucre( basliklar[ 4 ], '<span class="qrms-an-val-bold">' + ORTAK.sayi( toplamUv ) + '</span>' ) +
+			ORTAK.hucre( basliklar[ 4 ], '<span class="qrms-an-muted">—</span>' ) +
 			ORTAK.hucre( basliklar[ 5 ], '' ) +
 			ORTAK.hucre( basliklar[ 6 ], '' ) +
 			'</tr>';
@@ -237,19 +236,19 @@
 			metin( 'share', 'Pay' )
 		];
 
-		var enBuyuk = 1;
+		var toplam = 0;
 
 		gruplar.forEach( function ( g ) {
-			enBuyuk = Math.max( enBuyuk, g.mv + g.pc );
+			toplam += g.mv + g.pc;
 		} );
 
 		var govde = '';
 
 		gruplar.forEach( function ( g ) {
-			var pay = Math.max( Math.round( ( ( g.mv + g.pc ) / enBuyuk ) * 100 ), 1 );
+			var pay = toplam > 0 ? Math.round( ( ( g.mv + g.pc ) / toplam ) * 100 ) : 0;
 
 			govde += '<tr>' +
-				ORTAK.hucre( basliklar[ 0 ], '<strong>' + ORTAK.esc( g.grup ) + '</strong>' ) +
+				ORTAK.hucre( basliklar[ 0 ], '<strong>' + ORTAK.esc( g.grup_ad ) + '</strong>' ) +
 				ORTAK.hucre( basliklar[ 1 ], '<span class="qrms-an-val-bold">' + ORTAK.sayi( g.masa ) + '</span>' ) +
 				ORTAK.hucre( basliklar[ 2 ], '<span class="' + ( g.sessiz > 0 ? 'qrms-an-val-zero' : 'qrms-an-muted' ) + '">' + ORTAK.sayi( g.sessiz ) + '</span>' ) +
 				ORTAK.hucre( basliklar[ 3 ], '<span class="qrms-an-val-gold">' + ORTAK.sayi( g.mv ) + '</span>' ) +
