@@ -87,6 +87,10 @@ Test: `php tests/guncelleme-test.php` (sahte HTTP).
 
 ## Sürüm notları
 
+- **1.5.6** — Ürün penceresi sunucuyu beklemeden ad, fiyat ve açıklamayla açılır; ekrandaki kartların detayı önden alınır.
+  Pencere solmadan 0,22 sn'de kayar. Telefonda uzun üründen sonra kısa ürün açılınca başlık kaymaz.
+  100'den fazla üründe ekran dışı kartların çizimi ertelenir. Plus Jakarta Sans eklentiden sunulur.
+  Form stili yalnız form kullanan sayfada yüklenir; analitik şema denetimi günde bire indi, chatbot ayarları tek sorguda okunur.
 - **1.5.5** — QR Analiz: Ürünler tablosunda geniş sütun ürün adınındır; masa gruplarında "Pay" bütün grupların toplamına
   göredir; tekil ziyaretçi masalar arasında toplanmaz ("—"); grup adları okunur biçimde ("Bahçe"), masalar doğal sırada
   (2, 10'dan önce). Sepet olayları 14 yerine 90 gün saklanır (silinmiş eski kayıtlar geri gelmez).

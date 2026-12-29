@@ -1015,6 +1015,12 @@ class QRMS_Analitik {
 	public static function sema_kontrol() {
 		$stored = (string) get_option( self::DB_OPT, '' );
 
+		// Aşağıdaki sütun/indeks denetimleri SHOW/information_schema sorgularıdır;
+		// ziyaretçi isteklerinde günde bir yapılır. Yönetim ekranında her istekte.
+		if ( self::DB_SURUM === $stored && ( ! is_admin() || wp_doing_ajax() ) && self::DB_SURUM === get_transient( 'qrms_analitik_sema_ok' ) ) {
+			return;
+		}
+
 		// Sürüm damgası 1.4 olsa bile fiziksel tablo eski kalabilir (dbDelta atlanmış);
 		// order_id yoksa yeniden dbDelta çalıştırılır.
 		if (
@@ -1028,6 +1034,7 @@ class QRMS_Analitik {
 		}
 
 		self::unique_indeks_dene();
+		set_transient( 'qrms_analitik_sema_ok', self::DB_SURUM, DAY_IN_SECONDS );
 	}
 
 	/**

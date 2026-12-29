@@ -695,6 +695,9 @@
 		}, 100 );
 	}
 
+	// Menü modalı detayı basar basmaz (yoklamayı beklemeden) blok eklenir; yükseklik sabit kalır.
+	document.addEventListener( 'rma:detay-basildi', modalEkle );
+
 	/* ---- çekmece içeriğini çiz ---- */
 
 	/**

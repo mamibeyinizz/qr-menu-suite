@@ -767,6 +767,15 @@ document.addEventListener('click', function (e) {
     if ((el = e.target.closest('.rma-card'))) { openModal(el); return; }
 });
 
+// Detay isteği parmak değdiği anda başlar; tıklama aynı isteğe bağlanır. Ön yükleme
+// sayılır (görüntülenme artmaz); büyük görsel kaydırma dokunuşlarında indirilmez.
+document.addEventListener('pointerdown', function (e) {
+    if (e.button || !e.target || typeof e.target.closest !== 'function') return;
+    var card = e.target.closest('.rma-card');
+    var id = card && card.getAttribute('data-id');
+    if (id) rmaFetch(id, 'dokunma', function () {});
+}, { passive: true });
+
 // Filtre kartının checkbox'ı klavyeyle (Tab + Space) de değiştirilebilir;
 // o yolda tıklama dinleyicisi çalışmaz ve .selected sınıfı geride kalırdı.
 document.addEventListener('change', function (e) {
@@ -1198,23 +1207,111 @@ function rmaReleaseScrollRestoration() {
  */
 function rmaFetch(id, prefetch, cb) {
     if (rmaCache[id]) { cb(rmaCache[id]); return; }
+    // Aynı ürün için istek yoldaysa ikincisi açılmaz.
+    if (rmaBekleyen[id]) { rmaBekleyen[id].push({ cb: cb, prefetch: prefetch }); return; }
+    var sira = rmaBekleyen[id] = [{ cb: cb, prefetch: prefetch }];
 
     var payload = { action: 'rma_get_product_details', id: id, security: NONCE, lang: rmaLang(), masa: rmaMasa(), sid: rmaSid };
     if (prefetch) payload.prefetch = '1';
 
     postForm(payload, function (res) {
-        if (res && res.success) {
-            rmaCache[id] = res.data;
+        var html = res && res.success ? res.data : null;
+        delete rmaBekleyen[id];
+        if (html !== null) {
+            rmaCache[id] = html;
             // Ön yüklemede yalnızca HTML'i saklamak yetmiyordu: kullanıcı
             // komşu karta geçtiğinde metin anında geliyor ama görsel o an
             // ilk kez indirilmeye başlıyordu. Görseli de şimdiden tarayıcı
             // önbelleğine düşür.
-            if (prefetch) rmaWarmImage(res.data);
-            cb(res.data);
-        } else {
-            cb(null);
+            if (prefetch === true) rmaWarmImage(html);
         }
+        sira.forEach(function (b) {
+            // Ön yükleme başarısızsa gerçek açılış kendi isteğini yapar.
+            if (html === null && prefetch && !b.prefetch) { rmaFetch(id, false, b.cb); return; }
+            b.cb(html);
+        });
     });
+}
+
+/**
+ * Ekrandaki kartların detayını tarayıcı boştayken TEK istekle alır.
+ * Veri tasarrufu açıkken çalışmaz; görsel indirilmez.
+ */
+function rmaTopluOnYukle() {
+    var ag = navigator.connection;
+    if ((ag && ag.saveData) || !content) return;
+
+    var ids = [], kartlar = qsa('.rma-card', content);
+    for (var i = 0; i < kartlar.length && ids.length < 8; i++) {
+        var r = kartlar[i].getBoundingClientRect();
+        if (r.top > window.innerHeight) break;
+        var id = String(kartlar[i].getAttribute('data-id'));
+        if (r.bottom > 0 && !rmaCache[id] && !rmaBekleyen[id]) ids.push(id);
+    }
+    if (!ids.length) return;
+
+    var bekleyen = ids.map(function (id) { return (rmaBekleyen[id] = []); });
+    var birakildi = false;
+
+    // Bekleyen kartlar ya yanıttan beslenir ya da kendi isteğini açar.
+    function dagit(veri) {
+        if (birakildi) return;
+        birakildi = true;
+        ids.forEach(function (id, n) {
+            var html = typeof veri[id] === 'string' && veri[id] ? veri[id] : null;
+            delete rmaBekleyen[id];
+            if (html !== null) rmaCache[id] = html;
+            bekleyen[n].forEach(function (b) {
+                if (html === null) { rmaFetch(id, b.prefetch, b.cb); return; }
+                b.cb(html);
+            });
+        });
+    }
+
+    // Toplu yanıt gecikir ya da kaybolursa pencere önizlemede takılmaz.
+    var sigorta = setTimeout(function () { dagit({}); }, 2000);
+
+    postForm({ action: 'rma_get_product_details_batch', ids: ids.join(','), security: NONCE, lang: rmaLang(), masa: rmaMasa(), sid: rmaSid }, function (res) {
+        clearTimeout(sigorta);
+        dagit((res && res.success && res.data && typeof res.data === 'object') ? res.data : {});
+        rmaYukseklikTahmini(rmaCache[ids[0]]);
+    });
+}
+
+/**
+ * İlk dokunuştan önce detayın yüksekliğini öğrenir: kapalı pencereye görünmez
+ * basılır, sepet gibi ekler olayla bağlanır, ölçülüp silinir.
+ */
+function rmaYukseklikTahmini(html) {
+    var inner = modal ? qs('.rma-modal-inner', modal) : null;
+    if (!html || !inner || rmaSonYukseklik || modal.classList.contains('open')) return;
+
+    var sablon = document.createElement('template');
+    sablon.innerHTML = html;
+    // Görsel kutusunun yüksekliği CSS'te sabit; dosya indirilmesin.
+    qsa('img', sablon.content).forEach(function (img) { img.removeAttribute('src'); img.removeAttribute('srcset'); });
+
+    modal.style.visibility = 'hidden';
+    modal.style.display = 'flex';
+    inner.innerHTML = '';
+    inner.appendChild(sablon.content);
+    document.dispatchEvent(new CustomEvent('rma:detay-basildi'));
+    rmaSonYukseklik = inner.offsetHeight;
+    inner.innerHTML = '';
+    modal.style.visibility = '';
+    modal.style.display = '';
+}
+
+function rmaTopluKur() {
+    var zaman = 0;
+    function bos() {
+        if (window.requestIdleCallback) window.requestIdleCallback(rmaTopluOnYukle, { timeout: 2000 });
+        else rmaTopluOnYukle();
+    }
+    function planla() { clearTimeout(zaman); zaman = setTimeout(bos, 600); }
+    if (document.readyState === 'complete') planla();
+    else window.addEventListener('load', planla);
+    window.addEventListener('scroll', planla, { passive: true });
 }
 
 /**
@@ -1302,15 +1399,125 @@ function rmaPrefetch(idx) {
     });
 }
 
+var rmaBekleyen = {};   // yoldaki detay istekleri
+var rmaIstek = 0;   // yalnız son istenen ürünün yanıtı basılır
+var rmaSonYukseklik = 0;   // son detayın doğal yüksekliği: sonraki önizleme aynı yeri ayırır
+
+// Ayrılan min-height ölçüme karışmaz; kısa üründe öğrenilen değer küçülür.
+function rmaYukseklikOgren() {
+    var inner = modal ? qs('.rma-modal-inner', modal) : null;
+    if (!inner || !qs('.rma-modal-body[data-id]', inner)) return;
+    var ayrilan = inner.style.minHeight;
+    var kaydirma = modalBox.scrollTop;
+    inner.style.minHeight = '';
+    if (inner.offsetHeight) rmaSonYukseklik = inner.offsetHeight;
+    inner.style.minHeight = ayrilan;
+    modalBox.scrollTop = kaydirma;
+}
+
+// Ürün değişirken ve pencere kapanırken: son hâli (geç eklenenlerle) öğren, ayrılan yeri bırak.
+function rmaYukseklikBirak() {
+    var inner = modal ? qs('.rma-modal-inner', modal) : null;
+    if (!inner) return;
+    rmaYukseklikOgren();
+    inner.style.minHeight = '';
+}
+
+/*
+ * Detay sunucudan gelene kadar kutu boş kalmasın: görsel, ad, fiyat ve açıklama
+ * zaten ekrandaki karttan alınır. .rma-modal-body KULLANILMAZ; sepet gibi ekler
+ * düğmelerini o sınıfa bağlar ve ürün kimliği henüz yoktur.
+ */
+function rmaOnizleme(idx) {
+    var inner = modal ? qs('.rma-modal-inner', modal) : null;
+    var card  = rmaCards[idx];
+    if (!inner || !card) return;
+
+    function ekle(kap, etiket, sinif, metin) {
+        var el = document.createElement(etiket);
+        el.className = sinif;
+        if (metin) el.textContent = metin;
+        kap.appendChild(el);
+        return el;
+    }
+
+    var kutu = document.createElement('div');
+    kutu.className = 'rma-modal-onizleme';
+    // Telefonda ayrılan yer .rma-modal-inner'da durur: detay basılınca kalır, kısa ürün kutuyu
+    // küçültüp başlığı aşağı kaydırmaz. 640 px üstünde yalnız önizleme kutusu (eski davranış).
+    if (!rmaSonYukseklik) modalBox.classList.add('rma-tam-boy');
+    else if (window.matchMedia('(max-width: 639px)').matches) inner.style.minHeight = rmaSonYukseklik + 'px';
+    else kutu.style.minHeight = rmaSonYukseklik + 'px';
+
+    var gorsel = ekle(kutu, 'div', 'rma-modal-img-wrap');
+    var thumb  = qs('img.rma-card-img', card);
+    if (thumb) {
+        var img = ekle(gorsel, 'img', 'rma-modal-img');
+        img.alt = '';
+        img.src = thumb.currentSrc || thumb.src;
+    } else {
+        ekle(gorsel, 'div', 'rma-modal-img rma-img-placeholder');
+    }
+
+    var govde  = ekle(kutu, 'div', 'rma-modal-govde');
+    var baslik = qs('.rma-card-title', card);
+    if (baslik) ekle(govde, 'h2', 'rma-modal-title', baslik.textContent.trim());
+
+    // Fiyat grubu kopyalanır: üstü çizili eski fiyat ve kombin görünümü korunur.
+    var grup = qs('.rma-card-price-group', card);
+    if (grup) {
+        var fiyat = ekle(govde, 'p', 'rma-modal-price');
+        qsa(':scope > :not(.rma-card-prep)', grup).forEach(function (n) {
+            var k = n.cloneNode(true);
+            if (k.classList.contains('rma-card-price') && !k.classList.contains('rma-price-new')) {
+                fiyat.appendChild(document.createTextNode(k.textContent));
+            } else {
+                k.classList.remove('rma-card-price');
+                fiyat.appendChild(k);
+            }
+        });
+    }
+
+    var aciklama = qs('.rma-card-desc', card);
+    if (aciklama && aciklama.textContent.trim()) ekle(govde, 'p', 'rma-modal-desc', aciklama.textContent.trim());
+
+    var iskelet = ekle(govde, 'div', 'rma-modal-iskelet');
+    iskelet.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 3; i++) ekle(iskelet, 'span', '');
+
+    inner.innerHTML = '';
+    inner.appendChild(kutu);
+    modalBox.scrollTop = 0;
+}
+
 // İçeriği doğrudan yerleştir (ilk açılış). idx = rmaCards içindeki konum.
 function rmaShow(idx) {
     var id = rmaIds[idx];
     if (id == null) return;
-    var onbellekten = !!rmaCache[id];
+    var onbellekten = !!rmaCache[id] || !!rmaBekleyen[id];
+    var sira = ++rmaIstek;
+    rmaYukseklikBirak();
+    if (!rmaCache[id]) rmaOnizleme(idx);
     rmaFetch(id, false, function (html) {
-        if (html == null) return;
+        if (sira !== rmaIstek) return;
         var inner = qs('.rma-modal-inner', modal);
-        if (inner) inner.innerHTML = html;
+        if (html == null) {
+            var hata = document.createElement('p');
+            hata.className = 'rma-modal-desc';
+            hata.textContent = rmaText('loadError', 'Yükleme hatası oluştu. Lütfen sayfayı yenileyin.');
+            var govde = inner && qs('.rma-modal-govde', inner);
+            if (govde) {
+                var iskelet = qs('.rma-modal-iskelet', govde);
+                if (iskelet) iskelet.remove();
+                govde.appendChild(hata);
+            }
+            return;
+        }
+        if (inner) {
+            inner.innerHTML = html;
+            document.dispatchEvent(new CustomEvent('rma:detay-basildi'));
+            rmaYukseklikOgren();
+        }
         if (modalBox) modalBox.scrollTop = 0;
         rmaIdx = idx;
         rmaPrepImage(idx);
@@ -1340,8 +1547,9 @@ function rmaSwipe(step) {
     var inX  = step > 0 ?  w * 0.55 : -w * 0.55;  // yeni kartın giriş yönü
 
     rmaBusy = true;
+    rmaIstek++;   // bekleyen ilk açılış yanıtı yeni kartın üstüne yazmasın
     var id = rmaIds[ni];
-    var onbellekten = !!rmaCache[id];
+    var onbellekten = !!rmaCache[id] || !!rmaBekleyen[id];
 
     // 1) mevcut kartı kayma yönünde savur + solup git
     modalBox.style.transition = 'transform .20s ' + RMA_EASE_OUT + ', opacity .20s ease-out';
@@ -1355,7 +1563,12 @@ function rmaSwipe(step) {
 
         if (html != null) {
             var inner = qs('.rma-modal-inner', modal);
-            if (inner) inner.innerHTML = html;
+            if (inner) {
+                rmaYukseklikBirak();
+                inner.innerHTML = html;
+                document.dispatchEvent(new CustomEvent('rma:detay-basildi'));
+                rmaYukseklikOgren();
+            }
             modalBox.scrollTop = 0;
             rmaPrepImage(ni);
             rmaAnalitikDetay(id, onbellekten);
@@ -1398,6 +1611,7 @@ function openModal(el) {
         modalBox.style.opacity    = '';
     }
     modal.classList.remove('rma-closing');
+    if (modalBox) modalBox.classList.remove('rma-tam-boy');
 
     rmaShow(rmaIdx);
     modal.classList.add('open');
@@ -1478,6 +1692,7 @@ function rmaDismiss(mode) {
     rmaDismissTimer = setTimeout(function () {
         rmaDismissTimer = null;
 
+        rmaYukseklikBirak();
         modal.classList.remove('open');
         modal.classList.remove('rma-closing');
         if (modalBox) {
@@ -1697,6 +1912,8 @@ function init() {
     }
 
     loadAll(true);
+    rmaTopluKur();
+
 }
 
 if (document.readyState === 'loading') {
