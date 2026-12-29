@@ -87,6 +87,10 @@ Test: `php tests/guncelleme-test.php` (sahte HTTP).
 
 ## Sürüm notları
 
+- **1.5.5** — Ürün penceresi sunucuyu beklemeden ad, fiyat ve açıklamayla açılır; ekrandaki kartların detayı önden alınır.
+  Pencere solmadan 0,22 sn'de kayar. Telefonda uzun üründen sonra kısa ürün açılınca başlık kaymaz.
+  100'den fazla üründe ekran dışı kartların çizimi ertelenir. Plus Jakarta Sans eklentiden sunulur.
+  Form stili yalnız form kullanan sayfada yüklenir; analitik şema denetimi günde bire indi, chatbot ayarları tek sorguda okunur.
 - **1.5.4** — Blok temada sepet ve garson/hesap butonları çalışır; Hızlı Ayarlar'da değişmeyen ayar PHP uyarısı vermez.
   Bozuk `?masa[]=` adresi ve dizi gönderilen istekler kritik hata vermez; sepet önerilerinde `&amp;` görünmez.
 - **1.5.3** — Yapışkan kategori çubuğu header'ın altında kalmaz. Blok temada özel form ve çalışma saatleri betikleri çalışır.
